@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-ivory: #F7F5F1;
+  --text-plum: #211D35;
+  --text-muted: #777286;
+  --accent-violet: #6E5ACB;
+  --accent-gold: #C9A66B;
+  --surface-white: #FFFFFF;
+  --border-hairline: #E8E4DD;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--text-plum);
+  overflow-x: hidden;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlideIn 0.28s ease-out both;
+}
