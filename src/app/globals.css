@@ -477,8 +477,10 @@ body {
 .method-card {
   position: relative;
   width: 100%;
-  aspect-ratio: 0.94;
-  max-height: 440px;
+  /* The card is the frame: three quarters wide, tall enough that the block
+     fills the space between header and nav without a band above or below. */
+  aspect-ratio: 1 / 1.9;
+  max-height: 520px;
   border-radius: 26px;
   padding: 20px 18px 18px;
   text-align: center;

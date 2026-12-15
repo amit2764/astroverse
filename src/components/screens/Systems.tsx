@@ -65,7 +65,7 @@ export function Systems({
   return (
     <div className="screen flex min-h-full flex-col px-0">
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col justify-center">
         <div className="px-6">
           <button type="button" className="btn btn-secondary mt-2" onClick={onDeepDive}>
           Deep dive: run every method and compare
