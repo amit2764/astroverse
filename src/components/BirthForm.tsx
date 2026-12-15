@@ -164,10 +164,6 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
             maxLength={80}
             onChange={(e) => setName(e.target.value)}
           />
-          <p className="mt-1 text-[14.5px] leading-[1.62] text-[var(--muted)]">
-            Used only for the name-based readings, Chaldean numerology and the expression number. Leave it blank and
-            those are simply left out; nothing else changes.
-          </p>
         </div>
       ) : null}
 
@@ -202,11 +198,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
           />
           I don&apos;t know my birth time
         </label>
-        {timeUnknown ? (
-          <p className="mt-1 text-[14.5px] leading-[1.62] text-[var(--muted)]">
-            Without a time, the Ascendant and houses are left out and the reading is built from the Sun, Moon and planets only.
-          </p>
-        ) : null}
+
       </div>
 
       <div>
@@ -339,9 +331,6 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
                   <option key={zone} value={zone} />
                 ))}
               </datalist>
-              <p className="mt-1 text-[14.5px] leading-[1.62] text-[var(--muted)]">
-                Southern-hemisphere and equatorial places need this too. Use the IANA name, for example Asia/Kolkata.
-              </p>
             </div>
           </div>
         ) : null}
@@ -365,11 +354,6 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         {busy ? <Spinner label="Calculating" /> : submitLabel}
       </button>
 
-      {!compact ? (
-        <p className="text-center text-[14.5px] leading-[1.62] text-[var(--muted)]">
-          Your birth details stay on your device. Nothing is stored on a server.
-        </p>
-      ) : null}
     </form>
   );
 }
