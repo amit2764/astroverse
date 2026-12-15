@@ -10,6 +10,9 @@ const SIGNS = [
 const norm = (deg: number) => ((deg % 360) + 360) % 360;
 const CLASSICAL = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 
+const ORD = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"];
+const ord = (n: number) => ORD[n] ?? `${n}th`;
+
 const OWN_SIGNS: Record<string, string[]> = {
   Sun: ["Leo"], Moon: ["Cancer"], Mars: ["Aries", "Scorpio"], Mercury: ["Gemini", "Virgo"],
   Jupiter: ["Sagittarius", "Pisces"], Venus: ["Taurus", "Libra"], Saturn: ["Capricorn", "Aquarius"],
@@ -153,7 +156,7 @@ export function fullKundli(
     present: mangalFromLagna || mangalFromMoon,
     rule: "Mars placed in the 1st, 2nd, 4th, 7th, 8th or 12th house, counted from the lagna or from the Moon.",
     detail: hasHouses
-      ? `Mars is in the ${mars?.house ?? "unknown"} house from your lagna (${mars?.sign ?? "unknown"}), and the ${marsFromMoon ?? "unknown"} house from your Moon. ${mangalFromLagna ? "The condition is met from the lagna." : "The condition is not met from the lagna."} ${mangalFromMoon ? "It is met from the Moon." : "It is not met from the Moon."}`
+      ? `Mars is in the ${mars?.house ? ord(mars.house) : "unknown"} house from your lagna (${mars?.sign ?? "unknown"}), and the ${marsFromMoon ? ord(marsFromMoon) : "unknown"} house from your Moon. ${mangalFromLagna ? "The condition is met from the lagna." : "The condition is not met from the lagna."} ${mangalFromMoon ? "It is met from the Moon." : "It is not met from the Moon."}`
       : `Mars is in ${mars?.sign ?? "unknown"}, but without a birth time there are no houses, so the house condition cannot be checked.`,
   });
 
@@ -188,7 +191,7 @@ export function fullKundli(
     name: "Sade sati",
     present: sadeSati,
     rule: "Saturn transiting the 12th, 1st or 2nd sign from your natal Moon.",
-    detail: `Saturn is in ${saturnSign} today, which is the ${fromMoon} house from your Moon in ${moonSign}. ${sadeSati ? "That places you inside the sade sati window." : "That places you outside the sade sati window."}`,
+    detail: `Saturn is in ${saturnSign} today, which is the ${ord(fromMoon)} house from your Moon in ${moonSign}. ${sadeSati ? "That places you inside the sade sati window." : "That places you outside the sade sati window."}`,
   });
 
   const limits: string[] = [];
