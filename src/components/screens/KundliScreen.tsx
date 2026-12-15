@@ -6,6 +6,16 @@ import type { Kundli } from "@/lib/astrology/kundli";
 import type { BirthPayload } from "./Today";
 import { NorthChart } from "@/components/NorthChart";
 
+/** A locale-aware count with a plain fallback: a WebView without the locale
+ *  data must not be able to throw mid-render. */
+function fmtCount(n: number) {
+  try {
+    return n.toLocaleString("en-IN");
+  } catch {
+    return String(n);
+  }
+}
+
 export function KundliScreen({
   birth,
   onBack,
@@ -295,7 +305,7 @@ export function KundliScreen({
                 ))}
                 <p className="mt-1.5 text-[15.5px] text-[var(--text)]">{r.mantra}</p>
                 <p className="text-[14px] leading-[1.5] text-[var(--muted)]">
-                  {r.japa.toLocaleString("en-IN")} repetitions, counted in cycles of 108 · charity: {r.charity} · deity: {r.deity}
+                  {fmtCount(r.japa)} repetitions, counted in cycles of 108 · charity: {r.charity} · deity: {r.deity}
                 </p>
               </div>
             ))}
