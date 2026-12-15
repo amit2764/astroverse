@@ -835,6 +835,10 @@ label:has(> input[type="checkbox"]) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  /* Square tiles: two columns capped at 288pt so four rows of 139pt squares
+     still clear the bottom nav at 390 by 844. */
+  max-width: 288px;
+  margin-inline: auto;
 }
 
 .cat-card {
@@ -843,6 +847,7 @@ label:has(> input[type="checkbox"]) {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  aspect-ratio: 1 / 1;
   min-height: 72px;
   padding: 9px 6px;
   border-radius: 18px;
