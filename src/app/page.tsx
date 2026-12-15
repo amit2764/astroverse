@@ -62,6 +62,8 @@ export default function Page() {
   const [learnSystem, setLearnSystem] = useState<SystemId | null>(null);
 
   useEffect(() => {
+    const look = new URLSearchParams(window.location.search).get("look");
+    if (look === "b" || look === "a") document.documentElement.dataset.look = look;
     initTelegram();
     hydrate();
   }, []);
