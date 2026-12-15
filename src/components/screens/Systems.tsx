@@ -63,13 +63,13 @@ export function Systems({
   return (
     <div className="screen flex min-h-full flex-col px-0">
 
-      <div className="flex flex-1 flex-col justify-center">
+      <div className="flex flex-1 flex-col">
         <div className="px-5">
           <button type="button" className="btn btn-secondary mt-2" onClick={onDeepDive}>
           Deep dive: run every method and compare
           </button>
         </div>
-      <div className="carousel">
+      <div className="carousel flex-1">
         <div className="sky-art" aria-hidden>
           <svg className="rays" width="360" height="150" viewBox="0 0 360 150" fill="none" stroke="currentColor" strokeWidth="1">
             <circle cx="180" cy="150" r="42" />

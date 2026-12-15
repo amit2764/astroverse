@@ -427,11 +427,14 @@ body {
   position: relative;
   overflow: hidden;
   padding: 8px 0 4px;
+  display: flex;
+  align-items: center;
+  min-height: 0;
 }
 
 .carousel-track {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -475,6 +478,7 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 0.94;
+  max-height: 440px;
   border-radius: 26px;
   padding: 20px 18px 18px;
   text-align: center;
