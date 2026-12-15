@@ -79,6 +79,9 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
       <header className="mb-4">
         <p className="eyebrow">Today · {today.date}</p>
         <h1 className="serif mt-1 text-[27px] leading-[1.12]">{today.headline}</h1>
+        <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 text-[12.5px] font-semibold leading-snug text-[var(--text)]">
+          In one line: good for {today.goodFor[0]}; skip {today.holdOff[0]}.
+        </p>
         <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{today.summary}</p>
       </header>
 

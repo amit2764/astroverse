@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
 import type { Kundli } from "@/lib/astrology/kundli";
 import type { BirthPayload } from "./Today";
+import { NorthChart } from "@/components/NorthChart";
 
 export function KundliScreen({
   birth,
@@ -97,6 +98,17 @@ export function KundliScreen({
           ))}
         </div>
       </section>
+
+      {data.houses.length ? (
+        <section className="card mt-3 p-4">
+          <p className="eyebrow mb-2">The chart, in the North Indian layout</p>
+          <NorthChart houses={data.houses} planets={data.planets} ascendant={data.ascendant?.sign ?? null} />
+          <p className="mt-1 text-[10.5px] leading-snug text-[var(--muted)]">
+            House 1 is the top-centre diamond and the rest run anticlockwise. Su Sun, Mo Moon, Ma Mars, Me
+            Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu.
+          </p>
+        </section>
+      ) : null}
 
       {data.houses.length ? (
         <section className="card mt-3 p-4">

@@ -94,6 +94,12 @@ export function Result({
 }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const toggle = (key: string) => setOpenKey((current) => (current === key ? null : key));
+  // Long readings are scanned, not read straight through, so only the first
+  // three sections start open. This is the one pattern taken from CHANI.
+  const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
+  const isOpen = (index: number) => !collapsed[index];
+  const toggleSection = (index: number) =>
+    setCollapsed((current) => ({ ...current, [index]: !current[index] }));
 
   return (
     <div className="screen px-5">
@@ -110,8 +116,28 @@ export function Result({
         <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{reading.summary}</p>
         <p className="mt-2 text-[11.5px] text-[var(--muted)]">
           {reading.sections.length} sections, all computed from your chart. Tap any underlined word to
-          see what it means.
+          see what it means, or a section title to fold it.
         </p>
+        <div className="mt-2 flex gap-2">
+          <button
+            type="button"
+            className="chip"
+            onClick={() => setCollapsed({})}
+          >
+            Open all
+          </button>
+          <button
+            type="button"
+            className="chip"
+            onClick={() =>
+              setCollapsed(
+                Object.fromEntries(reading.sections.map((_, index) => [index, true]))
+              )
+            }
+          >
+            Fold all
+          </button>
+        </div>
       </header>
 
       <div className="space-y-3">
@@ -120,21 +146,32 @@ export function Result({
             key={`${section.title}-${index}`}
             className={section.limit ? "card-flat p-4" : "card p-4"}
           >
-            <div className="flex items-baseline justify-between gap-3">
+            <button
+              type="button"
+              className="flex w-full items-baseline justify-between gap-3 text-left"
+              onClick={() => toggleSection(index)}
+              aria-expanded={isOpen(index)}
+            >
               <h2 className="serif text-[18px] leading-tight">{section.title}</h2>
               <span className="shrink-0 text-[10px] font-semibold text-[var(--muted)]">
-                {index + 1}/{reading.sections.length}
+                {index + 1}/{reading.sections.length} {isOpen(index) ? "−" : "+"}
               </span>
-            </div>
+            </button>
 
-            <ExplainedText
+            {!isOpen(index) ? (
+              <p className="mt-1 line-clamp-1 text-[12px] text-[var(--muted)]">
+                {section.body.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (_m, id: string, label?: string) => label ?? GLOSSARY[id]?.term ?? "")}
+              </p>
+            ) : null}
+
+            {isOpen(index) ? <ExplainedText
               text={section.body}
               openKey={openKey}
               onToggle={toggle}
               keyPrefix={`s${index}`}
-            />
+            /> : null}
 
-            {section.cites?.length ? (
+            {isOpen(index) && section.cites?.length ? (
               <div className="mt-3 border-t border-[var(--border)] pt-2">
                 <p className="eyebrow mb-1">Read from</p>
                 <ul className="space-y-1">
