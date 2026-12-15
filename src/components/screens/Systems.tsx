@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 
 export function Systems({
   topic,
+  hasName,
   birthSummary,
   onEditBirth,
   onOpen,
@@ -14,6 +15,7 @@ export function Systems({
   onBack,
 }: {
   topic: Topic;
+  hasName: boolean;
   birthSummary: string;
   onEditBirth: () => void;
   onOpen: (system: SystemId) => void;
@@ -45,7 +47,7 @@ export function Systems({
       </button>
 
       <div className="space-y-3">
-        {SYSTEMS.map((system) => (
+        {SYSTEMS.filter((system) => !system.requiresName || hasName).map((system) => (
           <div key={`${system.id}-wrap`}>
           <button
             key={system.id}

@@ -343,6 +343,25 @@ LEARN_TABLE.transits = {
   caution: "Read a transit as a window of days either side, not a single instant.",
 };
 
+LEARN_TABLE.chaldean = {
+  system: "chaldean",
+  label: "Chaldean numerology",
+  what: [
+    "Chaldean numerology values every letter from 1 to 8 and never uses 9. That is the clearest thing that separates it from the Pythagorean system most people meet first.",
+    "It reads a name letter by letter, and the birth date separately, so it gives character numbers rather than a chart.",
+  ],
+  method: [
+    { step: "The table", detail: "A I J Q Y are 1; B K R 2; C G L S 3; D M T 4; E H N X 5; U V W 6; O Z 7; F P 8. No letter is 9." },
+    { step: "Name number", detail: "Every letter of the name is added and the total reduces to one digit. Chaldean does not use master numbers." },
+    { step: "Soul urge and personality", detail: "The vowels alone give the soul urge, the consonants alone the personality. Y is counted as a consonant." },
+    { step: "Birth numbers", detail: "The day of the month reduces to the psychic number; the whole date reduces to the destiny number." },
+    { step: "The compound", detail: "The two-digit total before reduction is reported, because Chaldean reads it." },
+  ],
+  goodAt: ["Arithmetic you can check by hand.", "A second, different number for the same name, which shows how much the table itself decides."],
+  cannot: ["It cannot time anything or describe a chart.", "It changes when the spelling changes.", "Compound-number meanings are not carried in this app."],
+  caution: "It needs a name, which is why it only appears when one is saved. The name you enter may not be the one on your birth certificate.",
+};
+
 export const LEARN = LEARN_TABLE as Record<SystemId, LearnScreen>;
 
 export const SYSTEM_LEARN_ORDER: SystemId[] = [

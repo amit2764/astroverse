@@ -12,6 +12,8 @@ export interface ManualPlace {
 }
 
 export interface BirthProfile {
+  /** Optional. Only the name-based readings use it. */
+  name?: string;
   date: string;
   time: string;
   timeUnknown: boolean;

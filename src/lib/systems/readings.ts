@@ -127,10 +127,13 @@ export type SystemId =
   | "yesno"
   | "progressions"
   | "solarReturn"
-  | "transits";
+  | "transits"
+  | "chaldean";
 
 export interface SystemInfo {
   id: SystemId;
+  /** Needs a name on the profile; hidden when there is none. */
+  requiresName?: boolean;
   label: string;
   tagline: string;
   detail: string;
@@ -166,6 +169,13 @@ export const SYSTEMS: SystemInfo[] = [
     label: "Transit calendar",
     tagline: "Exact dates for the next twelve months",
     detail: "Every moment in the next year when Jupiter, Saturn or Mars perfects an aspect to a point in your birth chart.",
+  },
+  {
+    id: "chaldean",
+    label: "Chaldean",
+    tagline: "Name and birth numbers, letter by letter",
+    detail: "Chaldean numerology, which values letters 1 to 8 and never 9. It needs your name, so it only appears when one is entered.",
+    requiresName: true,
   },
   {
     id: "tarot",
@@ -652,7 +662,7 @@ export function personalYear(birthDate: string, year: number): number {
   return reduce(reduce(day) + reduce(month) + reduce(year));
 }
 
-export function numerologyReading(birthDate: string, topic: Topic, now: Date): SystemReading {
+export function numerologyReading(birthDate: string, topic: Topic, now: Date, name?: string | null): SystemReading {
   const path = lifePath(birthDate);
   const year = personalYear(birthDate, now.getUTCFullYear());
   const topicNumber = reduce(topic.number + year);
@@ -665,7 +675,7 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date): S
     headline: `Life path ${path} · personal year ${year}`,
     summary: `Your birth date reduces to a life path of ${path}, and ${now.getUTCFullYear()} is a personal year of ${year}. For ${topic.label.toLowerCase()}, the combined number is ${topicNumber}.`,
     answer: `Your life path is ${path} and ${now.getUTCFullYear()} is a personal year of ${year} for you, so ${topic.label.toLowerCase()} combines to ${topicNumber} this year. That is the number to read: it is the note the matter carries until the year turns.`,
-    sections: numerologySections(birthDate, topic, now),
+    sections: numerologySections(birthDate, topic, now, name),
     evidence: [
       `Life path ${path} from ${birthDate}`,
       `Personal year ${year} for ${now.getUTCFullYear()}`,

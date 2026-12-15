@@ -27,11 +27,14 @@ export interface BirthFormProps {
   submitLabel: string;
   busy?: boolean;
   compact?: boolean;
+  /** Show the optional name field. Only the main birth form does. */
+  showName?: boolean;
   onSubmit: (profile: BirthProfile) => void;
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-export function BirthForm({ initial, submitLabel, busy, compact, onSubmit, onDirtyChange }: BirthFormProps) {
+export function BirthForm({ initial, submitLabel, busy, compact, showName, onSubmit, onDirtyChange }: BirthFormProps) {
+  const [name, setName] = useState(initial?.name ?? "");
   const [date, setDate] = useState(initial?.date ?? "");
   const [time, setTime] = useState(initial?.time ?? "");
   const [timeUnknown, setTimeUnknown] = useState(initial?.timeUnknown ?? false);
@@ -55,8 +58,8 @@ export function BirthForm({ initial, submitLabel, busy, compact, onSubmit, onDir
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    onDirtyChange?.(Boolean(date || cityQuery || time));
-  }, [date, cityQuery, time, onDirtyChange]);
+    onDirtyChange?.(Boolean(date || cityQuery || time || name));
+  }, [date, cityQuery, time, name, onDirtyChange]);
 
   useEffect(() => {
     if (place) return;
@@ -134,6 +137,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, onSubmit, onDir
       return;
     }
     onSubmit({
+      name: name.trim() ? name.trim() : undefined,
       date,
       time: timeUnknown ? "12:00" : time,
       timeUnknown,
@@ -147,6 +151,26 @@ export function BirthForm({ initial, submitLabel, busy, compact, onSubmit, onDir
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {showName ? (
+        <div>
+          <label className="label" htmlFor="birth-name">Your name (optional)</label>
+          <input
+            id="birth-name"
+            type="text"
+            className="field"
+            placeholder="As you would write it"
+            value={name}
+            autoComplete="off"
+            maxLength={80}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--muted)]">
+            Used only for the name-based readings, Chaldean numerology and the expression number. Leave it blank and
+            those are simply left out; nothing else changes.
+          </p>
+        </div>
+      ) : null}
+
       <div>
         <label className="label" htmlFor="birth-date">Date of birth</label>
         <input

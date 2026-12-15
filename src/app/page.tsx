@@ -138,6 +138,7 @@ export default function Page() {
           : app.profile!.manual;
         if (!coords) return null;
         return {
+          name: app.profile!.name ?? null,
           birthDate: app.profile!.date,
           birthTime: app.profile!.timeUnknown ? null : app.profile!.time,
           birthTimeUnknown: app.profile!.timeUnknown,
@@ -172,6 +173,7 @@ export default function Page() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           birth: {
+            name: app.profile.name ?? null,
             birthDate: app.profile.date,
             birthTime: app.profile.timeUnknown ? null : app.profile.time,
             birthTimeUnknown: app.profile.timeUnknown,
@@ -270,6 +272,7 @@ export default function Page() {
               </p>
             </header>
             <BirthForm
+              showName
               submitLabel={app.profile ? "Save and continue" : "Continue"}
               busy={app.chartStatus === "loading"}
               initial={app.profile ?? undefined}
@@ -282,6 +285,7 @@ export default function Page() {
         {view === "systems" && topic ? (
           <Systems
             topic={topic}
+            hasName={Boolean(app.profile?.name)}
             birthSummary={birthSummary(app, tg.todayIso)}
             onEditBirth={() => setStep("birth")}
             onOpen={(system) => void openSystem(system)}

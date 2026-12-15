@@ -11,6 +11,7 @@ import {
 } from "@/lib/systems/readings";
 import { chineseReading, kpReading } from "@/lib/systems/content-chinese-kp";
 import { ichingReading, runesReading } from "@/lib/systems/content-oracles";
+import { chaldeanReading } from "@/lib/systems/content-chaldean";
 import { progressionsReading, solarReturnReading, transitCalendarReading } from "@/lib/systems/content-timing";
 import { celticCrossReading, yesNoReading } from "@/lib/systems/content-spreads";
 import { jaiminiReading, prashnaReading } from "@/lib/systems/content-jaimini-prashna";
@@ -21,6 +22,7 @@ const BirthSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   birthTime: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
   birthTimeUnknown: z.boolean().default(false),
+  name: z.string().trim().max(80).nullable().optional(),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   timeZone: z.string().min(1).max(64),
@@ -29,7 +31,7 @@ const BirthSchema = z.object({
 const Body = z.object({
   birth: BirthSchema,
   topic: z.string().min(2).max(40),
-  system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno", "progressions", "solarReturn", "transits"]),
+  system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno", "progressions", "solarReturn", "transits", "chaldean"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -84,6 +86,11 @@ export async function POST(req: NextRequest) {
     } else if (system === "vedic") {
       const chart = calculateBirthChart(input, "vedic");
       reading = vedicReading(chart, birthUtc, topic, now);
+    } else if (system === "chaldean") {
+      if (!birth.name || birth.name.trim() === "") {
+        return NextResponse.json({ error: "Chaldean numerology needs a name. Add one to your birth details." }, { status: 400 });
+      }
+      reading = chaldeanReading(birth.name, birth.birthDate, topic);
     } else if (system === "progressions" || system === "solarReturn" || system === "transits") {
       const chart = calculateBirthChart(input, "western");
       reading =
@@ -215,7 +222,7 @@ export async function POST(req: NextRequest) {
       const chart = calculateBirthChart(input, "western");
       reading = tarotReading(chart, topic);
     } else {
-      reading = numerologyReading(birth.birthDate, topic, now);
+      reading = numerologyReading(birth.birthDate, topic, now, birth.name);
     }
 
     return NextResponse.json({

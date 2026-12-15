@@ -5,6 +5,7 @@ import { Spinner } from "@/components/ui";
 import type { DaySnapshot, AheadDay } from "@/lib/astrology/daily";
 
 export interface BirthPayload {
+  name?: string | null;
   birthDate: string;
   birthTime: string | null;
   birthTimeUnknown: boolean;

@@ -144,6 +144,15 @@ const NUMBER_MEANING: Record<number, { core: string; inMatter: string }> = {
   33: { core: "teaching and care at scale", inMatter: "it resolves by helping someone through the same thing" },
 };
 
+/** Pythagorean table: A is 1 and the letters run 1-9 repeatedly. */
+export function pythagoreanNameNumber(name: string): { total: number; reduced: number } {
+  const letters = name.toUpperCase().replace(/[^A-Z]/g, "");
+  const total = letters
+    .split("")
+    .reduce((sum, l) => sum + ((l.charCodeAt(0) - 65) % 9) + 1, 0);
+  return { total, reduced: reduceNumber(total) };
+}
+
 export function reduceNumber(n: number): number {
   while (n > 9 && n !== 11 && n !== 22 && n !== 33) {
     n = String(n)
@@ -168,8 +177,10 @@ const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "Ju
 export function numerologySections(
   birthDate: string,
   topic: Topic,
-  now: Date
+  now: Date,
+  name?: string | null
 ): ReadingSection[] {
+  const expression = name && name.trim() ? pythagoreanNameNumber(name) : null;
   const path = lifePath(birthDate);
   const year = personalYear(birthDate, now.getUTCFullYear());
   const topicNumber = reduceNumber(topic.number + year);
@@ -224,12 +235,22 @@ export function numerologySections(
       body: `Month by month from now: ${months.map((m) => `${m.label} ${m.number}`).join(", ")}. The months that carry this question most directly are the ones matching ${topicNumber}: ${months.filter((m) => m.number === topicNumber).map((m) => m.label).join(", ") || "none in this window"}.\n\nRead that as where to put effort, not as a deadline. Numerology gives rhythm; it does not schedule events.`,
       cites: months.map((m) => `${m.label}: ${m.number}`),
     },
-    {
-      title: "What this reading cannot compute",
-      body: `Name numerology needs your full name as written at birth, and this app does not ask for it, so the expression and soul-urge numbers are missing on purpose rather than estimated. Without them this reading cannot distinguish two people born on the same date.`,
-      cites: ["Name not collected: expression and soul-urge numbers not computed"],
-      limit: true,
-    },
+    ...(expression
+      ? [
+          {
+            title: `Expression number ${expression.reduced}`,
+            body: `Your name, "${name!.trim()}", adds to ${expression.total} and reduces to ${expression.reduced}, which is the [[expression-number]]: the talent the name carries, read as ${(NUMBER_MEANING[expression.reduced] ?? NUMBER_MEANING[9]).core}.\n\nThis uses the Pythagorean table, where A is 1 and the letters run to 9, which is a different table from the one Chaldean uses. The same name can give a different number there.`,
+            cites: [`Name: ${name!.trim()}`, `Total ${expression.total}`, `Reduced ${expression.reduced}`],
+          } satisfies ReadingSection,
+        ]
+      : [
+          {
+            title: "What this reading cannot compute",
+            body: `Name numerology needs a name, and none is saved on this profile, so the expression and soul-urge numbers are left out rather than estimated. Add a name in your birth details to get them. Without them this reading cannot distinguish two people born on the same date.`,
+            cites: ["No name on the profile: expression and soul-urge numbers not computed"],
+            limit: true,
+          } satisfies ReadingSection,
+        ]),
     {
       title: "What numerology cannot answer",
       body: `It cannot be specific about events, cannot read a chart, and cannot tell you whether a decision is right. It is the easiest of the four systems to fake, because arithmetic looks like evidence. Read it as a frame for thinking about the year, not as a measurement of your life.`,

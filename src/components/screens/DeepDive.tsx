@@ -16,7 +16,7 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
     let live = true;
     (async () => {
       const results = await Promise.all(
-        SYSTEMS.map(async (s) => {
+        SYSTEMS.filter((s) => !s.requiresName || Boolean(birth?.name)).map(async (s) => {
           try {
             const res = await fetch("/api/systems/reading", {
               method: "POST",

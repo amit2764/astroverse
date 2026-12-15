@@ -69,3 +69,36 @@ describe("full deck and spreads", () => {
     expect(y.verdict.confidence).toBe("low");
   });
 });
+
+import { CHALDEAN, chaldeanReading, chaldeanReduce, nameNumber } from "../content-chaldean";
+
+describe("chaldean numerology", () => {
+  it("uses the Chaldean table and never assigns 9", () => {
+    expect(CHALDEAN.A).toBe(1);
+    expect(CHALDEAN.B).toBe(2);
+    expect(CHALDEAN.F).toBe(8);
+    expect(CHALDEAN.Z).toBe(7);
+    expect(Object.values(CHALDEAN)).not.toContain(9);
+    expect(Object.keys(CHALDEAN)).toHaveLength(26);
+  });
+  it("adds a name letter by letter and reduces without master numbers", () => {
+    const n = nameNumber("Amit");
+    expect(n.total).toBe(10);
+    expect(n.reduced).toBe(1);
+    expect(chaldeanReduce(11)).toBe(2);
+    expect(chaldeanReduce(22)).toBe(4);
+  });
+  it("splits vowels and consonants", () => {
+    expect(nameNumber("Amit", "vowels").total).toBe(2);
+    expect(nameNumber("Amit", "consonants").total).toBe(8);
+  });
+  it("builds a reading with the limits section and the arithmetic shown", () => {
+    const r = chaldeanReading("Amit Kaushal", "1990-06-15", getTopic("career"));
+    expect(r.sections.some((s) => s.limit)).toBe(true);
+    expect(r.sections[0].body).toContain("= ");
+    expect(r.answer).toContain("name number");
+  });
+  it("says so instead of guessing when the name has no letters", () => {
+    expect(chaldeanReading("123", "1990-06-15", getTopic("career")).headline).toContain("no readable letters");
+  });
+});
