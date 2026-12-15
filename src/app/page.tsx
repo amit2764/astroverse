@@ -28,9 +28,11 @@ import { Systems } from "@/components/screens/Systems";
 import { Result } from "@/components/screens/Result";
 import { ChartScreen } from "@/components/screens/ChartScreen";
 import { Learn } from "@/components/screens/Learn";
+import { Today, type BirthPayload } from "@/components/screens/Today";
+import { KundliScreen } from "@/components/screens/KundliScreen";
 import { Banner, Spinner } from "@/components/ui";
 
-type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn";
+type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli";
 
 function Splash() {
   return (
@@ -82,6 +84,11 @@ export default function Page() {
         haptic("light");
         setStep("systems");
       });
+    } else if (view === "today" || view === "kundli") {
+      showBackButton(() => {
+        haptic("light");
+        setStep("landing");
+      });
     } else if (view === "learn") {
       showBackButton(() => {
         haptic("light");
@@ -110,6 +117,27 @@ export default function Page() {
     setFormDirty(false);
     setStep(topic ? "systems" : "landing");
   }
+
+  const birthPayload: BirthPayload | null = app.profile
+    ? (() => {
+        const coords = app.profile!.place
+          ? {
+              latitude: app.profile!.place.latitude,
+              longitude: app.profile!.place.longitude,
+              timeZone: app.profile!.place.timeZone,
+            }
+          : app.profile!.manual;
+        if (!coords) return null;
+        return {
+          birthDate: app.profile!.date,
+          birthTime: app.profile!.timeUnknown ? null : app.profile!.time,
+          birthTimeUnknown: app.profile!.timeUnknown,
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          timeZone: coords.timeZone,
+        };
+      })()
+    : null;
 
   async function openSystem(system: SystemId) {
     if (!app.profile || !topic) return;
@@ -167,16 +195,28 @@ export default function Page() {
       <UniverseBackground />
       <div className="app-shell relative z-10">
         <div className="flex items-center justify-between px-5 pt-[calc(var(--safe-top)+10px)] pb-1">
-          <button
-            type="button"
-            className="serif text-[17px] tracking-tight"
-            onClick={() => {
-              haptic("light");
-              setStep("landing");
-            }}
-          >
-            AstroVerse
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="serif text-[17px] tracking-tight"
+              onClick={() => {
+                haptic("light");
+                setStep("landing");
+              }}
+            >
+              AstroVerse
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]"
+              onClick={() => {
+                haptic("light");
+                setStep("today");
+              }}
+            >
+              Today
+            </button>
+          </div>
           <button
             type="button"
             aria-label="Settings"
@@ -275,6 +315,12 @@ export default function Page() {
 
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
 
+        {view === "today" ? <Today birth={birthPayload} onKundli={() => setStep("kundli")} /> : null}
+
+        {view === "kundli" ? (
+          <KundliScreen birth={birthPayload} onBack={() => setStep("landing")} />
+        ) : null}
+
         {view === "learn" && learnSystem ? (
           <Learn system={learnSystem} onBack={() => setStep(topic ? "systems" : "landing")} />
         ) : null}
@@ -322,12 +368,11 @@ export default function Page() {
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => {
-                      void calculateChart();
                       setSheetOpen(false);
-                      setStep("chart");
+                      setStep("kundli");
                     }}
                   >
-                    See my natal chart
+                    See my full kundli
                   </button>
                   <button
                     type="button"

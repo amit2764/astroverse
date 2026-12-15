@@ -1,0 +1,166 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { Spinner } from "@/components/ui";
+import type { Kundli } from "@/lib/astrology/kundli";
+import type { BirthPayload } from "./Today";
+
+export function KundliScreen({
+  birth,
+  onBack,
+}: {
+  birth: BirthPayload | null;
+  onBack: () => void;
+}) {
+  const [data, setData] = useState<Kundli | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!birth) return;
+    let live = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/insight", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ birth, kind: "kundli" }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error ?? "Could not build the kundli.");
+        if (live) setData(json.kundli as Kundli);
+      } catch (err) {
+        if (live) setError(err instanceof Error ? err.message : "Something went wrong.");
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [birth]);
+
+  if (!birth) {
+    return (
+      <div className="screen px-5">
+        <p className="mt-6 text-[13.5px] text-[var(--muted)]">Add your birth details first.</p>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="screen px-5">
+        <div className="banner banner-error mt-4">{error}</div>
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="screen flex items-center justify-center px-5">
+        <Spinner label="Casting your kundli" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="screen px-5">
+      <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
+        ← Back
+      </button>
+
+      <header className="mb-4">
+        <p className="eyebrow">Full kundli</p>
+        <h1 className="serif mt-1 text-[27px] leading-[1.12]">
+          {data.ascendant ? `${data.ascendant.sign} lagna` : "No lagna cast"}
+        </h1>
+        <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-soft)]">
+          {data.counts.planets} planets, {data.counts.houses} houses, {data.counts.doshasPresent} of{" "}
+          {data.doshas.length} doshas present. Sidereal, Lahiri ayanamsa.
+        </p>
+      </header>
+
+      <section className="card p-4">
+        <p className="eyebrow mb-2">The nine planets</p>
+        <div className="space-y-2">
+          {data.planets.map((p) => (
+            <div key={p.planet} className="border-b border-[var(--border)] pb-2 last:border-0 last:pb-0">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-semibold">
+                  {p.planet}
+                  {p.retrograde ? <span className="ml-1 text-[10px] text-[var(--danger)]">R</span> : null}
+                </span>
+                <span className="text-[11.5px] text-[var(--muted)]">
+                  {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-soft)]">
+                {p.nakshatra} pada {p.pada} · {p.dignity} · navamsa {p.navamsa}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {data.houses.length ? (
+        <section className="card mt-3 p-4">
+          <p className="eyebrow mb-2">The twelve houses</p>
+          <div className="grid grid-cols-2 gap-2">
+            {data.houses.map((h) => (
+              <div key={h.house} className="rounded-[12px] border border-[var(--border)] p-2.5">
+                <p className="text-[10.5px] font-semibold text-[var(--muted)]">
+                  House {h.house} · {h.sign}
+                </p>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-soft)]">
+                  {h.occupants.length ? h.occupants.join(", ") : "empty"}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="mt-3 space-y-2">
+        <p className="eyebrow">Doshas, with the condition checked</p>
+        {data.doshas.map((d) => (
+          <div key={d.name} className={d.present ? "card p-4" : "card-flat p-4"}>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="serif text-[16px] leading-tight">{d.name}</h2>
+              <span
+                className="chip shrink-0"
+                style={
+                  d.present
+                    ? { background: "color-mix(in srgb, var(--danger) 12%, var(--surface))", color: "var(--danger)" }
+                    : undefined
+                }
+              >
+                {d.present ? "present" : "not present"}
+              </span>
+            </div>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-soft)]">{d.detail}</p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">Rule: {d.rule}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="card-flat mt-3 p-4">
+        <p className="eyebrow mb-2">What this was computed from</p>
+        <ul className="space-y-1.5">
+          {data.cites.map((cite) => (
+            <li key={cite} className="flex gap-2 text-[11.5px] leading-snug text-[var(--muted)]">
+              <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+              {cite}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="banner mt-3">
+        <p className="eyebrow mb-1">What this kundli cannot do</p>
+        <ul className="space-y-1">
+          {data.limits.map((limit) => (
+            <li key={limit} className="text-[12px] leading-relaxed">
+              · {limit}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
