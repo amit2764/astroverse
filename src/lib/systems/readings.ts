@@ -181,7 +181,7 @@ export const SYSTEMS: SystemInfo[] = [
 ];
 
 import type { ReadingSection, Stance } from "./lore";
-import { lordStance } from "./lore";
+import { lordStance, dashaSequence } from "./lore";
 export type { ReadingSection };
 import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
 import { vedicNoTimeSections, vedicSections } from "./content-vedic";
@@ -499,6 +499,10 @@ export function vedicReading(
 
   const sections = vedicSections(sidereal, birthUtc, topic, now, { primary, secondary });
 
+  const houseLordName = RULERS[primarySign];
+  const houseLordPos = sidereal.planets.find((p) => p.planet === houseLordName) ?? null;
+  const ascIdx = SIGNS.indexOf(lagna);
+  const houseLordHouse = houseLordPos && ascIdx >= 0 ? ((SIGNS.indexOf(houseLordPos.sign) - ascIdx + 12) % 12) + 1 : null;
   return {
     system: "vedic",
     systemLabel: "Vedic",
@@ -506,6 +510,12 @@ export function vedicReading(
     topicLabel: topic.label,
     headline: `${lagna} lagna · ${nakshatra} Moon · ${dasha.lord} dasha`,
     summary: `Sidereal reading: lagna ${lagna}, the ${ordinal(primary)} house in ${primarySign}, Moon in ${nakshatra}, and a ${dasha.lord} mahadasha running now.`,
+    stance: lordStance(houseLordName, houseLordHouse, houseLordPos?.sign ?? null) ?? undefined,
+    answer: `For ${topic.label.toLowerCase()} your sidereal chart gives a ${lagna} lagna with the ${ordinal(primary)} house in ${primarySign}, carried by ${houseLordName}. The running period is ${dasha.lord} until ${new Date(dasha.endsAt).toISOString().slice(0, 10)}, so the matter moves with the dasha rather than with effort alone.`,
+    timeline: dashaSequence(moon.longitude, birthUtc, now, 2).map((p) => ({
+      date: new Date(p.startsAt).toISOString().slice(0, 10),
+      what: `${p.lord} mahadasha ${new Date(p.startsAt) <= now ? "began" : "begins"}`,
+    })),
     sections,
     evidence,
     disclaimer: DISCLAIMER,
