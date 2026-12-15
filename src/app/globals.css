@@ -496,9 +496,10 @@ body {
   align-items: center;
   /* The card is tall by proportion, so the content is spaced through it rather
      than clustered in the middle, which is what made it read as a slab. */
-  justify-content: space-between;
-  gap: 12px;
-  padding: 32px 20px 28px;
+  justify-content: center;
+  gap: 0;
+  /* Room at the foot for the rule and the button, which are pinned there. */
+  padding: 32px 20px 104px;
   overflow: hidden;
 }
 
@@ -520,7 +521,7 @@ body {
 }
 
 .method-main {
-  flex: 1;
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -537,7 +538,7 @@ body {
 }
 
 .method-mid .method-name {
-  font-size: 30px;
+  font-size: 27px;
 }
 
 .method-mid .method-tagline {
@@ -548,8 +549,8 @@ body {
 .method-mark {
   position: relative;
   z-index: 1;
-  width: 108px;
-  height: 108px;
+  width: 140px;
+  height: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -580,6 +581,10 @@ body {
 }
 
 .method-rule {
+  position: absolute;
+  left: 50%;
+  bottom: 78px;
+  transform: translateX(-50%);
   position: relative;
   z-index: 1;
   display: flex;
@@ -826,6 +831,10 @@ label:has(> input[type="checkbox"]) {
 /* The call to action inside a method card, so a card reads as something you tap
    rather than a picture. */
 .method-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
   position: relative;
   z-index: 1;
   margin-top: 10px;
