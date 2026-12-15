@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculateBirthChart } from "../engine";
-import { fullKundli, navamsaSign } from "../kundli";
+import { dashamsaSign, fullKundli, navamsaSign, saptamsaSign } from "../kundli";
 import { moonPhase, nakshatraOf } from "../daily";
 
 const input = {
@@ -57,5 +57,26 @@ describe("daily sky", () => {
     expect(nak.name.length).toBeGreaterThan(3);
     expect(nak.pada).toBeGreaterThanOrEqual(1);
     expect(nak.pada).toBeLessThanOrEqual(4);
+  });
+});
+
+describe("divisional charts", () => {
+  it("maps D7 by the odd/even rule", () => {
+    // Aries (odd) 0-4.28° -> Aries; second part -> Taurus.
+    expect(saptamsaSign(1)).toBe("Aries");
+    expect(saptamsaSign(5)).toBe("Taurus");
+    // Taurus (even) first part starts from the 7th from it: Scorpio.
+    expect(saptamsaSign(31)).toBe("Scorpio");
+  });
+  it("maps D10 by the odd/even rule", () => {
+    expect(dashamsaSign(1)).toBe("Aries");
+    expect(dashamsaSign(4)).toBe("Taurus");
+    // Taurus (even) first part starts from the 9th from it: Capricorn.
+    expect(dashamsaSign(31)).toBe("Capricorn");
+  });
+  it("returns three vargas with nine planets each", () => {
+    const k = fullKundli(sidereal, birthUtc, now);
+    expect(k.vargas.map((v) => v.code)).toEqual(["D9", "D7", "D10"]);
+    for (const v of k.vargas) expect(v.planets).toHaveLength(9);
   });
 });

@@ -50,6 +50,54 @@ export function meanNode(date: Date): number {
   return norm(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T);
 }
 
+/** Saptamsa (D7): 7 parts of a sign. Odd signs count from the sign itself, even signs from the 7th from it. */
+export function saptamsaSign(longitude: number): string {
+  const n = norm(longitude);
+  const sign = Math.floor(n / 30) % 12;
+  const part = Math.floor((n % 30) / (30 / 7) + 1e-9);
+  const start = sign % 2 === 0 ? sign : (sign + 6) % 12;
+  return SIGNS[(start + part) % 12];
+}
+
+/** Dashamsa (D10): 10 parts of 3°. Odd signs count from the sign itself, even signs from the 9th from it. */
+export function dashamsaSign(longitude: number): string {
+  const n = norm(longitude);
+  const sign = Math.floor(n / 30) % 12;
+  const part = Math.floor((n % 30) / 3 + 1e-9);
+  const start = sign % 2 === 0 ? sign : (sign + 8) % 12;
+  return SIGNS[(start + part) % 12];
+}
+
+export interface Varga {
+  name: string;
+  code: string;
+  about: string;
+  rule: string;
+  lagna: string | null;
+  planets: Array<{ planet: string; sign: string }>;
+}
+
+export function divisionalCharts(sidereal: BirthChartResult, birthUtc: Date): Varga[] {
+  const hasAsc = sidereal.houses.length === 12 && sidereal.houses[0] !== undefined;
+  const nodeLon = norm(meanNode(birthUtc) - (sidereal.ayanamsaDegrees ?? 0));
+  const points = [
+    ...sidereal.planets.filter((p) => CLASSICAL.includes(p.planet)).map((p) => ({ planet: p.planet, longitude: p.longitude })),
+    { planet: "Rahu", longitude: nodeLon },
+    { planet: "Ketu", longitude: norm(nodeLon + 180) },
+  ];
+  const ascLon = hasAsc ? sidereal.houses[0] : null;
+  const make = (name: string, code: string, about: string, rule: string, f: (l: number) => string): Varga => ({
+    name, code, about, rule,
+    lagna: ascLon !== null ? f(ascLon) : null,
+    planets: points.map((p) => ({ planet: p.planet, sign: f(p.longitude) })),
+  });
+  return [
+    make("Navamsa", "D9", "marriage and the partner, and the inner strength of each planet", "Each sign is split into nine parts of 3°20' and the parts run from Aries onward.", navamsaSign),
+    make("Saptamsa", "D7", "children and what you create (not marriage)", "Each sign is split into seven parts; odd signs count from the sign itself, even signs from the 7th from it.", saptamsaSign),
+    make("Dashamsa", "D10", "career, status and public life", "Each sign is split into ten parts of 3°; odd signs count from the sign itself, even signs from the 9th from it.", dashamsaSign),
+  ];
+}
+
 export interface KundliPlanet {
   planet: string;
   sign: string;
@@ -80,6 +128,7 @@ export interface Kundli {
   houses: KundliHouse[];
   planets: KundliPlanet[];
   doshas: Dosha[];
+  vargas: Varga[];
   counts: { planets: number; houses: number; doshasPresent: number };
   limits: string[];
   cites: string[];
@@ -197,7 +246,7 @@ export function fullKundli(
   const limits: string[] = [];
   if (!hasHouses) limits.push("No birth time, so there are no houses and no ascendant: the twelve houses, the house-based doshas and every house reading are missing rather than estimated.");
   limits.push("Rahu and Ketu use the mean node, not the true node. The two differ by up to about 1.5°, which can shift a borderline nakshatra.");
-  limits.push("Only the navamsa (D9) divisional chart is computed. The other fifteen vargas, the shadbala strengths and the ashtakavarga scores are not, because they need a longer calculation than this build includes.");
+  limits.push("The navamsa (D9), saptamsa (D7) and dashamsa (D10) divisional charts are computed. The other thirteen vargas, the shadbala strengths and the ashtakavarga scores are not, because they need a longer calculation than this build includes.");
   limits.push("Dosha cancellation rules are not applied: a manglik chart with a cancellation still shows as manglik here, and the reading says so rather than promising relief.");
 
   return {
@@ -207,6 +256,7 @@ export function fullKundli(
     houses,
     planets,
     doshas,
+    vargas: divisionalCharts(sidereal, birthUtc),
     counts: {
       planets: planets.length,
       houses: houses.length,

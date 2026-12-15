@@ -129,6 +129,23 @@ export function KundliScreen({
       ) : null}
 
       <section className="mt-3 space-y-2">
+        <p className="eyebrow">Divisional charts</p>
+        {data.vargas.map((v) => (
+          <div key={v.code} className="card p-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="serif text-[16px] leading-tight">{v.name} ({v.code})</h2>
+              <span className="chip shrink-0">{v.lagna ? `lagna ${v.lagna}` : "no lagna"}</span>
+            </div>
+            <p className="mt-1 text-[12px] leading-relaxed text-[var(--text-soft)]">Read for {v.about}.</p>
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--text)]">
+              {v.planets.map((p) => `${p.planet} ${p.sign}`).join(" · ")}
+            </p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">Rule: {v.rule}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="mt-3 space-y-2">
         <p className="eyebrow">Doshas, with the condition checked</p>
         {data.doshas.map((d) => (
           <div key={d.name} className={d.present ? "card p-4" : "card-flat p-4"}>
