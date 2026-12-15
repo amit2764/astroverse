@@ -131,7 +131,7 @@ const GANA_GUIDANCE: Record<string, { good: string[]; avoid: string[] }> = {
     avoid: ["grand gestures", "decisions made purely on feeling"],
   },
   rakshasa: {
-    good: ["hard conversations", "cutting something loose", "surgery and repair", "competitive work"],
+    good: ["hard conversations", "cutting something loose", "physical work and repair", "competitive work"],
     avoid: ["first meetings", "anything you need to be liked for"],
   },
 };

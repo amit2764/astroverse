@@ -30,9 +30,10 @@ import { ChartScreen } from "@/components/screens/ChartScreen";
 import { Learn } from "@/components/screens/Learn";
 import { Today, type BirthPayload } from "@/components/screens/Today";
 import { KundliScreen } from "@/components/screens/KundliScreen";
+import { Match } from "@/components/screens/Match";
 import { Banner, Spinner } from "@/components/ui";
 
-type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli";
+type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match";
 
 function Splash() {
   return (
@@ -84,7 +85,7 @@ export default function Page() {
         haptic("light");
         setStep("systems");
       });
-    } else if (view === "today" || view === "kundli") {
+    } else if (view === "today" || view === "kundli" || view === "match") {
       showBackButton(() => {
         haptic("light");
         setStep("landing");
@@ -216,6 +217,16 @@ export default function Page() {
             >
               Today
             </button>
+            <button
+              type="button"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]"
+              onClick={() => {
+                haptic("light");
+                setStep("match");
+              }}
+            >
+              Match
+            </button>
           </div>
           <button
             type="button"
@@ -316,6 +327,8 @@ export default function Page() {
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
 
         {view === "today" ? <Today birth={birthPayload} onKundli={() => setStep("kundli")} /> : null}
+
+        {view === "match" ? <Match birth={birthPayload} onBack={() => setStep("landing")} /> : null}
 
         {view === "kundli" ? (
           <KundliScreen birth={birthPayload} onBack={() => setStep("landing")} />

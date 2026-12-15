@@ -4,6 +4,7 @@ import { calculateBirthChart } from "@/lib/astrology/engine";
 import { isValidTimeZone, resolveBirthMoment } from "@/lib/astrology/geo";
 import { ahead, daySnapshot } from "@/lib/astrology/daily";
 import { fullKundli } from "@/lib/astrology/kundli";
+import { gunMilan } from "@/lib/astrology/match";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const BirthSchema = z.object({
@@ -17,7 +18,8 @@ const BirthSchema = z.object({
 
 const Body = z.object({
   birth: BirthSchema,
-  kind: z.enum(["today", "kundli"]),
+  partner: BirthSchema.optional(),
+  kind: z.enum(["today", "kundli", "match"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -33,7 +35,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "That request was incomplete." }, { status: 400 });
   }
 
-  const { birth, kind } = parsed;
+  const { birth, partner, kind } = parsed;
   if (!isValidTimeZone(birth.timeZone)) {
     return NextResponse.json({ error: `Unknown timezone: ${birth.timeZone}` }, { status: 400 });
   }
@@ -76,6 +78,38 @@ export async function POST(req: NextRequest) {
         week: ahead(sidereal, now, 7, ayanamsa),
         month: ahead(sidereal, now, 30, ayanamsa),
         resolved: { birthTimeKnown: !birth.birthTimeUnknown, birthUtc: birthUtc.toISOString() },
+      });
+    }
+
+    if (kind === "match") {
+      if (!partner) {
+        return NextResponse.json({ error: "Two birth charts are needed for a match." }, { status: 400 });
+      }
+      if (!isValidTimeZone(partner.timeZone)) {
+        return NextResponse.json({ error: `Unknown timezone: ${partner.timeZone}` }, { status: 400 });
+      }
+      const partnerResolved = resolveBirthMoment(
+        partner.birthDate,
+        partner.birthTimeUnknown ? "12:00" : partner.birthTime ?? "12:00",
+        partner.timeZone
+      );
+      const partnerChart = calculateBirthChart(
+        {
+          birthDate: partner.birthDate,
+          birthTime: partner.birthTimeUnknown ? null : partner.birthTime ?? null,
+          birthTimeUnknown: partner.birthTimeUnknown,
+          latitude: partner.latitude,
+          longitude: partner.longitude,
+          timezoneOffsetMinutes: partnerResolved.offsetMinutes,
+        },
+        "vedic"
+      );
+      return NextResponse.json({
+        match: gunMilan(sidereal, partnerChart),
+        resolved: {
+          birthTimeKnown: !birth.birthTimeUnknown,
+          partnerTimeKnown: !partner.birthTimeUnknown,
+        },
       });
     }
 
