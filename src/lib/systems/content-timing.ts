@@ -107,7 +107,7 @@ export function progressionsReading(
     topicLabel: topic.label,
     headline: `Progressed Sun in ${sun.sign}, progressed Moon in ${moon.sign}`,
     summary: `At ${prog.ageYears} years, the progressed chart puts the Sun in ${sun.sign} and the Moon in ${moon.sign}, a ${prog.moonPhase.name} phase.`,
-    answer: `Your progressed Sun is in ${sun.sign} and your progressed Moon is in ${moon.sign}, in a ${prog.moonPhase.name} phase${moonIngress ? `, changing sign around ${fmtDate(moonIngress.when, offsetMinutes)}` : ""}. For ${topic.label.toLowerCase()}, ${topic.planets[0]} has progressed into ${progressedRuler?.sign ?? "an unread sign"}.`,
+    answer: `Your progressed Sun is in ${sun.sign} and your progressed Moon is in ${moon.sign}, in a ${prog.moonPhase.name} phase${moonIngress ? `, with the progressed Moon changing sign around ${fmtDate(moonIngress.when, offsetMinutes)}` : ""}. For ${topic.label.toLowerCase()}, ${topic.planets[0]} has progressed into ${progressedRuler?.sign ?? "an unread sign"}.`,
     evidence: [
       `Progressed Sun: ${sun.sign} ${sun.degreeInSign}°`,
       `Progressed Moon: ${moon.sign} ${moon.degreeInSign}°`,
@@ -291,7 +291,7 @@ export function transitCalendarReading(
     {
       title: `For ${topic.label.toLowerCase()}`,
       body: topicHits.length
-        ? `The hits that touch the houses and cusps of ${topic.label.toLowerCase()} are: ${topicHits
+        ? `The hits that touch the points tied to ${topic.label.toLowerCase()}, which here are your ascendant and the cusp of the house that rules it, are: ${topicHits
             .slice(0, 8)
             .map((h) => `${h.planet} ${h.aspect} your ${h.target} on ${fmtDate(h.when, offsetMinutes)}`)
             .join("; ")}. ${
@@ -301,7 +301,7 @@ export function transitCalendarReading(
                 ? "The first of them is a square, which the tradition reads as friction that forces a decision."
                 : "The first of them is a conjunction or opposition, which the tradition reads as intensity rather than good or bad."
           }`
-        : `No transiting ${TRANSIT_BODIES.map((b) => b.name).join(", ")} reaches a natal point that rules ${topic.label.toLowerCase()} in the next ${months} months${chart.houses.length === 12 ? "" : ", and without a birth time there are no house cusps to measure against at all"}.`,
+        : `No transiting ${TRANSIT_BODIES.map((b) => b.name).join(", ")} reaches your ascendant or the cusp that rules ${topic.label.toLowerCase()} in the next ${months} months${chart.houses.length === 12 ? "" : ", and without a birth time there are no house cusps to measure against at all"}.`,
       cites: topicHits.slice(0, 8).map((h) => `${fmtDate(h.when, offsetMinutes)}: ${h.planet} ${h.aspect} ${h.target}`),
     },
     {
@@ -330,7 +330,7 @@ export function transitCalendarReading(
           .join(", ")}.`
       : `No exact hits from Jupiter, Saturn or Mars in the next ${months} months.`,
     answer: hits.length
-      ? `Over the next ${months} months the exact hits are listed below, starting with ${hits[0].planet} ${hits[0].aspect} your natal ${hits[0].target} on ${fmtDate(hits[0].when, offsetMinutes)}. ${topicHits.length ? `${topicHits.length} of them touch the points that rule ${topic.label.toLowerCase()}.` : `None of them touches the points that rule ${topic.label.toLowerCase()}.`}`
+      ? `Over the next ${months} months the exact hits are listed below, starting with ${hits[0].planet} ${hits[0].aspect} your natal ${hits[0].target} on ${fmtDate(hits[0].when, offsetMinutes)}. ${topicHits.length ? `${topicHits.length} of them touch your ascendant or the cusp of the house that rules ${topic.label.toLowerCase()}.` : `None of them touches the points that rule ${topic.label.toLowerCase()}.`}`
       : `Nothing exact lands in the next ${months} months.`,
     evidence: hits.slice(0, 10).map((h) => `${fmtDate(h.when, offsetMinutes)}: ${h.planet} ${h.aspect} natal ${h.target}`),
     sections,
