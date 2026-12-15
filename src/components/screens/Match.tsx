@@ -51,7 +51,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
 
   if (!birth) {
     return (
-      <div className="screen px-5">
+      <div className="screen px-6">
         <p className="mt-6 text-[17px] text-[var(--muted)]">
           Add your own birth details first, then the other chart can be matched against yours.
         </p>
@@ -61,7 +61,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
 
   if (!partner || !data) {
     return (
-      <div className="screen px-5">
+      <div className="screen px-6">
         <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
           ← Back
         </button>
@@ -91,7 +91,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
   }
 
   return (
-    <div className="screen px-5">
+    <div className="screen px-6">
       <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
         ← Back
       </button>

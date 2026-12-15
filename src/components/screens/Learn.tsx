@@ -8,7 +8,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
   const screen = LEARN[system];
 
   return (
-    <div className="screen px-5">
+    <div className="screen px-6">
       <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
         ← Back
       </button>

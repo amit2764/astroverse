@@ -34,7 +34,7 @@ export function Landing({
   onEditBirth: () => void;
 }) {
   return (
-    <div className="screen flex flex-col px-5">
+    <div className="screen flex flex-col px-6">
       <div className="flex-1">
         <div className="cat-grid">
           {TOPICS.map((topic) => {

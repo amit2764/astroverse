@@ -144,7 +144,7 @@ export function Result({
     setCollapsed((current) => ({ ...current, [index]: !current[index] }));
 
   return (
-    <div className="screen px-5">
+    <div className="screen px-6">
       <button type="button" className="btn btn-quiet btn-inline mb-1 -ml-2 px-2" onClick={onBack}>
         ← Other readings
       </button>

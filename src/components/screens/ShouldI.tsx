@@ -7,7 +7,7 @@ import { classify } from "@/lib/astrology/decisions";
 const TONE: Record<string, string> = {
   Yes: "text-[var(--accent)]",
   Hold: "text-[var(--muted)]",
-  No: "text-[var(--text-soft)]",
+  No: "text-[var(--text)]",
 };
 
 export function ShouldI({ decisions }: { decisions: Decision[] }) {

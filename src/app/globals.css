@@ -31,7 +31,7 @@
   --on-bronze: #fdf6e9;
   --nav-glow: radial-gradient(90% 140% at 50% 120%, rgba(200, 170, 120, 0.35) 0%, rgba(230, 210, 180, 0.25) 55%, rgba(247, 242, 232, 0) 100%);
   --radius-lg: 18px;
-  --radius-md: 13px;
+  --radius-md: 16px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --app-height: 100dvh;
@@ -108,11 +108,11 @@ body {
 }
 
 .screen {
-  padding-top: calc(var(--safe-top) + 12px);
+  padding-top: calc(var(--safe-top) + 16px);
   /* There is no fixed bar at the bottom of the shell, so the old 92px reserved
      for one was an empty band under every screen. The page now ends where the
      content ends. */
-  padding-bottom: calc(var(--safe-bottom) + 12px);
+  padding-bottom: calc(var(--safe-bottom) + 16px);
   flex: 1;
   min-height: 0;
 }

@@ -50,28 +50,28 @@ export function KundliScreen({
 
   if (!birth) {
     return (
-      <div className="screen px-5">
+      <div className="screen px-6">
         <p className="mt-6 text-[17px] text-[var(--muted)]">Add your birth details first.</p>
       </div>
     );
   }
   if (error) {
     return (
-      <div className="screen px-5">
+      <div className="screen px-6">
         <div className="banner banner-error mt-4">{error}</div>
       </div>
     );
   }
   if (!data) {
     return (
-      <div className="screen flex items-center justify-center px-5">
+      <div className="screen flex items-center justify-center px-6">
         <Spinner label="Casting your kundli" />
       </div>
     );
   }
 
   return (
-    <div className="screen px-5">
+    <div className="screen px-6">
       <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
         ← Back
       </button>

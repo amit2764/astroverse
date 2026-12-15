@@ -25,7 +25,7 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
   const chart = app.chart;
 
   return (
-    <div className="screen px-5">
+    <div className="screen px-6">
       <header className="mb-3">
         <h1 className="serif text-[28px] leading-[1.15]">Natal chart</h1>
         {app.profile ? (

@@ -78,7 +78,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
   if (!birth) {
     return (
-      <div className="screen px-5">
+      <div className="screen px-6">
         <p className="mt-6 text-[17px] text-[var(--muted)]">
           Add your birth details first, then today&apos;s sky can be read against your chart.
         </p>
@@ -88,7 +88,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
   if (error) {
     return (
-      <div className="screen px-5">
+      <div className="screen px-6">
         <div className="banner banner-error mt-4">{error}</div>
       </div>
     );
@@ -96,7 +96,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
   if (!data) {
     return (
-      <div className="screen flex items-center justify-center px-5">
+      <div className="screen flex items-center justify-center px-6">
         <Spinner label="Reading today's sky" />
       </div>
     );
@@ -106,7 +106,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
   const monthHits = month.filter((d) => d.hits.length > 0);
 
   return (
-    <div className="screen px-5">
+    <div className="screen px-6">
       <header className="mb-4">
         <h1 className="serif text-[28px] leading-[1.12]">{today.headline}</h1>
         <p className="mt-2 text-[17px] leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>

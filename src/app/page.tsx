@@ -41,7 +41,7 @@ type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "to
 function Splash() {
   return (
     <div className="app-shell">
-      <div className="screen px-5">
+      <div className="screen px-6">
         <h1 className="serif mt-2 text-[29px] leading-[1.15]">Your sky, read properly.</h1>
         <p className="mt-3 text-[17px] leading-[1.6] text-[var(--text-soft)]">
           A Western and Vedic astrology reader: the day&apos;s panchang, your kundli, muhurta dates,
@@ -252,7 +252,7 @@ export default function Page() {
     <div className="relative">
       <UniverseBackground />
       <div className="app-shell relative z-10">
-        <div className="px-5 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
+        <div className="px-6 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
 
         {view === "landing" ? (
           <Landing
@@ -263,7 +263,7 @@ export default function Page() {
         ) : null}
 
         {view === "birth" ? (
-          <div className="screen px-5">
+          <div className="screen px-6">
             <header className="mb-3">
               <h1 className="serif text-[28px] leading-[1.15]">
                 {app.profile ? "Your birth details" : "First, your birth."}
@@ -290,7 +290,7 @@ export default function Page() {
         ) : null}
 
         {view === "result" ? (
-          <div className="screen px-5">
+          <div className="screen px-6">
             {reading ? (
               <Result
                 reading={reading}
@@ -396,7 +396,7 @@ export default function Page() {
       {sheetOpen ? (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/35" onClick={() => setSheetOpen(false)}>
           <div
-            className="w-full max-w-[460px] rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-5 pb-[calc(var(--safe-bottom)+18px)] pt-3"
+            className="w-full max-w-[460px] rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-6 pb-[calc(var(--safe-bottom)+18px)] pt-3"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border)]" />

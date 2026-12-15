@@ -39,8 +39,8 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
     };
   }, [birth, topic.id]);
 
-  if (!birth) return <div className="screen px-5"><p className="mt-6 text-[17px] text-[var(--muted)]">Add your birth details first.</p></div>;
-  if (!readings) return <div className="screen flex items-center justify-center px-5"><Spinner label="Running every method" /></div>;
+  if (!birth) return <div className="screen px-6"><p className="mt-6 text-[17px] text-[var(--muted)]">Add your birth details first.</p></div>;
+  if (!readings) return <div className="screen flex items-center justify-center px-6"><Spinner label="Running every method" /></div>;
 
   const withStance = readings.filter((r) => r.stance);
   const without = readings.filter((r) => !r.stance);
@@ -57,7 +57,7 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
   else summary = `${yes} lean yes, ${no} lean no, ${mixed} mixed. No direct conflict, but no strong agreement either.`;
 
   return (
-    <div className="screen px-5">
+    <div className="screen px-6">
       <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>← Back</button>
       <header className="mb-3">
         <h1 className="serif text-[28px] leading-[1.12]">Every method, one question</h1>
