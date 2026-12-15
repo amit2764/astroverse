@@ -285,7 +285,6 @@ export default function Page() {
             hasName={Boolean(app.profile?.name)}
             onOpen={(system) => void openSystem(system)}
             onDeepDive={() => setStep("deepdive")}
-            onBack={() => setStep("landing")}
           />
         ) : null}
 

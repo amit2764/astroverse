@@ -15,12 +15,10 @@ export function Systems({
   hasName,
   onOpen,
   onDeepDive,
-  onBack,
 }: {
   hasName: boolean;
   onOpen: (system: SystemId) => void;
   onDeepDive: () => void;
-  onBack: () => void;
 }) {
   const list = SYSTEMS.filter((system) => !system.requiresName || hasName);
   const [active, setActive] = useState(0);
@@ -63,11 +61,6 @@ export function Systems({
 
   return (
     <div className="screen flex min-h-full flex-col px-0">
-      <div className="px-5">
-        <button type="button" className="btn btn-quiet btn-inline mb-1 -ml-2 px-2" onClick={onBack}>
-          ← All questions
-        </button>
-      </div>
 
       <div className="flex flex-1 flex-col justify-center">
         <div className="px-5">

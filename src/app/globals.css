@@ -446,7 +446,7 @@ body {
 }
 
 .carousel-slide {
-  flex: 0 0 78%;
+  flex: 0 0 75%;
   scroll-snap-align: center;
   padding: 0 6px;
   transition: transform 0.28s ease, opacity 0.28s ease, filter 0.28s ease;
@@ -462,7 +462,7 @@ body {
 }
 
 .carousel-slide:first-child {
-  margin-left: 11%;
+  margin-left: 12.5%;
 }
 
 .carousel-slide:last-child {
