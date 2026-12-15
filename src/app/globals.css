@@ -908,3 +908,83 @@ label:has(> input[type="checkbox"]) {
   border-bottom: 2px solid var(--accent);
   background: color-mix(in srgb, var(--surface) 82%, #000 18%);
 }
+
+/* --- Should I? bars -------------------------------------------------------
+   A horizontal row of full-width bars, one verdict each, with the next bar
+   peeking so it reads as a row you can swipe. */
+.carousel-bars {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.carousel-bars::-webkit-scrollbar { display: none; }
+
+.bar-slide {
+  flex: 0 0 88%;
+  scroll-snap-align: start;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+}
+
+.bar-question {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bar-verdict {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bar-reason {
+  margin-top: 6px;
+  padding: 0 4px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.bar-ask {
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.bar-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.bar-ask-btn {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bar-ask-btn:disabled { opacity: 0.5; }

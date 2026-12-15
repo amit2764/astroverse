@@ -5,6 +5,8 @@ import { Spinner } from "@/components/ui";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
 import { Horoscope } from "@/components/screens/Horoscope";
+import { ShouldI } from "@/components/screens/ShouldI";
+import type { Decision } from "@/lib/astrology/decisions";
 import { MuhurtaCard } from "./Muhurta";
 
 export interface BirthPayload {
@@ -23,6 +25,7 @@ interface Payload {
   week: AheadDay[];
   month: AheadDay[];
   varshaphal?: { yearLord: { planet: string; rule: string } | null };
+  decisions?: Decision[];
 }
 
 export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundli: () => void }) {
@@ -116,6 +119,8 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         month={month}
         yearLord={data.varshaphal?.yearLord ?? null}
       />
+
+      {data.decisions?.length ? <ShouldI decisions={data.decisions} /> : null}
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-3">Your sky today, planet by planet</p>

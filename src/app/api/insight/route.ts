@@ -3,6 +3,7 @@ import { z } from "zod";
 import { calculateBirthChart } from "@/lib/astrology/engine";
 import { isValidTimeZone, resolveBirthMoment } from "@/lib/astrology/geo";
 import { ahead, daySnapshot, moonSignDays } from "@/lib/astrology/daily";
+import { decisionsFor } from "@/lib/astrology/decisions";
 import { fullKundli } from "@/lib/astrology/kundli";
 import { gunMilan } from "@/lib/astrology/match";
 import { panchangFor } from "@/lib/astrology/panchang";
@@ -94,11 +95,13 @@ export async function POST(req: NextRequest) {
     if (kind === "today") {
       const ayanamsa = sidereal.ayanamsaDegrees ?? 0;
       const snapshot = daySnapshot(sidereal, now, sidereal.houses.length === 12, ayanamsa);
+      const panchangToday = panchangFor(now, birth.latitude, birth.longitude, offsetMinutes);
       return NextResponse.json({
         today: snapshot,
         moonSigns: moonSignDays(now, ayanamsa),
         week: ahead(sidereal, now, 7, ayanamsa),
         month: ahead(sidereal, now, 30, ayanamsa),
+        decisions: decisionsFor(sidereal, snapshot, panchangToday, new Date(now.getTime() + offsetMinutes * 60000)),
         // The year lord comes from the solar return chart, which is the honest
         // source for a yearly reading; the thirty-day list cannot stretch to it.
         varshaphal: {
