@@ -116,7 +116,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
           <p className="eyebrow mb-1.5">Good for</p>
           <ul className="space-y-1">
             {today.goodFor.map((item) => (
-              <li key={item} className="text-[13.5px] leading-[1.5] text-[var(--text-soft)]">
+              <li key={item} className="text-[14.5px] leading-[1.55] text-[var(--text-soft)]">
                 · {item}
               </li>
             ))}
@@ -126,7 +126,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
           <p className="eyebrow mb-1.5">Hold off on</p>
           <ul className="space-y-1">
             {today.holdOff.map((item) => (
-              <li key={item} className="text-[13.5px] leading-[1.5] text-[var(--text-soft)]">
+              <li key={item} className="text-[14.5px] leading-[1.55] text-[var(--text-soft)]">
                 · {item}
               </li>
             ))}
