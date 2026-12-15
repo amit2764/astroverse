@@ -482,7 +482,6 @@ body {
   aspect-ratio: 1 / 1.9;
   max-height: 520px;
   border-radius: 26px;
-  padding: 20px 18px 18px;
   text-align: center;
   color: var(--on-bronze);
   background:
@@ -495,8 +494,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
+  /* The card is tall by proportion, so the content is spaced through it rather
+     than clustered in the middle, which is what made it read as a slab. */
+  justify-content: space-between;
+  gap: 12px;
+  padding: 40px 20px 36px;
   overflow: hidden;
 }
 
