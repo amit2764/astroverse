@@ -179,6 +179,16 @@ async function authenticate(app: WebApp) {
   }
 }
 
+/** Every Telegram WebApp call goes through here: on iOS a rejected value can
+ *  throw, and an exception during mount leaves the whole app blank. */
+function safeCall(fn: () => void) {
+  try {
+    fn();
+  } catch {
+    // A client that rejects this call must not take the app down with it.
+  }
+}
+
 export function initTelegram() {
   if (initialised || typeof window === "undefined") return;
   initialised = true;
@@ -202,13 +212,14 @@ export function initTelegram() {
   applyViewport(app);
 
   if (app) {
-    app.ready();
-    app.expand();
-    app.setHeaderColor?.("#f7f3f8");
-    app.setBackgroundColor?.("#f7f3f8");
-    app.disableVerticalSwipes?.();
-    app.onEvent?.("themeChanged", () => applyTheme());
-    app.onEvent?.("viewportChanged", () => applyViewport(app));
+    const ground = document.documentElement.dataset.theme === "dark" ? CHROME_BG_DARK : CHROME_BG;
+    safeCall(() => app.ready());
+    safeCall(() => app.expand());
+    safeCall(() => app.setHeaderColor?.(ground));
+    safeCall(() => app.setBackgroundColor?.(ground));
+    safeCall(() => app.disableVerticalSwipes?.());
+    safeCall(() => app.onEvent?.("themeChanged", () => applyTheme()));
+    safeCall(() => app.onEvent?.("viewportChanged", () => applyViewport(app)));
     void authenticate(app);
   }
 }

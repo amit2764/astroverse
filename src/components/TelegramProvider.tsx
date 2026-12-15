@@ -31,8 +31,12 @@ export function TelegramProvider({ children }: { children: React.ReactNode }) {
     } } }).Telegram?.WebApp;
 
     if (wa) {
-      wa.ready();
-      wa.expand();
+      try {
+        wa.ready();
+        wa.expand();
+      } catch {
+        // A client that rejects these calls must not blank the app.
+      }
       const firstName = wa.initDataUnsafe?.user?.first_name || "Explorer";
       setState({ isTelegram: true, firstName });
 

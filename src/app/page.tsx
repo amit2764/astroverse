@@ -68,7 +68,13 @@ export default function Page() {
     if (look === "b" || look === "a") document.documentElement.dataset.look = look;
     initTelegram();
     hydrate();
-    const stored = window.localStorage.getItem("astroverse.theme.v1");
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem("astroverse.theme.v1");
+    } catch {
+      // Storage can be blocked inside a WebView; the app still has to open.
+      stored = null;
+    }
     const next = stored === "dark" ? "dark" : "light";
     setTheme(next);
     document.documentElement.dataset.theme = next;
