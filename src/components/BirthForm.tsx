@@ -128,6 +128,20 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
       setError("That date is in the future.");
       return;
     }
+    // A tap-through on the native date picker can hand back today's date, which
+    // would quietly overwrite a real birth date. Refuse it, and refuse anything
+    // that would make the person a small child.
+    const fiveYearsAgo = new Date();
+    fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+    const earliest = `${fiveYearsAgo.getFullYear()}-${String(fiveYearsAgo.getMonth() + 1).padStart(2, "0")}-${String(fiveYearsAgo.getDate()).padStart(2, "0")}`;
+    if (date === todayIso()) {
+      setError("That is today's date, not a birth date. Pick the day you were born.");
+      return;
+    }
+    if (date > earliest) {
+      setError("That date is less than five years ago. Pick the day you were born.");
+      return;
+    }
     if (!timeUnknown && !time) {
       setError("Add your birth time, or tick that you do not know it.");
       return;

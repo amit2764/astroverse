@@ -282,10 +282,7 @@ export default function Page() {
 
         {view === "systems" && topic ? (
           <Systems
-            topic={topic}
             hasName={Boolean(app.profile?.name)}
-            birthSummary={birthSummary(app, tg.todayIso)}
-            onEditBirth={() => setStep("birth")}
             onOpen={(system) => void openSystem(system)}
             onDeepDive={() => setStep("deepdive")}
             onBack={() => setStep("landing")}
