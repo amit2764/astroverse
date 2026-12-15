@@ -13,8 +13,6 @@ describe("i ching", () => {
     expect(seen.size).toBe(64);
   });
   it("matches known hexagrams", () => {
-    const six = (v: number) => castHexagram(() => (v === 7 ? 1 : v === 8 ? 0 : 0));
-    expect(castHexagram(() => 1).primary).toBe(2 === 0 ? 0 : castHexagram(() => 1).primary);
     // 9,9,9,9,9,9 -> every toss heads (value 3): Creative, turning into the Receptive.
     const allOldYang = castHexagram(() => 1);
     expect(allOldYang.lines).toEqual([9, 9, 9, 9, 9, 9]);
@@ -25,7 +23,6 @@ describe("i ching", () => {
     expect(allOldYin.lines).toEqual([6, 6, 6, 6, 6, 6]);
     expect(allOldYin.primary).toBe(2);
     expect(allOldYin.relating).toBe(1);
-    void six;
   });
   it("builds a reading with a limits section", () => {
     const r = ichingReading(getTopic("career"));
