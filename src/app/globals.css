@@ -287,8 +287,8 @@ body {
   width: 100%;
   max-width: min(460px, 100%);
   padding: 8px 12px calc(var(--safe-bottom) + 10px);
-  background: var(--nav-glow);
-  backdrop-filter: blur(10px);
+  background: var(--bg);
+  border-top: 1px solid var(--border);
 }
 
 .nav-row {
@@ -740,4 +740,45 @@ body {
   position: absolute;
   left: 0.1em;
   color: var(--muted);
+}
+
+/* Checkboxes: a hairline square on paper, accent when checked, with a 24px
+   tap target around it. */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--muted);
+  border-radius: 5px;
+  background: var(--surface);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  transform: scale(0);
+  transition: transform 0.12s ease;
+  clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 16%, 84% 0%, 39% 62%);
+  background: var(--on-accent);
+}
+
+input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+label:has(> input[type="checkbox"]) {
+  min-height: 24px;
+  padding: 2px 0;
 }

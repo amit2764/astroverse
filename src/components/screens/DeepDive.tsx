@@ -68,9 +68,9 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
         </p>
       </header>
 
-      <section className="space-y-2">
+      <section className="mt-6">
         {withStance.map((r) => (
-          <div key={r.system} className="card p-3.5">
+          <div key={r.system} className="border-t border-[var(--border)] py-4 first:border-0 first:pt-0">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="serif text-[17px]">{r.systemLabel}</h2>
               <span className="chip">{LEAN_LABEL[r.stance!.lean]}</span>
@@ -82,7 +82,7 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
       </section>
 
       {without.length ? (
-        <section className="card-flat mt-3 p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">Descriptive only, no lean</p>
           <ul className="space-y-2">
             {without.map((r) => (

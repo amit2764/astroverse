@@ -194,12 +194,11 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
           disabled={timeUnknown}
           onChange={(e) => setTime(e.target.value)}
         />
-        <label className="mt-2 flex items-center gap-2 text-[15.5px] text-[var(--muted)]">
+        <label className="mt-2 flex min-h-[32px] cursor-pointer items-center gap-2.5 text-[15.5px] text-[var(--muted)]">
           <input
             type="checkbox"
             checked={timeUnknown}
             onChange={(e) => setTimeUnknown(e.target.checked)}
-            className="h-4 w-4 accent-[var(--accent)]"
           />
           I don&apos;t know my birth time
         </label>

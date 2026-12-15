@@ -19,7 +19,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
       </header>
 
       <div className="space-y-3">
-        <section className="card p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">What it is</p>
           {screen.what.map((paragraph) => (
             <p key={paragraph.slice(0, 24)} className="mt-1.5 text-[17px] leading-[1.62] text-[var(--text-soft)]">
@@ -28,7 +28,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
           ))}
         </section>
 
-        <section className="card p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">How it is calculated here</p>
           <ol className="space-y-2.5">
             {screen.method.map((step, index) => (
@@ -47,7 +47,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
           </ol>
         </section>
 
-        <section className="card p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">Good at</p>
           <ul className="space-y-1.5">
             {screen.goodAt.map((item) => (
@@ -59,7 +59,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
           </ul>
         </section>
 
-        <section className="card-flat p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">Cannot do</p>
           <ul className="space-y-1.5">
             {screen.cannot.map((item) => (
