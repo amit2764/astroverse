@@ -148,7 +148,7 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
     topicLabel: topic.label,
     headline: `Name number ${full.reduced}, soul urge ${soul.reduced}, destiny ${destiny}`,
     summary: `"${clean}" adds to ${full.total}, which reduces to ${full.reduced}, with a soul urge of ${soul.reduced} and a destiny number of ${destiny}.`,
-    answer: `Your name number is ${full.reduced} and your soul urge is ${soul.reduced}, from "${clean}" adding to ${full.total}. Your psychic number is ${psychic} and your destiny number is ${destiny}. For ${topic.label.toLowerCase()}, ${meaningOf(topic.number).inMatter}, and ${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].includes(topic.number) ? `that number ${topic.number} is already among yours` : `that number ${topic.number} is not among yours`}.`,
+    answer: `Your name number is ${full.reduced} and your soul urge is ${soul.reduced}, from "${clean}" adding to ${full.total}. Your psychic number is ${psychic} and your destiny number is ${destiny}. For ${topic.label.toLowerCase()} the theme number this app uses is ${topic.number}, which ${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].includes(topic.number) ? `is already among your numbers: ${meaningOf(topic.number).inMatter}` : `is not among your numbers (${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].join(", ")})`}.`,
     evidence: [
       `Name: ${clean}`,
       `Name number ${full.reduced} from ${full.total}`,
