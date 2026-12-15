@@ -113,7 +113,7 @@ export function Systems({
                 <span className="method-corner bl">☾</span>
                 <span className="method-corner br">✦</span>
                 <span className="method-mark">
-                  <MethodMark system={system.id} size={42} />
+                  <MethodMark system={system.id} size={64} />
                 </span>
                 <span className="method-mid">
                   <span className="method-name">{system.label}</span>
