@@ -145,19 +145,14 @@ export function Result({
 
   return (
     <div className="screen px-6">
-      <button type="button" className="btn btn-quiet btn-inline mb-1 -ml-2 px-2" onClick={onBack}>
-        ← Other readings
-      </button>
-
       <header className="mb-4">
         <div className="flex items-center gap-2">
           <span className="chip chip-active">{reading.systemLabel}</span>
           <span className="chip">{reading.topicLabel}</span>
         </div>
         <h1 className="card serif mt-3 px-4 py-3 text-[24px] leading-[1.16]">{reading.headline}</h1>
-        <p className="mt-3 text-[17px] leading-[1.6] text-[var(--text-soft)]">{reading.summary}</p>
         {reading.answer ? (
-          <div className="mt-5 border-l-2 border-[var(--accent)] pl-3.5">
+          <div className="mt-4 border-l-2 border-[var(--accent)] pl-3.5">
             <p className="eyebrow mb-1">The short answer</p>
             <p className="text-[17px] leading-[1.6] text-[var(--text)]">{reading.answer}</p>
             {reading.verdict ? (

@@ -112,12 +112,14 @@ export function Systems({
                 <span className="method-corner tr">☾</span>
                 <span className="method-corner bl">☾</span>
                 <span className="method-corner br">✦</span>
-                <span className="method-mark">
-                  <MethodMark system={system.id} size={64} />
-                </span>
-                <span className="method-mid">
-                  <span className="method-name">{system.label}</span>
-                  <span className="method-tagline">{system.tagline}</span>
+                <span className="method-main">
+                  <span className="method-mark">
+                    <MethodMark system={system.id} size={64} />
+                  </span>
+                  <span className="method-mid">
+                    <span className="method-name">{system.label}</span>
+                    <span className="method-tagline">{system.tagline}</span>
+                  </span>
                 </span>
                 <span className="method-rule" aria-hidden>✦</span>
                 <span className="method-cta">
@@ -136,15 +138,17 @@ export function Systems({
               <span className="method-corner tr">☾</span>
               <span className="method-corner bl">☾</span>
               <span className="method-corner br">✦</span>
-              <span className="method-mark">
-                <svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 11.5A3.5 3.5 0 0 1 9.5 8h23A3.5 3.5 0 0 1 36 11.5v13a3.5 3.5 0 0 1-3.5 3.5H18l-8 6v-6H9.5A3.5 3.5 0 0 1 6 24.5z" />
-                  <path d="M14 15.5h14M14 20.5h9" />
-                </svg>
-              </span>
-              <span className="method-mid">
-                <span className="method-name">Talk to Founder</span>
-                <span className="method-tagline">A real chat with the person who built this</span>
+              <span className="method-main">
+                <span className="method-mark">
+                  <svg width="64" height="64" viewBox="0 0 42 42" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 11.5A3.5 3.5 0 0 1 9.5 8h23A3.5 3.5 0 0 1 36 11.5v13a3.5 3.5 0 0 1-3.5 3.5H18l-8 6v-6H9.5A3.5 3.5 0 0 1 6 24.5z" />
+                    <path d="M14 15.5h14M14 20.5h9" />
+                  </svg>
+                </span>
+                <span className="method-mid">
+                  <span className="method-name">Talk to Founder</span>
+                  <span className="method-tagline">A real chat with the person who built this</span>
+                </span>
               </span>
               <span className="method-rule" aria-hidden>✦</span>
               <button type="button" className="method-cta" onClick={openFounderChat}>
@@ -173,7 +177,7 @@ export function Systems({
 
       <div className="px-6">
         <div className="mt-3 text-center text-[13px] font-semibold tracking-[0.06em] text-[var(--muted)]">
-          {active + 1} / {list.length + 1}
+          {active < list.length ? `${active + 1} / ${list.length}` : "Talk to Founder"}
         </div>
       </div>
       </div>
