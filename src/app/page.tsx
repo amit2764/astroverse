@@ -387,6 +387,10 @@ export default function Page() {
               </button>
             </div>
 
+            <p className="mt-4 border-t border-[var(--border)] pt-3 text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
+              Build {process.env.NEXT_PUBLIC_BUILD_SHA ?? "local"} · {process.env.NEXT_PUBLIC_BUILD_TIME ?? ""}
+            </p>
+
             {app.profile ? (
               <div className="card-flat mb-3 space-y-1.5 p-3.5 text-[12.5px] text-[var(--text-soft)]">
                 <p className="font-semibold text-[var(--text)]">

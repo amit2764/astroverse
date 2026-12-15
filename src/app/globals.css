@@ -27,6 +27,9 @@
   --bronze-1: #8d5f2f;
   --bronze-2: #65401f;
   --bronze-line: rgba(242, 209, 158, 0.5);
+  /* Text that sits on the bronze cards, which is the one place the cream has
+     to stay light to be readable at all. */
+  --on-bronze: #e9dcc6;
   --nav-glow: radial-gradient(90% 140% at 50% 120%, rgba(38, 54, 96, 0.9) 0%, rgba(20, 26, 46, 0.65) 55%, rgba(18, 13, 9, 0) 100%);
   --radius-lg: 18px;
   --radius-md: 13px;
@@ -272,7 +275,7 @@ body {
   background: none;
   border: 0;
   padding: 0;
-  color: #cbb59f;
+  color: var(--text-soft);
 }
 
 .nav-disc {
@@ -285,14 +288,14 @@ body {
   border: 1px solid rgba(196, 168, 224, 0.28);
   background: radial-gradient(120% 120% at 50% 0%, rgba(96, 106, 176, 0.42) 0%, rgba(44, 48, 92, 0.55) 100%);
   box-shadow: 0 6px 18px -10px rgba(120, 130, 220, 0.8);
-  color: #e7dccb;
+  color: var(--text-soft);
   transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
 .nav-item[data-active="true"] .nav-disc {
-  background: #fdf8f0;
-  border-color: #fdf8f0;
-  color: #241812;
+  background: #e2d2ba;
+  border-color: #e2d2ba;
+  color: #2a1e18;
 }
 
 .nav-item[data-active="true"] .nav-label {
@@ -441,7 +444,7 @@ body {
   border-radius: 26px;
   padding: 20px 18px 18px;
   text-align: center;
-  color: #ecdec8;
+  color: var(--on-bronze);
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(255, 226, 186, 0.22) 0%, rgba(255, 226, 186, 0) 55%),
     linear-gradient(168deg, var(--bronze-1) 0%, var(--bronze-2) 100%);
@@ -485,7 +488,7 @@ body {
   border-radius: 999px;
   border: 1px solid rgba(250, 226, 186, 0.34);
   background: rgba(28, 18, 10, 0.28);
-  color: #ecdcc2;
+  color: var(--on-bronze);
 }
 
 .method-name {
@@ -496,7 +499,7 @@ body {
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.1;
-  color: #f2e3cc;
+  color: var(--on-bronze);
 }
 
 .method-tagline {

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#140d09",
+  themeColor: "#1f1712",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -39,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${newsreader.variable} ${nunito.variable}`}>
-      <body className="bg-[#140d09] font-sans text-[#f8ecdc] antialiased selection:bg-[#5a3a1f]">
+      <body className="bg-[var(--bg)] font-sans text-[var(--text)] antialiased selection:bg-[#5a3a1f]">
         <Script
           src="https://telegram.org/js/telegram-web-app.js"
           strategy="beforeInteractive"
