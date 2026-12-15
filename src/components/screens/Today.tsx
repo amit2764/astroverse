@@ -49,7 +49,6 @@ export function Today({
 
   const chart = app.chart;
   const reading = app.reading;
-  const name = tg.user?.first_name?.trim();
 
   if (!chart) {
     return (
@@ -57,7 +56,7 @@ export function Today({
         <header className="mb-5">
           <p className="eyebrow">{tg.todayIso || "Today"}</p>
           <h1 className="serif mt-1 text-[30px] leading-tight">
-            {name ? `${greeting()}, ${name}.` : `${greeting()}.`}
+{greeting()}.
           </h1>
         </header>
         {app.chartStatus === "loading" ? (
@@ -87,7 +86,7 @@ export function Today({
       <header className="mb-4">
         <p className="eyebrow">{tg.todayIso || "Today"}</p>
         <h1 className="serif mt-1 text-[30px] leading-tight">
-          {name ? `${greeting()}, ${name}.` : `${greeting()}.`}
+{greeting()}.
         </h1>
         <p className="mt-1 text-[13.5px] text-[var(--muted)]">
           {chart.sunSign} Sun · {chart.moonSign} Moon
@@ -169,7 +168,7 @@ export function Today({
         <div className="grid grid-cols-3 gap-2">
           <Stat label="Sun" value={chart.sunSign} />
           <Stat label="Moon" value={chart.moonSign} />
-          <Stat label="Rising" value={chart.ascendantSign ?? "Unknown"} />
+          <Stat label="Rising" value={chart.ascendantSign ?? "—"} />
         </div>
         {chart.accuracyLimited ? (
           <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">

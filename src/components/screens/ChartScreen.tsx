@@ -79,7 +79,7 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
           <div className="mb-4 grid grid-cols-3 gap-2">
             <Stat label="Sun" value={chart.sunSign} />
             <Stat label="Moon" value={chart.moonSign} />
-            <Stat label="Rising" value={chart.ascendantSign ?? "Unknown"} />
+            <Stat label="Rising" value={chart.ascendantSign ?? "—"} />
           </div>
 
           <section className="card mb-3 overflow-hidden">

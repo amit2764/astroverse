@@ -99,29 +99,24 @@ function getWebApp(): WebApp | null {
   return candidate ?? null;
 }
 
-function applyTheme(app: WebApp | null) {
+function applyTheme() {
   if (typeof document === "undefined") return;
+  // AstroVerse is a light app by design. Telegram's theme params are ignored on
+  // purpose: a dark client would otherwise recolour every card and make the
+  // palette unreadable. Layout, safe areas and haptics still follow Telegram.
+  document.documentElement.dataset.scheme = "light";
   const root = document.documentElement;
-  const scheme =
-    app?.colorScheme ?? (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  root.dataset.scheme = scheme;
-
-  const t = app?.themeParams ?? {};
-  const set = (name: string, value?: string) => {
-    if (value) root.style.setProperty(name, value);
-  };
-  set("--bg", t.bg_color);
-  set("--surface", t.secondary_bg_color || t.section_bg_color);
-  set("--surface-2", t.section_bg_color);
-  set("--text", t.text_color);
-  set("--text-soft", t.subtitle_text_color || t.text_color);
-  set("--muted", t.hint_color);
-  set("--border", t.section_separator_color);
-  set("--accent", t.button_color || t.link_color);
-  set("--on-accent", t.button_text_color);
-  set("--danger", t.destructive_text_color);
-
-  if (t.bg_color) root.style.setProperty("--bg-grad", "none");
+  root.style.removeProperty("--bg");
+  root.style.removeProperty("--surface");
+  root.style.removeProperty("--surface-2");
+  root.style.removeProperty("--text");
+  root.style.removeProperty("--text-soft");
+  root.style.removeProperty("--muted");
+  root.style.removeProperty("--border");
+  root.style.removeProperty("--accent");
+  root.style.removeProperty("--on-accent");
+  root.style.removeProperty("--danger");
+  root.style.removeProperty("--bg-grad");
 }
 
 function applyViewport(app: WebApp | null) {
@@ -168,13 +163,10 @@ export function initTelegram() {
 
   const app = getWebApp();
   wa = app;
-  const scheme: "light" | "dark" =
-    app?.colorScheme ?? (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-
   emit({
     ...snapshot,
     available: Boolean(app),
-    scheme,
+    scheme: "light",
     user: app?.initDataUnsafe?.user ?? null,
     todayIso: new Date().toLocaleDateString(undefined, {
       weekday: "long",
@@ -183,19 +175,16 @@ export function initTelegram() {
     }),
   });
 
-  applyTheme(app);
+  applyTheme();
   applyViewport(app);
 
   if (app) {
     app.ready();
     app.expand();
-    app.setHeaderColor?.("secondary_bg_color");
-    app.setBackgroundColor?.("bg_color");
+    app.setHeaderColor?.("#f7f3f8");
+    app.setBackgroundColor?.("#f7f3f8");
     app.disableVerticalSwipes?.();
-    app.onEvent?.("themeChanged", () => {
-      applyTheme(app);
-      emit({ ...snapshot, scheme: (app.colorScheme ?? "light") as "light" | "dark" });
-    });
+    app.onEvent?.("themeChanged", () => applyTheme());
     app.onEvent?.("viewportChanged", () => applyViewport(app));
     void authenticate(app);
   }

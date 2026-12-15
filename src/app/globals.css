@@ -28,23 +28,6 @@
   --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-[data-scheme="dark"] {
-  --bg: #16131d;
-  --bg-grad: radial-gradient(120% 80% at 50% 0%, #241d33 0%, #16131d 60%);
-  --surface: #1e1a29;
-  --surface-2: #272136;
-  --text: #f1ecf8;
-  --text-soft: #cdc2dd;
-  --muted: #a294b8;
-  --border: #332b45;
-  --accent: #a08cf0;
-  --accent-soft: #2c2440;
-  --on-accent: #14101c;
-  --gold: #d3b078;
-  --danger: #e08a9c;
-  --success: #7fc4a0;
-}
-
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -52,6 +35,8 @@
 html,
 body {
   height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -66,6 +51,7 @@ body {
 
 .app-shell {
   min-height: var(--app-height);
+  width: 100%;
   max-width: 460px;
   margin: 0 auto;
   display: flex;
@@ -226,10 +212,11 @@ body {
   position: fixed;
   left: 0;
   right: 0;
+  width: 100%;
   bottom: 0;
   z-index: 30;
   margin: 0 auto;
-  max-width: 460px;
+  max-width: min(460px, 100%);
   display: flex;
   justify-content: space-between;
   align-items: stretch;
