@@ -138,6 +138,10 @@ export function chineseReading(
   };
 }
 
+function cap(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 function countElements(pillars: Pillar[]): string {
   const counts: Record<string, number> = {};
   for (const p of pillars) counts[p.element] = (counts[p.element] ?? 0) + 1;
@@ -292,7 +296,7 @@ export function kpReading(
 
   return {
     headline: cuspSub
-      ? `${wordOrdinal(primary)} cusp sub lord ${cuspSub.subLord}`
+      ? `${cap(wordOrdinal(primary))} cusp sub lord ${cuspSub.subLord}`
       : `Moon sub lord ${moonSub.subLord}`,
     summary: `KP reading: the ${wordOrdinal(primary)} cusp falls in ${cuspSub ? NAK[cuspSub.nakshatraIndex] : "an uncast house"}, and its sub lord is ${decisive}. The Moon's sub lord is ${moonSub.subLord}.`,
     answer: cuspSub

@@ -174,7 +174,7 @@ export function prashnaReading(
   const verdict = {
     call: favourable >= 2 ? "Likely" : favourable === 1 ? "Unclear, leaning no" : "Unlikely",
     confidence: (favourable >= 2 ? "moderate" : "low") as "low" | "moderate" | "high",
-    reasoning: `${favourable} of the three classical tests came out favourable: the lord of the question's house ${lordWellPlaced ? "is" : "is not"} in a supportive house, the Moon ${waxing ? "is waxing" : "is waning"}, and the Moon ${moonStrong ? "is" : "is not"} in a supportive house.`,
+    reasoning: `${favourable === 3 ? "All three" : `${favourable} of the three`} classical tests came out favourable: the lord of the question's house ${lordWellPlaced ? "is" : "is not"} in a supportive house, the Moon ${waxing ? "is waxing" : "is waning"}, and the Moon ${moonStrong ? "is" : "is not"} in a supportive house.`,
   };
 
   const sections: ReadingSection[] = [
