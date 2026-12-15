@@ -180,7 +180,8 @@ export const SYSTEMS: SystemInfo[] = [
   },
 ];
 
-import type { ReadingSection } from "./lore";
+import type { ReadingSection, Stance } from "./lore";
+import { lordStance } from "./lore";
 export type { ReadingSection };
 import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
 import { vedicNoTimeSections, vedicSections } from "./content-vedic";
@@ -204,6 +205,8 @@ export interface SystemReading {
   verdict?: { call: string; confidence: "low" | "moderate" | "high"; reasoning: string };
   /** The dates that matter for this question, in order. */
   timeline?: Array<{ date: string; what: string }>;
+  /** Which way this method leans, only where it has a rule that gives one. */
+  stance?: Stance;
 }
 
 function dateText2(d: Date): string {
@@ -367,6 +370,7 @@ export function westernReading(
     topicLabel: topic.label,
     headline,
     summary,
+    stance: lordStance(ruler, planetLine(chart, ruler)?.house ?? null, planetLine(chart, ruler)?.sign ?? null) ?? undefined,
     answer: `For ${topic.label.toLowerCase()}, your chart puts the matter in the ${ordinal(primary)} house in ${primarySign}, ruled by ${ruler} in ${signOf(chart, ruler)}. ${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}, and the deciding planet is ${ruler}, so the question moves when ${ruler}'s condition is met rather than when you push harder.`,
     timeline: (() => {
       const hit = nextTransitHit(planetLine(chart, ruler)?.longitude ?? 0, date, 18);
@@ -548,6 +552,7 @@ export function tarotReading(
     topicLabel: topic.label,
     headline: cards[1] ? `${cards[1].name}${cards[1].reversed ? " reversed" : ""} at the centre` : "A three-card draw",
     summary,
+    stance: { lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging", why: `${uprightCount} of 3 cards upright (a weak signal: tarot is not a scoring system)` },
     answer: `Three cards drawn for ${topic.label.toLowerCase()}: ${cards.map((c) => `${c.name}${c.reversed ? " reversed" : ""}`).join(", ")}. ${uprightCount} of 3 landed upright, and the guidance card is ${cards[2]?.name ?? "not drawn"}.`,
     verdict: {
       call: uprightCount >= 2 ? "Leaning yes" : uprightCount === 1 ? "Unclear" : "Leaning no",

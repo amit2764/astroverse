@@ -243,3 +243,20 @@ export function nextAntardasha(mahadasha: DashaPeriod, now: Date): SubPeriod {
 export function dateText(iso: string): string {
   return new Date(iso).toISOString().slice(0, 10);
 }
+
+// --- Cross-system stance -----------------------------------------------------
+
+export type Lean = "supportive" | "mixed" | "challenging";
+export interface Stance { lean: Lean; why: string }
+
+/** Classical rule: a house lord in a kendra, trikona or gain house supports; in 6, 8, 12 it strains. */
+export function lordStance(lord: string, house: number | null, sign: string | null): Stance | null {
+  if (!house) return null;
+  const good = [1, 2, 4, 5, 7, 9, 10, 11];
+  const bad = [6, 8, 12];
+  const dig = sign ? dignityOf(lord, sign) : "neutral";
+  if (dig === "debilitated") return { lean: "challenging", why: `${lord}, the lord of the matter, is debilitated in ${sign}` };
+  if (bad.includes(house)) return { lean: "challenging", why: `${lord}, the lord of the matter, sits in the ${ordinal(house)} house, a house of strain` };
+  if (good.includes(house)) return { lean: "supportive", why: `${lord}, the lord of the matter, sits in the ${ordinal(house)} house${dig === "exalted" || dig === "own" ? ` and is ${dig === "own" ? "in its own sign" : "exalted"}` : ""}` };
+  return { lean: "mixed", why: `${lord}, the lord of the matter, sits in the ${ordinal(house)} house, neither a strong nor a strained placement` };
+}

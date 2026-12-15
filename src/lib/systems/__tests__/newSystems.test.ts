@@ -63,3 +63,14 @@ describe("glossary coverage", () => {
     }
   });
 });
+
+import { lordStance } from "../lore";
+describe("cross-system stance", () => {
+  it("reads a lord by house and dignity", () => {
+    expect(lordStance("Venus", 7, "Libra")?.lean).toBe("supportive");
+    expect(lordStance("Venus", 8, "Gemini")?.lean).toBe("challenging");
+    expect(lordStance("Mars", 3, "Gemini")?.lean).toBe("mixed");
+    expect(lordStance("Saturn", 1, "Aries")?.lean).toBe("challenging");
+    expect(lordStance("Mars", null, null)).toBeNull();
+  });
+});

@@ -10,6 +10,7 @@ export function Systems({
   onEditBirth,
   onOpen,
   onLearn,
+  onDeepDive,
   onBack,
 }: {
   topic: Topic;
@@ -17,6 +18,7 @@ export function Systems({
   onEditBirth: () => void;
   onOpen: (system: SystemId) => void;
   onLearn: (system: SystemId) => void;
+  onDeepDive: () => void;
   onBack: () => void;
 }) {
   const [busy, setBusy] = useState<SystemId | null>(null);
@@ -37,6 +39,10 @@ export function Systems({
           </button>
         </p>
       </header>
+
+      <button type="button" className="btn btn-primary mb-3" onClick={onDeepDive}>
+        Deep dive: run every method and compare
+      </button>
 
       <div className="space-y-3">
         {SYSTEMS.map((system) => (

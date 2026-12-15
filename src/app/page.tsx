@@ -30,10 +30,11 @@ import { ChartScreen } from "@/components/screens/ChartScreen";
 import { Learn } from "@/components/screens/Learn";
 import { Today, type BirthPayload } from "@/components/screens/Today";
 import { KundliScreen } from "@/components/screens/KundliScreen";
+import { DeepDive } from "@/components/screens/DeepDive";
 import { Match } from "@/components/screens/Match";
 import { Banner, Spinner } from "@/components/ui";
 
-type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match";
+type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
 function Splash() {
   return (
@@ -91,6 +92,11 @@ export default function Page() {
       showBackButton(() => {
         haptic("light");
         setStep("landing");
+      });
+    } else if (view === "deepdive") {
+      showBackButton(() => {
+        haptic("light");
+        setStep("systems");
       });
     } else if (view === "learn") {
       showBackButton(() => {
@@ -279,6 +285,7 @@ export default function Page() {
             birthSummary={birthSummary(app, tg.todayIso)}
             onEditBirth={() => setStep("birth")}
             onOpen={(system) => void openSystem(system)}
+            onDeepDive={() => setStep("deepdive")}
             onLearn={(system) => {
               setLearnSystem(system);
               setStep("learn");
@@ -329,6 +336,10 @@ export default function Page() {
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
 
         {view === "today" ? <Today birth={birthPayload} onKundli={() => setStep("kundli")} /> : null}
+
+        {view === "deepdive" && topic ? (
+          <DeepDive topic={topic} birth={birthPayload} onBack={() => setStep("systems")} />
+        ) : null}
 
         {view === "match" ? <Match birth={birthPayload} onBack={() => setStep("landing")} /> : null}
 

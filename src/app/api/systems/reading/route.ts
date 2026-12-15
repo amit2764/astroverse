@@ -162,6 +162,7 @@ export async function POST(req: NextRequest) {
         summary: built.summary,
         answer: built.answer,
         verdict: built.verdict,
+        stance: { lean: built.verdict.call === "Likely" ? "supportive" : built.verdict.call === "Unlikely" ? "challenging" : "mixed", why: built.verdict.reasoning },
         sections: built.sections,
         evidence: built.evidence,
         disclaimer: DISCLAIMER,
