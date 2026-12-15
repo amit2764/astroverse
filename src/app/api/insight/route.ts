@@ -5,6 +5,7 @@ import { isValidTimeZone, resolveBirthMoment } from "@/lib/astrology/geo";
 import { ahead, daySnapshot } from "@/lib/astrology/daily";
 import { fullKundli } from "@/lib/astrology/kundli";
 import { gunMilan } from "@/lib/astrology/match";
+import { panchangFor } from "@/lib/astrology/panchang";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const BirthSchema = z.object({
@@ -19,7 +20,7 @@ const BirthSchema = z.object({
 const Body = z.object({
   birth: BirthSchema,
   partner: BirthSchema.optional(),
-  kind: z.enum(["today", "kundli", "match"]),
+  kind: z.enum(["today", "kundli", "match", "panchang"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -69,6 +70,11 @@ export async function POST(req: NextRequest) {
     const sidereal = calculateBirthChart(input, "vedic");
     const tropical = calculateBirthChart(input, "western");
     const hasHouses = tropical.houses.length === 12;
+
+    if (kind === "panchang") {
+      const panchang = panchangFor(now, birth.latitude, birth.longitude, offsetMinutes);
+      return NextResponse.json({ panchang });
+    }
 
     if (kind === "today") {
       const ayanamsa = sidereal.ayanamsaDegrees ?? 0;

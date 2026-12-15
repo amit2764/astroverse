@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
 import type { DaySnapshot, AheadDay } from "@/lib/astrology/daily";
+import type { Panchang } from "@/lib/astrology/panchang";
 
 export interface BirthPayload {
   name?: string | null;
@@ -23,6 +24,7 @@ interface Payload {
 export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundli: () => void }) {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [panchang, setPanchang] = useState<Panchang | null>(null);
 
   useEffect(() => {
     if (!birth) return;
@@ -39,6 +41,27 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         if (live) setData(json as Payload);
       } catch (err) {
         if (live) setError(err instanceof Error ? err.message : "Something went wrong.");
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [birth]);
+
+  useEffect(() => {
+    if (!birth) return;
+    let live = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/insight", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ birth, kind: "panchang" }),
+        });
+        const json = await res.json();
+        if (res.ok && live) setPanchang(json.panchang as Panchang);
+      } catch {
+        // The day's own reading still stands without the panchang card.
       }
     })();
     return () => {
@@ -200,6 +223,46 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
           ))}
         </ul>
       </section>
+
+
+      {panchang ? (
+        <section className="card mt-3 p-4">
+          <p className="eyebrow mb-2">Panchang · {panchang.weekday} {panchang.date}</p>
+          <div className="space-y-1.5 text-[12.5px] leading-relaxed text-[var(--text-soft)]">
+            <p><span className="font-semibold text-[var(--text)]">Tithi</span> · {panchang.tithi.paksha} {panchang.tithi.name} ({panchang.tithi.percent}% through)</p>
+            <p><span className="font-semibold text-[var(--text)]">Nakshatra</span> · {panchang.nakshatra.name}, pada {panchang.nakshatra.pada}</p>
+            <p><span className="font-semibold text-[var(--text)]">Yoga</span> · {panchang.yoga.name}</p>
+            <p><span className="font-semibold text-[var(--text)]">Karana</span> · {panchang.karana.name}</p>
+            <p>
+              <span className="font-semibold text-[var(--text)]">Sunrise and sunset</span> · {panchang.sunrise ?? "no sunrise"} to {panchang.sunset ?? "no sunset"}
+              {panchang.daylightMinutes ? ` · ${Math.floor(panchang.daylightMinutes / 60)}h ${panchang.daylightMinutes % 60}m of daylight` : ""}
+            </p>
+          </div>
+          <div className="mt-3 space-y-2">
+            {[panchang.rahuKaal, panchang.gulikaKaal, panchang.abhijit].filter(Boolean).map((w) => (
+              <div key={w!.name} className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2 text-[12px]">
+                <span className="font-semibold text-[var(--text)]">{w!.name}</span>
+                <span className="text-[var(--muted)]">{w!.start} to {w!.end}</span>
+              </div>
+            ))}
+          </div>
+          <p className="eyebrow mb-1 mt-3">Choghadiya, the eight parts of the day</p>
+          <div className="flex flex-wrap gap-1.5">
+            {panchang.choghadiya.map((c) => (
+              <span key={`${c.name}-${c.start}`} className="chip" style={c.good ? { borderColor: "var(--success)", color: "var(--success)" } : undefined}>
+                {c.name} {c.start}
+              </span>
+            ))}
+          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">
+            Tithi, nakshatra, yoga and karana are read at local noon. Rahu Kaal, Gulika and Abhijit
+            divide the daylight into eight, eight and fifteen equal parts, so they are exact for this
+            place on this date and change with the city. Char, Labh, Amrit and Shubh are the good
+            parts of the day; Udveg, Rog and Kaal are the ones the tradition avoids. None of this is
+            an instruction: it is the classical division of the day, shown so you can see it.
+          </p>
+        </section>
+      ) : null}
 
       <section className="banner mt-3">
         <p className="eyebrow mb-1">What this cannot answer</p>
