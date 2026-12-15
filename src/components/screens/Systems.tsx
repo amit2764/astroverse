@@ -129,6 +129,18 @@ export function Systems({
                       ? "Add your name"
                       : `Read ${system.label}`}
                 </span>
+                {index === active ? (
+                  <span className="method-foot" aria-hidden>
+                    <span className="method-dots">
+                      {windowDots(list.length, active).map((dot) => (
+                        <span key={dot} className="method-dot" data-on={dot === active} />
+                      ))}
+                    </span>
+                    <span className="method-count">
+                      {active + 1} / {list.length}
+                    </span>
+                  </span>
+                ) : null}
               </button>
             </div>
           ))}
@@ -154,32 +166,21 @@ export function Systems({
               <button type="button" className="method-cta" onClick={openFounderChat}>
                 Open chat
               </button>
+              {active === list.length ? (
+                <span className="method-foot" aria-hidden>
+                  <span className="method-dots">
+                    {windowDots(list.length, active - 1).map((dot) => (
+                      <span key={dot} className="method-dot" data-on={false} />
+                    ))}
+                  </span>
+                  <span className="method-count">Talk to Founder</span>
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
       </div>
 
-      <div className="moon-dots" role="tablist" aria-label="Reading methods">
-        {windowDots(list.length + 1, active).map((index) => (
-          <button
-            key={index}
-            type="button"
-            role="tab"
-            className="moon-dot"
-            aria-selected={index === active}
-            aria-label={list[index]?.label ?? "Talk to Founder"}
-            data-phase={index % 8}
-            data-on={index === active}
-            onClick={() => goTo(index)}
-          />
-        ))}
-      </div>
-
-      <div className="px-6">
-        <div className="mt-3 text-center text-[13px] font-semibold tracking-[0.06em] text-[var(--muted)]">
-          {active < list.length ? `${active + 1} / ${list.length}` : "Talk to Founder"}
-        </div>
-      </div>
       </div>
     </div>
   );
