@@ -3,32 +3,56 @@ import { z } from "zod";
 import { validateTelegramInitData } from "@/lib/telegram/initData";
 import { signSession } from "@/lib/auth/session";
 import { getSql } from "@/lib/db/neon";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const BodySchema = z.object({
   initData: z.string().min(1),
 });
 
 export async function POST(req: NextRequest) {
+  const limit = rateLimit(clientKey(req, "auth"), 30, 60_000);
+  if (!limit.ok) {
+    return NextResponse.json({ error: "Too many sign-in attempts." }, { status: 429 });
+  }
+
+  let body: z.infer<typeof BodySchema>;
   try {
-    const body = BodySchema.parse(await req.json());
-    const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    if (!botToken) {
-      return NextResponse.json(
-        { error: "TELEGRAM_BOT_TOKEN is not configured" },
-        { status: 503 }
-      );
-    }
+    body = BodySchema.parse(await req.json());
+  } catch {
+    return NextResponse.json({ error: "Malformed sign-in request" }, { status: 400 });
+  }
 
-    const validated = validateTelegramInitData(body.initData, botToken);
-    const adminIds = (process.env.ADMIN_TELEGRAM_IDS || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const isAdmin = adminIds.includes(String(validated.user.id));
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  if (!botToken) {
+    return NextResponse.json(
+      { error: "Sign-in is not configured on this deployment (TELEGRAM_BOT_TOKEN missing)." },
+      { status: 503 }
+    );
+  }
 
-    let userId = `tg_${validated.user.id}`;
-    const sql = getSql();
-    if (sql) {
+  let validated;
+  try {
+    validated = validateTelegramInitData(body.initData, botToken);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Sign-in failed" },
+      { status: 401 }
+    );
+  }
+
+  const adminIds = (process.env.ADMIN_TELEGRAM_IDS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const isAdmin = adminIds.includes(String(validated.user.id));
+
+  // The session does not depend on the database. If DATABASE_URL is set but the
+  // schema is not migrated yet, sign-in must still work, so failures are local.
+  let userId = `tg_${validated.user.id}`;
+  let persisted = false;
+  const sql = getSql();
+  if (sql) {
+    try {
       const rows = await sql`
         INSERT INTO users (telegram_id, telegram_username, first_name, last_name, language_code, referral_code)
         VALUES (
@@ -46,36 +70,37 @@ export async function POST(req: NextRequest) {
           updated_at = NOW()
         RETURNING id
       `;
-      if (rows[0]?.id) userId = String(rows[0].id);
+      if (rows[0]?.id) {
+        userId = String(rows[0].id);
+        persisted = true;
+      }
+    } catch (err) {
+      console.error("telegram auth: user upsert failed", err instanceof Error ? err.message : err);
     }
-
-    const token = signSession({
-      userId,
-      telegramId: validated.user.id,
-      isAdmin,
-    });
-
-    const res = NextResponse.json({
-      authenticated: true,
-      user: {
-        id: userId,
-        firstName: validated.user.first_name,
-        username: validated.user.username,
-        isAdmin,
-      },
-    });
-    res.cookies.set("av_session", token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
-    return res;
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Authentication failed" },
-      { status: 401 }
-    );
   }
+
+  const token = signSession({
+    userId,
+    telegramId: validated.user.id,
+    isAdmin,
+  });
+
+  const res = NextResponse.json({
+    authenticated: true,
+    user: {
+      id: userId,
+      firstName: validated.user.first_name,
+      username: validated.user.username,
+      isAdmin,
+    },
+    persisted,
+  });
+  res.cookies.set("av_session", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+  return res;
 }

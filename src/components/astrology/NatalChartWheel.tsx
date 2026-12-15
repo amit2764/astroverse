@@ -3,10 +3,7 @@
 import React from "react";
 import type { BirthChartResult } from "@/lib/astrology/types";
 
-const ZODIAC_GLYPHS = [
-  "♈", "♉", "♊", "♋", "♌", "♍",
-  "♎", "♏", "♐", "♑", "♒", "♓",
-];
+const ZODIAC_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
 
 const PLANET_GLYPHS: Record<string, string> = {
   Sun: "☉",
@@ -21,57 +18,64 @@ const PLANET_GLYPHS: Record<string, string> = {
   Pluto: "♇",
 };
 
+const norm360 = (deg: number) => ((deg % 360) + 360) % 360;
+
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
-  return {
-    x: cx + r * Math.cos(rad),
-    y: cy + r * Math.sin(rad),
-  };
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
 }
 
 export function NatalChartWheel({ chart }: { chart: BirthChartResult }) {
-  const cx = 170;
-  const cy = 170;
-  const rOuter = 156;
-  const rZodiac = 130;
-  const rHouses = 104;
-  const rAspects = 68;
+  const cx = 180;
+  const cy = 180;
+  const rOuter = 168;
+  const rZodiacInner = 140;
+  const rHouseRing = 110;
+  const rAspectRing = 72;
 
-  // Rotate chart so 0° Aries is at top if Ascendant unknown, or Ascendant at left (270°)
-  const ascOffset = chart.houses.length > 0 ? 270 - chart.houses[0] : 0;
-  const toAngle = (lon: number) => (lon + ascOffset + 360) % 360;
+  // Ascendant sits at 9 o'clock; longitude increases counter-clockwise.
+  const asc = chart.houses.length === 12 ? chart.houses[0] : 0;
+  const toAngle = (lon: number) => norm360(270 - (lon - asc));
+
+  // Spread planets that sit close together so glyphs do not collide.
+  const ordered = [...chart.planets].sort((a, b) => a.longitude - b.longitude);
+  const display = new Map<string, number>();
+  let previousDisplay = -Infinity;
+  for (const planet of ordered) {
+    const next = Math.max(planet.longitude, previousDisplay + 9);
+    display.set(planet.planet, next);
+    previousDisplay = next;
+  }
 
   return (
     <div className="flex flex-col items-center">
       <svg
-        viewBox="0 0 340 340"
-        className="w-full max-w-[320px] select-none"
+        viewBox="0 0 360 360"
+        className="w-full max-w-[330px] select-none"
         role="img"
-        aria-label={`Natal chart wheel (${chart.system})`}
+        aria-label={`Natal chart wheel, ${chart.system} system, ascendant ${chart.ascendantSign ?? "unknown"}`}
       >
-        {/* Outer zodiac ring */}
-        <circle cx={cx} cy={cy} r={rOuter} fill="#FFFFFF" stroke="#211D35" strokeWidth="1.2" />
-        <circle cx={cx} cy={cy} r={rZodiac} fill="#F7F5F1" stroke="#211D35" strokeWidth="1" />
-        <circle cx={cx} cy={cy} r={rHouses} fill="#FFFFFF" stroke="#E8E4DD" strokeWidth="1" />
-        <circle cx={cx} cy={cy} r={rAspects} fill="#FFFFFF" stroke="#E8E4DD" strokeWidth="0.8" />
+        <circle cx={cx} cy={cy} r={rOuter} fill="var(--surface)" stroke="var(--border)" strokeWidth="1" />
+        <circle cx={cx} cy={cy} r={rZodiacInner} fill="none" stroke="var(--border)" strokeWidth="1" />
+        <circle cx={cx} cy={cy} r={rHouseRing} fill="none" stroke="var(--border)" strokeWidth="0.8" />
+        <circle cx={cx} cy={cy} r={rAspectRing} fill="none" stroke="var(--border)" strokeWidth="0.6" />
 
-        {/* 12 Zodiac Sign Divisions */}
-        {ZODIAC_GLYPHS.map((glyph, i) => {
-          const startDeg = toAngle(i * 30);
-          const midDeg = toAngle(i * 30 + 15);
-          const p1 = polarToCartesian(cx, cy, rZodiac, startDeg);
-          const p2 = polarToCartesian(cx, cy, rOuter, startDeg);
-          const labelPos = polarToCartesian(cx, cy, (rOuter + rZodiac) / 2, midDeg);
+        {ZODIAC_GLYPHS.map((glyph, index) => {
+          const start = toAngle(index * 30);
+          const mid = toAngle(index * 30 + 15);
+          const inner = polarToCartesian(cx, cy, rZodiacInner, start);
+          const outer = polarToCartesian(cx, cy, rOuter, start);
+          const label = polarToCartesian(cx, cy, (rOuter + rZodiacInner) / 2, mid);
           return (
             <g key={glyph}>
-              <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#211D35" strokeWidth="0.7" />
+              <line x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke="var(--border)" strokeWidth="0.7" />
               <text
-                x={labelPos.x}
-                y={labelPos.y}
+                x={label.x}
+                y={label.y}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fontSize="12"
-                fill="#211D35"
+                fontSize="13"
+                fill="var(--muted)"
               >
                 {glyph}
               </text>
@@ -79,84 +83,92 @@ export function NatalChartWheel({ chart }: { chart: BirthChartResult }) {
           );
         })}
 
-        {/* 12 House Cusps (when birth time is known) */}
-        {chart.houses.map((cuspLon, idx) => {
-          const deg = toAngle(cuspLon);
-          const pInner = polarToCartesian(cx, cy, rAspects, deg);
-          const pOuter = polarToCartesian(cx, cy, rZodiac, deg);
-          const numPos = polarToCartesian(cx, cy, (rHouses + rAspects) / 2, toAngle(cuspLon + 15));
-          const isAxis = idx === 0 || idx === 3 || idx === 6 || idx === 9;
+        {chart.houses.map((cusp, index) => {
+          const angle = toAngle(cusp);
+          const inner = polarToCartesian(cx, cy, rAspectRing, angle);
+          const outer = polarToCartesian(cx, cy, rZodiacInner, angle);
+          const isAxis = index % 3 === 0;
+          const label = polarToCartesian(cx, cy, (rHouseRing + rAspectRing) / 2, toAngle(cusp + 15));
           return (
-            <g key={idx}>
+            <g key={`house-${index}`}>
               <line
-                x1={pInner.x}
-                y1={pInner.y}
-                x2={pOuter.x}
-                y2={pOuter.y}
-                stroke={isAxis ? "#211D35" : "#D6D0C6"}
-                strokeWidth={isAxis ? "1.1" : "0.6"}
+                x1={inner.x}
+                y1={inner.y}
+                x2={outer.x}
+                y2={outer.y}
+                stroke={isAxis ? "var(--text)" : "var(--border)"}
+                strokeWidth={isAxis ? 1.1 : 0.6}
+                strokeOpacity={isAxis ? 0.7 : 1}
               />
               <text
-                x={numPos.x}
-                y={numPos.y}
+                x={label.x}
+                y={label.y}
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize="8.5"
-                fill="#777286"
+                fill="var(--muted)"
               >
-                {idx + 1}
+                {index + 1}
               </text>
             </g>
           );
         })}
 
-        {/* Aspect Lines */}
-        {chart.aspects.slice(0, 14).map((asp, i) => {
-          const pA = chart.planets.find((p) => p.planet === asp.planetA);
-          const pB = chart.planets.find((p) => p.planet === asp.planetB);
-          if (!pA || !pB) return null;
-          const posA = polarToCartesian(cx, cy, rAspects, toAngle(pA.longitude));
-          const posB = polarToCartesian(cx, cy, rAspects, toAngle(pB.longitude));
-          const color =
-            asp.aspect === "Trine" || asp.aspect === "Sextile"
-              ? "#6E5ACB"
-              : asp.aspect === "Square" || asp.aspect === "Opposition"
-                ? "#C9A66B"
-                : "#211D35";
+        {chart.aspects.slice(0, 16).map((aspect, index) => {
+          const a = chart.planets.find((p) => p.planet === aspect.planetA);
+          const b = chart.planets.find((p) => p.planet === aspect.planetB);
+          if (!a || !b) return null;
+          const from = polarToCartesian(cx, cy, rAspectRing, toAngle(a.longitude));
+          const to = polarToCartesian(cx, cy, rAspectRing, toAngle(b.longitude));
+          const supportive = aspect.aspect === "Trine" || aspect.aspect === "Sextile";
+          const testing = aspect.aspect === "Square" || aspect.aspect === "Opposition";
           return (
             <line
-              key={i}
-              x1={posA.x}
-              y1={posA.y}
-              x2={posB.x}
-              y2={posB.y}
-              stroke={color}
-              strokeWidth="0.75"
-              strokeOpacity="0.65"
+              key={`aspect-${index}`}
+              x1={from.x}
+              y1={from.y}
+              x2={to.x}
+              y2={to.y}
+              stroke={supportive ? "var(--accent)" : testing ? "var(--gold)" : "var(--text-soft)"}
+              strokeWidth="0.8"
+              strokeOpacity="0.55"
             />
           );
         })}
 
-        {/* Planetary Glyphs */}
         {chart.planets.map((planet) => {
-          const deg = toAngle(planet.longitude);
-          const pos = polarToCartesian(cx, cy, (rZodiac + rHouses) / 2, deg);
+          const angle = toAngle(display.get(planet.planet) ?? planet.longitude);
+          const point = polarToCartesian(cx, cy, (rZodiacInner + rHouseRing) / 2, angle);
           return (
             <g key={planet.planet}>
-              <circle cx={pos.x} cy={pos.y} r="9" fill="#FFFFFF" stroke="#E8E4DD" strokeWidth="0.8" />
+              <circle cx={point.x} cy={point.y} r="10" fill="var(--surface)" stroke="var(--border)" strokeWidth="0.7" />
               <text
-                x={pos.x}
-                y={pos.y}
+                x={point.x}
+                y={point.y}
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize="11"
-                fill="#211D35"
+                fill="var(--text)"
               >
-                {PLANET_GLYPHS[planet.planet] ?? planet.planet[0]}
+                {PLANET_GLYPHS[planet.planet] ?? planet.planet.slice(0, 2)}
               </text>
             </g>
           );
         })}
+
+        {chart.houses.length === 12 ? (
+          <text
+            x={polarToCartesian(cx, cy, rOuter - 9, 270).x}
+            y={polarToCartesian(cx, cy, rOuter - 9, 270).y}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize="7.5"
+            fontWeight="700"
+            fill="var(--accent)"
+          >
+            ASC
+          </text>
+        ) : null}
       </svg>
     </div>
   );
