@@ -166,19 +166,12 @@ export function Systems({
       </div>
 
       <div className="px-5">
-        <p className="mt-3 text-center text-[14.5px] leading-[1.62] text-[var(--muted)]">
-          {active + 1} of {list.length}. Swipe the cards, or tap the middle one to open it.
+        <p className="mt-3 text-center text-[13px] font-semibold tracking-[0.06em] text-[var(--muted)]">
+          {active + 1} / {list.length}
         </p>
 
         {current ? (
           <>
-            <button
-              type="button"
-              className="btn btn-primary mt-3"
-              onClick={() => onOpen(current.id)}
-            >
-              Read {current.label}
-            </button>
             <p className="mt-2 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">{current.detail}</p>
             <button
               type="button"

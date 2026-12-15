@@ -586,8 +586,8 @@ body {
 }
 
 .moon-dot {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -806,4 +806,18 @@ label:has(> input[type="checkbox"]) {
 /* Let the next card show, so the carousel reads as a row you can swipe. */
 .carousel-slide {
   flex: 0 0 74%;
+}
+
+/* The phase gradients are drawn for the night sky; on the paper theme they
+   vanish, so the row reads as plain dots at full contrast. */
+:root:not([data-theme="dark"]) .moon-dots { gap: 6px; }
+:root:not([data-theme="dark"]) .moon-dot {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+:root:not([data-theme="dark"]) .moon-dot[data-on="true"] {
+  background: var(--accent) !important;
+  border-color: transparent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
