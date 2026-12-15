@@ -63,6 +63,9 @@ export function sadeSatiPeriods(natalMoonSignIndex: number, from: Date, years = 
       if (phase) {
         phase.end = iso(date);
         current.phases.push(phase);
+        // The period ends where its last phase ends, not at the last sampled
+        // day that was still inside the band.
+        current.end = phase.end;
         phase = null;
       }
       periods.push(current);

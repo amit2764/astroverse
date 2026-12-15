@@ -20,7 +20,7 @@ describe("sade sati", () => {
     expect(periods.length).toBeGreaterThan(0);
     const p = periods[0];
     expect(p.start).toBe("2020-01-26");
-    expect(p.end).toBe("2027-06-02");
+    expect(p.end).toBe("2027-06-04");
     const firsts = p.phases.filter((x, i) => p.phases.findIndex((y) => y.phase === x.phase) === i);
     expect(firsts.map((x) => x.phase)).toEqual(["rising", "peak", "setting"]);
     expect(firsts.map((x) => x.sign)).toEqual(["Capricorn", "Aquarius", "Pisces"]);
