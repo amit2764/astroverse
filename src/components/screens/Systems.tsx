@@ -62,16 +62,19 @@ export function Systems({
   }
 
   return (
-    <div className="screen px-0">
+    <div className="screen flex min-h-full flex-col px-0">
       <div className="px-5">
         <button type="button" className="btn btn-quiet btn-inline mb-1 -ml-2 px-2" onClick={onBack}>
           ← All questions
         </button>
-        <button type="button" className="btn btn-secondary mt-2" onClick={onDeepDive}>
-          Deep dive: run every method and compare
-        </button>
       </div>
 
+      <div className="flex flex-1 flex-col justify-center">
+        <div className="px-5">
+          <button type="button" className="btn btn-secondary mt-2" onClick={onDeepDive}>
+          Deep dive: run every method and compare
+          </button>
+        </div>
       <div className="carousel">
         <div className="sky-art" aria-hidden>
           <svg className="rays" width="360" height="150" viewBox="0 0 360 150" fill="none" stroke="currentColor" strokeWidth="1">
@@ -148,7 +151,7 @@ export function Systems({
         <div className="mt-3 text-center text-[13px] font-semibold tracking-[0.06em] text-[var(--muted)]">
           {active + 1} / {list.length}
         </div>
-
+      </div>
       </div>
     </div>
   );

@@ -124,27 +124,6 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
               </li>
             ))}
           </ul>
-          <div>
-            <p className="eyebrow mb-1">Read from</p>
-            <ul className="space-y-1">
-              {data.cites.map((cite) => (
-                <li key={cite} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
-                  <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-                  {cite}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="eyebrow mb-1">What this cannot answer</p>
-            <ul className="space-y-1">
-              {data.limits.map((limit) => (
-                <li key={limit} className="text-[14.5px] leading-[1.62] text-[var(--muted)]">
-                  · {limit}
-                </li>
-              ))}
-            </ul>
-          </div>
           <p className="text-[14px] leading-[1.62] text-[var(--muted)]">
             A date that passes every rule is a date the classical lists allow, not a promise about
             what happens on it.

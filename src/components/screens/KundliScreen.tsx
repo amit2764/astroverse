@@ -253,24 +253,7 @@ export function KundliScreen({
               </p>
             </div>
           </div>
-          <details className="mt-3 border-t border-[var(--border)] pt-2">
-            <summary className="eyebrow cursor-pointer">Read from, and what this cannot answer</summary>
-            <ul className="mt-2 space-y-1">
-              {data.varshaphal.cites.map((c) => (
-                <li key={c} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
-                  <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-                  {c}
-                </li>
-              ))}
-            </ul>
-            <p className="eyebrow mb-1 mt-3">What this cannot answer</p>
-            <ul className="space-y-1">
-              {data.varshaphal.limits.map((l) => (
-                <li key={l} className="text-[14.5px] leading-[1.62] text-[var(--muted)]">· {l}</li>
-              ))}
-            </ul>
-          </details>
-        </section>
+                  </section>
       ) : null}
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
@@ -299,30 +282,7 @@ export function KundliScreen({
             Sade Sati window is present, so there is nothing for this card to prescribe.
           </p>
         )}
-        <details className="mt-3 border-t border-[var(--border)] pt-2">
-          <summary className="eyebrow cursor-pointer">What was checked, and what this cannot answer</summary>
-          <ul className="mt-2 space-y-1">
-            {data.remedies.checked.map((c) => (
-              <li key={c} className="text-[14.5px] leading-[1.5] text-[var(--text-soft)]">· {c}</li>
-            ))}
-          </ul>
-          <p className="eyebrow mb-1 mt-3">Read from</p>
-          <ul className="space-y-1">
-            {data.remedies.cites.map((c) => (
-              <li key={c} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
-                <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-                {c}
-              </li>
-            ))}
-          </ul>
-          <p className="eyebrow mb-1 mt-3">What this cannot answer</p>
-          <ul className="space-y-1">
-            {data.remedies.limits.map((l) => (
-              <li key={l} className="text-[14.5px] leading-[1.62] text-[var(--muted)]">· {l}</li>
-            ))}
-          </ul>
-        </details>
-      </section>
+              </section>
 
       <section className="mt-7 border-t border-[var(--border)] pt-6 space-y-4">
         <p className="eyebrow">Doshas, with the condition checked</p>

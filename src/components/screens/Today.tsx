@@ -201,18 +201,6 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         <span className="shrink-0 text-[var(--muted)]">→</span>
       </button>
 
-      <section className="mt-7 border-t border-[var(--border)] pt-6">
-        <p className="eyebrow mb-2">What this was read from</p>
-        <ul className="space-y-1.5">
-          {today.cites.map((cite) => (
-            <li key={cite} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
-              <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-              {cite}
-            </li>
-          ))}
-        </ul>
-      </section>
-
 
       {panchang ? (
         <section className="mt-7 border-t border-[var(--border)] pt-6">
@@ -300,16 +288,6 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
       <MuhurtaCard birth={birth} />
 
-      <section className="banner mt-3">
-        <p className="eyebrow mb-1">What this cannot answer</p>
-        <ul className="space-y-1">
-          {today.limits.map((limit) => (
-            <li key={limit} className="text-[15px] leading-[1.62]">
-              · {limit}
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

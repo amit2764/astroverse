@@ -92,6 +92,8 @@ export function Result({
   onChangeTopic: () => void;
   onLearn: () => void;
 }) {
+  // Sections that only said what the reading cannot answer are gone from every screen.
+  const sections = reading.sections.filter((sec) => !/cannot answer/i.test(sec.title));
   const [openKey, setOpenKey] = useState<string | null>(null);
   const toggle = (key: string) => setOpenKey((current) => (current === key ? null : key));
   // Long readings are scanned, not read straight through, so only the first
@@ -180,7 +182,7 @@ export function Result({
             className="chip"
             onClick={() =>
               setCollapsed(
-                Object.fromEntries(reading.sections.map((_, index) => [index, true]))
+                Object.fromEntries(sections.map((_, index) => [index, true]))
               )
             }
           >
@@ -191,7 +193,7 @@ export function Result({
 
       <div className="mt-7">
         <div className="space-y-0">
-        {reading.sections.map((section, index) => (
+        {sections.map((section, index) => (
           <section
             key={`${section.title}-${index}`}
             className={
@@ -208,7 +210,7 @@ export function Result({
             >
               <h2 className="serif text-[21px] leading-[1.25]">{section.title}</h2>
               <span className="shrink-0 text-[12px] font-semibold text-[var(--muted)]">
-                {index + 1}/{reading.sections.length} {isOpen(index) ? "−" : "+"}
+                {index + 1}/{sections.length} {isOpen(index) ? "−" : "+"}
               </span>
             </button>
 
@@ -225,22 +227,6 @@ export function Result({
               keyPrefix={`s${index}`}
             /> : null}
 
-            {isOpen(index) && section.cites?.length ? (
-              <div className="mt-3 border-t border-[var(--border)] pt-2">
-                <p className="eyebrow mb-1">Read from</p>
-                <ul className="space-y-1">
-                  {section.cites.map((cite) => (
-                    <li
-                      key={cite}
-                      className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]"
-                    >
-                      <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-                      {cite}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
           </section>
         ))}
         </div>

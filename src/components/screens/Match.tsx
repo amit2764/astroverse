@@ -147,29 +147,6 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         </p>
       </section>
 
-      <section className="mt-7 border-t border-[var(--border)] pt-6">
-        <p className="eyebrow mb-3">Computed from</p>
-        <ul className="space-y-1.5">
-          {data.cites.map((cite) => (
-            <li key={cite} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
-              <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-              {cite}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="banner mt-3">
-        <p className="eyebrow mb-1">What this cannot answer</p>
-        <ul className="space-y-1">
-          {data.limits.map((limit) => (
-            <li key={limit} className="text-[15px] leading-[1.62]">
-              · {limit}
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <div className="mt-4 space-y-2">
         <button
           type="button"

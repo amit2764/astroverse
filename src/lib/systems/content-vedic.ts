@@ -158,8 +158,8 @@ export function vedicSections(
   sections.push({
     title: "What this chart cannot answer",
     body: `It cannot name a person or a date for an event, and it cannot give medical, legal or financial advice. It cannot tell you what someone else will do. What it can do is place you in a period, name the planet carrying the question, and tell you which stretch of months is live.`,
-    cites: [`Chart computed for ${sidereal.metadata.utcTimestamp}`],
     limit: true,
+    cites: ["Lahiri ayanamsa, whole-sign houses, Vimshottari dasha counted from the Moon's nakshatra"],
   });
 
   return sections;
