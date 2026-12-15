@@ -121,9 +121,9 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
           ))}
         </ul>
         <p className="eyebrow mb-2 mt-5 border-t border-[var(--border)] pt-4">Hold off on</p>
-        <ul className="space-y-1.5">
+        <ul className="bullet-list space-y-2">
           {today.holdOff.map((item) => (
-            <li key={item} className="text-[17px] leading-[1.55] text-[var(--text-soft)]">
+            <li key={item} className="text-[var(--text-soft)]">
               {item}
             </li>
           ))}
