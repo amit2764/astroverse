@@ -166,9 +166,9 @@ export function Systems({
       </div>
 
       <div className="px-5">
-        <p className="mt-3 text-center text-[13px] font-semibold tracking-[0.06em] text-[var(--muted)]">
+        <div className="mt-3 text-center text-[13px] font-semibold tracking-[0.06em] text-[var(--muted)]">
           {active + 1} / {list.length}
-        </p>
+        </div>
 
         {current ? (
           <>
