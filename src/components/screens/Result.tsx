@@ -305,6 +305,14 @@ export function Result({
         <button type="button" className="btn btn-secondary" onClick={onChangeTopic}>
           Ask about something else
         </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="btn btn-secondary" onClick={saveReading}>
+            {saved ? "Saved" : "Save"}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={shareReading}>
+            Share
+          </button>
+        </div>
       </div>
     </div>
   );
