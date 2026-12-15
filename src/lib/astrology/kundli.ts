@@ -1,4 +1,5 @@
 import type { BirthChartResult } from "./types";
+import { sadeSatiPeriods, sadeSatiSigns, type SadeSatiPeriod } from "./sadesati";
 import { getTransitPositions } from "./transits";
 import { moonLongitudeAt, nakshatraOf } from "./daily";
 
@@ -175,6 +176,13 @@ export interface Kundli {
   houses: KundliHouse[];
   planets: KundliPlanet[];
   doshas: Dosha[];
+  sadeSati: {
+    moonSign: string;
+    signs: string[];
+    periods: SadeSatiPeriod[];
+    active: SadeSatiPeriod | null;
+    next: SadeSatiPeriod | null;
+  };
   vargas: Varga[];
   strength: PlanetStrength[];
   counts: { planets: number; houses: number; doshasPresent: number };
@@ -305,6 +313,14 @@ export function fullKundli(
     houses,
     planets,
     doshas,
+    sadeSati: (() => {
+      const moonIndex = SIGNS.indexOf(moonSign);
+      const periods = sadeSatiPeriods(moonIndex, new Date(Math.max(birthUtc.getTime(), now.getTime() - 40 * 365.2425 * 86400000)), 80);
+      const today = now.toISOString().slice(0, 10);
+      const active = periods.find((p) => p.start <= today && p.end >= today) ?? null;
+      const next = periods.find((p) => p.start > today) ?? null;
+      return { moonSign, signs: sadeSatiSigns(moonIndex), periods, active, next };
+    })(),
     vargas: divisionalCharts(sidereal, birthUtc),
     strength: partialStrength(
       positions.map((p) => ({

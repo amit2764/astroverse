@@ -169,6 +169,44 @@ export function KundliScreen({
         ))}
       </section>
 
+      <section className="card mt-3 p-4">
+        <p className="eyebrow mb-1">Sade Sati</p>
+        <p className="mb-2 text-[12px] leading-relaxed text-[var(--text-soft)]">
+          Saturn crossing the three signs around your Moon: {data.sadeSati.signs.join(", ")}.
+          Your Moon is in {data.sadeSati.moonSign}.
+        </p>
+        <div className="rounded-[12px] border border-[var(--border)] p-3">
+          <p className="text-[12.5px] font-semibold text-[var(--text)]">
+            {data.sadeSati.active ? "Running now" : "Not running now"}
+          </p>
+          <p className="mt-0.5 text-[12px] text-[var(--text-soft)]">
+            {data.sadeSati.active
+              ? `${data.sadeSati.active.start} to ${data.sadeSati.active.end}`
+              : data.sadeSati.next
+                ? `The next one starts ${data.sadeSati.next.start} and ends ${data.sadeSati.next.end}.`
+                : "No further period in the next eighty years."}
+          </p>
+        </div>
+        {(data.sadeSati.active ?? data.sadeSati.next) ? (
+          <ul className="mt-2 space-y-1">
+            {(data.sadeSati.active ?? data.sadeSati.next)!.phases.map((ph) => (
+              <li key={`${ph.phase}-${ph.start}`} className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                <span className="text-[var(--text-soft)]">
+                  {ph.phase === "rising" ? "Rising" : ph.phase === "peak" ? "Peak" : "Setting"} · Saturn in {ph.sign}
+                </span>
+                <span className="shrink-0 text-[var(--muted)]">{ph.start} to {ph.end}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
+          Computed from Saturn&apos;s own sidereal motion, so a retrograde dip back into a sign shows
+          as its own phase rather than being smoothed away. Sade Sati is a classical Vedic marker, not
+          a forecast: it marks a stretch, it does not say what happens in it, and plenty of people live
+          through one without anything unusual happening.
+        </p>
+      </section>
+
       <section className="mt-3 space-y-2">
         <p className="eyebrow">Doshas, with the condition checked</p>
         {data.doshas.map((d) => (
