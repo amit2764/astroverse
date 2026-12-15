@@ -99,6 +99,11 @@ export async function POST(req: NextRequest) {
         moonSigns: moonSignDays(now, ayanamsa),
         week: ahead(sidereal, now, 7, ayanamsa),
         month: ahead(sidereal, now, 30, ayanamsa),
+        // The year lord comes from the solar return chart, which is the honest
+        // source for a yearly reading; the thirty-day list cannot stretch to it.
+        varshaphal: {
+          yearLord: varshaphalFor(sidereal, birthUtc, now, offsetMinutes, "your birth place").yearLord,
+        },
         resolved: { birthTimeKnown: !birth.birthTimeUnknown, birthUtc: birthUtc.toISOString() },
       });
     }

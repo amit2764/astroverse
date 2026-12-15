@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
+import { Horoscope } from "@/components/screens/Horoscope";
 import { MuhurtaCard } from "./Muhurta";
 
 export interface BirthPayload {
@@ -21,6 +22,7 @@ interface Payload {
   moonSigns: MoonSignDay[];
   week: AheadDay[];
   month: AheadDay[];
+  varshaphal?: { yearLord: { planet: string; rule: string } | null };
 }
 
 export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundli: () => void }) {
@@ -107,24 +109,13 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         <p className="mt-2 text-[17px] leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>
       </header>
 
-      <section className="mt-6 border-t border-[var(--border)] pt-5">
-        <p className="eyebrow mb-2">Good for</p>
-        <ul className="bullet-list space-y-2">
-          {today.goodFor.map((item) => (
-            <li key={item} className="text-[var(--text)]">
-              {item}
-            </li>
-          ))}
-        </ul>
-        <p className="eyebrow mb-2 mt-5 border-t border-[var(--border)] pt-4">Hold off on</p>
-        <ul className="bullet-list space-y-2">
-          {today.holdOff.map((item) => (
-            <li key={item} className="text-[var(--text-soft)]">
-              {item}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Horoscope
+        goodFor={today.goodFor}
+        holdOff={today.holdOff}
+        week={week}
+        month={month}
+        yearLord={data.varshaphal?.yearLord ?? null}
+      />
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-3">Your sky today, planet by planet</p>
