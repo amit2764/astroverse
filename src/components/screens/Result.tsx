@@ -128,7 +128,7 @@ export function Result({
         ) : null}
 
         <p className="mt-2 text-[11.5px] text-[var(--muted)]">
-          {reading.sections.length} sections, all computed from your chart. Tap any underlined word to
+          {reading.sections.length} sections, {["iching", "runes", "tarot"].includes(reading.system) ? "built from a real random draw" : "all computed from your birth details"}. Tap any underlined word to
           see what it means, or a section title to fold it.
         </p>
         <div className="mt-2 flex gap-2">
