@@ -97,6 +97,46 @@ export function Result({
   // Long readings are scanned, not read straight through, so only the first
   // three sections start open. This is the one pattern taken from CHANI.
   const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
+  const [saved, setSaved] = useState(false);
+
+  const readingText = () =>
+    [reading.headline, reading.summary, reading.answer, ...reading.sections.map((sec) => `${sec.title}\n${sec.body.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (_m, id: string, label?: string) => label ?? GLOSSARY[id]?.term ?? "")}`)]
+      .filter(Boolean)
+      .join("\n\n");
+
+  const shareReading = () => {
+    const text = readingText();
+    try {
+      const wa = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
+      const url = `https://t.me/share/url?url=${encodeURIComponent("https://astroverse-lac.vercel.app")}&text=${encodeURIComponent(text.slice(0, 900))}`;
+      if (wa?.openTelegramLink) {
+        wa.openTelegramLink(url);
+        return;
+      }
+      if (navigator.share) {
+        void navigator.share({ title: reading.headline, text: text.slice(0, 900) });
+        return;
+      }
+      window.open(url, "_blank");
+    } catch {
+      // A client that blocks sharing leaves the Save button as the fallback.
+    }
+  };
+
+  const saveReading = () => {
+    try {
+      const blob = new Blob([readingText()], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${reading.system}-${reading.topic}.txt`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
+  };
+
   const isOpen = (index: number) => !collapsed[index];
   const toggleSection = (index: number) =>
     setCollapsed((current) => ({ ...current, [index]: !current[index] }));

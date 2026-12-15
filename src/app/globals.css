@@ -782,3 +782,28 @@ label:has(> input[type="checkbox"]) {
   min-height: 24px;
   padding: 2px 0;
 }
+
+/* The call to action inside a method card, so a card reads as something you tap
+   rather than a picture. */
+.method-cta {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 226, 186, 0.5);
+  background: rgba(28, 18, 10, 0.34);
+  color: var(--on-bronze);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Let the next card show, so the carousel reads as a row you can swipe. */
+.carousel-slide {
+  flex: 0 0 74%;
+}

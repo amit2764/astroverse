@@ -41,10 +41,6 @@ export function Landing({
       <header className="shrink-0">
         <p className="eyebrow">{methods} ways to read</p>
         <h1 className="serif mt-1 text-[28px] leading-[1.08]">What do you want to know?</h1>
-        <p className="mt-1.5 text-[15.5px] leading-[1.5] text-[var(--muted)]">
-          Pick what is on your mind. Your birth details go in once, then you can read the same
-          question {methods} ways.
-        </p>
       </header>
 
       {/* Fills whatever is left of the screen, so the page ends with the last
@@ -57,10 +53,10 @@ export function Landing({
               key={topic.id}
               type="button"
               onClick={() => onPick(topic)}
-              className="flex w-full items-baseline gap-3 border-t border-[var(--border)] py-3.5 text-left transition active:opacity-70"
+              className="card mb-2.5 flex min-h-[68px] w-full items-center gap-3.5 px-4 py-3 text-left transition active:scale-[0.995]"
             >
-              <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[var(--accent)]">
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Icon className="h-[19px] w-[19px]" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-semibold leading-[1.35] text-[var(--text)]">
@@ -70,7 +66,7 @@ export function Landing({
                   {topic.blurb}
                 </span>
               </span>
-              <span className="shrink-0 text-[var(--muted)]">→</span>
+              <span className="shrink-0 text-[19px] leading-none text-[var(--muted)]">›</span>
             </button>
           );
         })}

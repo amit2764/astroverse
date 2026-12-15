@@ -80,12 +80,16 @@ export function Systems({
         <header className="mb-1">
           <p className="eyebrow">{topic.label}</p>
           <h1 className="serif mt-1 text-[26px] leading-tight">{topic.question}</h1>
-          <p className="mt-1.5 text-[15px] leading-[1.62] text-[var(--muted)]">
-            {birthSummary}{" "}
-            <button type="button" className="font-semibold underline" onClick={onEditBirth}>
-              edit
-            </button>
-          </p>
+          <button
+            type="button"
+            onClick={onEditBirth}
+            className="mt-2 flex min-h-[44px] w-full items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-left transition active:opacity-70"
+          >
+            <span className="min-w-0 flex-1 truncate text-[14px] text-[var(--text-soft)]">
+              {birthSummary.replace(/\.$/, "")}
+            </span>
+            <span className="shrink-0 text-[13px] font-semibold text-[var(--accent)]">Edit</span>
+          </button>
         </header>
       </div>
 
@@ -136,6 +140,9 @@ export function Systems({
                 <span className="method-name">{system.label}</span>
                 <span className="method-tagline">{system.tagline}</span>
                 <span className="method-rule" aria-hidden>✦</span>
+                <span className="method-cta">
+                  {index === active ? `Read ${system.label}` : "Swipe to this one"}
+                </span>
               </button>
             </div>
           ))}
@@ -175,7 +182,7 @@ export function Systems({
             <p className="mt-2 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">{current.detail}</p>
             <button
               type="button"
-              className="mt-1 text-[15px] font-semibold text-[var(--accent)]"
+              className="mt-3 flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] px-4 text-[15px] font-semibold text-[var(--accent)]"
               onClick={() => onLearn(current.id)}
             >
               What {current.label} can and cannot do →
