@@ -283,6 +283,7 @@ export default function Page() {
         {view === "systems" && topic ? (
           <Systems
             hasName={Boolean(app.profile?.name)}
+            onEditBirth={() => setStep("birth")}
             onOpen={(system) => void openSystem(system)}
             onDeepDive={() => setStep("deepdive")}
           />

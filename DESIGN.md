@@ -38,8 +38,13 @@ everywhere. No all-caps eyebrows.
 1. His own data.
 2. The name of something he can tap.
 3. One control per decision.
-4. The reflection disclaimer, once, where a reading is given.
 
 Everything else is out: intro paragraphs, helper sentences, counts that are not
 data, build notes, "read from" blocks, "what this cannot answer" blocks, dates
-that repeat what the header already says, decorative strips.
+that repeat what the header already says, decorative strips, and any disclaimer
+block (he removed it in as many words; it does not come back in a shorter form).
+
+## Methods
+All sixteen are always listed. A method that needs his name asks for the name
+inside itself; it is never hidden, because a method that exists one day and
+vanishes the next reads as a bug.

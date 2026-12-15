@@ -14,14 +14,16 @@ function windowDots(count: number, active: number): number[] {
 
 export function Systems({
   hasName,
+  onEditBirth,
   onOpen,
   onDeepDive,
 }: {
   hasName: boolean;
+  onEditBirth: () => void;
   onOpen: (system: SystemId) => void;
   onDeepDive: () => void;
 }) {
-  const list = SYSTEMS.filter((system) => !system.requiresName || hasName);
+  const list = SYSTEMS;
   const [active, setActive] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
@@ -117,7 +119,11 @@ export function Systems({
                 <span className="method-tagline">{system.tagline}</span>
                 <span className="method-rule" aria-hidden>✦</span>
                 <span className="method-cta">
-                  {index === active ? `Read ${system.label}` : "Swipe to this one"}
+                  {index !== active
+                    ? "Swipe to this one"
+                    : system.requiresName && !hasName
+                      ? "Add your name"
+                      : `Read ${system.label}`}
                 </span>
               </button>
             </div>
