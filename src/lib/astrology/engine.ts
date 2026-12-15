@@ -80,19 +80,34 @@ function isRetrograde(body: Astronomy.Body, date: Date): boolean {
 }
 
 /**
- * Computes Ascendant ecliptic longitude (Tropical) from Local Sidereal Time and geographic latitude.
+ * Ascendant ecliptic longitude (tropical).
+ *
+ * The ascendant is the point of the ecliptic crossing the eastern horizon, i.e.
+ * the ecliptic degree whose hour angle is about -90° from the meridian. With
+ * RAMC the right ascension of the meridian and eps the obliquity:
+ *
+ *   tan(ASC) = cos(RAMC) / -(sin(RAMC)·cos(eps) + tan(lat)·sin(eps))
+ *
+ * The denominator sign matters: dropping it (or negating both terms) returns the
+ * descendant, 180° away. Verified against an independent horizon-crossing solve
+ * for northern, southern, equatorial and high-latitude cases in
+ * __tests__/ascendant.test.ts.
  */
-function computeTropicalAscendant(date: Date, latitude: number, longitude: number): number {
+export function computeTropicalAscendant(
+  date: Date,
+  latitude: number,
+  longitude: number
+): number {
   const gmstHours = Astronomy.SiderealTime(date);
   const lstHours = (gmstHours + longitude / 15 + 24) % 24;
   const ramcRad = (lstHours * 15 * Math.PI) / 180;
-  const latRad = (latitude * Math.PI) / 180;
+  // Keep tan(lat) finite; beyond ±89.5° the ascendant is degenerate anyway.
+  const latRad = (Math.max(-89.5, Math.min(89.5, latitude)) * Math.PI) / 180;
   const epsRad = (23.4392911 * Math.PI) / 180;
 
-  const y = -Math.cos(ramcRad);
-  const x = Math.sin(ramcRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad);
-  const ascRad = Math.atan2(y, x);
-  return norm360((ascRad * 180) / Math.PI);
+  const y = Math.cos(ramcRad);
+  const x = -(Math.sin(ramcRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad));
+  return norm360((Math.atan2(y, x) * 180) / Math.PI);
 }
 
 function computeAspects(planets: PlanetaryPosition[]): ChartAspect[] {
@@ -126,6 +141,12 @@ function computeAspects(planets: PlanetaryPosition[]): ChartAspect[] {
   return aspects;
 }
 
+/** House number (1-12) for an ecliptic longitude, from the 12 cusps. */
+function houseOf(longitude: number, cusps: number[]): number | null {
+  if (cusps.length !== 12) return null;
+  return Math.floor(norm360(longitude - cusps[0]) / 30) + 1;
+}
+
 export function calculateBirthChart(
   input: BirthInput,
   system: AstrologySystem
@@ -143,7 +164,11 @@ export function calculateBirthChart(
   if (!input.birthTimeUnknown && input.birthTime) {
     const tropAsc = computeTropicalAscendant(utcDate, input.latitude, input.longitude);
     ascendantLon = system === "vedic" ? norm360(tropAsc - ayanamsaDeg) : tropAsc;
-    houses = Array.from({ length: 12 }, (_, i) => norm360((ascendantLon as number) + i * 30));
+    // Western: equal houses from the ascendant degree.
+    // Vedic: whole-sign houses, cusp 1 at 0° of the ascendant's sign.
+    const start =
+      system === "vedic" ? Math.floor(ascendantLon / 30) * 30 : ascendantLon;
+    houses = Array.from({ length: 12 }, (_, i) => norm360(start + i * 30));
   }
 
   const bodies: Array<{ name: string; body: Astronomy.Body }> = [
@@ -163,16 +188,12 @@ export function calculateBirthChart(
     const tropLon = getPlanetEclipticLongitude(body, utcDate);
     const lon = system === "vedic" ? norm360(tropLon - ayanamsaDeg) : tropLon;
     const { sign, degreeInSign } = getSign(lon);
-    let house: number | null = null;
-    if (ascendantLon !== null) {
-      house = Math.floor(norm360(lon - ascendantLon) / 30) + 1;
-    }
     return {
       planet: name,
       longitude: Number(lon.toFixed(4)),
       sign,
       degreeInSign,
-      house,
+      house: houseOf(lon, houses),
       retrograde: isRetrograde(body, utcDate),
       ...(system === "vedic" ? { nakshatra: getNakshatra(lon) } : {}),
     };
