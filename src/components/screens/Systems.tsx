@@ -9,12 +9,14 @@ export function Systems({
   birthSummary,
   onEditBirth,
   onOpen,
+  onLearn,
   onBack,
 }: {
   topic: Topic;
   birthSummary: string;
   onEditBirth: () => void;
   onOpen: (system: SystemId) => void;
+  onLearn: (system: SystemId) => void;
   onBack: () => void;
 }) {
   const [busy, setBusy] = useState<SystemId | null>(null);
@@ -38,6 +40,7 @@ export function Systems({
 
       <div className="space-y-3">
         {SYSTEMS.map((system) => (
+          <div key={`${system.id}-wrap`}>
           <button
             key={system.id}
             type="button"
@@ -64,6 +67,14 @@ export function Systems({
               <span className="shrink-0 text-[var(--muted)]">→</span>
             )}
           </button>
+            <button
+              type="button"
+              className="mt-1 mb-1 w-full px-2 text-left text-[11.5px] font-semibold text-[var(--accent)]"
+              onClick={() => onLearn(system.id)}
+            >
+              What {system.label} can and cannot do →
+            </button>
+          </div>
         ))}
       </div>
 

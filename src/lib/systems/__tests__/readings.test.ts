@@ -82,7 +82,7 @@ describe("vedic reading", () => {
 describe("tarot reading", () => {
   it("reads the cards it actually drew", () => {
     const reading = tarotReading(tropical, getTopic("money"));
-    expect(reading.sections).toHaveLength(3);
+    expect(reading.sections.length).toBeGreaterThanOrEqual(6);
     for (const section of reading.sections) {
       expect(section.body.length).toBeGreaterThan(40);
     }
@@ -109,7 +109,7 @@ describe("numerology", () => {
     const reading = numerologyReading("1994-12-19", getTopic("money"), now);
     expect(reading.headline).toContain("Life path 9");
     expect(reading.headline).toContain("personal year");
-    expect(reading.sections).toHaveLength(3);
+    expect(reading.sections.length).toBeGreaterThanOrEqual(6);
     expect(reading.evidence.join(" ")).toContain("Life path 9");
   });
 });

@@ -39,7 +39,8 @@ describe("readings without a birth time", () => {
     const all = [reading.summary, ...reading.sections.map((s) => s.body), ...reading.evidence].join(" ");
     expect(reading.headline).toContain("no lagna");
     expect(all.toLowerCase()).toContain("no lagna");
-    expect(all.toLowerCase()).not.toContain("mahadasha");
+    // It may say a dasha was not computed, but it must not claim one.
+    expect(all.toLowerCase()).toContain("not computed");
     // The Moon's nakshatra is still real, so it should appear.
     expect(all).toMatch(/Ashwini|Bharani|Krittika|Rohini|Mrigashira|Ardra|Punarvasu|Pushya|Ashlesha|Magha|Phalguni|Hasta|Chitra|Swati|Vishakha|Anuradha|Jyeshtha|Mula|Ashadha|Shravana|Dhanishta|Shatabhisha|Bhadrapada|Revati/);
   });

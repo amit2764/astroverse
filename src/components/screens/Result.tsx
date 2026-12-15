@@ -1,17 +1,100 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import type { SystemReading } from "@/lib/systems/readings";
+import { GLOSSARY } from "@/lib/systems/glossary";
+
+/**
+ * Renders reading text where every [[term]] is a tappable word. Tapping opens
+ * the explanation in place, under the paragraph, so nothing is explained away
+ * from the sentence that used it.
+ */
+export function ExplainedText({
+  text,
+  openKey,
+  onToggle,
+  keyPrefix,
+}: {
+  text: string;
+  openKey: string | null;
+  onToggle: (key: string) => void;
+  keyPrefix: string;
+}) {
+  const paragraphs = text.split("\n\n");
+  return (
+    <>
+      {paragraphs.map((paragraph, pIndex) => {
+        const parts = paragraph.split(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g);
+        const nodes: React.ReactNode[] = [];
+        for (let i = 0; i < parts.length; i += 3) {
+          const plain = parts[i];
+          if (plain) nodes.push(<React.Fragment key={`t-${i}`}>{plain}</React.Fragment>);
+          const id = parts[i + 1];
+          if (!id) continue;
+          const label = parts[i + 2] ?? GLOSSARY[id]?.term ?? id;
+          const key = `${keyPrefix}-${pIndex}-${id}`;
+          const open = openKey === key;
+          nodes.push(
+            <button
+              key={`b-${i}`}
+              type="button"
+              onClick={() => onToggle(key)}
+              aria-expanded={open}
+              className="term"
+            >
+              {label}
+              <span className="term-mark" aria-hidden>
+                ?
+              </span>
+            </button>
+          );
+        }
+        const openId = parts.filter((_, i) => i % 3 === 1).find((id) => openKey === `${keyPrefix}-${pIndex}-${id}`);
+        return (
+          <React.Fragment key={`p-${pIndex}`}>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{nodes}</p>
+            {openId && GLOSSARY[openId] ? (
+              <div className="mt-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                <p className="text-[12px] font-semibold text-[var(--text)]">{GLOSSARY[openId].term}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--text-soft)]">
+                  {GLOSSARY[openId].long}
+                </p>
+                {GLOSSARY[openId].here ? (
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                    <span className="font-semibold">In this app: </span>
+                    {GLOSSARY[openId].here}
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  className="mt-2 text-[11.5px] font-semibold text-[var(--accent)]"
+                  onClick={() => onToggle(`${keyPrefix}-${pIndex}-${openId}`)}
+                >
+                  Close
+                </button>
+              </div>
+            ) : null}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+}
 
 export function Result({
   reading,
   onBack,
   onChangeTopic,
+  onLearn,
 }: {
   reading: SystemReading;
   onBack: () => void;
   onChangeTopic: () => void;
+  onLearn: () => void;
 }) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const toggle = (key: string) => setOpenKey((current) => (current === key ? null : key));
+
   return (
     <div className="screen px-5">
       <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
@@ -25,21 +108,70 @@ export function Result({
         </div>
         <h1 className="serif mt-3 text-[27px] leading-[1.15]">{reading.headline}</h1>
         <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{reading.summary}</p>
+        <p className="mt-2 text-[11.5px] text-[var(--muted)]">
+          {reading.sections.length} sections, all computed from your chart. Tap any underlined word to
+          see what it means.
+        </p>
       </header>
 
       <div className="space-y-3">
-        {reading.sections.map((section) => (
-          <section key={section.title} className="card p-4">
-            <h2 className="serif text-[18px] leading-tight">{section.title}</h2>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--text-soft)]">
-              {section.body}
-            </p>
+        {reading.sections.map((section, index) => (
+          <section
+            key={`${section.title}-${index}`}
+            className={section.limit ? "card-flat p-4" : "card p-4"}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="serif text-[18px] leading-tight">{section.title}</h2>
+              <span className="shrink-0 text-[10px] font-semibold text-[var(--muted)]">
+                {index + 1}/{reading.sections.length}
+              </span>
+            </div>
+
+            <ExplainedText
+              text={section.body}
+              openKey={openKey}
+              onToggle={toggle}
+              keyPrefix={`s${index}`}
+            />
+
+            {section.cites?.length ? (
+              <div className="mt-3 border-t border-[var(--border)] pt-2">
+                <p className="eyebrow mb-1">Read from</p>
+                <ul className="space-y-1">
+                  {section.cites.map((cite) => (
+                    <li
+                      key={cite}
+                      className="flex gap-2 text-[11.5px] leading-snug text-[var(--muted)]"
+                    >
+                      <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                      {cite}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </section>
         ))}
       </div>
 
+      <button
+        type="button"
+        className="card-flat mt-3 flex w-full items-center justify-between p-4 text-left"
+        onClick={onLearn}
+      >
+        <span>
+          <span className="block text-[13.5px] font-semibold">
+            What {reading.systemLabel} can and cannot do
+          </span>
+          <span className="mt-0.5 block text-[11.5px] text-[var(--muted)]">
+            How this system is calculated here, what it is good at, and its limits.
+          </span>
+        </span>
+        <span className="shrink-0 text-[var(--muted)]">→</span>
+      </button>
+
       <section className="card-flat mt-3 p-4">
-        <p className="eyebrow mb-2">What this was read from</p>
+        <p className="eyebrow mb-2">Every fact this reading used</p>
         <ul className="space-y-1.5">
           {reading.evidence.map((item) => (
             <li key={item} className="flex gap-2 text-[12px] leading-snug text-[var(--muted)]">

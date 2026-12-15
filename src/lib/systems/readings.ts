@@ -148,10 +148,11 @@ export const SYSTEMS: SystemInfo[] = [
   },
 ];
 
-export interface ReadingSection {
-  title: string;
-  body: string;
-}
+import type { ReadingSection } from "./lore";
+export type { ReadingSection };
+import { westernNoTimeSections, westernSections } from "./content-western";
+import { vedicNoTimeSections, vedicSections } from "./content-vedic";
+import { numerologySections, tarotSections } from "./content-tarot-numerology";
 
 export interface SystemReading {
   system: SystemId;
@@ -274,20 +275,7 @@ export function westernReading(
       topicLabel: topic.label,
       headline: `${sunSign} Sun · ${moonSign} Moon · no birth time`,
       summary: `There is no birth time on this profile, so the houses and the ascendant cannot be cast. This reading uses only what a birth date supports: the Sun, the Moon and the aspects between the planets. Add a time to unlock the house reading.`,
-      sections: [
-        {
-          title: "What a date alone can say",
-          body: `Your Sun is in ${sunSign}${sunPos ? ` at ${sunPos.degreeInSign}°` : ""} and your Moon is in ${moonSign}${moonPos ? ` at ${moonPos.degreeInSign}°, read at midday` : ""}. For ${topic.label.toLowerCase()} that means the matter runs on ${SIGN_READING[sunSign].core}, with ${moonSign} underneath: ${SIGN_READING[moonSign].inMatter}.`,
-        },
-        {
-          title: `The planets that rule this matter`,
-          body: `${planetA} sits in ${signOf(chart, planetA)} and ${planetB} in ${signOf(chart, planetB)}. Read by sign only, ${planetA} says the answer arrives through ${SIGN_READING[signOf(chart, planetA)].inMatter}, and ${planetB} adds ${SIGN_READING[signOf(chart, planetB)].inMatter}.`,
-        },
-        {
-          title: "What is missing",
-          body: `Houses, the ascendant and anything about timing need a birth time to within a couple of hours. Without it, this reading can tell you the tone of the matter but not which area of life carries it.`,
-        },
-      ],
+      sections: westernNoTimeSections(chart, topic),
       evidence: [
         `Sun: ${sunSign}${sunPos ? ` ${sunPos.degreeInSign}°` : ""}`,
         `Moon: ${moonSign}${moonPos ? ` ${moonPos.degreeInSign}° at midday, since no time was given` : ""}`,
@@ -325,33 +313,7 @@ export function westernReading(
     );
   }
 
-  const sections: ReadingSection[] = [
-    {
-      title: `The ${wordOrdinal(primary)} house`,
-      body: `For ${topic.label.toLowerCase()}, your chart starts at the ${wordOrdinal(primary)} house, which begins in ${primarySign}. That means this area of your life runs the way ${primarySign} runs: ${SIGN_READING[primarySign].core}. In practice, ${SIGN_READING[primarySign].inMatter}.`,
-    },
-    {
-      title: `${planetA} and ${planetB}`,
-      body: `${planetA}, which rules this matter for you, sits in ${degreeText(chart, planetA)}. ${PLANET_FUNCTION[planetA]} is therefore filtered through ${signOf(chart, planetA)}: ${SIGN_READING[signOf(chart, planetA)].inMatter}. ${planetB} adds a second note from ${signOf(chart, planetB)}: ${SIGN_READING[signOf(chart, planetB)].inMatter}.`,
-    },
-    {
-      title: `The ruler, ${ruler}`,
-      body: `${primarySign} is ruled by ${ruler}, and in your chart ${ruler} is in ${degreeText(chart, ruler)}. That placement is where the matter actually gets decided, rather than in the house itself: ${SIGN_READING[signOf(chart, ruler)].inMatter}.`,
-    },
-  ];
-
-  if (relevantAspect) {
-    const tone =
-      relevantAspect.tone === "supportive"
-        ? `an opening: what you put in during this transit tends to come back`
-        : relevantAspect.tone === "testing"
-          ? `friction: the same question is being pressed until you answer it plainly`
-          : `concentration: this matter is louder than usual right now`;
-    sections.push({
-      title: "Right now",
-      body: `Transiting ${relevantAspect.transitPlanet} is ${relevantAspect.aspect.toLowerCase()} your natal ${relevantAspect.natalPoint} within ${relevantAspect.orb}°, which is ${tone}. Transiting ${transits[0].planet} is in ${transits[0].sign}, so the general weather for the next few weeks leans ${SIGN_READING[transits[0].sign].core}.`,
-    });
-  }
+  const sections = westernSections(chart, topic, date, { primary, secondary, ruler });
 
   const headline = `${primarySign} ${ordinal(primary)} house, ${ruler} in ${signOf(chart, ruler)}`;
   const summary = `Read in the tropical zodiac, ${topic.label.toLowerCase()} for you turns on the ${ordinal(primary)} house in ${primarySign} and its ruler ${ruler}, which sits in ${signOf(chart, ruler)}. ${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}.`;
@@ -455,20 +417,7 @@ export function vedicReading(
       topicLabel: topic.label,
       headline: `${moon.sign} Moon · ${nakshatra} · no lagna`,
       summary: `No birth time, so there is no lagna and no house reading. This is the sidereal chart by date alone: the Moon at midday, its nakshatra, and the Sun.`,
-      sections: [
-        {
-          title: "Why there is no lagna",
-          body: `The lagna is the rising degree, and it moves through a whole sign in about two hours. Without a birth time any lagna would be a guess, and a guessed lagna moves every house in the reading. So this reading stops at the Moon.`,
-        },
-        {
-          title: `Moon in ${moon.sign}, ${nakshatra}`,
-          body: `At midday your sidereal Moon is at ${moon.sign} ${moon.degreeInSign}°, in ${nakshatra}. The Moon travels roughly half a degree an hour, so the nakshatra holds for a few hours either side of that, and the exact pada is unknown. In nakshatra terms, the grain of ${topic.label.toLowerCase()} for you is set by ${nakshatra} rather than by a house.`,
-        },
-        {
-          title: "What to add",
-          body: `A birth time, even an approximate one from a family member or a birth certificate, turns this into a full Vedic reading with a lagna, twelve houses and an exact dasha start.`,
-        },
-      ],
+      sections: vedicNoTimeSections(sidereal, topic),
       evidence: [
         `Moon: ${moon.sign} ${moon.degreeInSign}° in ${nakshatra} (at midday)`,
         `Ayanamsa: ${sidereal.ayanamsaDegrees ?? 0}° (Lahiri)`,
@@ -497,26 +446,7 @@ export function vedicReading(
     `Mahadasha: ${dasha.lord}, ${dasha.elapsedYears} of ${dasha.years} years elapsed`,
   ];
 
-  const sections: ReadingSection[] = [
-    {
-      title: "Your lagna and the matter",
-      body: `In the sidereal zodiac your lagna is ${lagna}, and from there the ${wordOrdinal(primary)} house, which rules ${topic.label.toLowerCase()}, falls in ${primarySign}. A ${lagna} lagna handles this kind of question the way ${lagna} does: ${SIGN_READING[lagna].core}. The house itself answers in ${primarySign} terms: ${SIGN_READING[primarySign].inMatter}.`,
-    },
-    {
-      title: `Nakshatra: ${nakshatra}`,
-      body: `Your Moon sits in ${nakshatra}, at ${moon.sign} ${moon.degreeInSign}°, which is the lunar mansion Vedic reading uses for the emotional grain of a chart. The Moon here is what makes the question feel the way it feels to you rather than how it looks from outside, and in the ${wordOrdinal(secondary)} house context it points to ${SIGN_READING[houseSign(sidereal, secondary)].inMatter}.`,
-    },
-    {
-      title: `Dasha: ${dasha.lord}`,
-      body: `By the Vimshottari cycle you are in a ${dasha.lord} mahadasha, ${dasha.elapsedYears} years into a ${dasha.years} year period that runs to ${new Date(dasha.endsAt).toISOString().slice(0, 10)}. ${PLANET_FUNCTION[dasha.lord] ?? "this planet"} is the theme the whole period is organised around, so ${topic.label.toLowerCase()} questions tend to be decided through that lens until the period turns.`,
-    },
-    {
-      title: `${planetA} in the sidereal chart`,
-      body: lordPos
-        ? `${planetA} sits in ${lordPos.sign} ${lordPos.degreeInSign}° in your ${wordOrdinal(lordPos.house ?? 1)} house${lordPos.retrograde ? ", retrograde" : ""}${lordPos.nakshatra ? `, in ${lordPos.nakshatra}` : ""}. That is the working planet for this question: it says the answer arrives through ${SIGN_READING[lordPos.sign].inMatter}.`
-        : `${planetA} is not placed in this chart.`,
-    },
-  ];
+  const sections = vedicSections(sidereal, birthUtc, topic, now, { primary, secondary });
 
   return {
     system: "vedic",
@@ -556,20 +486,7 @@ export function tarotReading(
   const guidePos = chart.planets.find((p) => p.planet === guide);
   const positions: Array<"Past" | "Present" | "Guidance"> = ["Past", "Present", "Guidance"];
 
-  const sections: ReadingSection[] = cards.slice(0, 3).map((card, index) => {
-    const meaning = card.reversed ? card.reversedMeaning : card.uprightMeaning;
-    const stage = positions[index] ?? "Guidance";
-    const tie =
-      stage === "Past"
-        ? `Read backwards, this is the pattern already in motion: ${meaning.toLowerCase()}`
-        : stage === "Present"
-          ? `Read as the present, this is what is actually on the table: ${meaning.toLowerCase()}`
-          : `Read as guidance, this is the move that fits: ${meaning.toLowerCase()}`;
-    return {
-      title: `${stage}: ${card.name}${card.reversed ? " (reversed)" : ""}`,
-      body: `${tie} For ${topic.label.toLowerCase()} this lands against your ${guide} in ${guidePos ? `${guidePos.sign} ${guidePos.degreeInSign}°` : "chart"}, which governs ${PLANET_FUNCTION[guide]} here. ${card.keywords.join(", ")}.`,
-    };
-  });
+  const sections = tarotSections(chart, topic, cards);
 
   const upright = cards.filter((c) => !c.reversed).length;
   const summary = `Three cards drawn for ${topic.label.toLowerCase()}: ${cards
@@ -617,28 +534,10 @@ export function personalYear(birthDate: string, year: number): number {
   return reduce(reduce(day) + reduce(month) + reduce(year));
 }
 
-const NUMBER_MEANING: Record<number, { core: string; inMatter: string }> = {
-  1: { core: "starting things and standing alone", inMatter: "the matter moves when you act first and ask later" },
-  2: { core: "pairing, patience and diplomacy", inMatter: "it resolves through the other person, not around them" },
-  3: { core: "expression, speech and visibility", inMatter: "saying it out loud changes what happens" },
-  4: { core: "structure, routine and repair", inMatter: "the boring consistent thing is the fix" },
-  5: { core: "change, movement and appetite", inMatter: "staying still is what makes it hurt; movement resolves it" },
-  6: { core: "care, duty and the home", inMatter: "someone else's need is part of the answer" },
-  7: { core: "study, solitude and analysis", inMatter: "understanding it properly matters more than deciding fast" },
-  8: { core: "power, money and consequences", inMatter: "the outcome is tied to what you are willing to own" },
-  9: { core: "completion, release and service", inMatter: "the way through is finishing something rather than starting" },
-  11: { core: "intuition and exposure", inMatter: "the answer comes as a hunch you keep dismissing" },
-  22: { core: "building at scale", inMatter: "it wants a structure, not a feeling" },
-  33: { core: "teaching and care at scale", inMatter: "it resolves by helping someone through the same thing" },
-};
-
 export function numerologyReading(birthDate: string, topic: Topic, now: Date): SystemReading {
   const path = lifePath(birthDate);
   const year = personalYear(birthDate, now.getUTCFullYear());
   const topicNumber = reduce(topic.number + year);
-  const pathMeaning = NUMBER_MEANING[path] ?? NUMBER_MEANING[9];
-  const yearMeaning = NUMBER_MEANING[year] ?? NUMBER_MEANING[9];
-  const topicMeaning = NUMBER_MEANING[topicNumber] ?? NUMBER_MEANING[9];
 
   return {
     system: "numerology",
@@ -647,20 +546,7 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date): S
     topicLabel: topic.label,
     headline: `Life path ${path} · personal year ${year}`,
     summary: `Your birth date reduces to a life path of ${path}, and ${now.getUTCFullYear()} is a personal year of ${year}. For ${topic.label.toLowerCase()}, the combined number is ${topicNumber}.`,
-    sections: [
-      {
-        title: `Life path ${path}`,
-        body: `Every digit of ${birthDate} adds to ${path}. That number describes the way you do things generally: ${pathMeaning.core}. For ${topic.label.toLowerCase()} it means ${pathMeaning.inMatter}.`,
-      },
-      {
-        title: `Personal year ${year}`,
-        body: `${now.getUTCFullYear()} is a ${year} year for you, counted from your birth day and month. A ${year} year is about ${yearMeaning.core}, so the question of ${topic.label.toLowerCase()} is being asked inside that weather: ${yearMeaning.inMatter}.`,
-      },
-      {
-        title: `${topic.label} this year: ${topicNumber}`,
-        body: `Your personal year ${year} combined with the number of this matter (${topic.number}) gives ${topicNumber}. That is the specific note for ${topic.label.toLowerCase()} right now: ${topicMeaning.inMatter}.`,
-      },
-    ],
+    sections: numerologySections(birthDate, topic, now),
     evidence: [
       `Life path ${path} from ${birthDate}`,
       `Personal year ${year} for ${now.getUTCFullYear()}`,

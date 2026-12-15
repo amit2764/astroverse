@@ -27,9 +27,10 @@ import { Landing } from "@/components/screens/Landing";
 import { Systems } from "@/components/screens/Systems";
 import { Result } from "@/components/screens/Result";
 import { ChartScreen } from "@/components/screens/ChartScreen";
+import { Learn } from "@/components/screens/Learn";
 import { Banner, Spinner } from "@/components/ui";
 
-type Step = "landing" | "birth" | "systems" | "result" | "chart";
+type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn";
 
 function Splash() {
   return (
@@ -55,6 +56,7 @@ export default function Page() {
   const [readingFor, setReadingFor] = useState<SystemId | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
+  const [learnSystem, setLearnSystem] = useState<SystemId | null>(null);
 
   useEffect(() => {
     initTelegram();
@@ -79,6 +81,11 @@ export default function Page() {
       showBackButton(() => {
         haptic("light");
         setStep("systems");
+      });
+    } else if (view === "learn") {
+      showBackButton(() => {
+        haptic("light");
+        setStep(topic ? "systems" : "landing");
       });
     } else if (view === "systems") {
       showBackButton(() => {
@@ -219,6 +226,10 @@ export default function Page() {
             birthSummary={birthSummary(app, tg.todayIso)}
             onEditBirth={() => setStep("birth")}
             onOpen={(system) => void openSystem(system)}
+            onLearn={(system) => {
+              setLearnSystem(system);
+              setStep("learn");
+            }}
             onBack={() => setStep("landing")}
           />
         ) : null}
@@ -230,6 +241,10 @@ export default function Page() {
                 reading={reading}
                 onBack={() => setStep("systems")}
                 onChangeTopic={() => setStep("landing")}
+                onLearn={() => {
+                  setLearnSystem(reading.system);
+                  setStep("learn");
+                }}
               />
             ) : readingError ? (
               <div className="pt-4">
@@ -259,6 +274,10 @@ export default function Page() {
         ) : null}
 
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
+
+        {view === "learn" && learnSystem ? (
+          <Learn system={learnSystem} onBack={() => setStep(topic ? "systems" : "landing")} />
+        ) : null}
       </div>
 
       {sheetOpen ? (
