@@ -136,6 +136,57 @@ const GANA_GUIDANCE: Record<string, { good: string[]; avoid: string[] }> = {
   },
 };
 
+/** The Moon's house read from each of the twelve signs, which is what a daily
+ *  horoscope by Moon sign actually is: the transit's house from that sign, and
+ *  the same for the Sun. Nothing here is written per sign by hand. */
+export const HOUSE_THEMES = [
+  "the body, energy and first impressions",
+  "money, speech and family",
+  "effort, siblings and short trips",
+  "home, the mother and inner ground",
+  "children, study and creative work",
+  "health, work and what you fix",
+  "partners and one-to-one dealings",
+  "change, shared money and what ends",
+  "travel, teachers and belief",
+  "work, status and the public",
+  "gains, friends and networks",
+  "rest, expense and what is hidden",
+];
+
+export interface MoonSignDay {
+  sign: string;
+  moonHouse: number;
+  moonTheme: string;
+  sunHouse: number;
+  sunTheme: string;
+  reading: string;
+}
+
+export function moonSignDays(date: Date, ayanamsa = 0): MoonSignDay[] {
+  const moonSignIndex = Math.floor(norm(moonLongitudeAt(date) - ayanamsa) / 30) % 12;
+  const sunLongitude = getTransitPositions(date).find((p) => p.planet === "Sun")!.longitude;
+  const sunSignIndex = Math.floor(norm(sunLongitude - ayanamsa) / 30) % 12;
+
+  return SIGNS.map((sign, i) => {
+    const moonHouse = ((moonSignIndex - i + 12) % 12) + 1;
+    const sunHouse = ((sunSignIndex - i + 12) % 12) + 1;
+    return {
+      sign,
+      moonHouse,
+      moonTheme: HOUSE_THEMES[moonHouse - 1],
+      sunHouse,
+      sunTheme: HOUSE_THEMES[sunHouse - 1],
+      reading: `The Moon runs through the ${ordinal(moonHouse)} house from ${sign}, which is ${HOUSE_THEMES[moonHouse - 1]}; the Sun is in the ${ordinal(sunHouse)}, ${HOUSE_THEMES[sunHouse - 1]}.`,
+    };
+  });
+}
+
+function ordinal(n: number) {
+  const suffix = n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th";
+  return `${n}${suffix}`;
+}
+
 export function daySnapshot(
   chart: BirthChartResult,
   date: Date,

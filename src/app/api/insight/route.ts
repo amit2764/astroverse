@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { calculateBirthChart } from "@/lib/astrology/engine";
 import { isValidTimeZone, resolveBirthMoment } from "@/lib/astrology/geo";
-import { ahead, daySnapshot } from "@/lib/astrology/daily";
+import { ahead, daySnapshot, moonSignDays } from "@/lib/astrology/daily";
 import { fullKundli } from "@/lib/astrology/kundli";
 import { gunMilan } from "@/lib/astrology/match";
 import { panchangFor } from "@/lib/astrology/panchang";
@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
       const snapshot = daySnapshot(sidereal, now, sidereal.houses.length === 12, ayanamsa);
       return NextResponse.json({
         today: snapshot,
+        moonSigns: moonSignDays(now, ayanamsa),
         week: ahead(sidereal, now, 7, ayanamsa),
         month: ahead(sidereal, now, 30, ayanamsa),
         resolved: { birthTimeKnown: !birth.birthTimeUnknown, birthUtc: birthUtc.toISOString() },

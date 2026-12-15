@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
-import type { DaySnapshot, AheadDay } from "@/lib/astrology/daily";
+import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
 import { MuhurtaCard } from "./Muhurta";
 
@@ -18,6 +18,7 @@ export interface BirthPayload {
 
 interface Payload {
   today: DaySnapshot;
+  moonSigns: MoonSignDay[];
   week: AheadDay[];
   month: AheadDay[];
 }
@@ -298,6 +299,41 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
           </p>
         </section>
       ) : null}
+
+      <section className="card mt-3 p-4">
+        <p className="eyebrow mb-1">Today for each Moon sign</p>
+        <p className="text-[12.5px] leading-relaxed text-[var(--text-soft)]">
+          The Moon is the fastest thing in the sky, so the day reads differently from each sign.
+          These are the same two facts read twelve times: which house the Moon and the Sun occupy
+          counted from that sign. Nothing here is written per sign by hand.
+        </p>
+        <details className="mt-2">
+          <summary className="cursor-pointer text-[11.5px] font-semibold text-[var(--text-soft)]">
+            All twelve signs
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {data.moonSigns.map((m) => (
+              <li key={m.sign} className="border-t border-[var(--border)] pt-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-[var(--text)]">{m.sign}</span>
+                  <span className="shrink-0 text-[11px] text-[var(--muted)]">
+                    Moon in the {m.moonHouse}th · Sun in the {m.sunHouse}th
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-soft)]">
+                  Moon: {m.moonTheme}. Sun: {m.sunTheme}.
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
+            A daily horoscope in the papers is written per sign, one paragraph each. This is the
+            computed half of that: the house the Moon and the Sun stand in from your Moon sign, and
+            the theme the tradition gives that house. It does not add advice, and it does not know
+            the rest of your chart, so it reads the transit alone.
+          </p>
+        </details>
+      </section>
 
       <MuhurtaCard birth={birth} />
 
