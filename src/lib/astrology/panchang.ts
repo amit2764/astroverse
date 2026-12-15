@@ -45,6 +45,18 @@ const RAHU_PART: Record<number, number> = { 0: 7, 1: 1, 2: 6, 3: 4, 4: 5, 5: 3, 
 /** Gulika Kaal uses the same division with a different weekday order. */
 const GULIKA_PART: Record<number, number> = { 0: 6, 1: 5, 2: 4, 3: 3, 4: 2, 5: 1, 6: 0 };
 
+/** The hora sequence: each planetary hour is ruled by the next lord in this order. */
+export const HORA_ORDER = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"];
+/** The lord each weekday starts on. */
+export const DAY_LORDS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+
+export interface HoraHour {
+  lord: string;
+  start: string;
+  end: string;
+  night: boolean;
+}
+
 export interface PanchangWindow {
   name: string;
   start: string;
@@ -66,6 +78,7 @@ export interface Panchang {
   gulikaKaal: PanchangWindow | null;
   abhijit: PanchangWindow | null;
   choghadiya: PanchangWindow[];
+  hora: HoraHour[];
   moonPhase: string;
 }
 
@@ -157,6 +170,36 @@ export function panchangFor(date: Date, latitude: number, longitude: number, off
     }));
   }
 
+  const hora: HoraHour[] = [];
+  if (rise && set) {
+    const nextRise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, 1, new Date(set.date.getTime() + 3600000), 1.2);
+    const startIndex = HORA_ORDER.indexOf(DAY_LORDS[weekday]);
+    // Boundaries are computed once and shared, so one hour's end is exactly the
+    // next hour's start rather than a separately rounded value.
+    const bounds = (fromMs: number, toMs: number) =>
+      Array.from({ length: 13 }, (_, i) => fromMs + ((toMs - fromMs) * i) / 12);
+    const dayBounds = bounds(rise.date.getTime(), set.date.getTime());
+    for (let i = 0; i < 12; i++) {
+      hora.push({
+        lord: HORA_ORDER[(startIndex + i) % 7],
+        start: hhmm(new Date(dayBounds[i]), offsetMinutes),
+        end: hhmm(new Date(dayBounds[i + 1]), offsetMinutes),
+        night: false,
+      });
+    }
+    if (nextRise) {
+      const nightBounds = bounds(set.date.getTime(), nextRise.date.getTime());
+      for (let i = 0; i < 12; i++) {
+        hora.push({
+          lord: HORA_ORDER[(startIndex + 12 + i) % 7],
+          start: hhmm(new Date(nightBounds[i]), offsetMinutes),
+          end: hhmm(new Date(nightBounds[i + 1]), offsetMinutes),
+          night: true,
+        });
+      }
+    }
+  }
+
   const moonPhase =
     moonPhaseAngle < 11.25 || moonPhaseAngle >= 348.75 ? "new moon"
     : moonPhaseAngle < 78.75 ? "crescent"
@@ -181,6 +224,7 @@ export function panchangFor(date: Date, latitude: number, longitude: number, off
     gulikaKaal,
     abhijit,
     choghadiya,
+    hora,
     moonPhase,
   };
 }

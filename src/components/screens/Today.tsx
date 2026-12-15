@@ -255,6 +255,40 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
               </span>
             ))}
           </div>
+          {panchang.hora.length ? (
+            <div className="mt-3">
+              <p className="eyebrow mb-1">Hora · the planetary hours</p>
+              <p className="text-[12px] leading-snug text-[var(--text-soft)]">
+                {(() => {
+                  const now = new Date();
+                  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+                  const at = panchang.hora.find((h) => h.start <= hhmm && hhmm < h.end);
+                  return at
+                    ? `Now: the ${at.lord} hora, until ${at.end}.`
+                    : "The horas for this day are listed below.";
+                })()}
+              </p>
+              <details className="mt-1.5">
+                <summary className="cursor-pointer text-[11.5px] font-semibold text-[var(--text-soft)]">
+                  All 24 hours, sunrise to sunrise
+                </summary>
+                <ul className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
+                  {panchang.hora.map((h) => (
+                    <li key={`${h.lord}-${h.start}`} className="flex items-baseline justify-between gap-1 text-[11.5px]">
+                      <span className="text-[var(--text-soft)]">{h.lord}</span>
+                      <span className="text-[var(--muted)]">{h.start}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
+                  Each day starts on its own lord and then follows the fixed sequence Sun, Venus,
+                  Mercury, Moon, Saturn, Jupiter, Mars, twelve hours of daylight and twelve of night.
+                  The horas are equal parts of sunrise-to-sunset and sunset-to-sunrise, so their
+                  lengths change with the season and the city.
+                </p>
+              </details>
+            </div>
+          ) : null}
           <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">
             Tithi, nakshatra, yoga and karana are read at local noon. Rahu Kaal, Gulika and Abhijit
             divide the daylight into eight, eight and fifteen equal parts, so they are exact for this
