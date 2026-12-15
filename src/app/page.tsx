@@ -36,15 +36,29 @@ import { Banner, Spinner } from "@/components/ui";
 
 type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
+/** The shell that ships in the HTML. It has to be readable on its own: if the
+ *  bundle never runs, this is all a person sees. */
 function Splash() {
   return (
-    <div className="app-shell items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
-        <div className="relative flex h-24 w-24 items-center justify-center">
-          <div className="orbit absolute inset-0 rounded-full border border-dashed border-[var(--border)]" />
-          <div className="h-14 w-14 rounded-full bg-[var(--surface-2)]" />
-        </div>
+    <div className="app-shell">
+      <div className="screen px-5">
         <p className="eyebrow">AstroVerse</p>
+        <h1 className="serif mt-2 text-[29px] leading-[1.15]">Your sky, read properly.</h1>
+        <p className="mt-3 text-[17px] leading-[1.6] text-[var(--text-soft)]">
+          A Western and Vedic astrology reader: the day&apos;s panchang, your kundli, muhurta dates,
+          compatibility and sixteen ways to ask a question. Everything is computed from your birth
+          details, and every reading says what it was read from and what it cannot answer.
+        </p>
+        <p className="mt-4 text-[15px] leading-[1.6] text-[var(--muted)]">
+          Loading AstroVerse. If this line stays and nothing else appears, the app has not finished
+          starting: open it again from the Telegram bot&apos;s menu button, or reload this page.
+        </p>
+        <noscript>
+          <p className="mt-4 text-[15px] leading-[1.6] text-[var(--text)]">
+            AstroVerse needs JavaScript to compute a chart. Turn JavaScript on for this page, then
+            reload. Nothing about you is stored on the server: birth details stay on this device.
+          </p>
+        </noscript>
       </div>
     </div>
   );
