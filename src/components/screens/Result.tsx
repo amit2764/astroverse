@@ -114,6 +114,19 @@ export function Result({
         </div>
         <h1 className="serif mt-3 text-[27px] leading-[1.15]">{reading.headline}</h1>
         <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{reading.summary}</p>
+        {reading.answer ? (
+          <div className="mt-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+            <p className="eyebrow mb-1">The short answer</p>
+            <p className="text-[13px] leading-relaxed text-[var(--text)]">{reading.answer}</p>
+            {reading.verdict ? (
+              <p className="mt-2 border-t border-[var(--border)] pt-2 text-[11.5px] leading-relaxed text-[var(--text-soft)]">
+                <span className="font-semibold">{reading.verdict.call}</span> · {reading.verdict.confidence}{" "}
+                confidence. {reading.verdict.reasoning}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
         <p className="mt-2 text-[11.5px] text-[var(--muted)]">
           {reading.sections.length} sections, all computed from your chart. Tap any underlined word to
           see what it means, or a section title to fold it.
@@ -190,6 +203,24 @@ export function Result({
           </section>
         ))}
       </div>
+
+      {reading.timeline?.length ? (
+        <section className="card mt-3 p-4">
+          <p className="eyebrow mb-2">The dates that matter for this question</p>
+          <ul className="space-y-2">
+            {reading.timeline.map((entry) => (
+              <li key={`${entry.date}-${entry.what}`} className="flex gap-3">
+                <span className="w-16 shrink-0 text-[11px] font-semibold text-[var(--accent)]">
+                  {entry.date}
+                </span>
+                <span className="min-w-0 text-[12px] leading-snug text-[var(--text-soft)]">
+                  {entry.what}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <button
         type="button"

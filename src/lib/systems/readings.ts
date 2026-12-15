@@ -112,7 +112,15 @@ export function getTopic(id: string): Topic {
   return TOPICS.find((t) => t.id === id) ?? TOPICS[0];
 }
 
-export type SystemId = "western" | "vedic" | "tarot" | "numerology";
+export type SystemId =
+  | "western"
+  | "vedic"
+  | "tarot"
+  | "numerology"
+  | "chinese"
+  | "kp"
+  | "jaimini"
+  | "prashna";
 
 export interface SystemInfo {
   id: SystemId;
@@ -146,11 +154,35 @@ export const SYSTEMS: SystemInfo[] = [
     tagline: "Life path and personal year",
     detail: "Your birth date reduced to a life path number, and the personal year you are in right now.",
   },
+  {
+    id: "chinese",
+    label: "Chinese",
+    tagline: "Animal, element and the four pillars",
+    detail: "The sexagenary year, the solar month, the day pillar and the hour pillar, read for this question.",
+  },
+  {
+    id: "kp",
+    label: "KP",
+    tagline: "Sub-lords and ruling planets",
+    detail: "Krishnamurti sub-lords for the house cusps and the planets, which is what that school reads.",
+  },
+  {
+    id: "jaimini",
+    label: "Jaimini",
+    tagline: "Chara karakas and the karakamsa",
+    detail: "The seven chara karakas ranked by degree, and the karakamsa sign that follows from the Atmakaraka.",
+  },
+  {
+    id: "prashna",
+    label: "Prashna",
+    tagline: "Horary chart cast for this moment",
+    detail: "A chart cast for the minute the question was asked, read through the house that rules it.",
+  },
 ];
 
 import type { ReadingSection } from "./lore";
 export type { ReadingSection };
-import { westernNoTimeSections, westernSections } from "./content-western";
+import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
 import { vedicNoTimeSections, vedicSections } from "./content-vedic";
 import { numerologySections, tarotSections } from "./content-tarot-numerology";
 
@@ -166,6 +198,16 @@ export interface SystemReading {
   evidence: string[];
   disclaimer: string;
   source: "computed";
+  /** The answer to the question in one paragraph, at the top of the reading. */
+  answer?: string;
+  /** A verdict, only where the tradition actually gives one. */
+  verdict?: { call: string; confidence: "low" | "moderate" | "high"; reasoning: string };
+  /** The dates that matter for this question, in order. */
+  timeline?: Array<{ date: string; what: string }>;
+}
+
+function dateText2(d: Date): string {
+  return d.toISOString().slice(0, 10);
 }
 
 export const DISCLAIMER =
@@ -325,6 +367,11 @@ export function westernReading(
     topicLabel: topic.label,
     headline,
     summary,
+    answer: `For ${topic.label.toLowerCase()}, your chart puts the matter in the ${ordinal(primary)} house in ${primarySign}, ruled by ${ruler} in ${signOf(chart, ruler)}. ${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}, and the deciding planet is ${ruler}, so the question moves when ${ruler}'s condition is met rather than when you push harder.`,
+    timeline: (() => {
+      const hit = nextTransitHit(planetLine(chart, ruler)?.longitude ?? 0, date, 18);
+      return hit ? [{ date: dateText2(hit.when), what: `Transiting ${hit.planet} ${hit.aspect.toLowerCase()} your natal ${ruler}` }] : [];
+    })(),
     sections,
     evidence,
     disclaimer: DISCLAIMER,
@@ -493,6 +540,7 @@ export function tarotReading(
     .map((c) => `${c.name}${c.reversed ? " reversed" : ""}`)
     .join(", ")}. ${upright} of 3 landed upright, and the reading is tied to ${guide} in ${guidePos?.sign ?? "your chart"}.`;
 
+  const uprightCount = cards.filter((c) => !c.reversed).length;
   return {
     system: "tarot",
     systemLabel: "Tarot",
@@ -500,6 +548,12 @@ export function tarotReading(
     topicLabel: topic.label,
     headline: cards[1] ? `${cards[1].name}${cards[1].reversed ? " reversed" : ""} at the centre` : "A three-card draw",
     summary,
+    answer: `Three cards drawn for ${topic.label.toLowerCase()}: ${cards.map((c) => `${c.name}${c.reversed ? " reversed" : ""}`).join(", ")}. ${uprightCount} of 3 landed upright, and the guidance card is ${cards[2]?.name ?? "not drawn"}.`,
+    verdict: {
+      call: uprightCount >= 2 ? "Leaning yes" : uprightCount === 1 ? "Unclear" : "Leaning no",
+      confidence: "low",
+      reasoning: `${uprightCount} of the three cards landed upright, which is the only yes-or-no signal a three-card draw gives. Tarot is not a scoring system, so the confidence is deliberately low.`,
+    },
     sections,
     evidence: [
       ...cards.map((c) => `${c.position}: ${c.name}${c.reversed ? " (reversed)" : ""}`),
@@ -546,6 +600,7 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date): S
     topicLabel: topic.label,
     headline: `Life path ${path} · personal year ${year}`,
     summary: `Your birth date reduces to a life path of ${path}, and ${now.getUTCFullYear()} is a personal year of ${year}. For ${topic.label.toLowerCase()}, the combined number is ${topicNumber}.`,
+    answer: `Your life path is ${path} and ${now.getUTCFullYear()} is a personal year of ${year} for you, so ${topic.label.toLowerCase()} combines to ${topicNumber} this year. That is the number to read: it is the note the matter carries until the year turns.`,
     sections: numerologySections(birthDate, topic, now),
     evidence: [
       `Life path ${path} from ${birthDate}`,

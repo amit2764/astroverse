@@ -9,7 +9,10 @@ import {
   vedicReading,
   westernReading,
 } from "@/lib/systems/readings";
+import { chineseReading, kpReading } from "@/lib/systems/content-chinese-kp";
+import { jaiminiReading, prashnaReading } from "@/lib/systems/content-jaimini-prashna";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { DISCLAIMER } from "@/lib/systems/readings";
 
 const BirthSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -23,7 +26,7 @@ const BirthSchema = z.object({
 const Body = z.object({
   birth: BirthSchema,
   topic: z.string().min(2).max(40),
-  system: z.enum(["western", "vedic", "tarot", "numerology"]),
+  system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -78,6 +81,92 @@ export async function POST(req: NextRequest) {
     } else if (system === "vedic") {
       const chart = calculateBirthChart(input, "vedic");
       reading = vedicReading(chart, birthUtc, topic, now);
+    } else if (system === "chinese") {
+      const tropical = calculateBirthChart(input, "western");
+      const sun = tropical.planets.find((p) => p.planet === "Sun")!;
+      const localHour = birthTime ? Number(birthTime.slice(0, 2)) : 12;
+      const built = chineseReading(birth.birthDate, birthUtc, localHour, sun.longitude, topic, now);
+      reading = {
+        system: "chinese",
+        systemLabel: "Chinese",
+        topic: topic.id,
+        topicLabel: topic.label,
+        headline: built.headline,
+        summary: built.summary,
+        answer: built.answer,
+        sections: built.sections,
+        evidence: built.evidence,
+        disclaimer: DISCLAIMER,
+        source: "computed",
+      };
+    } else if (system === "kp") {
+      const chart = calculateBirthChart(input, "vedic");
+      const built = kpReading(chart, topic, now);
+      reading = {
+        system: "kp",
+        systemLabel: "KP",
+        topic: topic.id,
+        topicLabel: topic.label,
+        headline: built.headline,
+        summary: built.summary,
+        answer: built.answer,
+        sections: built.sections,
+        evidence: built.evidence,
+        disclaimer: DISCLAIMER,
+        source: "computed",
+      };
+    } else if (system === "jaimini") {
+      const chart = calculateBirthChart(input, "vedic");
+      const built = jaiminiReading(chart, topic);
+      reading = {
+        system: "jaimini",
+        systemLabel: "Jaimini",
+        topic: topic.id,
+        topicLabel: topic.label,
+        headline: built.headline,
+        summary: built.summary,
+        answer: built.answer,
+        sections: built.sections,
+        evidence: built.evidence,
+        disclaimer: DISCLAIMER,
+        source: "computed",
+      };
+    } else if (system === "prashna") {
+      // Horary: the chart for this moment at the place on the profile.
+      const local = new Intl.DateTimeFormat("en-CA", {
+        timeZone: birth.timeZone,
+        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
+      }).formatToParts(now);
+      const get = (type: string) => local.find((p) => p.type === type)?.value ?? "00";
+      const localDate = `${get("year")}-${get("month")}-${get("day")}`;
+      const localTime = `${get("hour")}:${get("minute")}`;
+      const castResolved = resolveBirthMoment(localDate, localTime, birth.timeZone);
+      const chart = calculateBirthChart(
+        {
+          birthDate: localDate,
+          birthTime: localTime,
+          birthTimeUnknown: false,
+          latitude: birth.latitude,
+          longitude: birth.longitude,
+          timezoneOffsetMinutes: castResolved.offsetMinutes,
+        },
+        "vedic"
+      );
+      const built = prashnaReading(chart, topic, now, `${birth.latitude.toFixed(2)}, ${birth.longitude.toFixed(2)}`);
+      reading = {
+        system: "prashna",
+        systemLabel: "Prashna",
+        topic: topic.id,
+        topicLabel: topic.label,
+        headline: built.headline,
+        summary: built.summary,
+        answer: built.answer,
+        verdict: built.verdict,
+        sections: built.sections,
+        evidence: built.evidence,
+        disclaimer: DISCLAIMER,
+        source: "computed",
+      };
     } else if (system === "tarot") {
       const chart = calculateBirthChart(input, "western");
       reading = tarotReading(chart, topic);

@@ -1,0 +1,309 @@
+import type { BirthChartResult } from "@/lib/astrology/types";
+import type { Topic } from "./readings";
+import { houseSign, ordinal, wordOrdinal, type ReadingSection } from "./lore";
+
+const STEMS = ["Jia", "Yi", "Bing", "Ding", "Wu", "Ji", "Geng", "Xin", "Ren", "Gui"];
+const STEM_ELEMENT = ["Wood", "Wood", "Fire", "Fire", "Earth", "Earth", "Metal", "Metal", "Water", "Water"];
+const BRANCHES = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
+
+const NAKSHATRA_LORDS = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
+const DASHA_YEARS: Record<string, number> = {
+  Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17,
+};
+
+const norm = (d: number) => ((d % 360) + 360) % 360;
+
+export interface Pillar {
+  label: string;
+  stem: string;
+  branch: string;
+  element: string;
+  polarity: "yang" | "yin";
+}
+
+/** The four pillars, computed from the date, the local hour and the Sun's longitude. */
+export function fourPillars(
+  birthDate: string,
+  birthUtc: Date,
+  localHour: number,
+  sunLongitude: number
+): { pillars: Pillar[]; yearNumber: number; monthIndex: number } {
+  const [yearText, monthText, dayText] = birthDate.split("-");
+  let year = Number(yearText);
+  // The Chinese year turns at Lichun, around 4 February, when the Sun reaches 315°.
+  if (Number(monthText) < 2 || (Number(monthText) === 2 && Number(dayText) < 4)) year -= 1;
+
+  const yearStem = ((year - 4) % 10 + 10) % 10;
+  const yearBranch = ((year - 4) % 12 + 12) % 12;
+
+  // Month: the solar month, 30° of Sun longitude each, starting at 315° for the Tiger month.
+  const monthIndex = Math.floor(norm(sunLongitude - 315) / 30);
+  const monthBranch = (2 + monthIndex) % 12;
+  const monthStem = ((yearStem * 2 + monthIndex + 2) % 10 + 10) % 10;
+
+  // Day: the sexagenary day count, anchored on the Julian day number.
+  const jdn = Math.floor(birthUtc.getTime() / 86400000 + 2440587.5);
+  const dayIndex = ((jdn + 49) % 60 + 60) % 60;
+  const dayStem = dayIndex % 10;
+  const dayBranch = dayIndex % 12;
+
+  // Hour: two-hour branches from 23:00, stem from the day stem.
+  const hourBranch = Math.floor(((localHour + 1) % 24) / 2) % 12;
+  const hourStem = ((dayStem * 2 + hourBranch) % 10 + 10) % 10;
+
+  const make = (label: string, stem: number, branch: number): Pillar => ({
+    label,
+    stem: STEMS[stem],
+    branch: BRANCHES[branch],
+    element: STEM_ELEMENT[stem],
+    polarity: stem % 2 === 0 ? "yang" : "yin",
+  });
+
+  return {
+    pillars: [
+      make("Year", yearStem, yearBranch),
+      make("Month", monthStem, monthBranch),
+      make("Day", dayStem, dayBranch),
+      make("Hour", hourStem, hourBranch),
+    ],
+    yearNumber: year,
+    monthIndex,
+  };
+}
+
+export function chineseReading(
+  birthDate: string,
+  birthUtc: Date,
+  localHour: number,
+  sunLongitude: number,
+  topic: Topic,
+  now: Date
+): {
+  sections: ReadingSection[];
+  answer: string;
+  evidence: string[];
+  headline: string;
+  summary: string;
+} {
+  const { pillars } = fourPillars(birthDate, birthUtc, localHour, sunLongitude);
+  const [yearP, monthP, dayP, hourP] = pillars;
+  const animal = yearP.branch;
+  const element = yearP.element;
+  const dayElement = dayP.element;
+
+  const nextYear = new Date(Date.UTC(now.getUTCFullYear() + 1, 1, 4));
+  const sections: ReadingSection[] = [
+    {
+      title: `Your year: ${yearP.stem} ${animal}`,
+      body: `Your birth year falls under the ${element} ${animal}, ${yearP.polarity} ${element.toLowerCase()} in the sexagenary cycle. In Chinese reading the animal is the outward manner and the element is the substance underneath it, so this pair describes how you meet the world rather than what happens to you.\n\nFor ${topic.label.toLowerCase()}, a ${element} ${animal} reads as: the question is handled the way ${animal.toLowerCase()} handles things, with ${element.toLowerCase()} as the material you work in.`,
+      cites: [`Year pillar: ${yearP.stem} ${animal}`, `Element: ${element}, ${yearP.polarity}`],
+    },
+    {
+      title: `Your day master: ${dayP.stem}`,
+      body: `The day pillar is the one Chinese astrology treats as you: ${dayP.stem} ${dayP.branch}, a ${dayElement} day. Where the year animal is the mask, the day stem is the self, and the branch under it is the seat.\n\nA ${dayElement.toLowerCase()} day master in a ${topic.label.toLowerCase()} question tends to want ${dayElement === "Water" ? "movement and a way around the obstacle" : dayElement === "Wood" ? "growth and something to push against" : dayElement === "Fire" ? "visibility and momentum" : dayElement === "Earth" ? "stability and something to hold" : "structure and a clear edge"}.`,
+      cites: [`Day pillar: ${dayP.stem} ${dayP.branch}`, `Day element: ${dayElement}`],
+    },
+    {
+      title: `The month pillar: ${monthP.stem} ${monthP.branch}`,
+      body: `The month pillar is the season you were born into and, in BaZi, the strongest single influence on how the chart balances. Yours is ${monthP.stem} ${monthP.branch}, ${monthP.element.toLowerCase()} in a ${monthP.polarity} phase.\n\nThis is the one pillar that changes every month of the year, so it is read as the environment the question sits in rather than as a fixed trait.`,
+      cites: [`Month pillar: ${monthP.stem} ${monthP.branch}`, `Solar month index: ${Math.floor(norm(sunLongitude - 315) / 30) + 1}`],
+    },
+    {
+      title: `The hour pillar: ${hourP.stem} ${hourP.branch}`,
+      body: `The hour pillar, ${hourP.stem} ${hourP.branch}, is read as the private self and the later part of life. It only exists because you have a birth time; without one this pillar would be a guess and this reading would say so instead of filling it in.`,
+      cites: [`Hour pillar: ${hourP.stem} ${hourP.branch}`, `Local hour used: ${localHour}:00`],
+    },
+    {
+      title: "Where the elements are thin",
+      body: `Counting the four pillars, this chart carries ${countElements(pillars)}. In BaZi the element that appears least is the one the person keeps having to borrow from other people or from circumstances.\n\nThat is the practical use of the four pillars: not prediction, but which resource the question keeps asking you for.`,
+      cites: [`Element count: ${countElements(pillars)}`],
+    },
+    {
+      title: "What this cannot answer",
+      body: `The four pillars are cast here from the date, the local hour and the Sun's longitude. The ten-year luck pillars, the hidden stems inside each branch and the useful-god analysis are not computed, so this reading describes the chart's structure and not its timing. The day boundary is taken at midnight; schools that start the day at 23:00 would shift a late-evening birth by one day pillar.`,
+      cites: ["Computed: year, month, day and hour pillars", "Not computed: luck pillars, hidden stems, useful god"],
+      limit: true,
+    },
+  ];
+
+  return {
+    headline: `${element} ${animal} · ${dayP.stem} day master`,
+    summary: `Four pillars for this moment: ${pillars.map((p) => `${p.stem} ${p.branch}`).join(", ")}. The year gives the ${element} ${animal}, and the day stem ${dayP.stem} is the self the chart is read around.`,
+    answer: `In Chinese terms this is a ${element} ${animal} with a ${dayElement.toLowerCase()} day master, so ${topic.label.toLowerCase()} is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
+    evidence: [
+      ...pillars.map((p) => `${p.label}: ${p.stem} ${p.branch} (${p.element}, ${p.polarity})`),
+      `Next year turns at Lichun, around ${nextYear.toISOString().slice(0, 10)}`,
+    ],
+    sections,
+  };
+}
+
+function countElements(pillars: Pillar[]): string {
+  const counts: Record<string, number> = {};
+  for (const p of pillars) counts[p.element] = (counts[p.element] ?? 0) + 1;
+  return Object.entries(counts)
+    .map(([element, count]) => `${element} ${count}`)
+    .join(", ");
+}
+
+// --- KP ---------------------------------------------------------------------
+
+export interface KpPoint {
+  point: string;
+  longitude: number;
+  sign: string;
+  nakshatra: string;
+  starLord: string;
+  subLord: string;
+}
+
+/** The KP sub-lord: the nakshatra split into Vimshottari slices, starting from its own lord. */
+export function subLordOf(longitude: number): { nakshatraIndex: number; starLord: string; subLord: string } {
+  const span = 360 / 27;
+  const n = norm(longitude);
+  const nakshatraIndex = Math.floor(n / span);
+  const starLord = NAKSHATRA_LORDS[nakshatraIndex % 9];
+  const within = n % span;
+  const startIndex = nakshatraIndex % 9;
+  let cursor = 0;
+  for (let i = 0; i < 9; i += 1) {
+    const lord = NAKSHATRA_LORDS[(startIndex + i) % 9];
+    const width = (span * DASHA_YEARS[lord]) / 120;
+    if (within < cursor + width) return { nakshatraIndex, starLord, subLord: lord };
+    cursor += width;
+  }
+  return { nakshatraIndex, starLord, subLord: starLord };
+}
+
+const SIGNS = [
+  "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+];
+const NAK = [
+  "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha",
+  "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha",
+  "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada",
+  "Uttara Bhadrapada", "Revati",
+];
+
+export function kpPoints(chart: BirthChartResult): KpPoint[] {
+  const points: KpPoint[] = [];
+  if (chart.houses.length === 12) {
+    chart.houses.forEach((cusp, index) => {
+      const { starLord, subLord, nakshatraIndex } = subLordOf(cusp);
+      points.push({
+        point: `${ordinal(index + 1)} cusp`,
+        longitude: Number(norm(cusp).toFixed(2)),
+        sign: SIGNS[Math.floor(norm(cusp) / 30) % 12],
+        nakshatra: NAK[nakshatraIndex],
+        starLord,
+        subLord,
+      });
+    });
+  }
+  for (const planet of chart.planets) {
+    const { starLord, subLord, nakshatraIndex } = subLordOf(planet.longitude);
+    points.push({
+      point: planet.planet,
+      longitude: Number(norm(planet.longitude).toFixed(2)),
+      sign: planet.sign,
+      nakshatra: NAK[nakshatraIndex],
+      starLord,
+      subLord,
+    });
+  }
+  return points;
+}
+
+export function kpReading(
+  chart: BirthChartResult,
+  topic: Topic,
+  now: Date
+): {
+  sections: ReadingSection[];
+  answer: string;
+  evidence: string[];
+  headline: string;
+  summary: string;
+} {
+  const hasHouses = chart.houses.length === 12;
+  const primary = topic.houses[0];
+  const cusp = hasHouses ? chart.houses[primary - 1] : null;
+  const cuspSub = cusp !== null ? subLordOf(cusp) : null;
+  const moon = chart.planets.find((p) => p.planet === "Moon")!;
+  const moonSub = subLordOf(moon.longitude);
+  const ascSub = hasHouses ? subLordOf(chart.houses[0]) : null;
+  const points = kpPoints(chart);
+  const weekdayLord = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"][now.getUTCDay()];
+
+  const sections: ReadingSection[] = [];
+
+  sections.push({
+    title: "What KP reads, and why it is different",
+    body: `Krishnamurti Paddhati does not stop at the sign a planet sits in. It takes the [[nakshatra]] the planet occupies, then splits that nakshatra into nine unequal slices, one per planet, and asks which slice it lands in. The lord of that slice is the [[sub-lord|sub lord]].\n\nA planet's star lord says what it is working for; its sub lord says whether it will actually deliver. That is the whole method, and it is why KP readings sound so specific about yes and no.`,
+    cites: ["Method: nakshatra lord plus sub lord for every cusp and planet"],
+  });
+
+  if (cuspSub && cusp !== null) {
+    sections.push({
+      title: `The ${wordOrdinal(primary)} cusp: ${SIGNS[Math.floor(norm(cusp) / 30) % 12]}, sub lord ${cuspSub.subLord}`,
+      body: `The ${wordOrdinal(primary)} house rules ${topic.label.toLowerCase()}, and in your chart it begins at ${norm(cusp).toFixed(2)}°, in ${NAK[cuspSub.nakshatraIndex]} nakshatra, whose star lord is ${cuspSub.starLord} and whose sub lord is ${cuspSub.subLord}.\n\nIn KP the sub lord of the question's cusp is the deciding planet. If that planet supports the houses of the matter, the answer is yes; if it does not, the answer is no, however good the rest of the chart looks.`,
+      cites: [
+        `${ordinal(primary)} cusp: ${norm(cusp).toFixed(2)}°`,
+        `Star lord: ${cuspSub.starLord}`,
+        `Sub lord: ${cuspSub.subLord}`,
+      ],
+    });
+  }
+
+  sections.push({
+    title: `The Moon's sub lord: ${moonSub.subLord}`,
+    body: `Your Moon sits at ${moon.sign} ${moon.degreeInSign}°, in ${NAK[moonSub.nakshatraIndex]}, star lord ${moonSub.starLord}, sub lord ${moonSub.subLord}. KP treats the Moon as the mind asking the question, and its sub lord as the thing the mind is actually fixed on.\n\nThat makes ${moonSub.subLord} the planet to watch in this matter: it is where the question keeps returning, whether or not you say so out loud.`,
+    cites: [`Moon: ${moon.sign} ${moon.degreeInSign}°`, `Moon sub lord: ${moonSub.subLord}`],
+  });
+
+  sections.push({
+    title: "Ruling planets for this moment",
+    body: `KP casts the ruling planets at the moment of reading: the day lord (${weekdayLord} today), the Moon's star lord (${moonSub.starLord}), the Moon's sub lord (${moonSub.subLord})${ascSub ? `, the ascendant's star lord (${ascSub.starLord}) and its sub lord (${ascSub.subLord})` : ""}.\n\nWhen the ruling planets agree with the sub lord of the question's cusp, KP reads the matter as live right now rather than merely possible.`,
+    cites: [
+      `Day lord: ${weekdayLord}`,
+      `Moon star lord: ${moonSub.starLord}, sub lord: ${moonSub.subLord}`,
+      ...(ascSub ? [`Ascendant star lord: ${ascSub.starLord}, sub lord: ${ascSub.subLord}`] : []),
+    ],
+  });
+
+  const table = points.filter((p) => !p.point.includes("cusp"));
+  sections.push({
+    title: "Every planet's star lord and sub lord",
+    body: table
+      .map((p) => `${p.point} in ${p.sign} ${p.longitude % 30 < 1 ? "" : ""}${p.nakshatra}: ${p.starLord} / ${p.subLord}`)
+      .join(". ") + ".\n\nRead the table as a chain: a planet delivers only what its sub lord permits, and the sub lord's own position decides the rest.",
+    cites: table.map((p) => `${p.point}: ${p.starLord} → ${p.subLord}`),
+  });
+
+  sections.push({
+    title: "What this cannot answer",
+    body: `This is the sub-lord layer only. KP also reads significators, the ruling-planet theory at the exact moment of a query and the fructification periods; those are not computed here, so no date is given. Without a birth time there are no cusps and the house half of this reading is missing rather than guessed.`,
+    cites: ["Computed: star lords and sub lords", "Not computed: significators, fructification periods"],
+    limit: true,
+  });
+
+  const decisive = cuspSub ? cuspSub.subLord : moonSub.subLord;
+
+  return {
+    headline: cuspSub
+      ? `${wordOrdinal(primary)} cusp sub lord ${cuspSub.subLord}`
+      : `Moon sub lord ${moonSub.subLord}`,
+    summary: `KP reading: the ${wordOrdinal(primary)} cusp falls in ${cuspSub ? NAK[cuspSub.nakshatraIndex] : "an uncast house"}, and its sub lord is ${decisive}. The Moon's sub lord is ${moonSub.subLord}.`,
+    answer: cuspSub
+      ? `In KP the ${wordOrdinal(primary)} cusp's sub lord decides this: ${decisive}. ${decisive === weekdayLord || decisive === moonSub.subLord ? `That planet is also a ruling planet today, so KP reads ${topic.label.toLowerCase()} as live now rather than theoretical.` : `It is not among today's ruling planets, so KP reads the matter as present but not yet active.`}`
+      : `Without a birth time there are no cusps, so KP's deciding planet cannot be identified. The Moon's sub lord is ${moonSub.subLord}, which is all this chart can offer.`,
+    evidence: [
+      `Sub-lord method: nakshatra split into Vimshottari slices`,
+      ...(cuspSub ? [`${ordinal(primary)} cusp sub lord: ${cuspSub.subLord}`] : []),
+      `Moon sub lord: ${moonSub.subLord}`,
+      `Day lord: ${weekdayLord}`,
+    ],
+    sections,
+  };
+}

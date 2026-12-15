@@ -351,6 +351,38 @@ export const GLOSSARY: Record<string, Term> = {
       "The birthday number is the day you were born, reduced to one digit. It is read as a talent you arrived with, narrower than the life path.",
     here: "From the day in your birth date.",
   },
+  "sub-lord": {
+    id: "sub-lord",
+    term: "Sub lord",
+    short: "the planet owning the slice of a nakshatra a planet sits in",
+    long:
+      "KP divides each nakshatra into nine unequal slices, one per planet, proportional to that planet's Vimshottari years. The planet that owns the slice is the sub lord. A planet's star lord says what it works for; its sub lord says whether it will deliver.",
+    here: "Computed from the sidereal longitude, starting the slices from the nakshatra's own lord.",
+  },
+  prashna: {
+    id: "prashna",
+    term: "Prashna",
+    short: "a chart cast for the moment a question is asked",
+    long:
+      "Prashna is horary astrology: the chart is cast for the minute of the question rather than for a birth. It answers the question in front of it and nothing else, which is both its use and its limit.",
+    here: "Cast for now, at the place on your profile.",
+  },
+  karakamsa: {
+    id: "karakamsa",
+    term: "Karakamsa",
+    short: "the navamsa sign of the Atmakaraka",
+    long:
+      "In Jaimini the Atmakaraka is the planet with the highest degree in its sign. The navamsa sign it falls in is the karakamsa, read as the inner chart the person is actually working through.",
+    here: "Computed from the Atmakaraka's longitude.",
+  },
+  atmakaraka: {
+    id: "atmakaraka",
+    term: "Atmakaraka",
+    short: "the planet with the highest degree in its sign",
+    long:
+      "The Atmakaraka is the first of the Jaimini chara karakas. It is read as the planet the life is organised around, and every other karaka is ranked below it.",
+    here: "The seven classical planets sorted by degrees within their sign.",
+  },
   "element-timing": {
     id: "element-timing",
     term: "Suit timing",

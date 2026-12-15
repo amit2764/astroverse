@@ -15,7 +15,7 @@ export interface LearnScreen {
   caution: string;
 }
 
-export const LEARN: Record<SystemId, LearnScreen> = {
+const LEARN_TABLE: Record<string, LearnScreen> = {
   western: {
     system: "western",
     label: "Western astrology",
@@ -124,4 +124,102 @@ export const LEARN: Record<SystemId, LearnScreen> = {
   },
 };
 
-export const SYSTEM_LEARN_ORDER: SystemId[] = ["western", "vedic", "tarot", "numerology"];
+LEARN_TABLE.chinese = {
+  system: "chinese",
+  label: "Chinese astrology",
+  what: [
+    "Chinese astrology reads a moment as four pillars: the year, the month, the day and the hour, each written as a stem and a branch. The animal everyone knows is only the branch of the year pillar; the stem carries the element.",
+    "The day stem is treated as the person, the year animal as the outward manner, and the balance of elements across the four pillars as what the person keeps having to borrow from circumstances.",
+  ],
+  method: [
+    { step: "The year", detail: "The sexagenary year is counted from Lichun, around 4 February, not from 1 January." },
+    { step: "The month", detail: "The solar month comes from the Sun's longitude, thirty degrees per month, starting at 315° for the Tiger month." },
+    { step: "The day", detail: "The day pillar is the sexagenary day count, anchored on the Julian day number for the birth date." },
+    { step: "The hour", detail: "The hour branch is a two-hour slot from 23:00, and its stem follows from the day stem." },
+  ],
+  goodAt: [
+    "Describing temperament and the shape of a life in a few clear symbols.",
+    "Working from a birth date alone, with the hour pillar as the only part that needs a time.",
+  ],
+  cannot: [
+    "It cannot give the ten-year luck pillars or the useful-god analysis here, so it does not do timing.",
+    "It cannot handle a birth near the day boundary without a school decision; this app takes midnight as the change of day.",
+  ],
+  caution: "The four pillars are a structure, not a forecast. Anything that promises dates from this screen is overreaching.",
+};
+
+LEARN_TABLE.kp = {
+  system: "kp",
+  label: "KP astrology",
+  what: [
+    "Krishnamurti Paddhati is a modern Indian school built on one idea: a planet's nakshatra lord says what it is working for, and the sub lord of that nakshatra slice says whether it will deliver.",
+    "Because every cusp and planet gets a sub lord, KP is unusually willing to answer yes or no, and it is judged on whether those answers hold.",
+  ],
+  method: [
+    { step: "The nakshatra", detail: "The sidereal longitude is placed in one of 27 nakshatras of 13°20'." },
+    { step: "The slice", detail: "That nakshatra is divided into nine slices, one per planet, proportional to the Vimshottari years, starting from the nakshatra's own lord." },
+    { step: "The sub lord", detail: "The planet owning the slice the longitude falls in is the sub lord." },
+    { step: "Ruling planets", detail: "The day lord and the Moon's and ascendant's star and sub lords are listed for the moment of reading." },
+  ],
+  goodAt: [
+    "Decisive yes-or-no questions, which is what the school was built for.",
+    "Pinpointing which planet is actually in charge of a house rather than only which sign sits on it.",
+  ],
+  cannot: [
+    "It cannot give fructification dates here: significators and the full ruling-planet method are not computed.",
+    "It cannot work without a birth time, because cusps need an ascendant.",
+  ],
+  caution: "KP's reputation rests on hit rate, not on theory. Judge it on outcomes, and remember this build computes the sub-lord layer only.",
+};
+
+LEARN_TABLE.jaimini = {
+  system: "jaimini",
+  label: "Jaimini astrology",
+  what: [
+    "Jaimini is a branch of Indian astrology that reads roles instead of houses: the seven planets are ranked by how far each has travelled through its sign, and each rank becomes a karaka, a job in the life.",
+    "The highest degree is the Atmakaraka, the soul's planet. The navamsa sign of the Atmakaraka is the karakamsa, read as the inner field the person works in.",
+  ],
+  method: [
+    { step: "Rank", detail: "The seven classical planets are sorted by degrees within their sign, highest first." },
+    { step: "Assign", detail: "The ranks become Atmakaraka, Amatyakaraka, Bhratrikaraka, Matrikaraka, Putrakaraka, Gnatikaraka and Darakaraka in that order." },
+    { step: "Karakamsa", detail: "The Atmakaraka's longitude is mapped to its navamsa sign." },
+  ],
+  goodAt: [
+    "Answering what a life is for, and who the partner is, without house machinery.",
+    "Giving a second, independent read on marriage through the Darakaraka.",
+  ],
+  cannot: [
+    "It cannot give timing here: rashi drishti, argala and the pada charts are not computed.",
+    "It cannot rank two planets at exactly the same degree.",
+  ],
+  caution: "Karakas change with the birth time when degrees are close, so an approximate time makes this reading approximate.",
+};
+
+LEARN_TABLE.prashna = {
+  system: "prashna",
+  label: "Prashna (horary)",
+  what: [
+    "Prashna is horary astrology: instead of reading a birth chart, it casts a chart for the minute a question is asked and answers that question.",
+    "The classical tests are simple: the lord of the house that rules the matter should be well placed, the Moon should be growing, and the Moon itself should be in a supportive house.",
+  ],
+  method: [
+    { step: "The moment", detail: "The chart is cast for now, converted into the local time of the place on the profile." },
+    { step: "The house", detail: "The question picks its house, and that house's sign picks its lord." },
+    { step: "The three tests", detail: "The lord's house, the Moon's phase and the Moon's house are each scored, and the verdict follows." },
+  ],
+  goodAt: [
+    "Answering a specific question with a yes or a no and a stated confidence.",
+    "Being honest about its own weakness: it is only valid for the question asked at that moment.",
+  ],
+  cannot: [
+    "It cannot answer for your current location, because this app only knows the place on your profile.",
+    "It cannot give timing: that needs the Moon's future aspects, which are not computed here.",
+  ],
+  caution: "A horary answer belongs to one question at one moment. Asking again in an hour casts a different chart and may give a different answer.",
+};
+
+export const LEARN = LEARN_TABLE as Record<SystemId, LearnScreen>;
+
+export const SYSTEM_LEARN_ORDER: SystemId[] = [
+  "western", "vedic", "kp", "jaimini", "prashna", "chinese", "tarot", "numerology",
+];
