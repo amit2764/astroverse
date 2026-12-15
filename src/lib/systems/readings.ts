@@ -258,6 +258,48 @@ export function westernReading(
 ): SystemReading {
   const [primary, secondary] = topic.houses;
   const [planetA, planetB] = topic.planets;
+
+  // Without a birth time there are no houses and no ascendant. Rather than
+  // quietly substituting the Sun sign for a house cusp, say so and read only
+  // what a date alone can support.
+  if (chart.houses.length !== 12) {
+    const sunSign = chart.sunSign;
+    const moonSign = chart.moonSign;
+    const sunPos = planetLine(chart, "Sun");
+    const moonPos = planetLine(chart, "Moon");
+    return {
+      system: "western",
+      systemLabel: "Western",
+      topic: topic.id,
+      topicLabel: topic.label,
+      headline: `${sunSign} Sun · ${moonSign} Moon · no birth time`,
+      summary: `There is no birth time on this profile, so the houses and the ascendant cannot be cast. This reading uses only what a birth date supports: the Sun, the Moon and the aspects between the planets. Add a time to unlock the house reading.`,
+      sections: [
+        {
+          title: "What a date alone can say",
+          body: `Your Sun is in ${sunSign}${sunPos ? ` at ${sunPos.degreeInSign}°` : ""} and your Moon is in ${moonSign}${moonPos ? ` at ${moonPos.degreeInSign}°` : ""}. For ${topic.label.toLowerCase()} that means the matter runs on ${SIGN_READING[sunSign].core}, with ${moonSign} underneath: ${SIGN_READING[moonSign].inMatter}.`,
+        },
+        {
+          title: `The planets that rule this matter`,
+          body: `${planetA} sits in ${signOf(chart, planetA)} and ${planetB} in ${signOf(chart, planetB)}. Read by sign only, ${planetA} says the answer arrives through ${SIGN_READING[signOf(chart, planetA)].inMatter}, and ${planetB} adds ${SIGN_READING[signOf(chart, planetB)].inMatter}.`,
+        },
+        {
+          title: "What is missing",
+          body: `Houses, the ascendant and anything about timing need a birth time to within a couple of hours. Without it, this reading can tell you the tone of the matter but not which area of life carries it.`,
+        },
+      ],
+      evidence: [
+        `Sun: ${sunSign}${sunPos ? ` ${sunPos.degreeInSign}°` : ""}`,
+        `Moon: ${moonSign}${moonPos ? ` ${moonPos.degreeInSign}°` : ""}`,
+        `${planetA}: ${signOf(chart, planetA)}`,
+        `${planetB}: ${signOf(chart, planetB)}`,
+        "No birth time: houses and ascendant not cast",
+      ],
+      disclaimer: DISCLAIMER,
+      source: "computed",
+    };
+  }
+
   const primarySign = houseSign(chart, primary);
   const secondarySign = houseSign(chart, secondary);
   const ruler = RULERS[primarySign];
@@ -399,7 +441,46 @@ export function vedicReading(
   now: Date
 ): SystemReading {
   const [primary, secondary] = topic.houses;
-  const lagna = sidereal.ascendantSign ?? sidereal.sunSign;
+
+  // No birth time means no lagna and no houses. The Moon also moves about half a
+  // degree an hour, so even the nakshatra is approximate at midday; say so rather
+  // than presenting a lagna that was never cast.
+  if (sidereal.houses.length !== 12 || !sidereal.ascendantSign) {
+    const moon = sidereal.planets.find((p) => p.planet === "Moon")!;
+    const nakshatra = moon.nakshatra ?? "unknown";
+    return {
+      system: "vedic",
+      systemLabel: "Vedic",
+      topic: topic.id,
+      topicLabel: topic.label,
+      headline: `${moon.sign} Moon · ${nakshatra} · no lagna`,
+      summary: `No birth time, so there is no lagna and no house reading. This is the sidereal chart by date alone: the Moon at midday, its nakshatra, and the Sun.`,
+      sections: [
+        {
+          title: "Why there is no lagna",
+          body: `The lagna is the rising degree, and it moves through a whole sign in about two hours. Without a birth time any lagna would be a guess, and a guessed lagna moves every house in the reading. So this reading stops at the Moon.`,
+        },
+        {
+          title: `Moon in ${moon.sign}, ${nakshatra}`,
+          body: `At midday your sidereal Moon is at ${moon.sign} ${moon.degreeInSign}°, in ${nakshatra}. The Moon travels roughly half a degree an hour, so the nakshatra holds for a few hours either side of that, and the exact pada is unknown. In nakshatra terms, the grain of ${topic.label.toLowerCase()} for you is set by ${nakshatra} rather than by a house.`,
+        },
+        {
+          title: "What to add",
+          body: `A birth time, even an approximate one from a family member or a birth certificate, turns this into a full Vedic reading with a lagna, twelve houses and an exact dasha start.`,
+        },
+      ],
+      evidence: [
+        `Moon: ${moon.sign} ${moon.degreeInSign}° in ${nakshatra} (at midday)`,
+        `Ayanamsa: ${sidereal.ayanamsaDegrees ?? 0}° (Lahiri)`,
+        `Sun: ${sidereal.sunSign}`,
+        "No birth time: lagna and houses not cast",
+      ],
+      disclaimer: DISCLAIMER,
+      source: "computed",
+    };
+  }
+
+  const lagna = sidereal.ascendantSign;
   const primarySign = houseSign(sidereal, primary);
   const moon = sidereal.planets.find((p) => p.planet === "Moon")!;
   const nakshatra = moon.nakshatra ?? "unknown";
