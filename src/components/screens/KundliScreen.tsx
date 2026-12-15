@@ -250,7 +250,7 @@ export function KundliScreen({
               </div>
             ) : null}
             <div className="border-t border-[var(--border)] pt-2">
-              <p className="text-[11.5px] leading-snug text-[var(--text-soft)]">
+              <p className="text-[12px] leading-[1.75] text-[var(--text-soft)]">
                 {data.varshaphal.planets.map((p) => `${p.planet} ${p.sign}${p.house ? ` (${p.house})` : ""}`).join(" · ")}
               </p>
             </div>
@@ -331,7 +331,7 @@ export function KundliScreen({
         </details>
       </section>
 
-      <section className="mt-3 space-y-2">
+      <section className="mt-3 space-y-3">
         <p className="eyebrow">Doshas, with the condition checked</p>
         {data.doshas.map((d) => (
           <div key={d.name} className={d.present ? "card p-4" : "card-flat p-4"}>
@@ -348,8 +348,8 @@ export function KundliScreen({
                 {d.present ? "present" : "not present"}
               </span>
             </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-soft)]">{d.detail}</p>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">Rule: {d.rule}</p>
+            <p className="mt-2 text-[13px] leading-[1.62] text-[var(--text-soft)]">{d.detail}</p>
+            <p className="mt-2 text-[12px] leading-[1.6] text-[var(--muted)]">Rule: {d.rule}</p>
           </div>
         ))}
       </section>

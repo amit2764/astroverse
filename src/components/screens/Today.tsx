@@ -108,7 +108,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 text-[12.5px] font-semibold leading-snug text-[var(--text)]">
           In one line: good for {today.goodFor[0]}; skip {today.holdOff[0]}.
         </p>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{today.summary}</p>
+        <p className="mt-2 text-[14px] leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>
       </header>
 
       <div className="grid grid-cols-2 gap-2">
@@ -311,16 +311,16 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
           <summary className="cursor-pointer text-[11.5px] font-semibold text-[var(--text-soft)]">
             All twelve signs
           </summary>
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-2 space-y-3">
             {data.moonSigns.map((m) => (
-              <li key={m.sign} className="border-t border-[var(--border)] pt-2">
+              <li key={m.sign} className="border-t border-[var(--border)] pt-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[13px] font-semibold text-[var(--text)]">{m.sign}</span>
                   <span className="shrink-0 text-[11px] text-[var(--muted)]">
                     Moon in the {m.moonHouse}th · Sun in the {m.sunHouse}th
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-soft)]">
+                <p className="mt-1 text-[12px] leading-[1.6] text-[var(--text-soft)]">
                   Moon: {m.moonTheme}. Sun: {m.sunTheme}.
                 </p>
               </li>
