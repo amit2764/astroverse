@@ -84,7 +84,7 @@ export function vedicSections(
 
   sections.push({
     title: `The ${wordOrdinal(primary)} house from lagna: ${primarySign}`,
-    body: `From a ${lagna} lagna, the ${wordOrdinal(primary)} house, which rules ${topic.label.toLowerCase()}, falls in ${primarySign}. The house is the department, the sign is how that department behaves: ${SIGN_READING[primarySign].core}.\n\nIn practice that reads as: ${SIGN_READING[primarySign].inMatter}.${inPrimary.length ? ` There ${inPrimary.length === 1 ? "is" : "are"} ${inPrimary.join(" and ")} sitting in the house, which makes it louder than a house with nothing in it.` : " No planet sits in the house, so it is read through its lord, which is the next section."}`,
+    body: `From a ${lagna} lagna, the ${wordOrdinal(primary)} house, which rules ${topic.label.toLowerCase()}, falls in ${primarySign}. The house is the department, the sign is how that department behaves: ${SIGN_READING[primarySign].core}.\n\nIn practice that reads as: ${SIGN_READING[primarySign].inMatter}.${inPrimary.length ? ` ${inPrimary.join(" and ")} ${inPrimary.length === 1 ? "sits" : "sit"} in the house, which makes it louder than a house with nothing in it.` : " No planet sits in the house, so it is read through its lord, which is the next section."}`,
     cites: [
       `${ordinal(primary)} house from lagna: ${primarySign}`,
       inPrimary.length ? `Occupants: ${inPrimary.join(", ")}` : "No occupants",
@@ -148,7 +148,7 @@ export function vedicSections(
 
   sections.push({
     title: "What would change this reading",
-    body: `A birth time off by more than a few minutes moves the [[lagna]] degree and can move the [[dasha]] start by weeks; an hour can move it by months. If the lagna changed sign, the ${wordOrdinal(primary)} house would move to ${SIGN_READING[houseSign(sidereal, primary + 1) === primarySign ? secondarySign : primarySign].core} instead, and every section here would be rewritten.\n\nIf the reading does not fit, check the birth time and the birthplace before doubting the method.`,
+    body: `A birth time off by more than a few minutes moves the [[lagna]] degree and can move the [[dasha]] start by weeks; an hour can move it by months. If the lagna changed sign, the ${wordOrdinal(primary)} house would fall in a different sign and every section here would be rewritten.\n\nIf the reading does not fit, check the birth time and the birthplace before doubting the method.`,
     cites: [
       `Lagna degree: ${sidereal.ascendantDegree}`,
       `Dasha start: ${dateText(dasha.startsAt)}`,

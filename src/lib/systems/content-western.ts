@@ -138,7 +138,7 @@ export function westernSections(
 
   sections.push({
     title: "What would change this reading",
-    body: `Three things would change it. A birth time wrong by more than about twenty minutes would move the [[ascendant]] and could move the ${wordOrdinal(primary)} house into a different sign entirely, which would rewrite sections one, two and five. A different ${wordOrdinal(secondary)} house reading would shift the secondary emphasis from ${secondarySign}. And if ${ruler} sat in a different house, the mechanism would run through that area of life instead.\n\nIf the reading describes a situation you do not recognise, check the birth time before concluding the method is wrong.`,
+    body: `Three things would change it. A birth time wrong by more than about twenty minutes would move the [[ascendant]] and could move the ${wordOrdinal(primary)} house into a different sign entirely, which would rewrite sections one, two and five. The ${wordOrdinal(secondary)} house, the secondary house for this question, begins in ${secondarySign}; it is read as support to the ${wordOrdinal(primary)}, not as a second answer. And if ${ruler} sat in a different house, the mechanism would run through that area of life instead.\n\nIf the reading describes a situation you do not recognise, check the birth time before concluding the method is wrong.`,
     cites: [
       `Primary house: ${ordinal(primary)} in ${primarySign}`,
       `Secondary house: ${ordinal(secondary)} in ${secondarySign}`,
