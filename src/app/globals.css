@@ -32,20 +32,35 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
-body {
-  height: 100%;
+html {
+  min-height: 100%;
   max-width: 100%;
   overflow-x: hidden;
+  /* No visible scroll chrome: the page scrolls where it has to, but a phone
+     screen should never show a scrollbar or a scroll button. */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 body {
+  /* No fixed height here: a 100%-tall body with overflow-x hidden turns the
+     body into its own scroll container, which is what put a scrollbar inside a
+     page that the document itself never scrolled. The document is the one
+     scroller. */
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--bg);
   background-image: var(--bg-grad);
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
   overscroll-behavior-y: none;
 }
 
@@ -61,8 +76,12 @@ body {
 
 .screen {
   padding-top: calc(var(--safe-top) + 12px);
-  padding-bottom: calc(var(--safe-bottom) + 92px);
+  /* There is no fixed bar at the bottom of the shell, so the old 92px reserved
+     for one was an empty band under every screen. The page now ends where the
+     content ends. */
+  padding-bottom: calc(var(--safe-bottom) + 12px);
   flex: 1;
+  min-height: 0;
 }
 
 .serif {
@@ -79,9 +98,12 @@ body {
 }
 
 .card {
-  background: var(--surface);
+  /* Slightly translucent so the moving sky reads through the cards instead of
+     being hidden behind them. Still light enough to keep text crisp. */
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  backdrop-filter: blur(6px);
 }
 
 .card-flat {

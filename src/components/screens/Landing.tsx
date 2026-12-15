@@ -34,17 +34,19 @@ export function Landing({
   onEditBirth: () => void;
 }) {
   return (
-    <div className="screen px-5">
-      <header className="mb-6 pt-1">
+    <div className="screen flex flex-col px-5">
+      <header className="shrink-0">
         <p className="eyebrow">AstroVerse</p>
-        <h1 className="serif mt-1 text-[34px] leading-[1.1]">What do you want to know?</h1>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--muted)]">
-          Pick the thing that is actually on your mind. You will add your birth details once, then
-          read the same question through Western, Vedic, Tarot and Numerology.
+        <h1 className="serif mt-1 text-[28px] leading-[1.08]">What do you want to know?</h1>
+        <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">
+          Pick what is on your mind. Your birth details go in once, then you read the same question
+          four ways.
         </p>
       </header>
 
-      <div className="grid grid-cols-2 gap-3">
+      {/* Fills whatever is left of the screen, so the page ends with the last
+          card instead of leaving an empty band under it. */}
+      <div className="mt-4 grid flex-1 auto-rows-fr grid-cols-2 gap-2">
         {TOPICS.map((topic) => {
           const Icon = ICONS[topic.id];
           return (
@@ -52,14 +54,14 @@ export function Landing({
               key={topic.id}
               type="button"
               onClick={() => onPick(topic)}
-              className="card fade-up flex min-h-[124px] flex-col justify-between p-3.5 text-left transition active:scale-[0.99]"
+              className="card fade-up flex min-h-[76px] flex-col justify-center gap-1.5 p-2.5 text-left transition active:scale-[0.99]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--accent)]">
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--accent)]">
+                <Icon className="h-4 w-4" strokeWidth={1.8} />
               </span>
-              <span className="mt-2 block">
-                <span className="block text-[15px] font-semibold leading-tight">{topic.label}</span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-[var(--muted)]">
+              <span className="block">
+                <span className="block text-[14px] font-semibold leading-tight">{topic.label}</span>
+                <span className="mt-0.5 block text-[10.5px] leading-snug text-[var(--muted)]">
                   {topic.blurb}
                 </span>
               </span>
@@ -68,13 +70,13 @@ export function Landing({
         })}
       </div>
 
-      <div className="mt-5 text-center">
+      <div className="mt-3 shrink-0 text-center">
         {hasProfile ? (
           <button type="button" className="btn btn-quiet" onClick={onEditBirth}>
             Edit my birth details
           </button>
         ) : (
-          <p className="text-[11.5px] leading-relaxed text-[var(--muted)]">
+          <p className="text-[11px] leading-relaxed text-[var(--muted)]">
             Your birth date, time and place stay on this device.
           </p>
         )}
