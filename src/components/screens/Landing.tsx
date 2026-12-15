@@ -35,11 +35,7 @@ export function Landing({
 }) {
   return (
     <div className="screen flex flex-col px-5">
-      <header className="shrink-0">
-        <h1 className="card serif px-4 py-3.5 text-[24px] leading-[1.15]">What do you want to know?</h1>
-      </header>
-
-      <div className="mt-6 flex-1">
+      <div className="flex-1">
         <div className="cat-grid">
           {TOPICS.map((topic) => {
             const Icon = ICONS[topic.id];
