@@ -103,8 +103,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
   return (
     <div className="screen px-5">
       <header className="mb-4">
-        <p className="eyebrow">Today · {today.date}</p>
-        <h1 className="serif mt-1 text-[28px] leading-[1.12]">{today.headline}</h1>
+        <h1 className="serif text-[28px] leading-[1.12]">{today.headline}</h1>
         <p className="mt-2 text-[17px] leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>
       </header>
 
@@ -217,7 +216,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
       {panchang ? (
         <section className="mt-7 border-t border-[var(--border)] pt-6">
-          <p className="eyebrow mb-2">Panchang · {panchang.weekday} {panchang.date}</p>
+          <p className="eyebrow mb-2">Panchang</p>
           <div className="space-y-1.5 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
             <p><span className="font-semibold text-[var(--text)]">Tithi</span> · {panchang.tithi.paksha} {panchang.tithi.name} ({panchang.tithi.percent}% through)</p>
             <p><span className="font-semibold text-[var(--text)]">Nakshatra</span> · {panchang.nakshatra.name}, pada {panchang.nakshatra.pada}</p>
