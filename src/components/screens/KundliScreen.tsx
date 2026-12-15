@@ -210,9 +210,9 @@ export function KundliScreen({
       <section className="card mt-3 p-4">
         <p className="eyebrow mb-1">Remedies · what the chart marks, and what the texts give for it</p>
         <p className="mb-2 text-[12px] leading-relaxed text-[var(--text-soft)]">
-          Read off the planets this chart actually shows under strain, and off the doshas and the
-          Sade Sati window above. Each one names the planet, the mantra, the count the tradition
-          gives, its day, its charity and its deity.
+          Read off the planets this chart shows under strain, the doshas it carries and the Sade
+          Sati window. Each one names the planet, the mantra, the count the tradition gives, its
+          day, its charity and its deity.
         </p>
         {data.remedies.items.length ? (
           <div className="space-y-2">
