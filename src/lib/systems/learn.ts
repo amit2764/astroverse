@@ -218,6 +218,43 @@ LEARN_TABLE.prashna = {
   caution: "A horary answer belongs to one question at one moment. Asking again in an hour casts a different chart and may give a different answer.",
 };
 
+LEARN_TABLE.iching = {
+  system: "iching",
+  label: "I Ching",
+  what: [
+    "The I Ching is a Chinese book of 64 hexagrams, each made of six lines that are either broken (yin) or unbroken (yang). A cast builds one hexagram from the question, and lines that come up as old yin or old yang change into a second hexagram.",
+    "It is an oracle, not a forecast: it describes the shape of a situation and where it is turning, and leaves the decision to you.",
+  ],
+  method: [
+    { step: "Six lines", detail: "Each line is three coin tosses from a cryptographic random source, summing to 6, 7, 8 or 9." },
+    { step: "The hexagram", detail: "Lines 1 to 3 form the lower trigram and 4 to 6 the upper; the pair is looked up in the King Wen sequence." },
+    { step: "Changing lines", detail: "6 and 9 are changing lines. Flipping them gives the relating hexagram." },
+  ],
+  goodAt: ["Framing a decision by its shape and direction.", "Showing what is already in motion in a situation."],
+  cannot: [
+    "It cannot give yes or no or dates.",
+    "This build does not include the Judgment, Image or line texts, which are the substance of a full reading.",
+  ],
+  caution: "The cast is random. Ask the same question twice and you get two answers; the oracle expects you to ask once.",
+};
+
+LEARN_TABLE.runes = {
+  system: "runes",
+  label: "Runes",
+  what: [
+    "The runes are the 24 letters of the Elder Futhark alphabet, used in modern times as a divination set. Each carries a theme, and a draw of three is read as past, present and future.",
+    "No complete ancient casting practice survives, so the meanings are modern reconstructions.",
+  ],
+  method: [
+    { step: "The draw", detail: "Three of 24 runes, no repeats, from a cryptographic random source." },
+    { step: "Merkstave", detail: "A rune that looks different upside down can land reversed; the 8 symmetrical runes cannot." },
+    { step: "The positions", detail: "Past, present and future decide which part of the question each rune speaks to." },
+  ],
+  goodAt: ["A quick prompt for thinking about a question.", "Naming a theme without claiming a prediction."],
+  cannot: ["It cannot give yes or no or dates.", "Its meanings are one-line themes here, not the rune poems."],
+  caution: "Treat it as a prompt, not a measurement. A fresh draw gives different runes.",
+};
+
 export const LEARN = LEARN_TABLE as Record<SystemId, LearnScreen>;
 
 export const SYSTEM_LEARN_ORDER: SystemId[] = [

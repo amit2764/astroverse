@@ -120,7 +120,9 @@ export type SystemId =
   | "chinese"
   | "kp"
   | "jaimini"
-  | "prashna";
+  | "prashna"
+  | "iching"
+  | "runes";
 
 export interface SystemInfo {
   id: SystemId;
@@ -177,6 +179,18 @@ export const SYSTEMS: SystemInfo[] = [
     label: "Prashna",
     tagline: "Horary chart cast for this moment",
     detail: "A chart cast for the minute the question was asked, read through the house that rules it.",
+  },
+  {
+    id: "iching",
+    label: "I Ching",
+    tagline: "Six cast lines and a hexagram",
+    detail: "A hexagram cast with three coins per line from a real random source, with its changing lines.",
+  },
+  {
+    id: "runes",
+    label: "Runes",
+    tagline: "Three Elder Futhark runes",
+    detail: "Three runes drawn without repeats, past, present and future, with reversals where they exist.",
   },
 ];
 
