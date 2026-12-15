@@ -78,7 +78,7 @@ export function Systems({
           ← All questions
         </button>
         <header className="mb-3">
-          <h1 className="serif text-[24px] leading-[1.18]">{topic.question}</h1>
+          <h1 className="card serif px-4 py-3 text-[23px] leading-[1.2]">{topic.question}</h1>
           <button
             type="button"
             onClick={onEditBirth}

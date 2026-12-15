@@ -36,7 +36,7 @@ export function Landing({
   return (
     <div className="screen flex flex-col px-5">
       <header className="shrink-0">
-        <h1 className="serif text-[28px] leading-[1.08]">What do you want to know?</h1>
+        <h1 className="card serif px-4 py-3.5 text-[24px] leading-[1.15]">What do you want to know?</h1>
       </header>
 
       {/* Fills whatever is left of the screen, so the page ends with the last

@@ -152,7 +152,7 @@ export function Result({
           <span className="chip chip-active">{reading.systemLabel}</span>
           <span className="chip">{reading.topicLabel}</span>
         </div>
-        <h1 className="serif mt-3 text-[29px] leading-[1.14]">{reading.headline}</h1>
+        <h1 className="card serif mt-3 px-4 py-3 text-[24px] leading-[1.16]">{reading.headline}</h1>
         <p className="mt-3 text-[17px] leading-[1.6] text-[var(--text-soft)]">{reading.summary}</p>
         {reading.answer ? (
           <div className="mt-5 border-l-2 border-[var(--accent)] pl-3.5">
