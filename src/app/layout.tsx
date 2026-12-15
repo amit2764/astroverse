@@ -12,7 +12,7 @@ const newsreader = Newsreader({
 });
 
 const nunito = Nunito({
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
