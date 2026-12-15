@@ -289,6 +289,60 @@ LEARN_TABLE.yesno = {
   caution: "If the answer surprises you, that is more informative than the answer.",
 };
 
+LEARN_TABLE.progressions = {
+  system: "progressions",
+  label: "Secondary progressions",
+  what: [
+    "A progressed chart advances your birth chart by a fixed rule rather than by the sky: one day after birth stands for one year of life.",
+    "It describes slow change in what a planet means for you, over years rather than weeks.",
+  ],
+  method: [
+    { step: "The rate", detail: "One day of sky time after birth equals one year of life, so age in years becomes that many days." },
+    { step: "The chart", detail: "The five visible planets are computed for that date and turned into signs and degrees." },
+    { step: "The Moon", detail: "The angle between the progressed Sun and Moon gives the progressed phase, a cycle of about twenty-nine and a half years." },
+    { step: "The ingresses", detail: "The next date the progressed Sun or Moon changes sign is found by bisection." },
+  ],
+  goodAt: ["Showing that a planet has changed sign, which the Sun does about every thirty years.", "Giving a slow, checkable layer under the fast daily transits."],
+  cannot: ["It cannot date an event.", "The progressed ascendant and progressed house cusps are not computed here."],
+  caution: "The one-day-per-year rule is a convention, not a measurement. Nothing in the sky is read at the progressed date.",
+};
+
+LEARN_TABLE.solarReturn = {
+  system: "solarReturn",
+  label: "Solar return",
+  what: [
+    "Once a year the Sun comes back to the exact degree it held at your birth. A solar return chart is cast for that instant and read for the twelve months that follow.",
+    "It is the one chart here whose date is exact, because the moment is fixed by the Sun.",
+  ],
+  method: [
+    { step: "The target", detail: "The Sun's longitude at your birth, to a hundredth of a degree." },
+    { step: "The search", detail: "The app scans a year a day at a time and bisects the crossing to find the minute the Sun returns." },
+    { step: "The chart", detail: "Planets and the ascendant are computed for that moment at your birth place." },
+    { step: "The year house", detail: "The house that rules your question is read in the return chart, with its ruler." },
+  ],
+  goodAt: ["An exact date, unlike almost everything else in astrology.", "Describing the conditions of a year rather than one event."],
+  cannot: ["It cannot answer yes or no.", "It is only exact for the place it is cast for: the ascendant moves about a degree every four minutes."],
+  caution: "Cast for a different city on the day, it is a different chart. This app always uses your birth place.",
+};
+
+LEARN_TABLE.transits = {
+  system: "transits",
+  label: "Transit calendar",
+  what: [
+    "A transit is where a planet is now, measured against where your planets were at birth. The calendar lists the exact moments the angle becomes perfect.",
+    "It is the only method here that produces a list of dates rather than a reading of character.",
+  ],
+  method: [
+    { step: "The points", detail: "Your Sun, Moon, ascendant and the cusp of the house that rules your question." },
+    { step: "The bodies", detail: "Jupiter, Saturn and Mars. The Sun, Moon, Mercury and Venus are left out because they repeat the same angles every month." },
+    { step: "The search", detail: "A day at a time for twelve months, then bisection to the minute of the crossing." },
+    { step: "Retrogrades", detail: "A planet that turns back perfects the same aspect up to three times, and every pass is listed." },
+  ],
+  goodAt: ["Giving concrete dates you can look back on.", "Showing which parts of the year touch the matter you asked about."],
+  cannot: ["It cannot say what will happen on a date.", "No study shows that a transit date predicts an event."],
+  caution: "Read a transit as a window of days either side, not a single instant.",
+};
+
 export const LEARN = LEARN_TABLE as Record<SystemId, LearnScreen>;
 
 export const SYSTEM_LEARN_ORDER: SystemId[] = [

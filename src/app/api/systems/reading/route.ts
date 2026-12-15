@@ -11,6 +11,7 @@ import {
 } from "@/lib/systems/readings";
 import { chineseReading, kpReading } from "@/lib/systems/content-chinese-kp";
 import { ichingReading, runesReading } from "@/lib/systems/content-oracles";
+import { progressionsReading, solarReturnReading, transitCalendarReading } from "@/lib/systems/content-timing";
 import { celticCrossReading, yesNoReading } from "@/lib/systems/content-spreads";
 import { jaiminiReading, prashnaReading } from "@/lib/systems/content-jaimini-prashna";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
@@ -28,7 +29,7 @@ const BirthSchema = z.object({
 const Body = z.object({
   birth: BirthSchema,
   topic: z.string().min(2).max(40),
-  system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno"]),
+  system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno", "progressions", "solarReturn", "transits"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -83,6 +84,14 @@ export async function POST(req: NextRequest) {
     } else if (system === "vedic") {
       const chart = calculateBirthChart(input, "vedic");
       reading = vedicReading(chart, birthUtc, topic, now);
+    } else if (system === "progressions" || system === "solarReturn" || system === "transits") {
+      const chart = calculateBirthChart(input, "western");
+      reading =
+        system === "progressions"
+          ? progressionsReading(chart, birthUtc, topic, now, offsetMinutes)
+          : system === "solarReturn"
+            ? solarReturnReading(chart, topic, now, offsetMinutes, birth.latitude, birth.longitude)
+            : transitCalendarReading(chart, topic, now, offsetMinutes);
     } else if (system === "celtic" || system === "yesno") {
       const chart = calculateBirthChart(input, "western");
       const built = system === "celtic" ? celticCrossReading(chart, topic) : yesNoReading(topic);

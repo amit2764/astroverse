@@ -32,7 +32,7 @@ describe("topics and systems", () => {
     for (const id of ["marriage", "business", "career", "study", "relationships", "health", "money", "family"]) {
       expect(ids).toContain(id);
     }
-    expect(SYSTEMS.map((s) => s.id)).toEqual(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno"]);
+    expect(SYSTEMS.map((s) => s.id)).toEqual(["western", "vedic", "progressions", "solarReturn", "transits", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno"]);
   });
 
   it("falls back to a real topic for an unknown id", () => {

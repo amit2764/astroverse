@@ -124,7 +124,10 @@ export type SystemId =
   | "iching"
   | "runes"
   | "celtic"
-  | "yesno";
+  | "yesno"
+  | "progressions"
+  | "solarReturn"
+  | "transits";
 
 export interface SystemInfo {
   id: SystemId;
@@ -145,6 +148,24 @@ export const SYSTEMS: SystemInfo[] = [
     label: "Vedic",
     tagline: "Sidereal chart, nakshatra and dasha",
     detail: "The same moment read in the sidereal zodiac, with your birth nakshatra and the planetary period you are in.",
+  },
+  {
+    id: "progressions",
+    label: "Progressions",
+    tagline: "The chart moved forward, one day per year",
+    detail: "Secondary progressions: one day after birth stands for one year of life, so the chart advances slowly with you.",
+  },
+  {
+    id: "solarReturn",
+    label: "Solar return",
+    tagline: "The chart for the moment the Sun comes back",
+    detail: "Cast for the exact instant the Sun returns to its natal degree, and read for the twelve months that follow.",
+  },
+  {
+    id: "transits",
+    label: "Transit calendar",
+    tagline: "Exact dates for the next twelve months",
+    detail: "Every moment in the next year when Jupiter, Saturn or Mars perfects an aspect to a point in your birth chart.",
   },
   {
     id: "tarot",
