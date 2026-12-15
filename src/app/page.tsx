@@ -424,10 +424,6 @@ export default function Page() {
               </span>
             </div>
 
-            <p className="mt-3 border-t border-[var(--border)] pt-3 text-[11px] tracking-[0.04em] text-[var(--muted)]">
-              Build {process.env.NEXT_PUBLIC_BUILD_SHA ?? "local"} · {process.env.NEXT_PUBLIC_BUILD_TIME ?? ""}
-            </p>
-
             {app.profile ? (
               <div className="mb-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[15px] text-[var(--text-soft)]">
                 <p className="font-semibold text-[var(--text)]">
@@ -435,14 +431,14 @@ export default function Page() {
                   {tg.user?.username ? ` · @${tg.user.username}` : ""}
                 </p>
                 <p>
-                  {app.profile.date} · {app.profile.timeUnknown ? "time unknown" : app.profile.time} ·{" "}
+                  {new Date(`${app.profile.date}T00:00:00`).toLocaleDateString(undefined, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}{" "}
+                  · {app.profile.timeUnknown ? "time unknown" : app.profile.time} ·{" "}
                   {placeLabelFor(app.profile)}
                 </p>
-                {app.resolved ? (
-                  <p className="text-[var(--muted)]">
-                    {formatOffset(app.resolved.offsetMinutes)} on that date
-                  </p>
-                ) : null}
               </div>
             ) : null}
 

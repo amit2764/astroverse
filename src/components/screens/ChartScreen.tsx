@@ -31,7 +31,6 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
         {app.profile ? (
           <p className="mt-1 text-[15.5px] text-[var(--muted)]">
             {placeLabelFor(app.profile)} ·{" "}
-            {app.resolved ? `${formatOffset(app.resolved.offsetMinutes)} on that date` : "resolving timezone"}
           </p>
         ) : null}
       </header>
