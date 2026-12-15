@@ -101,10 +101,11 @@ function getWebApp(): WebApp | null {
 
 function applyTheme() {
   if (typeof document === "undefined") return;
-  // AstroVerse is a light app by design. Telegram's theme params are ignored on
-  // purpose: a dark client would otherwise recolour every card and make the
-  // palette unreadable. Layout, safe areas and haptics still follow Telegram.
-  document.documentElement.dataset.scheme = "light";
+  // AstroVerse has one palette, the dark bronze one, and it does not follow the
+  // client's theme: a light Telegram client would otherwise recolour every card
+  // and break the contrast this design depends on. The client chrome is told to
+  // match instead, below. Layout, safe areas and haptics still follow Telegram.
+  document.documentElement.dataset.scheme = "dark";
   const root = document.documentElement;
   root.style.removeProperty("--bg");
   root.style.removeProperty("--surface");
@@ -117,6 +118,24 @@ function applyTheme() {
   root.style.removeProperty("--on-accent");
   root.style.removeProperty("--danger");
   root.style.removeProperty("--bg-grad");
+}
+
+const CHROME_BG = "#140d09";
+
+/** Tell the Telegram client what colour its header and backdrop should be, so
+ *  the frame around the mini app matches the app instead of the client theme. */
+function applyChrome(app: WebApp | null) {
+  try {
+    app?.setHeaderColor?.(CHROME_BG);
+    app?.setBackgroundColor?.(CHROME_BG);
+  } catch {
+    // Older clients do not expose these; the CSS ground still covers the app.
+  }
+  if (typeof document !== "undefined") {
+    document.documentElement.style.setProperty("color-scheme", "dark");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", CHROME_BG);
+  }
 }
 
 function applyViewport(app: WebApp | null) {
@@ -176,6 +195,7 @@ export function initTelegram() {
   });
 
   applyTheme();
+  applyChrome(app);
   applyViewport(app);
 
   if (app) {

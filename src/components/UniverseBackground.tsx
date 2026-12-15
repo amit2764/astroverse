@@ -36,19 +36,13 @@ type Group = {
   color: string;
 };
 
-// The sky band at the top is a mid lavender and the page below it is pale, so a
-// star's colour follows where it is: white up in the band, deep indigo once it
-// drifts down onto the page. Otherwise half the sky is invisible.
+// The ground is dark bronze everywhere now, so a star keeps one colour whether
+// it is high in the sky band or drifted down over the page.
 const SKY_BAND = 0.42;
-function starInk(y: number, height: number, gold: boolean): string {
-  const dark = document.documentElement.dataset.look !== "b";
-  const inSky = y < height * SKY_BAND;
-  if (dark) {
-    if (gold) return inSky ? "255, 226, 168" : "160, 118, 60";
-    return inSky ? "255, 255, 255" : "96, 74, 92";
-  }
-  if (gold) return inSky ? "255, 255, 255" : "150, 108, 52";
-  return inSky ? "255, 253, 246" : "86, 66, 48";
+function starInk(_y: number, _height: number, gold: boolean): string {
+  const light = document.documentElement.dataset.look === "b";
+  if (light) return gold ? "150, 108, 52" : "86, 66, 48";
+  return gold ? "255, 224, 170" : "252, 244, 232";
 }
 
 const METEOR_CYCLE = 8; // one streak every 8 seconds
@@ -159,18 +153,17 @@ export function UniverseBackground() {
       const look = document.documentElement.dataset.look === "b" ? "b" : "a";
       const wash = ctx.createLinearGradient(0, 0, 0, height * 0.58);
       if (look === "a") {
-        wash.addColorStop(0, "rgba(24, 22, 48, 0.98)");
-        wash.addColorStop(0.08, "rgba(34, 30, 66, 0.82)");
-        wash.addColorStop(0.2, "rgba(74, 62, 96, 0.28)");
-        wash.addColorStop(0.42, "rgba(120, 104, 118, 0.1)");
-        wash.addColorStop(1, "rgba(242, 233, 216, 0)");
+        wash.addColorStop(0, "rgba(70, 40, 22, 0.95)");
+        wash.addColorStop(0.14, "rgba(52, 30, 18, 0.72)");
+        wash.addColorStop(0.45, "rgba(38, 22, 14, 0.4)");
+        wash.addColorStop(1, "rgba(20, 13, 9, 0)");
       } else {
         wash.addColorStop(0, "rgba(196, 178, 146, 0.42)");
         wash.addColorStop(0.2, "rgba(216, 201, 170, 0.2)");
         wash.addColorStop(1, "rgba(250, 246, 236, 0)");
       }
       ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, width, height * 0.58);
+      ctx.fillRect(0, 0, width, height * 0.92);
 
       // Nebula washes sliding on long, slow paths.
       for (const cloud of clouds) {
@@ -179,7 +172,7 @@ export function UniverseBackground() {
         const cy = cloud.y + Math.sin(angle * 0.8) * cloud.dy;
         const breathe = 0.9 + Math.sin(angle * 1.3) * 0.1;
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, cloud.r * breathe);
-        grad.addColorStop(0, `rgba(${cloud.inner}, ${document.documentElement.dataset.look === "b" ? 0.16 : 0.26})`);
+        grad.addColorStop(0, `rgba(${cloud.inner}, ${document.documentElement.dataset.look === "b" ? 0.16 : 0.2})`);
         grad.addColorStop(0.45, `rgba(${cloud.inner}, 0.12)`);
         grad.addColorStop(1, "rgba(255, 255, 255, 0)");
         ctx.fillStyle = grad;
@@ -193,9 +186,9 @@ export function UniverseBackground() {
       ctx.translate(width * 0.5, height * 0.44);
       ctx.rotate(-0.42);
       const band = ctx.createLinearGradient(0, -height * 0.16, 0, height * 0.16);
-      band.addColorStop(0, "rgba(160, 140, 214, 0)");
-      band.addColorStop(0.5, "rgba(160, 140, 214, 0.18)");
-      band.addColorStop(1, "rgba(160, 140, 214, 0)");
+      band.addColorStop(0, "rgba(214, 168, 112, 0)");
+      band.addColorStop(0.5, "rgba(214, 168, 112, 0.14)");
+      band.addColorStop(1, "rgba(214, 168, 112, 0)");
       ctx.fillStyle = band;
       ctx.fillRect(-width, -height * 0.16, width * 2, height * 0.32);
       ctx.restore();

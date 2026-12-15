@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SYSTEMS, type SystemId, type Topic } from "@/lib/systems/readings";
-import { Spinner } from "@/components/ui";
+import { MethodMark } from "@/components/MethodMark";
+
+/** At most seven phase dots, centred on the card that is showing. */
+function windowDots(count: number, active: number): number[] {
+  const span = Math.min(count, 7);
+  const start = Math.max(0, Math.min(active - Math.floor(span / 2), count - span));
+  return Array.from({ length: span }, (_, i) => start + i);
+}
 
 export function Systems({
   topic,
@@ -23,79 +30,163 @@ export function Systems({
   onDeepDive: () => void;
   onBack: () => void;
 }) {
-  const [busy, setBusy] = useState<SystemId | null>(null);
+  const list = SYSTEMS.filter((system) => !system.requiresName || hasName);
+  const [active, setActive] = useState(0);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  // The active card is whichever slide sits nearest the middle of the track.
+  const sync = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const centre = track.scrollLeft + track.clientWidth / 2;
+    let best = 0;
+    let bestGap = Infinity;
+    Array.from(track.children).forEach((child, index) => {
+      const el = child as HTMLElement;
+      const mid = el.offsetLeft + el.offsetWidth / 2;
+      const gap = Math.abs(mid - centre);
+      if (gap < bestGap) {
+        bestGap = gap;
+        best = index;
+      }
+    });
+    setActive(best);
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    sync();
+    track.addEventListener("scroll", sync, { passive: true });
+    return () => track.removeEventListener("scroll", sync);
+  }, [sync]);
+
+  function goTo(index: number) {
+    const track = trackRef.current;
+    if (!track) return;
+    const el = track.children[index] as HTMLElement | undefined;
+    if (!el) return;
+    track.scrollTo({ left: el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }
+
+  const current = list[active] ?? list[0];
 
   return (
-    <div className="screen px-5">
-      <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
-        ← All questions
-      </button>
-
-      <header className="mb-5">
-        <p className="eyebrow">{topic.label}</p>
-        <h1 className="serif mt-1 text-[30px] leading-tight">{topic.question}</h1>
-        <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--muted)]">
-          {birthSummary}{" "}
-          <button type="button" className="font-semibold underline" onClick={onEditBirth}>
-            edit
-          </button>
-        </p>
-      </header>
-
-      <button type="button" className="btn btn-primary mb-3" onClick={onDeepDive}>
-        Deep dive: run every method and compare
-      </button>
-
-      <div className="space-y-3">
-        {SYSTEMS.filter((system) => !system.requiresName || hasName).map((system) => (
-          <div key={`${system.id}-wrap`}>
-          <button
-            key={system.id}
-            type="button"
-            disabled={busy !== null}
-            onClick={() => {
-              setBusy(system.id);
-              onOpen(system.id);
-            }}
-            className="card flex w-full items-center gap-3.5 p-4 text-left transition active:scale-[0.995] disabled:opacity-60"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)] text-[15px] font-semibold text-[var(--accent)]">
-              {system.label.slice(0, 1)}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15.5px] font-semibold">{system.label}</span>
-              <span className="mt-0.5 block text-[11.5px] text-[var(--accent)]">{system.tagline}</span>
-              <span className="mt-1 block text-[12px] leading-snug text-[var(--muted)]">
-                {system.detail}
-              </span>
-            </span>
-            {busy === system.id ? (
-              <span className="spinner shrink-0 text-[var(--accent)]" aria-hidden />
-            ) : (
-              <span className="shrink-0 text-[var(--muted)]">→</span>
-            )}
-          </button>
-            <button
-              type="button"
-              className="mt-1 mb-1 w-full px-2 text-left text-[11.5px] font-semibold text-[var(--accent)]"
-              onClick={() => onLearn(system.id)}
-            >
-              What {system.label} can and cannot do →
+    <div className="screen px-0">
+      <div className="px-5">
+        <button type="button" className="btn btn-quiet btn-inline mb-1 -ml-2 px-2" onClick={onBack}>
+          ← All questions
+        </button>
+        <header className="mb-1">
+          <p className="eyebrow">{topic.label}</p>
+          <h1 className="serif mt-1 text-[26px] leading-tight">{topic.question}</h1>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--muted)]">
+            {birthSummary}{" "}
+            <button type="button" className="font-semibold underline" onClick={onEditBirth}>
+              edit
             </button>
-          </div>
+          </p>
+        </header>
+      </div>
+
+      <div className="carousel">
+        <div className="sky-art" aria-hidden>
+          <svg className="rays" width="360" height="150" viewBox="0 0 360 150" fill="none" stroke="currentColor" strokeWidth="1">
+            <circle cx="180" cy="150" r="42" />
+            <circle cx="180" cy="150" r="60" opacity="0.6" />
+            {Array.from({ length: 15 }, (_, i) => {
+              const a = Math.PI + (i / 14) * Math.PI;
+              return (
+                <line key={i} x1={180 + Math.cos(a) * 66} y1={150 + Math.sin(a) * 66} x2={180 + Math.cos(a) * 108} y2={150 + Math.sin(a) * 108} />
+              );
+            })}
+          </svg>
+          <svg className="planet-a" width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="currentColor" strokeWidth="1">
+            <circle cx="26" cy="26" r="11" />
+            <ellipse cx="26" cy="26" rx="24" ry="7" transform="rotate(-18 26 26)" />
+          </svg>
+          <svg className="planet-b" width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="currentColor" strokeWidth="1">
+            <circle cx="23" cy="23" r="8" />
+            <path d="M23 3v6M23 37v6M3 23h6M37 23h6M9 9l4 4M33 33l4 4M37 9l-4 4M13 33l-4 4" />
+          </svg>
+          <svg className="clouds" width="300" height="54" viewBox="0 0 300 54" fill="none" stroke="currentColor" strokeWidth="1">
+            <path d="M6 40c10-14 26-14 36-4 6-12 24-14 32-2 10-6 24-2 26 8" />
+            <path d="M196 44c8-12 22-12 30-4 6-10 20-12 28-2" opacity="0.7" />
+          </svg>
+        </div>
+        <div className="carousel-track" ref={trackRef}>
+          {list.map((system, index) => (
+            <div key={system.id} className="carousel-slide" data-active={index === active}>
+              <button
+                type="button"
+                className="method-card"
+                aria-label={`${system.label}: ${system.tagline}`}
+                onClick={() => {
+                  if (index === active) onOpen(system.id);
+                  else goTo(index);
+                }}
+              >
+                <span className="method-corner tl">✦</span>
+                <span className="method-corner tr">☾</span>
+                <span className="method-corner bl">☾</span>
+                <span className="method-corner br">✦</span>
+                <span className="method-mark">
+                  <MethodMark system={system.id} size={42} />
+                </span>
+                <span className="method-name">{system.label}</span>
+                <span className="method-tagline">{system.tagline}</span>
+                <span className="method-rule" aria-hidden>✦</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="moon-dots" role="tablist" aria-label="Reading methods">
+        {windowDots(list.length, active).map((index) => (
+          <button
+            key={index}
+            type="button"
+            role="tab"
+            className="moon-dot"
+            aria-selected={index === active}
+            aria-label={list[index]?.label ?? `Method ${index + 1}`}
+            data-phase={index % 8}
+            data-on={index === active}
+            onClick={() => goTo(index)}
+          />
         ))}
       </div>
 
-      <p className="mt-5 text-center text-[11px] leading-relaxed text-[var(--muted)]">
-        Every system reads the same birth moment, computed on the server. Nothing here is
-        pre-written.
-      </p>
+      <div className="px-5">
+        <p className="mt-3 text-center text-[11.5px] leading-relaxed text-[var(--muted)]">
+          {active + 1} of {list.length}. Swipe the cards, or tap the middle one to open it.
+        </p>
 
-      {busy ? (
-        <div className="mt-3 flex justify-center">
-          <Spinner label="Reading your chart" />
-        </div>
-      ) : null}
+        {current ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-primary mt-3"
+              onClick={() => onOpen(current.id)}
+            >
+              Read {current.label}
+            </button>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--text-soft)]">{current.detail}</p>
+            <button
+              type="button"
+              className="mt-1 text-[12px] font-semibold text-[var(--accent)]"
+              onClick={() => onLearn(current.id)}
+            >
+              What {current.label} can and cannot do →
+            </button>
+          </>
+        ) : null}
+
+        <button type="button" className="btn btn-secondary mt-4" onClick={onDeepDive}>
+          Deep dive: run every method and compare
+        </button>
+      </div>
     </div>
   );
 }

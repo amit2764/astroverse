@@ -153,7 +153,9 @@ export function Result({
         </div>
       </header>
 
-      <div className="space-y-3">
+      <div className="sheet">
+        <div className="grab" aria-hidden />
+        <div className="space-y-3">
         {reading.sections.map((section, index) => (
           <section
             key={`${section.title}-${index}`}
@@ -202,6 +204,7 @@ export function Result({
             ) : null}
           </section>
         ))}
+        </div>
       </div>
 
       {reading.timeline?.length ? (

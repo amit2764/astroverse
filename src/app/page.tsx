@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Settings, X } from "lucide-react";
+import { Compass, Heart, Moon, Settings, Sun, X } from "lucide-react";
 import { useApp, useTelegramState } from "@/lib/hooks";
 import {
   calculateChart,
@@ -20,7 +20,7 @@ import {
   showBackButton,
 } from "@/lib/telegram";
 import { formatOffset } from "@/lib/astrology/geo";
-import { getTopic, type SystemId, type SystemReading, type Topic } from "@/lib/systems/readings";
+import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from "@/lib/systems/readings";
 import { UniverseBackground } from "@/components/UniverseBackground";
 import { BirthForm } from "@/components/BirthForm";
 import { Landing } from "@/components/screens/Landing";
@@ -206,54 +206,22 @@ export default function Page() {
       <UniverseBackground />
       <div className="app-shell relative z-10">
         <div className="flex items-center justify-between px-5 pt-[calc(var(--safe-top)+10px)] pb-1">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="serif text-[17px] tracking-tight"
-              onClick={() => {
-                haptic("light");
-                setStep("landing");
-              }}
-            >
-              AstroVerse
-            </button>
-            <button
-              type="button"
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]"
-              onClick={() => {
-                haptic("light");
-                setStep("today");
-              }}
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]"
-              onClick={() => {
-                haptic("light");
-                setStep("match");
-              }}
-            >
-              Match
-            </button>
-          </div>
           <button
             type="button"
-            aria-label="Settings"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]"
+            className="serif text-[17px] tracking-tight"
             onClick={() => {
               haptic("light");
-              setSheetOpen(true);
+              setStep("landing");
             }}
           >
-            <Settings className="h-4 w-4" strokeWidth={1.7} />
+            AstroVerse
           </button>
         </div>
 
         {view === "landing" ? (
           <Landing
             onPick={pickTopic}
+            methods={SYSTEMS.filter((s) => !s.requiresName || Boolean(app.profile?.name)).length}
             hasProfile={Boolean(app.profile)}
             onEditBirth={() => setStep("birth")}
           />
@@ -355,6 +323,55 @@ export default function Page() {
           <Learn system={learnSystem} onBack={() => setStep(topic ? "systems" : "landing")} />
         ) : null}
       </div>
+
+      <nav className="nav" aria-label="Sections">
+        <div className="nav-row">
+          {[
+            { key: "today", label: "Today", icon: Sun, go: () => setStep("today") },
+            { key: "readings", label: "Readings", icon: Compass, go: () => setStep(topic ? "systems" : "landing") },
+            { key: "kundli", label: "Kundli", icon: Moon, go: () => setStep("kundli") },
+            { key: "match", label: "Match", icon: Heart, go: () => setStep("match") },
+          ].map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.key === "readings"
+                ? ["landing", "systems", "result", "deepdive", "learn"].includes(view)
+                : view === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className="nav-item"
+                data-active={isActive}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => {
+                  haptic("light");
+                  item.go();
+                }}
+              >
+                <span className={`nav-disc${item.key === "readings" ? " nav-disc-lg" : ""}`}>
+                  <Icon className={item.key === "readings" ? "h-6 w-6" : "h-5 w-5"} strokeWidth={1.6} />
+                </span>
+                <span className="nav-label">{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="nav-item"
+            data-active={sheetOpen}
+            onClick={() => {
+              haptic("light");
+              setSheetOpen(true);
+            }}
+          >
+            <span className="nav-disc">
+              <Settings className="h-5 w-5" strokeWidth={1.6} />
+            </span>
+            <span className="nav-label">Settings</span>
+          </button>
+        </div>
+      </nav>
 
       {sheetOpen ? (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/35" onClick={() => setSheetOpen(false)}>

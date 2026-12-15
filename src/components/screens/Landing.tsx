@@ -27,20 +27,23 @@ const ICONS: Record<Topic["id"], typeof Heart> = {
 export function Landing({
   onPick,
   hasProfile,
+  methods,
   onEditBirth,
 }: {
   onPick: (topic: Topic) => void;
   hasProfile: boolean;
+  /** How many reading methods this profile can use, counted from the live list. */
+  methods: number;
   onEditBirth: () => void;
 }) {
   return (
     <div className="screen flex flex-col px-5">
       <header className="shrink-0">
-        <p className="eyebrow">AstroVerse</p>
+        <p className="eyebrow">{methods} ways to read</p>
         <h1 className="serif mt-1 text-[28px] leading-[1.08]">What do you want to know?</h1>
         <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">
-          Pick what is on your mind. Your birth details go in once, then you read the same question
-          four ways.
+          Pick what is on your mind. Your birth details go in once, then you can read the same
+          question {methods} ways.
         </p>
       </header>
 
