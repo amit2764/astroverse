@@ -207,6 +207,62 @@ export function KundliScreen({
         </p>
       </section>
 
+      <section className="card mt-3 p-4">
+        <p className="eyebrow mb-1">Remedies · what the chart marks, and what the texts give for it</p>
+        <p className="mb-2 text-[12px] leading-relaxed text-[var(--text-soft)]">
+          Read off the planets this chart actually shows under strain, and off the doshas and the
+          Sade Sati window above. Each one names the planet, the mantra, the count the tradition
+          gives, its day, its charity and its deity.
+        </p>
+        {data.remedies.items.length ? (
+          <div className="space-y-2">
+            {data.remedies.items.map((r) => (
+              <div key={r.planet} className="rounded-[12px] border border-[var(--border)] p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-[var(--text)]">{r.planet}</span>
+                  <span className="shrink-0 text-[11px] text-[var(--muted)]">{r.day}</span>
+                </div>
+                {r.why.map((w) => (
+                  <p key={w} className="mt-1 text-[11.5px] leading-snug text-[var(--text-soft)]">· {w}</p>
+                ))}
+                <p className="mt-1.5 text-[12.5px] text-[var(--text)]">{r.mantra}</p>
+                <p className="text-[11px] leading-snug text-[var(--muted)]">
+                  {r.japa.toLocaleString("en-IN")} repetitions, counted in cycles of 108 · charity: {r.charity} · deity: {r.deity}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-[12.5px] leading-relaxed text-[var(--text-soft)]">
+            No planet in this chart carries one of the strain marks checked here, and no dosha or
+            Sade Sati window is present, so there is nothing for this card to prescribe.
+          </p>
+        )}
+        <details className="mt-3 border-t border-[var(--border)] pt-2">
+          <summary className="eyebrow cursor-pointer">What was checked, and what this cannot answer</summary>
+          <ul className="mt-2 space-y-1">
+            {data.remedies.checked.map((c) => (
+              <li key={c} className="text-[11.5px] leading-snug text-[var(--text-soft)]">· {c}</li>
+            ))}
+          </ul>
+          <p className="eyebrow mb-1 mt-3">Read from</p>
+          <ul className="space-y-1">
+            {data.remedies.cites.map((c) => (
+              <li key={c} className="flex gap-2 text-[11.5px] leading-snug text-[var(--muted)]">
+                <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                {c}
+              </li>
+            ))}
+          </ul>
+          <p className="eyebrow mb-1 mt-3">What this cannot answer</p>
+          <ul className="space-y-1">
+            {data.remedies.limits.map((l) => (
+              <li key={l} className="text-[11.5px] leading-relaxed text-[var(--muted)]">· {l}</li>
+            ))}
+          </ul>
+        </details>
+      </section>
+
       <section className="mt-3 space-y-2">
         <p className="eyebrow">Doshas, with the condition checked</p>
         {data.doshas.map((d) => (

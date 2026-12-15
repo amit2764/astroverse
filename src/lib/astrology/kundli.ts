@@ -1,5 +1,6 @@
 import type { BirthChartResult } from "./types";
 import { sadeSatiPeriods, sadeSatiSigns, type SadeSatiPeriod } from "./sadesati";
+import { remediesFor, type RemedyResult } from "./remedies";
 import { getTransitPositions } from "./transits";
 import { moonLongitudeAt, nakshatraOf } from "./daily";
 
@@ -176,6 +177,7 @@ export interface Kundli {
   houses: KundliHouse[];
   planets: KundliPlanet[];
   doshas: Dosha[];
+  remedies: RemedyResult;
   sadeSati: {
     moonSign: string;
     signs: string[];
@@ -306,6 +308,22 @@ export function fullKundli(
   limits.push("Planet strength is partial: only 3 of the 6 shadbala components (natural, exaltation and directional) are computed. Positional, temporal and motional strength, and the aspect strength, are not, and no minimum-strength rule is applied, so these totals rank the planets against each other and are not a shadbala score.");
   limits.push("Dosha cancellation rules are not applied: a manglik chart with a cancellation still shows as manglik here, and the reading says so rather than promising relief.");
 
+  const sadeSatiWindow = (() => {
+    const moonIndex = SIGNS.indexOf(moonSign);
+    const periods = sadeSatiPeriods(moonIndex, new Date(Math.max(birthUtc.getTime(), now.getTime() - 40 * 365.2425 * 86400000)), 80);
+    const today = now.toISOString().slice(0, 10);
+    const active = periods.find((p) => p.start <= today && p.end >= today) ?? null;
+    const next = periods.find((p) => p.start > today) ?? null;
+    return { moonSign, signs: sadeSatiSigns(moonIndex), periods, active, next };
+  })();
+
+  const remedies = remediesFor({
+    planets: planets.map((p, i) => ({ ...p, longitude: positions[i].longitude })),
+    hasHouses,
+    doshasPresent: doshas.filter((d) => d.present).map((d) => d.name),
+    sadeSatiActive: sadeSatiWindow.active !== null,
+  });
+
   return {
     ascendant: hasHouses
       ? { sign: ascSign!, degree: sidereal.ascendantDegree }
@@ -313,14 +331,8 @@ export function fullKundli(
     houses,
     planets,
     doshas,
-    sadeSati: (() => {
-      const moonIndex = SIGNS.indexOf(moonSign);
-      const periods = sadeSatiPeriods(moonIndex, new Date(Math.max(birthUtc.getTime(), now.getTime() - 40 * 365.2425 * 86400000)), 80);
-      const today = now.toISOString().slice(0, 10);
-      const active = periods.find((p) => p.start <= today && p.end >= today) ?? null;
-      const next = periods.find((p) => p.start > today) ?? null;
-      return { moonSign, signs: sadeSatiSigns(moonIndex), periods, active, next };
-    })(),
+    sadeSati: sadeSatiWindow,
+    remedies,
     vargas: divisionalCharts(sidereal, birthUtc),
     strength: partialStrength(
       positions.map((p) => ({

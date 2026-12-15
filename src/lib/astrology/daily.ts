@@ -233,7 +233,7 @@ export function daySnapshot(
 
   const limits: string[] = [];
   if (!hasHouses) limits.push("No birth time on this profile, so transits are not placed in your houses and nothing here is timed to a house.");
-  limits.push("The muhurta card below filters the next six months against the rules for one named act. It does not weigh the lagna rising at the moment itself, which a full muhurta reading would.");
+  limits.push("The muhurta card above filters the next six months against the rules for one named act. It does not weigh the lagna rising at the moment itself, which a full muhurta reading would.");
 
   return {
     date: date.toISOString().slice(0, 10),
