@@ -41,7 +41,7 @@ export function KundliScreen({
   if (!birth) {
     return (
       <div className="screen px-5">
-        <p className="mt-6 text-[16px] text-[var(--muted)]">Add your birth details first.</p>
+        <p className="mt-6 text-[17px] text-[var(--muted)]">Add your birth details first.</p>
       </div>
     );
   }
@@ -71,7 +71,7 @@ export function KundliScreen({
         <h1 className="serif mt-1 text-[28px] leading-[1.12]">
           {data.ascendant ? `${data.ascendant.sign} lagna` : "No lagna cast"}
         </h1>
-        <p className="mt-2 text-[15px] leading-[1.62] text-[var(--text-soft)]">
+        <p className="mt-2 text-[16px] leading-[1.62] text-[var(--text-soft)]">
           {data.counts.planets} planets, {data.counts.houses} houses, {data.counts.doshasPresent} of{" "}
           {data.doshas.length} doshas present. Sidereal, Lahiri ayanamsa.
         </p>
@@ -83,15 +83,15 @@ export function KundliScreen({
           {data.planets.map((p) => (
             <div key={p.planet} className="border-b border-[var(--border)] pb-2 last:border-0 last:pb-0">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[15px] font-semibold">
+                <span className="text-[16px] font-semibold">
                   {p.planet}
                   {p.retrograde ? <span className="ml-1.5 text-[12.5px] font-normal text-[var(--muted)]">retrograde</span> : null}
                 </span>
-                <span className="text-[13.5px] text-[var(--muted)]">
+                <span className="text-[14.5px] text-[var(--muted)]">
                   {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
                 </span>
               </div>
-              <p className="mt-0.5 text-[13px] leading-[1.5] text-[var(--text-soft)]">
+              <p className="mt-0.5 text-[14px] leading-[1.5] text-[var(--text-soft)]">
                 {p.nakshatra} pada {p.pada} · {p.dignity} · navamsa {p.navamsa}
               </p>
             </div>
@@ -119,7 +119,7 @@ export function KundliScreen({
                 <p className="text-[12px] font-semibold text-[var(--muted)]">
                   House {h.house} · {h.sign}
                 </p>
-                <p className="mt-0.5 text-[13.5px] leading-[1.5] text-[var(--text-soft)]">
+                <p className="mt-0.5 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">
                   {h.occupants.length ? h.occupants.join(", ") : "empty"}
                 </p>
               </div>
@@ -130,7 +130,7 @@ export function KundliScreen({
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Planet strength (partial, 3 of 6 shadbala parts)</p>
-        <p className="mb-2 text-[13px] leading-[1.62] text-[var(--muted)]">
+        <p className="mb-2 text-[14px] leading-[1.62] text-[var(--muted)]">
           Natural + exaltation + directional, each up to 60, so 180 at most. Ranks the planets against each other.
           It is not a shadbala score.
         </p>
@@ -138,13 +138,13 @@ export function KundliScreen({
           {data.strength.map((s) => (
             <li key={s.planet}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[15px] font-semibold">{s.planet}</span>
-                <span className="text-[14px] text-[var(--text-soft)]">{s.total} / {s.max}</span>
+                <span className="text-[16px] font-semibold">{s.planet}</span>
+                <span className="text-[15px] text-[var(--text-soft)]">{s.total} / {s.max}</span>
               </div>
               <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
                 <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.round((s.total / s.max) * 100)}%` }} />
               </div>
-              <p className="mt-1 text-[13px] leading-[1.5] text-[var(--muted)]">
+              <p className="mt-1 text-[14px] leading-[1.5] text-[var(--muted)]">
                 natural {s.naisargika} · exaltation {s.uchcha}{s.dig !== null ? ` · directional ${s.dig}` : " · directional not computed (no houses)"}
               </p>
             </li>
@@ -160,26 +160,26 @@ export function KundliScreen({
               <h2 className="serif text-[17px] leading-tight">{v.name} ({v.code})</h2>
               <span className="chip shrink-0">{v.lagna ? `lagna ${v.lagna}` : "no lagna"}</span>
             </div>
-            <p className="mt-1 text-[14px] leading-[1.62] text-[var(--text-soft)]">Read for {v.about}.</p>
-            <p className="mt-1.5 text-[13.5px] leading-[1.62] text-[var(--text)]">
+            <p className="mt-1 text-[15px] leading-[1.62] text-[var(--text-soft)]">Read for {v.about}.</p>
+            <p className="mt-1.5 text-[14.5px] leading-[1.62] text-[var(--text)]">
               {v.planets.map((p) => `${p.planet} ${p.sign}`).join(" · ")}
             </p>
-            <p className="mt-1.5 text-[13px] leading-[1.62] text-[var(--muted)]">Rule: {v.rule}</p>
+            <p className="mt-1.5 text-[14px] leading-[1.62] text-[var(--muted)]">Rule: {v.rule}</p>
           </div>
         ))}
       </section>
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Sade Sati</p>
-        <p className="mb-2 text-[14px] leading-[1.62] text-[var(--text-soft)]">
+        <p className="mb-2 text-[15px] leading-[1.62] text-[var(--text-soft)]">
           Saturn crossing the three signs around your Moon: {data.sadeSati.signs.join(", ")}.
           Your Moon is in {data.sadeSati.moonSign}.
         </p>
         <div className="rounded-[12px] border border-[var(--border)] p-3">
-          <p className="text-[14.5px] font-semibold text-[var(--text)]">
+          <p className="text-[15.5px] font-semibold text-[var(--text)]">
             {data.sadeSati.active ? "Running now" : "Not running now"}
           </p>
-          <p className="mt-0.5 text-[14px] text-[var(--text-soft)]">
+          <p className="mt-0.5 text-[15px] text-[var(--text-soft)]">
             {data.sadeSati.active
               ? `${data.sadeSati.active.start} to ${data.sadeSati.active.end}`
               : data.sadeSati.next
@@ -190,7 +190,7 @@ export function KundliScreen({
         {(data.sadeSati.active ?? data.sadeSati.next) ? (
           <ul className="mt-2 space-y-1">
             {(data.sadeSati.active ?? data.sadeSati.next)!.phases.map((ph) => (
-              <li key={`${ph.phase}-${ph.start}`} className="flex items-baseline justify-between gap-2 text-[13.5px]">
+              <li key={`${ph.phase}-${ph.start}`} className="flex items-baseline justify-between gap-2 text-[14.5px]">
                 <span className="text-[var(--text-soft)]">
                   {ph.phase === "rising" ? "Rising" : ph.phase === "peak" ? "Peak" : "Setting"} · Saturn in {ph.sign}
                 </span>
@@ -199,7 +199,7 @@ export function KundliScreen({
             ))}
           </ul>
         ) : null}
-        <p className="mt-2 text-[13px] leading-[1.62] text-[var(--muted)]">
+        <p className="mt-2 text-[14px] leading-[1.62] text-[var(--muted)]">
           Computed from Saturn&apos;s own sidereal motion, so a retrograde dip back into a sign shows
           as its own phase rather than being smoothed away. Sade Sati is a classical Vedic marker, not
           a forecast: it marks a stretch, it does not say what happens in it, and plenty of people live
@@ -210,7 +210,7 @@ export function KundliScreen({
       {data.varshaphal ? (
         <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-1">Varshaphal · the year chart</p>
-          <p className="text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
+          <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
             Year {data.varshaphal.years}, from {data.varshaphal.returnAt.slice(0, 10)}
             {data.varshaphal.nextReturnAt ? ` to ${data.varshaphal.nextReturnAt.slice(0, 10)}` : ""}. Cast for
             the moment the Sun returned to its longitude at your birth, at {data.varshaphal.place}.
@@ -218,8 +218,8 @@ export function KundliScreen({
           <div className="mt-2 space-y-2">
             <div className="border-t border-[var(--border)] pt-2">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[15px] font-semibold text-[var(--text)]">Year lagna</span>
-                <span className="shrink-0 text-[13.5px] text-[var(--muted)]">
+                <span className="text-[16px] font-semibold text-[var(--text)]">Year lagna</span>
+                <span className="shrink-0 text-[14.5px] text-[var(--muted)]">
                   {data.varshaphal.lagna ? `${data.varshaphal.lagna.sign}${data.varshaphal.lagna.degree !== null ? ` ${data.varshaphal.lagna.degree}°` : ""}` : "not cast"}
                 </span>
               </div>
@@ -227,12 +227,12 @@ export function KundliScreen({
             {data.varshaphal.muntha ? (
               <div className="border-t border-[var(--border)] pt-2">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[15px] font-semibold text-[var(--text)]">Muntha</span>
-                  <span className="shrink-0 text-[13.5px] text-[var(--muted)]">
+                  <span className="text-[16px] font-semibold text-[var(--text)]">Muntha</span>
+                  <span className="shrink-0 text-[14.5px] text-[var(--muted)]">
                     {data.varshaphal.muntha.sign}{data.varshaphal.muntha.house ? ` · ${data.varshaphal.muntha.house}th from the year lagna` : ""}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[13.5px] leading-[1.5] text-[var(--text-soft)]">
+                <p className="mt-0.5 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">
                   {data.varshaphal.muntha.house ? `The year's weight sits on ${data.varshaphal.muntha.theme}.` : ""}
                   {" "}Your natal lagna {data.varshaphal.natalLagna} advances one sign per completed year, so at year {data.varshaphal.years} it is in {data.varshaphal.muntha.sign}.
                 </p>
@@ -241,16 +241,16 @@ export function KundliScreen({
             {data.varshaphal.yearLord ? (
               <div className="border-t border-[var(--border)] pt-2">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[15px] font-semibold text-[var(--text)]">Year lord</span>
-                  <span className="shrink-0 text-[13.5px] text-[var(--muted)]">{data.varshaphal.yearLord.planet}</span>
+                  <span className="text-[16px] font-semibold text-[var(--text)]">Year lord</span>
+                  <span className="shrink-0 text-[14.5px] text-[var(--muted)]">{data.varshaphal.yearLord.planet}</span>
                 </div>
-                <p className="mt-0.5 text-[13.5px] leading-[1.5] text-[var(--text-soft)]">
+                <p className="mt-0.5 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">
                   Rule: {data.varshaphal.yearLord.rule}
                 </p>
               </div>
             ) : null}
             <div className="border-t border-[var(--border)] pt-2">
-              <p className="text-[14px] leading-[1.75] text-[var(--text-soft)]">
+              <p className="text-[15px] leading-[1.75] text-[var(--text-soft)]">
                 {data.varshaphal.planets.map((p) => `${p.planet} ${p.sign}${p.house ? ` (${p.house})` : ""}`).join(" · ")}
               </p>
             </div>
@@ -259,7 +259,7 @@ export function KundliScreen({
             <summary className="eyebrow cursor-pointer">Read from, and what this cannot answer</summary>
             <ul className="mt-2 space-y-1">
               {data.varshaphal.cites.map((c) => (
-                <li key={c} className="flex gap-2 text-[13.5px] leading-[1.5] text-[var(--muted)]">
+                <li key={c} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
                   <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
                   {c}
                 </li>
@@ -268,7 +268,7 @@ export function KundliScreen({
             <p className="eyebrow mb-1 mt-3">What this cannot answer</p>
             <ul className="space-y-1">
               {data.varshaphal.limits.map((l) => (
-                <li key={l} className="text-[13.5px] leading-[1.62] text-[var(--muted)]">· {l}</li>
+                <li key={l} className="text-[14.5px] leading-[1.62] text-[var(--muted)]">· {l}</li>
               ))}
             </ul>
           </details>
@@ -277,7 +277,7 @@ export function KundliScreen({
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Remedies · what the chart marks, and what the texts give for it</p>
-        <p className="mb-2 text-[14px] leading-[1.62] text-[var(--text-soft)]">
+        <p className="mb-2 text-[15px] leading-[1.62] text-[var(--text-soft)]">
           Read off the planets this chart shows under strain, the doshas it carries and the Sade
           Sati window. Each one names the planet, the mantra, the count the tradition gives, its
           day, its charity and its deity.
@@ -287,21 +287,21 @@ export function KundliScreen({
             {data.remedies.items.map((r) => (
               <div key={r.planet} className="rounded-[12px] border border-[var(--border)] p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[15px] font-semibold text-[var(--text)]">{r.planet}</span>
-                  <span className="shrink-0 text-[13px] text-[var(--muted)]">{r.day}</span>
+                  <span className="text-[16px] font-semibold text-[var(--text)]">{r.planet}</span>
+                  <span className="shrink-0 text-[14px] text-[var(--muted)]">{r.day}</span>
                 </div>
                 {r.why.map((w) => (
-                  <p key={w} className="mt-1 text-[13.5px] leading-[1.5] text-[var(--text-soft)]">· {w}</p>
+                  <p key={w} className="mt-1 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">· {w}</p>
                 ))}
-                <p className="mt-1.5 text-[14.5px] text-[var(--text)]">{r.mantra}</p>
-                <p className="text-[13px] leading-[1.5] text-[var(--muted)]">
+                <p className="mt-1.5 text-[15.5px] text-[var(--text)]">{r.mantra}</p>
+                <p className="text-[14px] leading-[1.5] text-[var(--muted)]">
                   {r.japa.toLocaleString("en-IN")} repetitions, counted in cycles of 108 · charity: {r.charity} · deity: {r.deity}
                 </p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
+          <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
             No planet in this chart carries one of the strain marks checked here, and no dosha or
             Sade Sati window is present, so there is nothing for this card to prescribe.
           </p>
@@ -310,13 +310,13 @@ export function KundliScreen({
           <summary className="eyebrow cursor-pointer">What was checked, and what this cannot answer</summary>
           <ul className="mt-2 space-y-1">
             {data.remedies.checked.map((c) => (
-              <li key={c} className="text-[13.5px] leading-[1.5] text-[var(--text-soft)]">· {c}</li>
+              <li key={c} className="text-[14.5px] leading-[1.5] text-[var(--text-soft)]">· {c}</li>
             ))}
           </ul>
           <p className="eyebrow mb-1 mt-3">Read from</p>
           <ul className="space-y-1">
             {data.remedies.cites.map((c) => (
-              <li key={c} className="flex gap-2 text-[13.5px] leading-[1.5] text-[var(--muted)]">
+              <li key={c} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
                 <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
                 {c}
               </li>
@@ -325,7 +325,7 @@ export function KundliScreen({
           <p className="eyebrow mb-1 mt-3">What this cannot answer</p>
           <ul className="space-y-1">
             {data.remedies.limits.map((l) => (
-              <li key={l} className="text-[13.5px] leading-[1.62] text-[var(--muted)]">· {l}</li>
+              <li key={l} className="text-[14.5px] leading-[1.62] text-[var(--muted)]">· {l}</li>
             ))}
           </ul>
         </details>
@@ -348,8 +348,8 @@ export function KundliScreen({
                 {d.present ? "present" : "not present"}
               </span>
             </div>
-            <p className="mt-2 text-[15px] leading-[1.62] text-[var(--text-soft)]">{d.detail}</p>
-            <p className="mt-2 text-[14px] leading-[1.6] text-[var(--muted)]">Rule: {d.rule}</p>
+            <p className="mt-2 text-[16px] leading-[1.62] text-[var(--text-soft)]">{d.detail}</p>
+            <p className="mt-2 text-[15px] leading-[1.6] text-[var(--muted)]">Rule: {d.rule}</p>
           </div>
         ))}
       </section>
@@ -358,7 +358,7 @@ export function KundliScreen({
         <p className="eyebrow mb-3">What this was computed from</p>
         <ul className="space-y-1.5">
           {data.cites.map((cite) => (
-            <li key={cite} className="flex gap-2 text-[13.5px] leading-[1.5] text-[var(--muted)]">
+            <li key={cite} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
               <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
               {cite}
             </li>
@@ -370,7 +370,7 @@ export function KundliScreen({
         <p className="eyebrow mb-1">What this kundli cannot do</p>
         <ul className="space-y-1">
           {data.limits.map((limit) => (
-            <li key={limit} className="text-[14px] leading-[1.62]">
+            <li key={limit} className="text-[15px] leading-[1.62]">
               · {limit}
             </li>
           ))}

@@ -22,7 +22,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
         <section className="card p-4">
           <p className="eyebrow mb-2">What it is</p>
           {screen.what.map((paragraph) => (
-            <p key={paragraph.slice(0, 24)} className="mt-1.5 text-[16px] leading-[1.62] text-[var(--text-soft)]">
+            <p key={paragraph.slice(0, 24)} className="mt-1.5 text-[17px] leading-[1.62] text-[var(--text-soft)]">
               {paragraph}
             </p>
           ))}
@@ -37,8 +37,8 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
                   {index + 1}
                 </span>
                 <span>
-                  <span className="block text-[15px] font-semibold leading-tight">{step.step}</span>
-                  <span className="mt-0.5 block text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
+                  <span className="block text-[16px] font-semibold leading-tight">{step.step}</span>
+                  <span className="mt-0.5 block text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
                     {step.detail}
                   </span>
                 </span>
@@ -51,7 +51,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
           <p className="eyebrow mb-2">Good at</p>
           <ul className="space-y-1.5">
             {screen.goodAt.map((item) => (
-              <li key={item} className="flex gap-2 text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
+              <li key={item} className="flex gap-2 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
                 <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[var(--success)]" />
                 {item}
               </li>
@@ -63,7 +63,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
           <p className="eyebrow mb-2">Cannot do</p>
           <ul className="space-y-1.5">
             {screen.cannot.map((item) => (
-              <li key={item} className="flex gap-2 text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
+              <li key={item} className="flex gap-2 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
                 <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[var(--danger)]" />
                 {item}
               </li>
@@ -73,7 +73,7 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
 
         <section className="banner">
           <p className="eyebrow mb-1">Before you trust a reading</p>
-          <p className="text-[14.5px] leading-[1.62]">{screen.caution}</p>
+          <p className="text-[15.5px] leading-[1.62]">{screen.caution}</p>
         </section>
       </div>
     </div>

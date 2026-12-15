@@ -80,7 +80,7 @@ export function Systems({
         <header className="mb-1">
           <p className="eyebrow">{topic.label}</p>
           <h1 className="serif mt-1 text-[26px] leading-tight">{topic.question}</h1>
-          <p className="mt-1.5 text-[14px] leading-[1.62] text-[var(--muted)]">
+          <p className="mt-1.5 text-[15px] leading-[1.62] text-[var(--muted)]">
             {birthSummary}{" "}
             <button type="button" className="font-semibold underline" onClick={onEditBirth}>
               edit
@@ -159,7 +159,7 @@ export function Systems({
       </div>
 
       <div className="px-5">
-        <p className="mt-3 text-center text-[13.5px] leading-[1.62] text-[var(--muted)]">
+        <p className="mt-3 text-center text-[14.5px] leading-[1.62] text-[var(--muted)]">
           {active + 1} of {list.length}. Swipe the cards, or tap the middle one to open it.
         </p>
 
@@ -172,10 +172,10 @@ export function Systems({
             >
               Read {current.label}
             </button>
-            <p className="mt-2 text-[14.5px] leading-[1.62] text-[var(--text-soft)]">{current.detail}</p>
+            <p className="mt-2 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">{current.detail}</p>
             <button
               type="button"
-              className="mt-1 text-[14px] font-semibold text-[var(--accent)]"
+              className="mt-1 text-[15px] font-semibold text-[var(--accent)]"
               onClick={() => onLearn(current.id)}
             >
               What {current.label} can and cannot do →

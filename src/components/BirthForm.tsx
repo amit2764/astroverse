@@ -164,7 +164,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
             maxLength={80}
             onChange={(e) => setName(e.target.value)}
           />
-          <p className="mt-1 text-[13.5px] leading-[1.62] text-[var(--muted)]">
+          <p className="mt-1 text-[14.5px] leading-[1.62] text-[var(--muted)]">
             Used only for the name-based readings, Chaldean numerology and the expression number. Leave it blank and
             those are simply left out; nothing else changes.
           </p>
@@ -194,7 +194,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
           disabled={timeUnknown}
           onChange={(e) => setTime(e.target.value)}
         />
-        <label className="mt-2 flex items-center gap-2 text-[14.5px] text-[var(--muted)]">
+        <label className="mt-2 flex items-center gap-2 text-[15.5px] text-[var(--muted)]">
           <input
             type="checkbox"
             checked={timeUnknown}
@@ -204,7 +204,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
           I don&apos;t know my birth time
         </label>
         {timeUnknown ? (
-          <p className="mt-1 text-[13.5px] leading-[1.62] text-[var(--muted)]">
+          <p className="mt-1 text-[14.5px] leading-[1.62] text-[var(--muted)]">
             Without a time, the Ascendant and houses are left out and the reading is built from the Sun, Moon and planets only.
           </p>
         ) : null}
@@ -245,7 +245,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
             ) : null}
             <button
               type="button"
-              className="text-[14px] font-semibold text-[var(--muted)] underline"
+              className="text-[15px] font-semibold text-[var(--muted)] underline"
               onClick={() => {
                 setPlace(null);
                 setCityQuery("");
@@ -271,8 +271,8 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
                     setManualOpen(false);
                   }}
                 >
-                  <span className="text-[16px] font-semibold">{candidate.name}</span>
-                  <span className="text-[13.5px] text-[var(--muted)]">
+                  <span className="text-[17px] font-semibold">{candidate.name}</span>
+                  <span className="text-[14.5px] text-[var(--muted)]">
                     {[candidate.region, candidate.country].filter(Boolean).join(", ")} · {candidate.timeZone}
                   </span>
                 </button>
@@ -282,7 +282,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         ) : null}
 
         {!place && !searching && searchFailed && cityQuery.trim().length >= 2 ? (
-          <p className="mt-2 text-[14px] text-[var(--muted)]">
+          <p className="mt-2 text-[15px] text-[var(--muted)]">
             No match for that name.{" "}
             <button type="button" className="font-semibold underline" onClick={() => setManualOpen(true)}>
               Enter latitude and longitude instead
@@ -293,7 +293,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         {!manualOpen ? (
           <button
             type="button"
-            className="mt-2 text-[14px] font-semibold text-[var(--muted)] underline"
+            className="mt-2 text-[15px] font-semibold text-[var(--muted)] underline"
             onClick={() => setManualOpen(true)}
           >
             I&apos;d rather enter coordinates myself
@@ -340,7 +340,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
                   <option key={zone} value={zone} />
                 ))}
               </datalist>
-              <p className="mt-1 text-[13.5px] leading-[1.62] text-[var(--muted)]">
+              <p className="mt-1 text-[14.5px] leading-[1.62] text-[var(--muted)]">
                 Southern-hemisphere and equatorial places need this too. Use the IANA name, for example Asia/Kolkata.
               </p>
             </div>
@@ -367,7 +367,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
       </button>
 
       {!compact ? (
-        <p className="text-center text-[13.5px] leading-[1.62] text-[var(--muted)]">
+        <p className="text-center text-[14.5px] leading-[1.62] text-[var(--muted)]">
           Your birth details stay on your device. Nothing is stored on a server.
         </p>
       ) : null}
