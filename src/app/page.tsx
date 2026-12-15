@@ -92,6 +92,7 @@ export default function Page() {
     setTheme(next);
     document.documentElement.dataset.theme = next;
     document.documentElement.dataset.scheme = next;
+    document.documentElement.style.setProperty("color-scheme", next);
   }, []);
 
   const chooseTheme = (next: "light" | "dark") => {
@@ -99,6 +100,7 @@ export default function Page() {
     setTheme(next);
     document.documentElement.dataset.theme = next;
     document.documentElement.dataset.scheme = next;
+    document.documentElement.style.setProperty("color-scheme", next);
     try {
       window.localStorage.setItem("astroverse.theme.v1", next);
     } catch {

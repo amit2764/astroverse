@@ -135,7 +135,10 @@ function applyChrome(app: WebApp | null) {
     // Older clients do not expose these; the CSS ground still covers the app.
   }
   if (typeof document !== "undefined") {
-    document.documentElement.style.setProperty("color-scheme", "dark");
+    document.documentElement.style.setProperty(
+      "color-scheme",
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+    );
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", CHROME_BG);
   }
