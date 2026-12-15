@@ -91,14 +91,13 @@ export function karanaOf(sunLon: number, moonLon: number) {
   return { index, name };
 }
 
-export function panchangFor(date: Date, latitude: number, longitude: number, offsetMinutes: number): Panchang {
-  const [y, m, d] = [date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()];
-  // Local noon is the reference moment for the day's elements.
-  const noon = new Date(Date.UTC(y, m, d, 12, 0) - offsetMinutes * 60000);
-
-  const sunLon = norm(Astronomy.SunPosition(noon).elon);
-  const moonLon = norm(Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, noon, true)).elon);
-  const ayan = getLahiriAyanamsa(noon);
+/** The five limbs read at any single moment: tithi, nakshatra, yoga, karana,
+ *  and the sidereal longitude of the Moon. The panchang reads them at local
+ *  noon; a muhurta reads the same limbs at sunrise. */
+export function elementsAt(moment: Date) {
+  const sunLon = norm(Astronomy.SunPosition(moment).elon);
+  const moonLon = norm(Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, moment, true)).elon);
+  const ayan = getLahiriAyanamsa(moment);
   const siderealMoon = norm(moonLon - ayan);
 
   const tithi = tithiOf(sunLon, moonLon);
@@ -106,6 +105,24 @@ export function panchangFor(date: Date, latitude: number, longitude: number, off
   const pada = Math.floor((siderealMoon % (360 / 27)) / (360 / 108)) + 1;
   const yogaIndex = Math.floor(norm(sunLon + moonLon) / (360 / 27));
   const karana = karanaOf(sunLon, moonLon);
+  return {
+    tithi,
+    nakshatra: { index: nakIndex, name: NAKSHATRAS[nakIndex], pada },
+    yoga: { index: yogaIndex, name: YOGAS[yogaIndex] },
+    karana,
+    siderealMoon,
+    moonPhaseAngle: norm(moonLon - sunLon),
+  };
+}
+
+export function panchangFor(date: Date, latitude: number, longitude: number, offsetMinutes: number): Panchang {
+  const [y, m, d] = [date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()];
+  // Local noon is the reference moment for the day's elements.
+  const noon = new Date(Date.UTC(y, m, d, 12, 0) - offsetMinutes * 60000);
+  const { tithi, nakshatra, yoga, karana, moonPhaseAngle } = elementsAt(noon);
+  const nakIndex = nakshatra.index;
+  const pada = nakshatra.pada;
+  const yogaIndex = yoga.index;
 
   const observer = new Astronomy.Observer(latitude, longitude, 0);
   const localMidnight = new Date(Date.UTC(y, m, d, 0, 0) - offsetMinutes * 60000);
@@ -140,7 +157,6 @@ export function panchangFor(date: Date, latitude: number, longitude: number, off
     }));
   }
 
-  const moonPhaseAngle = norm(moonLon - sunLon);
   const moonPhase =
     moonPhaseAngle < 11.25 || moonPhaseAngle >= 348.75 ? "new moon"
     : moonPhaseAngle < 78.75 ? "crescent"

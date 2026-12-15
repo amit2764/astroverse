@@ -6,6 +6,7 @@ import { ahead, daySnapshot } from "@/lib/astrology/daily";
 import { fullKundli } from "@/lib/astrology/kundli";
 import { gunMilan } from "@/lib/astrology/match";
 import { panchangFor } from "@/lib/astrology/panchang";
+import { muhurtaScan } from "@/lib/astrology/muhurta";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const BirthSchema = z.object({
@@ -20,7 +21,7 @@ const BirthSchema = z.object({
 const Body = z.object({
   birth: BirthSchema,
   partner: BirthSchema.optional(),
-  kind: z.enum(["today", "kundli", "match", "panchang"]),
+  kind: z.enum(["today", "kundli", "match", "panchang", "muhurta"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -74,6 +75,19 @@ export async function POST(req: NextRequest) {
     if (kind === "panchang") {
       const panchang = panchangFor(now, birth.latitude, birth.longitude, offsetMinutes);
       return NextResponse.json({ panchang });
+    }
+
+    if (kind === "muhurta") {
+      const moon = sidereal.planets.find((p) => p.planet === "Moon");
+      const muhurta = muhurtaScan({
+        latitude: birth.latitude,
+        longitude: birth.longitude,
+        offsetMinutes,
+        natalMoonLongitude: moon ? moon.longitude : null,
+        from: now,
+        days: 180,
+      });
+      return NextResponse.json({ muhurta });
     }
 
     if (kind === "today") {

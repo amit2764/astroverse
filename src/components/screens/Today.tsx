@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
 import type { DaySnapshot, AheadDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
+import { MuhurtaCard } from "./Muhurta";
 
 export interface BirthPayload {
   name?: string | null;
@@ -263,6 +264,8 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
           </p>
         </section>
       ) : null}
+
+      <MuhurtaCard birth={birth} />
 
       <section className="banner mt-3">
         <p className="eyebrow mb-1">What this cannot answer</p>
