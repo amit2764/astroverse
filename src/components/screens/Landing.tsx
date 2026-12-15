@@ -39,30 +39,26 @@ export function Landing({
         <h1 className="card serif px-4 py-3.5 text-[24px] leading-[1.15]">What do you want to know?</h1>
       </header>
 
-      {/* Fills whatever is left of the screen, so the page ends with the last
-          card instead of leaving an empty band under it. */}
       <div className="mt-6 flex-1">
-        {TOPICS.map((topic) => {
-          const Icon = ICONS[topic.id];
-          return (
-            <button
-              key={topic.id}
-              type="button"
-              onClick={() => onPick(topic)}
-              className="card mb-2.5 flex min-h-[68px] w-full items-center gap-3.5 px-4 py-3 text-left transition active:scale-[0.995]"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                <Icon className="h-[19px] w-[19px]" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[17px] font-semibold leading-[1.35] text-[var(--text)]">
-                  {topic.label}
+        <div className="cat-grid">
+          {TOPICS.map((topic) => {
+            const Icon = ICONS[topic.id];
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                onClick={() => onPick(topic)}
+                className="cat-card"
+                aria-label={topic.label}
+              >
+                <span className="cat-disc">
+                  <Icon className="h-[19px] w-[19px]" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
                 </span>
-              </span>
-              <span className="shrink-0 text-[19px] leading-none text-[var(--muted)]">›</span>
-            </button>
-          );
-        })}
+                <span className="cat-label">{topic.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mt-3 shrink-0 text-center">
