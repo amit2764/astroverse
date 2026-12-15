@@ -6,7 +6,6 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
   return (
     <div className="app-shell">
       <div className="screen px-5">
-        <p className="eyebrow">AstroVerse</p>
         <h1 className="serif mt-2 text-[26px] leading-[1.2]">The app hit a problem.</h1>
         <p className="mt-3 text-[17px] leading-[1.6] text-[var(--text-soft)]">
           Something failed while this screen was being drawn. Your birth details are still on this

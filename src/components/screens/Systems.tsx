@@ -77,9 +77,8 @@ export function Systems({
         <button type="button" className="btn btn-quiet btn-inline mb-1 -ml-2 px-2" onClick={onBack}>
           ← All questions
         </button>
-        <header className="mb-1">
-          <p className="eyebrow">{topic.label}</p>
-          <h1 className="serif mt-1 text-[26px] leading-tight">{topic.question}</h1>
+        <header className="mb-3">
+          <h1 className="serif text-[24px] leading-[1.18]">{topic.question}</h1>
           <button
             type="button"
             onClick={onEditBirth}
@@ -172,7 +171,6 @@ export function Systems({
 
         {current ? (
           <>
-            <p className="mt-2 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">{current.detail}</p>
             <button
               type="button"
               className="mt-3 flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] px-4 text-[15px] font-semibold text-[var(--accent)]"

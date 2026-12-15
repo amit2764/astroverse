@@ -76,15 +76,10 @@ export function KundliScreen({
         ← Back
       </button>
 
-      <header className="mb-4">
-        <p className="eyebrow">Full kundli</p>
-        <h1 className="serif mt-1 text-[28px] leading-[1.12]">
+      <header className="mb-3">
+        <h1 className="serif text-[28px] leading-[1.12]">
           {data.ascendant ? `${data.ascendant.sign} lagna` : "No lagna cast"}
         </h1>
-        <p className="mt-2 text-[16px] leading-[1.62] text-[var(--text-soft)]">
-          {data.counts.planets} planets, {data.counts.houses} houses, {data.counts.doshasPresent} of{" "}
-          {data.doshas.length} doshas present. Sidereal, Lahiri ayanamsa.
-        </p>
       </header>
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
@@ -140,10 +135,6 @@ export function KundliScreen({
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Planet strength (partial, 3 of 6 shadbala parts)</p>
-        <p className="mb-2 text-[14px] leading-[1.62] text-[var(--muted)]">
-          Natural + exaltation + directional, each up to 60, so 180 at most. Ranks the planets against each other.
-          It is not a shadbala score.
-        </p>
         <ul className="space-y-2">
           {data.strength.map((s) => (
             <li key={s.planet}>
@@ -210,10 +201,7 @@ export function KundliScreen({
           </ul>
         ) : null}
         <p className="mt-2 text-[14px] leading-[1.62] text-[var(--muted)]">
-          Computed from Saturn&apos;s own sidereal motion, so a retrograde dip back into a sign shows
-          as its own phase rather than being smoothed away. Sade Sati is a classical Vedic marker, not
-          a forecast: it marks a stretch, it does not say what happens in it, and plenty of people live
-          through one without anything unusual happening.
+          A classical marker, not a forecast: it marks a stretch, it does not say what happens in it.
         </p>
       </section>
 
@@ -287,11 +275,6 @@ export function KundliScreen({
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Remedies · what the chart marks, and what the texts give for it</p>
-        <p className="mb-2 text-[15px] leading-[1.62] text-[var(--text-soft)]">
-          Read off the planets this chart shows under strain, the doshas it carries and the Sade
-          Sati window. Each one names the planet, the mantra, the count the tradition gives, its
-          day, its charity and its deity.
-        </p>
         {data.remedies.items.length ? (
           <div className="space-y-2">
             {data.remedies.items.map((r) => (

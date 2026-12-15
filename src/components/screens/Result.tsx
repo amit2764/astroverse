@@ -143,7 +143,7 @@ export function Result({
 
   return (
     <div className="screen px-5">
-      <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
+      <button type="button" className="btn btn-quiet btn-inline mb-1 -ml-2 px-2" onClick={onBack}>
         ← Other readings
       </button>
 
@@ -167,9 +167,6 @@ export function Result({
           </div>
         ) : null}
 
-        <p className="mt-2 text-[13.5px] text-[var(--muted)]">
-          {reading.sections.length} sections, {["iching", "runes", "tarot", "celtic", "yesno"].includes(reading.system) ? "built from a real random draw" : "all computed from your birth details"}.
-        </p>
         <div className="mt-2 flex gap-2">
           <button
             type="button"

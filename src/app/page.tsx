@@ -42,7 +42,6 @@ function Splash() {
   return (
     <div className="app-shell">
       <div className="screen px-5">
-        <p className="eyebrow">AstroVerse</p>
         <h1 className="serif mt-2 text-[29px] leading-[1.15]">Your sky, read properly.</h1>
         <p className="mt-3 text-[17px] leading-[1.6] text-[var(--text-soft)]">
           A Western and Vedic astrology reader: the day&apos;s panchang, your kundli, muhurta dates,
@@ -251,23 +250,11 @@ export default function Page() {
     <div className="relative">
       <UniverseBackground />
       <div className="app-shell relative z-10">
-        <div className="flex items-center justify-between px-5 pt-[calc(var(--safe-top)+10px)] pb-1">
-          <button
-            type="button"
-            className="serif text-[17px] tracking-tight"
-            onClick={() => {
-              haptic("light");
-              setStep("landing");
-            }}
-          >
-            AstroVerse
-          </button>
-        </div>
+        <div className="px-5 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
 
         {view === "landing" ? (
           <Landing
             onPick={pickTopic}
-            methods={SYSTEMS.filter((s) => !s.requiresName || Boolean(app.profile?.name)).length}
             hasProfile={Boolean(app.profile)}
             onEditBirth={() => setStep("birth")}
           />
@@ -275,15 +262,10 @@ export default function Page() {
 
         {view === "birth" ? (
           <div className="screen px-5">
-            <header className="mb-5">
-              <p className="eyebrow">{topic ? topic.label : "Your details"}</p>
-              <h1 className="serif mt-1 text-[30px] leading-tight">
+            <header className="mb-3">
+              <h1 className="serif text-[28px] leading-[1.15]">
                 {app.profile ? "Your birth details" : "First, your birth."}
               </h1>
-              <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
-                Date, time and place. The time decides your rising sign and houses, and the place
-                decides the sky above you.
-              </p>
             </header>
             <BirthForm
               showName
@@ -343,9 +325,6 @@ export default function Page() {
             ) : (
               <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
                 <Spinner label="Reading your chart" />
-                <p className="text-[12px] text-[var(--muted)]">
-                  Computing the chart, then the reading.
-                </p>
               </div>
             )}
           </div>
@@ -510,9 +489,6 @@ export default function Page() {
               ) : null}
             </div>
 
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-[var(--muted)]">
-              Birth details stay on this device. Readings are computed on the server and not stored.
-            </p>
           </div>
         </div>
       ) : null}

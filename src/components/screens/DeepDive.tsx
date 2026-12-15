@@ -59,13 +59,9 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
   return (
     <div className="screen px-5">
       <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>← Back</button>
-      <header className="mb-4">
-        <p className="eyebrow">Deep dive · {topic.label}</p>
-        <h1 className="serif mt-1 text-[28px] leading-[1.12]">Every method, one question</h1>
+      <header className="mb-3">
+        <h1 className="serif text-[28px] leading-[1.12]">Every method, one question</h1>
         <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 text-[15.5px] font-semibold leading-[1.5]">{summary}</p>
-        <p className="mt-2 text-[14.5px] text-[var(--muted)]">
-          {readings.length} methods ran. {n} have a classical rule that gives a lean; {without.length} are descriptive only and are not counted, so the tally is not padded.
-        </p>
       </header>
 
       <section className="mt-6">

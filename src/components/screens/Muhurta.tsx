@@ -77,10 +77,6 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
   return (
     <section className="mt-7 border-t border-[var(--border)] pt-6">
       <p className="eyebrow mb-1">Muhurta · dates the rules allow</p>
-      <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
-        Pick what the day is for. Each list holds the next dates, up to six months out, where every
-        condition the classical lists set for that act holds at once.
-      </p>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {data.events.map((e) => (
@@ -103,9 +99,7 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
           picked.dates.map((day) => <DateRow key={day.date} day={day} />)
         ) : (
           <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
-            No date in the next six months passes every condition for this. That is a real answer,
-            not a failure: the tradition expects a narrow set, and the filters here are strict on
-            purpose.
+            No date in the next six months passes every condition for this.
           </p>
         )}
       </div>
@@ -152,8 +146,8 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
             </ul>
           </div>
           <p className="text-[14px] leading-[1.62] text-[var(--muted)]">
-            {data.checked} days were checked. A date that passes every rule is a date the classical
-            lists allow, not a promise about what happens on it.
+            A date that passes every rule is a date the classical lists allow, not a promise about
+            what happens on it.
           </p>
         </div>
       ) : null}

@@ -13,9 +13,8 @@ export function Learn({ system, onBack }: { system: SystemId; onBack: () => void
         ← Back
       </button>
 
-      <header className="mb-4">
-        <p className="eyebrow">Learn</p>
-        <h1 className="serif mt-1 text-[28px] leading-[1.12]">{screen.label}</h1>
+      <header className="mb-3">
+        <h1 className="serif text-[28px] leading-[1.12]">{screen.label}</h1>
       </header>
 
       <div className="space-y-3">

@@ -26,9 +26,8 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
 
   return (
     <div className="screen px-5">
-      <header className="mb-4">
-        <p className="eyebrow">The chart</p>
-        <h1 className="serif mt-1 text-[30px] leading-tight">Natal chart</h1>
+      <header className="mb-3">
+        <h1 className="serif text-[28px] leading-[1.15]">Natal chart</h1>
         {app.profile ? (
           <p className="mt-1 text-[15.5px] text-[var(--muted)]">
             {placeLabelFor(app.profile)} ·{" "}

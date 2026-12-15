@@ -65,13 +65,8 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
           ← Back
         </button>
-        <header className="mb-4">
-          <p className="eyebrow">Gun milan</p>
-          <h1 className="serif mt-1 text-[28px] leading-[1.12]">Match the other chart</h1>
-          <p className="mt-2 text-[15.5px] leading-[1.62] text-[var(--muted)]">
-            The eight kootas are computed from both Moons: their signs, nakshatras and nadis. Enter the
-            other person&apos;s birth details. Nothing is stored on the server.
-          </p>
+        <header className="mb-3">
+          <h1 className="serif text-[28px] leading-[1.12]">Match the other chart</h1>
         </header>
         {error ? <div className="banner banner-error mb-3">{error}</div> : null}
         {busy ? (

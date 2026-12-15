@@ -105,9 +105,6 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
       <header className="mb-4">
         <p className="eyebrow">Today · {today.date}</p>
         <h1 className="serif mt-1 text-[28px] leading-[1.12]">{today.headline}</h1>
-        <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 text-[15.5px] font-semibold leading-[1.5] text-[var(--text)]">
-          In one line: good for {today.goodFor[0]}; skip {today.holdOff[0]}.
-        </p>
         <p className="mt-2 text-[17px] leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>
       </header>
 
@@ -201,12 +198,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         className="mt-7 flex w-full items-center justify-between border-t border-[var(--border)] pt-5 text-left"
         onClick={onKundli}
       >
-        <span>
-          <span className="block text-[17px] font-semibold">Your full kundli</span>
-          <span className="mt-0.5 block text-[14.5px] text-[var(--muted)]">
-            Nine planets, twelve houses, navamsa and the doshas that can be checked.
-          </span>
-        </span>
+        <span className="text-[17px] font-semibold">Your full kundli</span>
         <span className="shrink-0 text-[var(--muted)]">→</span>
       </button>
 
@@ -277,32 +269,14 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[14px] leading-[1.62] text-[var(--muted)]">
-                  Each day starts on its own lord and then follows the fixed sequence Sun, Venus,
-                  Mercury, Moon, Saturn, Jupiter, Mars, twelve hours of daylight and twelve of night.
-                  The horas are equal parts of sunrise-to-sunset and sunset-to-sunrise, so their
-                  lengths change with the season and the city.
-                </p>
               </details>
             </div>
           ) : null}
-          <p className="mt-3 text-[14px] leading-[1.62] text-[var(--muted)]">
-            Tithi, nakshatra, yoga and karana are read at local noon. Rahu Kaal, Gulika and Abhijit
-            divide the daylight into eight, eight and fifteen equal parts, so they are exact for this
-            place on this date and change with the city. Char, Labh, Amrit and Shubh are the good
-            parts of the day; Udveg, Rog and Kaal are the ones the tradition avoids. None of this is
-            an instruction: it is the classical division of the day, shown so you can see it.
-          </p>
         </section>
       ) : null}
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Today for each Moon sign</p>
-        <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
-          The Moon is the fastest thing in the sky, so the day reads differently from each sign.
-          These are the same two facts read twelve times: which house the Moon and the Sun occupy
-          counted from that sign. Nothing here is written per sign by hand.
-        </p>
         <details className="mt-2">
           <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--text-soft)]">
             All twelve signs
@@ -322,12 +296,6 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[14px] leading-[1.62] text-[var(--muted)]">
-            A daily horoscope in the papers is written per sign, one paragraph each. This is the
-            computed half of that: the house the Moon and the Sun stand in from your Moon sign, and
-            the theme the tradition gives that house. It does not add advice, and it does not know
-            the rest of your chart, so it reads the transit alone.
-          </p>
         </details>
       </section>
 
