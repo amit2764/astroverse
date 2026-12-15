@@ -727,6 +727,12 @@ body {
   margin-bottom: 0.5em;
 }
 
+/* One header rhythm: when the heading is the first thing in its header, the
+   back link above it already sets the gap, so the heading adds none. */
+.screen header > h1:first-child {
+  margin-top: 0;
+}
+
 /* A hanging indent so a wrapped list item lines up under its own text. */
 .bullet-list li {
   position: relative;
