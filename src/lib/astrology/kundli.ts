@@ -1,6 +1,7 @@
 import type { BirthChartResult } from "./types";
 import { sadeSatiPeriods, sadeSatiSigns, type SadeSatiPeriod } from "./sadesati";
 import { remediesFor, type RemedyResult } from "./remedies";
+import type { Varshaphal } from "./varshaphal";
 import { getTransitPositions } from "./transits";
 import { moonLongitudeAt, nakshatraOf } from "./daily";
 
@@ -180,6 +181,7 @@ export interface Kundli {
   planets: KundliPlanet[];
   doshas: Dosha[];
   remedies: RemedyResult;
+  varshaphal?: Varshaphal;
   sadeSati: {
     moonSign: string;
     signs: string[];

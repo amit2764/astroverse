@@ -7,6 +7,7 @@ import { fullKundli } from "@/lib/astrology/kundli";
 import { gunMilan } from "@/lib/astrology/match";
 import { panchangFor } from "@/lib/astrology/panchang";
 import { muhurtaScan } from "@/lib/astrology/muhurta";
+import { varshaphalFor } from "@/lib/astrology/varshaphal";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const BirthSchema = z.object({
@@ -135,7 +136,10 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({
-      kundli: fullKundli(sidereal, birthUtc, now),
+      kundli: {
+        ...fullKundli(sidereal, birthUtc, now),
+        varshaphal: varshaphalFor(sidereal, birthUtc, now, offsetMinutes, "your birth place"),
+      },
       resolved: { birthTimeKnown: !birth.birthTimeUnknown, birthUtc: birthUtc.toISOString() },
     });
   } catch (err) {

@@ -207,6 +207,74 @@ export function KundliScreen({
         </p>
       </section>
 
+      {data.varshaphal ? (
+        <section className="card mt-3 p-4">
+          <p className="eyebrow mb-1">Varshaphal · the year chart</p>
+          <p className="text-[12.5px] leading-relaxed text-[var(--text-soft)]">
+            Year {data.varshaphal.years}, from {data.varshaphal.returnAt.slice(0, 10)}
+            {data.varshaphal.nextReturnAt ? ` to ${data.varshaphal.nextReturnAt.slice(0, 10)}` : ""}. Cast for
+            the moment the Sun returned to its longitude at your birth, at {data.varshaphal.place}.
+          </p>
+          <div className="mt-2 space-y-2">
+            <div className="border-t border-[var(--border)] pt-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[var(--text)]">Year lagna</span>
+                <span className="shrink-0 text-[11.5px] text-[var(--muted)]">
+                  {data.varshaphal.lagna ? `${data.varshaphal.lagna.sign}${data.varshaphal.lagna.degree !== null ? ` ${data.varshaphal.lagna.degree}°` : ""}` : "not cast"}
+                </span>
+              </div>
+            </div>
+            {data.varshaphal.muntha ? (
+              <div className="border-t border-[var(--border)] pt-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-[var(--text)]">Muntha</span>
+                  <span className="shrink-0 text-[11.5px] text-[var(--muted)]">
+                    {data.varshaphal.muntha.sign}{data.varshaphal.muntha.house ? ` · ${data.varshaphal.muntha.house}th from the year lagna` : ""}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-soft)]">
+                  {data.varshaphal.muntha.house ? `The year's weight sits on ${data.varshaphal.muntha.theme}.` : ""}
+                  {" "}Your natal lagna {data.varshaphal.natalLagna} advances one sign per completed year, so at year {data.varshaphal.years} it is in {data.varshaphal.muntha.sign}.
+                </p>
+              </div>
+            ) : null}
+            {data.varshaphal.yearLord ? (
+              <div className="border-t border-[var(--border)] pt-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-[var(--text)]">Year lord</span>
+                  <span className="shrink-0 text-[11.5px] text-[var(--muted)]">{data.varshaphal.yearLord.planet}</span>
+                </div>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-soft)]">
+                  Rule: {data.varshaphal.yearLord.rule}
+                </p>
+              </div>
+            ) : null}
+            <div className="border-t border-[var(--border)] pt-2">
+              <p className="text-[11.5px] leading-snug text-[var(--text-soft)]">
+                {data.varshaphal.planets.map((p) => `${p.planet} ${p.sign}${p.house ? ` (${p.house})` : ""}`).join(" · ")}
+              </p>
+            </div>
+          </div>
+          <details className="mt-3 border-t border-[var(--border)] pt-2">
+            <summary className="eyebrow cursor-pointer">Read from, and what this cannot answer</summary>
+            <ul className="mt-2 space-y-1">
+              {data.varshaphal.cites.map((c) => (
+                <li key={c} className="flex gap-2 text-[11.5px] leading-snug text-[var(--muted)]">
+                  <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+            <p className="eyebrow mb-1 mt-3">What this cannot answer</p>
+            <ul className="space-y-1">
+              {data.varshaphal.limits.map((l) => (
+                <li key={l} className="text-[11.5px] leading-relaxed text-[var(--muted)]">· {l}</li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      ) : null}
+
       <section className="card mt-3 p-4">
         <p className="eyebrow mb-1">Remedies · what the chart marks, and what the texts give for it</p>
         <p className="mb-2 text-[12px] leading-relaxed text-[var(--text-soft)]">
