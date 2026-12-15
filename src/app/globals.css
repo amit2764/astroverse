@@ -497,8 +497,8 @@ body {
   /* The card is tall by proportion, so the content is spaced through it rather
      than clustered in the middle, which is what made it read as a slab. */
   justify-content: space-between;
-  gap: 12px;
-  padding: 40px 20px 36px;
+  gap: 0;
+  padding: 36px 20px 32px;
   overflow: hidden;
 }
 
@@ -517,6 +517,13 @@ body {
   inset: 0;
   background: radial-gradient(70% 45% at 50% 105%, rgba(255, 216, 160, 0.18), transparent 70%);
   pointer-events: none;
+}
+
+.method-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .method-mark {

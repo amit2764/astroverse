@@ -115,8 +115,10 @@ export function Systems({
                 <span className="method-mark">
                   <MethodMark system={system.id} size={42} />
                 </span>
-                <span className="method-name">{system.label}</span>
-                <span className="method-tagline">{system.tagline}</span>
+                <span className="method-mid">
+                  <span className="method-name">{system.label}</span>
+                  <span className="method-tagline">{system.tagline}</span>
+                </span>
                 <span className="method-rule" aria-hidden>✦</span>
                 <span className="method-cta">
                   {index !== active
@@ -140,8 +142,10 @@ export function Systems({
                   <path d="M14 15.5h14M14 20.5h9" />
                 </svg>
               </span>
-              <span className="method-name">Talk to Founder</span>
-              <span className="method-tagline">A real chat with the person who built this</span>
+              <span className="method-mid">
+                <span className="method-name">Talk to Founder</span>
+                <span className="method-tagline">A real chat with the person who built this</span>
+              </span>
               <span className="method-rule" aria-hidden>✦</span>
               <button type="button" className="method-cta" onClick={openFounderChat}>
                 Open chat
