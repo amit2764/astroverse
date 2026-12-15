@@ -277,7 +277,7 @@ export function westernReading(
       sections: [
         {
           title: "What a date alone can say",
-          body: `Your Sun is in ${sunSign}${sunPos ? ` at ${sunPos.degreeInSign}°` : ""} and your Moon is in ${moonSign}${moonPos ? ` at ${moonPos.degreeInSign}°` : ""}. For ${topic.label.toLowerCase()} that means the matter runs on ${SIGN_READING[sunSign].core}, with ${moonSign} underneath: ${SIGN_READING[moonSign].inMatter}.`,
+          body: `Your Sun is in ${sunSign}${sunPos ? ` at ${sunPos.degreeInSign}°` : ""} and your Moon is in ${moonSign}${moonPos ? ` at ${moonPos.degreeInSign}°, read at midday` : ""}. For ${topic.label.toLowerCase()} that means the matter runs on ${SIGN_READING[sunSign].core}, with ${moonSign} underneath: ${SIGN_READING[moonSign].inMatter}.`,
         },
         {
           title: `The planets that rule this matter`,
@@ -290,7 +290,7 @@ export function westernReading(
       ],
       evidence: [
         `Sun: ${sunSign}${sunPos ? ` ${sunPos.degreeInSign}°` : ""}`,
-        `Moon: ${moonSign}${moonPos ? ` ${moonPos.degreeInSign}°` : ""}`,
+        `Moon: ${moonSign}${moonPos ? ` ${moonPos.degreeInSign}° at midday, since no time was given` : ""}`,
         `${planetA}: ${signOf(chart, planetA)}`,
         `${planetB}: ${signOf(chart, planetB)}`,
         "No birth time: houses and ascendant not cast",
