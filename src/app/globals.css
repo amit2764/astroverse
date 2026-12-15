@@ -496,10 +496,9 @@ body {
   align-items: center;
   /* The card is tall by proportion, so the content is spaced through it rather
      than clustered in the middle, which is what made it read as a slab. */
-  justify-content: center;
-  gap: 0;
-  /* Room at the foot for the rule and the button, which are pinned there. */
-  padding: 32px 20px 104px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 32px 20px 28px;
   overflow: hidden;
 }
 
@@ -521,7 +520,7 @@ body {
 }
 
 .method-main {
-  flex: none;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -538,7 +537,7 @@ body {
 }
 
 .method-mid .method-name {
-  font-size: 27px;
+  font-size: 30px;
 }
 
 .method-mid .method-tagline {
@@ -549,8 +548,8 @@ body {
 .method-mark {
   position: relative;
   z-index: 1;
-  width: 140px;
-  height: 140px;
+  width: 108px;
+  height: 108px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -581,11 +580,14 @@ body {
 }
 
 .method-rule {
-  position: absolute;
-  left: 50%;
-  bottom: 78px;
-  transform: translateX(-50%);
-  }
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--on-bronze) 72%, transparent);
+}
 
 .method-rule::before,
 .method-rule::after {
@@ -824,11 +826,22 @@ label:has(> input[type="checkbox"]) {
 /* The call to action inside a method card, so a card reads as something you tap
    rather than a picture. */
 .method-cta {
-  position: absolute;
-  left: 50%;
-  bottom: 26px;
-  transform: translateX(-50%);
-  }
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 226, 186, 0.5);
+  background: rgba(28, 18, 10, 0.34);
+  color: var(--on-bronze);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
 
 /* Let the next card show, so the carousel reads as a row you can swipe. */
 .carousel-slide {
