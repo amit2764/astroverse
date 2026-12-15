@@ -233,7 +233,7 @@ export function daySnapshot(
 
   const limits: string[] = [];
   if (!hasHouses) limits.push("No birth time on this profile, so transits are not placed in your houses and nothing here is timed to a house.");
-  limits.push("Panchang details such as sunrise, Rahu Kaal and muhurta windows are not shown yet: they need the location's sunrise, which this screen does not compute.");
+  limits.push("The panchang card below gives the day's divisions, but no muhurta search: choosing a good window for a particular kind of event needs that event's rules, which this screen does not apply.");
 
   return {
     date: date.toISOString().slice(0, 10),
