@@ -75,7 +75,7 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
   const picked = data.events.find((e) => e.id === event) ?? data.events[0];
 
   return (
-    <section className="card mt-3 p-4">
+    <section className="mt-7 border-t border-[var(--border)] pt-6">
       <p className="eyebrow mb-1">Muhurta · dates the rules allow</p>
       <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
         Pick what the day is for. Each list holds the next dates, up to six months out, where every

@@ -435,7 +435,7 @@ export default function Page() {
             </p>
 
             {app.profile ? (
-              <div className="card-flat mb-3 space-y-1.5 p-3.5 text-[12.5px] text-[var(--text-soft)]">
+              <div className="mb-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[15px] text-[var(--text-soft)]">
                 <p className="font-semibold text-[var(--text)]">
                   {tg.user?.first_name ? tg.user.first_name : "You"}
                   {tg.user?.username ? ` · @${tg.user.username}` : ""}
