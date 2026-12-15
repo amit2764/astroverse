@@ -49,7 +49,7 @@ export function Landing({
 
       {/* Fills whatever is left of the screen, so the page ends with the last
           card instead of leaving an empty band under it. */}
-      <div className="mt-4 grid flex-1 auto-rows-fr grid-cols-2 gap-2">
+      <div className="mt-6 flex-1">
         {TOPICS.map((topic) => {
           const Icon = ICONS[topic.id];
           return (
@@ -57,17 +57,20 @@ export function Landing({
               key={topic.id}
               type="button"
               onClick={() => onPick(topic)}
-              className="card fade-up flex min-h-[76px] flex-col justify-center gap-1.5 p-2.5 text-left transition active:scale-[0.99]"
+              className="flex w-full items-baseline gap-3 border-t border-[var(--border)] py-3.5 text-left transition active:opacity-70"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--accent)]">
+              <span className="mt-0.5 shrink-0 text-[var(--accent)]">
                 <Icon className="h-4 w-4" strokeWidth={1.8} />
               </span>
-              <span className="block">
-                <span className="block text-[17px] font-semibold leading-tight">{topic.label}</span>
-                <span className="mt-0.5 block text-[12px] leading-[1.5] text-[var(--muted)]">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-semibold leading-[1.35] text-[var(--text)]">
+                  {topic.label}
+                </span>
+                <span className="mt-0.5 block text-[14px] leading-[1.5] text-[var(--muted)]">
                   {topic.blurb}
                 </span>
               </span>
+              <span className="shrink-0 text-[var(--muted)]">→</span>
             </button>
           );
         })}

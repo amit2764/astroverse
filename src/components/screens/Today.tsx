@@ -132,12 +132,12 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-3">Your sky today, planet by planet</p>
-        <ul className="divide-y divide-[var(--border)]">
+        <ul>
           {today.planets.map((p) => (
-            <li key={p.planet} className="py-2 first:pt-0 last:pb-0">
+            <li key={p.planet} className="border-t border-[var(--border)] py-3 first:border-0 first:pt-0">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[16px] font-semibold">{p.planet}</span>
-                <span className="text-[14.5px] text-[var(--muted)]">
+                <span className="text-[17px] font-semibold text-[var(--text)]">{p.planet}</span>
+                <span className="text-[15px] text-[var(--muted)]">
                   {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
                   {p.retrograde ? " · retrograde" : ""}
                 </span>
