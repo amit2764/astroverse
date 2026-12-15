@@ -585,14 +585,7 @@ body {
   left: 50%;
   bottom: 78px;
   transform: translateX(-50%);
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  color: color-mix(in srgb, var(--on-bronze) 72%, transparent);
-}
+  }
 
 .method-rule::before,
 .method-rule::after {
@@ -835,22 +828,7 @@ label:has(> input[type="checkbox"]) {
   left: 50%;
   bottom: 26px;
   transform: translateX(-50%);
-  position: relative;
-  z-index: 1;
-  margin-top: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(250, 226, 186, 0.5);
-  background: rgba(28, 18, 10, 0.34);
-  color: var(--on-bronze);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
+  }
 
 /* Let the next card show, so the carousel reads as a row you can swipe. */
 .carousel-slide {
