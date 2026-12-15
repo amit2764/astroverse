@@ -61,13 +61,39 @@ export default function Page() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
   const [learnSystem, setLearnSystem] = useState<SystemId | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     const look = new URLSearchParams(window.location.search).get("look");
     if (look === "b" || look === "a") document.documentElement.dataset.look = look;
     initTelegram();
     hydrate();
+    const stored = window.localStorage.getItem("astroverse.theme.v1");
+    const next = stored === "dark" ? "dark" : "light";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    document.documentElement.dataset.scheme = next;
   }, []);
+
+  const chooseTheme = (next: "light" | "dark") => {
+    haptic("light");
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    document.documentElement.dataset.scheme = next;
+    try {
+      window.localStorage.setItem("astroverse.theme.v1", next);
+    } catch {
+      // A blocked storage still leaves the choice in memory for this session.
+    }
+    const chrome = next === "dark" ? "#1f1712" : "#f7f2e8";
+    try {
+      const wa = (window as unknown as { Telegram?: { WebApp?: { setHeaderColor?: (c: string) => void; setBackgroundColor?: (c: string) => void } } }).Telegram?.WebApp;
+      wa?.setHeaderColor?.(chrome);
+      wa?.setBackgroundColor?.(chrome);
+    } catch {
+      // Older clients do not expose these.
+    }
+  };
 
   const view: Step | "splash" = !app.hydrated ? "splash" : step;
 
@@ -387,7 +413,24 @@ export default function Page() {
               </button>
             </div>
 
-            <p className="mt-4 border-t border-[var(--border)] pt-3 text-[10.5px] tracking-[0.04em] text-[var(--muted)]">
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5">
+              <span className="text-[13px] font-semibold text-[var(--text)]">Reading theme</span>
+              <span className="flex gap-1.5">
+                {(["light", "dark"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => chooseTheme(option)}
+                    aria-pressed={theme === option}
+                    className={`chip ${theme === option ? "chip-active" : ""}`}
+                  >
+                    {option === "light" ? "Paper" : "Night"}
+                  </button>
+                ))}
+              </span>
+            </div>
+
+            <p className="mt-3 border-t border-[var(--border)] pt-3 text-[11px] tracking-[0.04em] text-[var(--muted)]">
               Build {process.env.NEXT_PUBLIC_BUILD_SHA ?? "local"} · {process.env.NEXT_PUBLIC_BUILD_TIME ?? ""}
             </p>
 

@@ -105,7 +105,8 @@ function applyTheme() {
   // client's theme: a light Telegram client would otherwise recolour every card
   // and break the contrast this design depends on. The client chrome is told to
   // match instead, below. Layout, safe areas and haptics still follow Telegram.
-  document.documentElement.dataset.scheme = "dark";
+  // The reading theme decides the scheme; paper is the default.
+  document.documentElement.dataset.scheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   const root = document.documentElement;
   root.style.removeProperty("--bg");
   root.style.removeProperty("--surface");
@@ -120,14 +121,16 @@ function applyTheme() {
   root.style.removeProperty("--bg-grad");
 }
 
-const CHROME_BG = "#140d09";
+const CHROME_BG = "#f7f2e8";
+const CHROME_BG_DARK = "#1f1712";
 
 /** Tell the Telegram client what colour its header and backdrop should be, so
  *  the frame around the mini app matches the app instead of the client theme. */
 function applyChrome(app: WebApp | null) {
   try {
-    app?.setHeaderColor?.(CHROME_BG);
-    app?.setBackgroundColor?.(CHROME_BG);
+    const ground = document.documentElement.dataset.theme === "dark" ? CHROME_BG_DARK : CHROME_BG;
+    app?.setHeaderColor?.(ground);
+    app?.setBackgroundColor?.(ground);
   } catch {
     // Older clients do not expose these; the CSS ground still covers the app.
   }

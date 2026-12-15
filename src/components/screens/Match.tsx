@@ -52,7 +52,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
   if (!birth) {
     return (
       <div className="screen px-5">
-        <p className="mt-6 text-[13.5px] text-[var(--muted)]">
+        <p className="mt-6 text-[16px] text-[var(--muted)]">
           Add your own birth details first, then the other chart can be matched against yours.
         </p>
       </div>
@@ -67,8 +67,8 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         </button>
         <header className="mb-4">
           <p className="eyebrow">Gun milan</p>
-          <h1 className="serif mt-1 text-[27px] leading-[1.12]">Match the other chart</h1>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--muted)]">
+          <h1 className="serif mt-1 text-[28px] leading-[1.12]">Match the other chart</h1>
+          <p className="mt-2 text-[14.5px] leading-[1.62] text-[var(--muted)]">
             The eight kootas are computed from both Moons: their signs, nakshatras and nadis. Enter the
             other person&apos;s birth details. Nothing is stored on the server.
           </p>
@@ -105,10 +105,10 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         <p className="eyebrow">Gun milan · Ashtakoota</p>
         <h1 className="serif mt-1 text-[34px] leading-none">
           {data.total}
-          <span className="text-[16px] text-[var(--muted)]"> / {data.outOf}</span>
+          <span className="text-[17px] text-[var(--muted)]"> / {data.outOf}</span>
         </h1>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{data.verdict}</p>
-        <p className="mt-2 text-[11.5px] text-[var(--muted)]">
+        <p className="mt-1 text-[16px] leading-[1.62] text-[var(--text-soft)]">{data.verdict}</p>
+        <p className="mt-2 text-[13.5px] text-[var(--muted)]">
           Your Moon {data.groom.moonSign}, {data.groom.nakshatra} · their Moon {data.bride.moonSign},{" "}
           {data.bride.nakshatra}
         </p>
@@ -120,9 +120,9 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
           {data.kootas.map((koota) => (
             <li key={koota.name}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[13.5px] font-semibold">{koota.name}</span>
+                <span className="text-[16px] font-semibold">{koota.name}</span>
                 <span
-                  className="text-[12px] font-semibold"
+                  className="text-[14px] font-semibold"
                   style={{ color: koota.score === 0 ? "var(--danger)" : "var(--text)" }}
                 >
                   {koota.score} / {koota.max}
@@ -137,8 +137,8 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
                   }}
                 />
               </div>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--text-soft)]">{koota.detail}</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted)]">Rule: {koota.rule}</p>
+              <p className="mt-1.5 text-[14px] leading-[1.62] text-[var(--text-soft)]">{koota.detail}</p>
+              <p className="mt-1 text-[13px] leading-[1.62] text-[var(--muted)]">Rule: {koota.rule}</p>
             </li>
           ))}
         </ul>
@@ -146,7 +146,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
 
       <section className="card-flat mt-3 p-4">
         <p className="eyebrow mb-2">Mangal dosha across the two charts</p>
-        <p className="text-[12.5px] leading-relaxed text-[var(--text-soft)]">
+        <p className="text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
           Yours: {data.mangal.groom ? "present" : "not present"}. Theirs:{" "}
           {data.mangal.bride ? "present" : "not present"}. {data.mangal.note}
         </p>
@@ -156,7 +156,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         <p className="eyebrow mb-2">Computed from</p>
         <ul className="space-y-1.5">
           {data.cites.map((cite) => (
-            <li key={cite} className="flex gap-2 text-[11.5px] leading-snug text-[var(--muted)]">
+            <li key={cite} className="flex gap-2 text-[13.5px] leading-[1.5] text-[var(--muted)]">
               <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
               {cite}
             </li>
@@ -168,7 +168,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         <p className="eyebrow mb-1">What this cannot answer</p>
         <ul className="space-y-1">
           {data.limits.map((limit) => (
-            <li key={limit} className="text-[12px] leading-relaxed">
+            <li key={limit} className="text-[14px] leading-[1.62]">
               · {limit}
             </li>
           ))}

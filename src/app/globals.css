@@ -5,8 +5,42 @@
    overrides them at runtime from themeParams (see src/lib/telegram.ts).
 --------------------------------------------------------------------------- */
 :root {
-  /* "Night bronze": deep brown ground, warm bronze, cream type. One accent used
-     only where something matters, as before. */
+  /* Reading theme, the default: warm paper, near-black ink, bronze kept for
+     accents only. Every colour here is a token so the dark theme can swap the
+     whole set in one place. */
+  --bg: #f7f2e8;
+  --bg-grad: radial-gradient(120% 70% at 50% 0%, #fdfaf3 0%, #f7f2e8 55%, #f2ebdd 100%);
+  --surface: #fffdf8;
+  --surface-2: #f4ecdf;
+  --text: #241c15;
+  --text-soft: #4a3f35;
+  --muted: #6f6155;
+  --label: #5c4e42;
+  --border: rgba(90, 70, 45, 0.16);
+  --accent: #8a5a28;
+  --accent-soft: #f1e3cd;
+  --on-accent: #fffaf1;
+  --gold: #9a6f2f;
+  --danger: #a03a34;
+  --success: #3d6b4a;
+  --card-shadow: 0 1px 2px rgba(60, 45, 30, 0.05), 0 8px 22px -18px rgba(60, 45, 30, 0.5);
+  /* Bronze card used by the method carousel. */
+  --bronze-1: #8d5f2f;
+  --bronze-2: #65401f;
+  --bronze-line: rgba(242, 209, 158, 0.5);
+  --on-bronze: #fdf6e9;
+  --nav-glow: radial-gradient(90% 140% at 50% 120%, rgba(200, 170, 120, 0.35) 0%, rgba(230, 210, 180, 0.25) 55%, rgba(247, 242, 232, 0) 100%);
+  --radius-lg: 18px;
+  --radius-md: 13px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --app-height: 100dvh;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* The dark theme, kept as the option. Same token names, different values. */
+:root[data-theme="dark"] {
   --bg: #1f1712;
   --bg-grad: radial-gradient(120% 70% at 50% 0%, #38261c 0%, #261c16 52%, #1a1310 100%);
   --surface: #2f2219;
@@ -14,7 +48,6 @@
   --text: #c9b59e;
   --text-soft: #c0ab93;
   --muted: #ae9780;
-  /* Small uppercase labels get their own token, a step brighter than body. */
   --label: #c0ab93;
   --border: rgba(201, 150, 94, 0.18);
   --accent: #b5824a;
@@ -23,21 +56,9 @@
   --gold: #d3aa74;
   --danger: #e08d8d;
   --success: #93c3a0;
-  /* Bronze card used by the method carousel. */
-  --bronze-1: #8d5f2f;
-  --bronze-2: #65401f;
-  --bronze-line: rgba(242, 209, 158, 0.5);
-  /* Text that sits on the bronze cards, which is the one place the cream has
-     to stay light to be readable at all. */
+  --card-shadow: 0 1px 0 rgba(201, 150, 94, 0.1);
   --on-bronze: #e9dcc6;
   --nav-glow: radial-gradient(90% 140% at 50% 120%, rgba(38, 54, 96, 0.9) 0%, rgba(20, 26, 46, 0.65) 55%, rgba(18, 13, 9, 0) 100%);
-  --radius-lg: 18px;
-  --radius-md: 13px;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --app-height: 100dvh;
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -101,6 +122,17 @@ body {
   letter-spacing: -0.01em;
 }
 
+/* Long-form reading: one idea per block, a comfortable measure, generous
+   leading. The shell is 460px at most, so the measure is already phone-width. */
+.prose-block p,
+.prose-block li {
+  font-size: 16px;
+  line-height: 1.62;
+}
+.prose-block li {
+  margin-top: 0.35rem;
+}
+
 .eyebrow {
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -116,7 +148,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--border) 60%, transparent);
+  box-shadow: var(--card-shadow);
 }
 
 .card-flat {
@@ -210,7 +242,7 @@ body {
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-soft);
 }
@@ -583,12 +615,12 @@ body {
    grab handle at the top. It is part of the page, not a modal. */
 .sheet {
   position: relative;
-  margin-top: 14px;
+  margin-top: 18px;
   border-radius: 26px 26px 0 0;
   border: 1px solid var(--border);
   border-bottom: 0;
-  background: linear-gradient(180deg, #2b1d15 0%, #1e130e 100%);
-  box-shadow: 0 -18px 44px -30px rgba(0, 0, 0, 0.9);
+  background: var(--surface);
+  box-shadow: 0 -18px 44px -30px rgba(60, 45, 30, 0.45);
   padding: 10px 14px 6px;
 }
 
@@ -597,7 +629,7 @@ body {
   height: 4px;
   border-radius: 999px;
   margin: 0 auto 10px;
-  background: rgba(240, 224, 202, 0.35);
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
 }
 
 /* Room for the fixed bottom navigation. */
@@ -624,3 +656,29 @@ body {
 .sky-art .planet-a { top: 44px; left: 6px; }
 .sky-art .planet-b { bottom: 18px; right: 4px; }
 .sky-art .clouds { bottom: -6px; left: 50%; transform: translateX(-50%); }
+
+/* ---------------------------------------------------------------------------
+   Light theme adjustments for the pieces that were drawn for a dark room.
+--------------------------------------------------------------------------- */
+:root:not([data-theme="dark"]) .nav-disc {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 4px 12px -8px rgba(60, 45, 30, 0.45);
+  color: var(--text-soft);
+}
+
+:root:not([data-theme="dark"]) .nav-item[data-active="true"] .nav-disc {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The moving star field is a dark-room effect; in daylight it steps back to a
+   faint warm wash so the paper stays the ground. */
+:root:not([data-theme="dark"]) canvas.pointer-events-none.fixed {
+  opacity: 0.16;
+}
+
+:root:not([data-theme="dark"]) .method-card {
+  box-shadow: 0 18px 36px -26px rgba(60, 45, 30, 0.7), inset 0 1px 0 rgba(255, 236, 205, 0.28);
+}

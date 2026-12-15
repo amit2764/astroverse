@@ -30,7 +30,7 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
         <p className="eyebrow">The chart</p>
         <h1 className="serif mt-1 text-[30px] leading-tight">Natal chart</h1>
         {app.profile ? (
-          <p className="mt-1 text-[12.5px] text-[var(--muted)]">
+          <p className="mt-1 text-[14.5px] text-[var(--muted)]">
             {placeLabelFor(app.profile)} ·{" "}
             {app.resolved ? `${formatOffset(app.resolved.offsetMinutes)} on that date` : "resolving timezone"}
           </p>
@@ -69,7 +69,7 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
         <>
           <div className="card mb-4 p-3">
             <NatalChartWheel chart={chart} />
-            <p className="mt-1 text-center text-[11px] text-[var(--muted)]">
+            <p className="mt-1 text-center text-[13px] text-[var(--muted)]">
               {chart.system === "vedic" ? "Sidereal · Lahiri ayanamsa" : "Tropical"} ·{" "}
               {chart.houseSystem === "whole_sign" ? "whole-sign houses" : "equal houses"}
               {chart.ayanamsaDegrees !== null ? ` · ayanamsa ${chart.ayanamsaDegrees}°` : ""}
@@ -95,11 +95,11 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
               <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
                 {chart.planets.map((planet) => (
                   <li key={planet.planet} className="flex items-center justify-between px-4 py-2.5">
-                    <span className="text-[13.5px] font-semibold">
+                    <span className="text-[16px] font-semibold">
                       {planet.planet}
                       {planet.retrograde ? <span className="ml-1 text-[var(--muted)]">℞</span> : null}
                     </span>
-                    <span className="text-[12.5px] text-[var(--muted)]">
+                    <span className="text-[14.5px] text-[var(--muted)]">
                       {planet.sign} {planet.degreeInSign}°
                       {planet.house ? ` · house ${planet.house}` : ""}
                       {planet.nakshatra ? ` · ${planet.nakshatra}` : ""}
@@ -124,15 +124,15 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
                 <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
                   {chart.houses.map((cusp, index) => (
                     <li key={index} className="flex items-center justify-between px-4 py-2.5">
-                      <span className="text-[13.5px] font-semibold">House {index + 1}</span>
-                      <span className="text-[12.5px] text-[var(--muted)]">
+                      <span className="text-[16px] font-semibold">House {index + 1}</span>
+                      <span className="text-[14.5px] text-[var(--muted)]">
                         {signForLongitude(cusp)} {Number((cusp % 30).toFixed(2))}°
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="border-t border-[var(--border)] px-4 py-3 text-[12.5px] text-[var(--muted)]">
+                <p className="border-t border-[var(--border)] px-4 py-3 text-[14.5px] text-[var(--muted)]">
                   Houses need a birth time. Add one to see the twelve cusps.
                 </p>
               )
@@ -150,17 +150,17 @@ export function ChartScreen({ onSetup }: { onSetup: () => void }) {
             </button>
             {open === "aspects" ? (
               chart.aspects.length === 0 ? (
-                <p className="border-t border-[var(--border)] px-4 py-3 text-[12.5px] text-[var(--muted)]">
+                <p className="border-t border-[var(--border)] px-4 py-3 text-[14.5px] text-[var(--muted)]">
                   No aspects within orb.
                 </p>
               ) : (
                 <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
                   {chart.aspects.map((aspect, index) => (
                     <li key={index} className="flex items-center justify-between px-4 py-2.5">
-                      <span className="text-[13px] font-semibold">
+                      <span className="text-[15px] font-semibold">
                         {aspect.planetA} {aspect.aspect.toLowerCase()} {aspect.planetB}
                       </span>
-                      <span className="text-[12px] text-[var(--muted)]">{aspect.orb}° orb</span>
+                      <span className="text-[14px] text-[var(--muted)]">{aspect.orb}° orb</span>
                     </li>
                   ))}
                 </ul>

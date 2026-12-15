@@ -4,7 +4,7 @@ import React from "react";
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] text-[var(--muted)]">
+    <span className="inline-flex items-center gap-2 text-[15px] text-[var(--muted)]">
       <span className="spinner" aria-hidden />
       {label}
     </span>
@@ -52,8 +52,8 @@ export function EmptyState({
 }) {
   return (
     <div className="card p-6 text-center">
-      <h3 className="serif text-[20px]">{title}</h3>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--muted)]">{body}</p>
+      <h3 className="serif text-[21px]">{title}</h3>
+      <p className="mt-2 text-[16px] leading-[1.62] text-[var(--muted)]">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -65,7 +65,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       tone="error"
       action={
         onRetry ? (
-          <button type="button" className="text-[12.5px] font-semibold underline" onClick={onRetry}>
+          <button type="button" className="text-[14.5px] font-semibold underline" onClick={onRetry}>
             Try again
           </button>
         ) : null
@@ -105,7 +105,7 @@ export function Segmented<T extends string>({
 export function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="card-flat px-3 py-3 text-center">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">{label}</div>
+      <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">{label}</div>
       <div className="serif mt-1 text-[17px] leading-tight">{value}</div>
     </div>
   );

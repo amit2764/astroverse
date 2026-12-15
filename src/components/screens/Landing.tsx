@@ -41,7 +41,7 @@ export function Landing({
       <header className="shrink-0">
         <p className="eyebrow">{methods} ways to read</p>
         <h1 className="serif mt-1 text-[28px] leading-[1.08]">What do you want to know?</h1>
-        <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--muted)]">
+        <p className="mt-1.5 text-[14.5px] leading-[1.5] text-[var(--muted)]">
           Pick what is on your mind. Your birth details go in once, then you can read the same
           question {methods} ways.
         </p>
@@ -63,8 +63,8 @@ export function Landing({
                 <Icon className="h-4 w-4" strokeWidth={1.8} />
               </span>
               <span className="block">
-                <span className="block text-[14px] font-semibold leading-tight">{topic.label}</span>
-                <span className="mt-0.5 block text-[10.5px] leading-snug text-[var(--muted)]">
+                <span className="block text-[16px] font-semibold leading-tight">{topic.label}</span>
+                <span className="mt-0.5 block text-[12px] leading-[1.5] text-[var(--muted)]">
                   {topic.blurb}
                 </span>
               </span>
@@ -79,7 +79,7 @@ export function Landing({
             Edit my birth details
           </button>
         ) : (
-          <p className="text-[11px] leading-relaxed text-[var(--muted)]">
+          <p className="text-[13px] leading-[1.62] text-[var(--muted)]">
             Your birth date, time and place stay on this device.
           </p>
         )}

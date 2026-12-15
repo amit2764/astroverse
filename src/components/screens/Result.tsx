@@ -52,22 +52,22 @@ export function ExplainedText({
         const openId = parts.filter((_, i) => i % 3 === 1).find((id) => openKey === `${keyPrefix}-${pIndex}-${id}`);
         return (
           <React.Fragment key={`p-${pIndex}`}>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{nodes}</p>
+            <p className="mt-2 text-[16px] leading-[1.62] text-[var(--text-soft)]">{nodes}</p>
             {openId && GLOSSARY[openId] ? (
               <div className="mt-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                <p className="text-[12px] font-semibold text-[var(--text)]">{GLOSSARY[openId].term}</p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--text-soft)]">
+                <p className="text-[14px] font-semibold text-[var(--text)]">{GLOSSARY[openId].term}</p>
+                <p className="mt-1 text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
                   {GLOSSARY[openId].long}
                 </p>
                 {GLOSSARY[openId].here ? (
-                  <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                  <p className="mt-2 text-[13.5px] leading-[1.62] text-[var(--muted)]">
                     <span className="font-semibold">In this app: </span>
                     {GLOSSARY[openId].here}
                   </p>
                 ) : null}
                 <button
                   type="button"
-                  className="mt-2 text-[11.5px] font-semibold text-[var(--accent)]"
+                  className="mt-2 text-[13.5px] font-semibold text-[var(--accent)]"
                   onClick={() => onToggle(`${keyPrefix}-${pIndex}-${openId}`)}
                 >
                   Close
@@ -112,14 +112,14 @@ export function Result({
           <span className="chip chip-active">{reading.systemLabel}</span>
           <span className="chip">{reading.topicLabel}</span>
         </div>
-        <h1 className="serif mt-3 text-[27px] leading-[1.15]">{reading.headline}</h1>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-soft)]">{reading.summary}</p>
+        <h1 className="serif mt-3 text-[29px] leading-[1.14]">{reading.headline}</h1>
+        <p className="mt-3 text-[17px] leading-[1.6] text-[var(--text-soft)]">{reading.summary}</p>
         {reading.answer ? (
-          <div className="mt-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="mt-5 border-l-2 border-[var(--accent)] pl-3.5">
             <p className="eyebrow mb-1">The short answer</p>
-            <p className="text-[13px] leading-relaxed text-[var(--text)]">{reading.answer}</p>
+            <p className="text-[17px] leading-[1.6] text-[var(--text)]">{reading.answer}</p>
             {reading.verdict ? (
-              <p className="mt-2 border-t border-[var(--border)] pt-2 text-[11.5px] leading-relaxed text-[var(--text-soft)]">
+              <p className="mt-2 border-t border-[var(--border)] pt-2 text-[13.5px] leading-[1.62] text-[var(--text-soft)]">
                 <span className="font-semibold">{reading.verdict.call}</span> · {reading.verdict.confidence}{" "}
                 confidence. {reading.verdict.reasoning}
               </p>
@@ -127,7 +127,7 @@ export function Result({
           </div>
         ) : null}
 
-        <p className="mt-2 text-[11.5px] text-[var(--muted)]">
+        <p className="mt-2 text-[13.5px] text-[var(--muted)]">
           {reading.sections.length} sections, {["iching", "runes", "tarot", "celtic", "yesno"].includes(reading.system) ? "built from a real random draw" : "all computed from your birth details"}. Tap any underlined word to
           see what it means, or a section title to fold it.
         </p>
@@ -153,13 +153,16 @@ export function Result({
         </div>
       </header>
 
-      <div className="sheet">
-        <div className="grab" aria-hidden />
-        <div className="space-y-3">
+      <div className="mt-7">
+        <div className="space-y-0">
         {reading.sections.map((section, index) => (
           <section
             key={`${section.title}-${index}`}
-            className={section.limit ? "card-flat p-4" : "card p-4"}
+            className={
+              section.limit
+                ? "border-t border-[var(--border)] py-5 text-[var(--muted)]"
+                : "border-t border-[var(--border)] py-5"
+            }
           >
             <button
               type="button"
@@ -167,14 +170,14 @@ export function Result({
               onClick={() => toggleSection(index)}
               aria-expanded={isOpen(index)}
             >
-              <h2 className="serif text-[18px] leading-tight">{section.title}</h2>
-              <span className="shrink-0 text-[10px] font-semibold text-[var(--muted)]">
+              <h2 className="serif text-[21px] leading-[1.25]">{section.title}</h2>
+              <span className="shrink-0 text-[12px] font-semibold text-[var(--muted)]">
                 {index + 1}/{reading.sections.length} {isOpen(index) ? "−" : "+"}
               </span>
             </button>
 
             {!isOpen(index) ? (
-              <p className="mt-1 line-clamp-1 text-[12px] text-[var(--muted)]">
+              <p className="mt-1 line-clamp-1 text-[14px] text-[var(--muted)]">
                 {section.body.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (_m, id: string, label?: string) => label ?? GLOSSARY[id]?.term ?? "")}
               </p>
             ) : null}
@@ -193,7 +196,7 @@ export function Result({
                   {section.cites.map((cite) => (
                     <li
                       key={cite}
-                      className="flex gap-2 text-[11.5px] leading-snug text-[var(--muted)]"
+                      className="flex gap-2 text-[13.5px] leading-[1.5] text-[var(--muted)]"
                     >
                       <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
                       {cite}
@@ -213,10 +216,10 @@ export function Result({
           <ul className="space-y-2">
             {reading.timeline.map((entry) => (
               <li key={`${entry.date}-${entry.what}`} className="flex gap-3">
-                <span className="w-16 shrink-0 text-[11px] font-semibold text-[var(--accent)]">
+                <span className="w-16 shrink-0 text-[13px] font-semibold text-[var(--accent)]">
                   {entry.date}
                 </span>
-                <span className="min-w-0 text-[12px] leading-snug text-[var(--text-soft)]">
+                <span className="min-w-0 text-[14px] leading-[1.5] text-[var(--text-soft)]">
                   {entry.what}
                 </span>
               </li>
@@ -231,10 +234,10 @@ export function Result({
         onClick={onLearn}
       >
         <span>
-          <span className="block text-[13.5px] font-semibold">
+          <span className="block text-[16px] font-semibold">
             What {reading.systemLabel} can and cannot do
           </span>
-          <span className="mt-0.5 block text-[11.5px] text-[var(--muted)]">
+          <span className="mt-0.5 block text-[13.5px] text-[var(--muted)]">
             How this system is calculated here, what it is good at, and its limits.
           </span>
         </span>
@@ -245,7 +248,7 @@ export function Result({
         <p className="eyebrow mb-2">Every fact this reading used</p>
         <ul className="space-y-1.5">
           {reading.evidence.map((item) => (
-            <li key={item} className="flex gap-2 text-[12px] leading-snug text-[var(--muted)]">
+            <li key={item} className="flex gap-2 text-[14px] leading-[1.5] text-[var(--muted)]">
               <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
               {item}
             </li>
@@ -253,7 +256,7 @@ export function Result({
         </ul>
       </section>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">{reading.disclaimer}</p>
+      <p className="mt-3 text-[13px] leading-[1.62] text-[var(--muted)]">{reading.disclaimer}</p>
 
       <div className="mt-4 space-y-2">
         <button type="button" className="btn btn-primary" onClick={onBack}>
