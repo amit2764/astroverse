@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculateBirthChart } from "../engine";
-import { dashamsaSign, fullKundli, navamsaSign, saptamsaSign } from "../kundli";
+import { partialStrength, dashamsaSign, fullKundli, navamsaSign, saptamsaSign } from "../kundli";
 import { moonPhase, nakshatraOf } from "../daily";
 
 const input = {
@@ -78,5 +78,27 @@ describe("divisional charts", () => {
     const k = fullKundli(sidereal, birthUtc, now);
     expect(k.vargas.map((v) => v.code)).toEqual(["D9", "D7", "D10"]);
     for (const v of k.vargas) expect(v.planets).toHaveLength(9);
+  });
+});
+
+describe("partial strength", () => {
+  it("gives the Sun full natural strength and ranks by total", () => {
+    const s = partialStrength([
+      { planet: "Sun", longitude: 10, house: 10 },   // exalted point region, in its strongest house
+      { planet: "Saturn", longitude: 20, house: 1 }, // at its debilitation point, in its weakest house
+    ]);
+    expect(s[0].planet).toBe("Sun");
+    const sun = s.find((p) => p.planet === "Sun")!;
+    expect(sun.naisargika).toBe(60);
+    expect(sun.dig).toBe(60);
+    expect(sun.uchcha).toBeCloseTo(60, 0);
+    const saturn = s.find((p) => p.planet === "Saturn")!;
+    expect(saturn.uchcha).toBe(0);
+    expect(saturn.dig).toBe(0);
+  });
+  it("is on every kundli and capped at 180", () => {
+    const k = fullKundli(sidereal, birthUtc, now);
+    expect(k.strength).toHaveLength(7);
+    for (const p of k.strength) expect(p.total).toBeLessThanOrEqual(180);
   });
 });

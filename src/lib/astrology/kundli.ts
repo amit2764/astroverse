@@ -98,6 +98,53 @@ export function divisionalCharts(sidereal: BirthChartResult, birthUtc: Date): Va
   ];
 }
 
+const NAISARGIKA: Record<string, number> = { Sun: 60, Moon: 51.43, Venus: 42.86, Jupiter: 34.28, Mercury: 25.71, Mars: 17.14, Saturn: 8.57 };
+/** Debilitation points in sidereal longitude: Libra 10, Scorpio 3, Cancer 28, Pisces 15, Capricorn 5, Virgo 27, Aries 20. */
+const DEBILITATION: Record<string, number> = { Sun: 190, Moon: 213, Mars: 118, Mercury: 345, Jupiter: 275, Venus: 177, Saturn: 20 };
+const DIG_HOUSE: Record<string, number> = { Jupiter: 1, Mercury: 1, Sun: 10, Mars: 10, Saturn: 7, Moon: 4, Venus: 4 };
+
+export interface PlanetStrength {
+  planet: string;
+  naisargika: number;
+  uchcha: number;
+  dig: number | null;
+  total: number;
+  max: number;
+}
+
+/**
+ * Three of the six shadbala components: natural strength (fixed), exaltation
+ * strength (from the longitude) and directional strength (from the house).
+ * The other three are not computed, so this is a partial strength, not shadbala.
+ */
+export function partialStrength(
+  planets: Array<{ planet: string; longitude: number; house: number | null }>
+): PlanetStrength[] {
+  return planets
+    .filter((p) => CLASSICAL.includes(p.planet) && p.planet !== undefined)
+    .map((p) => {
+      let away = Math.abs(norm(p.longitude) - DEBILITATION[p.planet]);
+      if (away > 180) away = 360 - away;
+      const uchcha = Number((away / 3).toFixed(1));
+      let dig: number | null = null;
+      if (p.house) {
+        let d = Math.abs(p.house - DIG_HOUSE[p.planet]);
+        if (d > 6) d = 12 - d;
+        dig = Number((60 * (1 - d / 6)).toFixed(1));
+      }
+      const naisargika = NAISARGIKA[p.planet];
+      return {
+        planet: p.planet,
+        naisargika,
+        uchcha,
+        dig,
+        total: Number((naisargika + uchcha + (dig ?? 0)).toFixed(1)),
+        max: 180,
+      };
+    })
+    .sort((a, b) => b.total - a.total);
+}
+
 export interface KundliPlanet {
   planet: string;
   sign: string;
@@ -129,6 +176,7 @@ export interface Kundli {
   planets: KundliPlanet[];
   doshas: Dosha[];
   vargas: Varga[];
+  strength: PlanetStrength[];
   counts: { planets: number; houses: number; doshasPresent: number };
   limits: string[];
   cites: string[];
@@ -205,7 +253,7 @@ export function fullKundli(
     present: mangalFromLagna || mangalFromMoon,
     rule: "Mars placed in the 1st, 2nd, 4th, 7th, 8th or 12th house, counted from the lagna or from the Moon.",
     detail: hasHouses
-      ? `Mars is in the ${mars?.house ? ord(mars.house) : "unknown"} house from your lagna (${mars?.sign ?? "unknown"}), and the ${marsFromMoon ? ord(marsFromMoon) : "unknown"} house from your Moon. ${mangalFromLagna ? "The condition is met from the lagna." : "The condition is not met from the lagna."} ${mangalFromMoon ? "It is met from the Moon." : "It is not met from the Moon."}`
+      ? `Mars is in ${mars?.sign ?? "an unknown sign"}, the ${mars?.house ? ord(mars.house) : "unknown"} house from your lagna, and the ${marsFromMoon ? ord(marsFromMoon) : "unknown"} house from your Moon. ${mangalFromLagna ? "The condition is met from the lagna." : "The condition is not met from the lagna."} ${mangalFromMoon ? "It is met from the Moon." : "It is not met from the Moon."}`
       : `Mars is in ${mars?.sign ?? "unknown"}, but without a birth time there are no houses, so the house condition cannot be checked.`,
   });
 
@@ -247,6 +295,7 @@ export function fullKundli(
   if (!hasHouses) limits.push("No birth time, so there are no houses and no ascendant: the twelve houses, the house-based doshas and every house reading are missing rather than estimated.");
   limits.push("Rahu and Ketu use the mean node, not the true node. The two differ by up to about 1.5°, which can shift a borderline nakshatra.");
   limits.push("The navamsa (D9), saptamsa (D7) and dashamsa (D10) divisional charts are computed. The other thirteen vargas, the shadbala strengths and the ashtakavarga scores are not, because they need a longer calculation than this build includes.");
+  limits.push("Planet strength is partial: only 3 of the 6 shadbala components (natural, exaltation and directional) are computed. Positional, temporal and motional strength, and the aspect strength, are not, and no minimum-strength rule is applied, so these totals rank the planets against each other and are not a shadbala score.");
   limits.push("Dosha cancellation rules are not applied: a manglik chart with a cancellation still shows as manglik here, and the reading says so rather than promising relief.");
 
   return {
@@ -257,6 +306,13 @@ export function fullKundli(
     planets,
     doshas,
     vargas: divisionalCharts(sidereal, birthUtc),
+    strength: partialStrength(
+      positions.map((p) => ({
+        planet: p.planet,
+        longitude: p.longitude,
+        house: planets.find((q) => q.planet === p.planet)?.house ?? null,
+      }))
+    ),
     counts: {
       planets: planets.length,
       houses: houses.length,

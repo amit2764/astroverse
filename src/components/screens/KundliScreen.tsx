@@ -128,6 +128,30 @@ export function KundliScreen({
         </section>
       ) : null}
 
+      <section className="card mt-3 p-4">
+        <p className="eyebrow mb-1">Planet strength (partial, 3 of 6 shadbala parts)</p>
+        <p className="mb-2 text-[11px] leading-relaxed text-[var(--muted)]">
+          Natural + exaltation + directional, each up to 60, so 180 at most. Ranks the planets against each other.
+          It is not a shadbala score.
+        </p>
+        <ul className="space-y-2">
+          {data.strength.map((s) => (
+            <li key={s.planet}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-semibold">{s.planet}</span>
+                <span className="text-[12px] text-[var(--text-soft)]">{s.total} / {s.max}</span>
+              </div>
+              <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+                <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.round((s.total / s.max) * 100)}%` }} />
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-[var(--muted)]">
+                natural {s.naisargika} · exaltation {s.uchcha}{s.dig !== null ? ` · directional ${s.dig}` : " · directional not computed (no houses)"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="mt-3 space-y-2">
         <p className="eyebrow">Divisional charts</p>
         {data.vargas.map((v) => (
