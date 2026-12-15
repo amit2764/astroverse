@@ -34,7 +34,7 @@ describe("kundli", () => {
 
   it("checks dosha conditions instead of asserting them", () => {
     const k = fullKundli(sidereal, birthUtc, now);
-    expect(k.doshas).toHaveLength(3);
+    expect(k.doshas.length).toBeGreaterThanOrEqual(8);
     for (const dosha of k.doshas) {
       expect(dosha.rule.length).toBeGreaterThan(20);
       expect(dosha.detail.length).toBeGreaterThan(20);

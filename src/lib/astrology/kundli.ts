@@ -29,6 +29,8 @@ const EXALTED: Record<string, { sign: string; debilitated: string }> = {
   Saturn: { sign: "Libra", debilitated: "Aries" },
 };
 
+const SIGN_INDEX = (sign: string) => SIGNS.indexOf(sign);
+
 function dignity(planet: string, sign: string): string {
   if (EXALTED[planet]?.sign === sign) return "exalted";
   if (EXALTED[planet]?.debilitated === sign) return "debilitated";
@@ -299,6 +301,85 @@ export function fullKundli(
     present: sadeSati,
     rule: "Saturn transiting the 12th, 1st or 2nd sign from your natal Moon.",
     detail: `Saturn is in ${saturnSign} today, which is the ${ord(fromMoon)} house from your Moon in ${moonSign}. ${sadeSati ? "That places you inside the sade sati window." : "That places you outside the sade sati window."}`,
+  });
+
+  // --- The extra doshas that come from the nodes -------------------------------
+
+  const sun = planets.find((p) => p.planet === "Sun");
+  const moonP = planets.find((p) => p.planet === "Moon");
+  const jup = planets.find((p) => p.planet === "Jupiter");
+  const sat = planets.find((p) => p.planet === "Saturn");
+  const rahuP = planets.find((p) => p.planet === "Rahu");
+  const ketuP = planets.find((p) => p.planet === "Ketu");
+
+  const separation = (a?: KundliPlanet, b?: KundliPlanet) => {
+    if (!a || !b) return null;
+    const la = SIGN_INDEX(a.sign) * 30 + a.degree;
+    const lb = SIGN_INDEX(b.sign) * 30 + b.degree;
+    const d = Math.abs(la - lb) % 360;
+    return Number(Math.min(d, 360 - d).toFixed(1));
+  };
+  const together = (a?: KundliPlanet, b?: KundliPlanet) =>
+    !!a && !!b && SIGN_INDEX(a.sign) === SIGN_INDEX(b.sign);
+
+  const grahanSun = together(sun, rahuP) || together(sun, ketuP);
+  const grahanMoon = together(moonP, rahuP) || together(moonP, ketuP);
+  const grahanWith = grahanSun
+    ? (together(sun, rahuP) ? "Rahu" : "Ketu")
+    : grahanMoon
+      ? (together(moonP, rahuP) ? "Rahu" : "Ketu")
+      : null;
+  const grahanBody = grahanSun ? "Sun" : grahanMoon ? "Moon" : null;
+  const grahanOrb = grahanBody === "Sun" ? separation(sun, grahanWith === "Rahu" ? rahuP : ketuP) : separation(moonP, grahanWith === "Rahu" ? rahuP : ketuP);
+
+  doshas.push({
+    name: "Grahan dosha",
+    present: grahanSun || grahanMoon,
+    rule: "The Sun or the Moon in the same sign as Rahu or Ketu, which is the classical condition for a solar or lunar eclipse falling on that body.",
+    detail: grahanBody
+      ? `${grahanBody} and ${grahanWith} are both in ${(grahanBody === "Sun" ? sun : moonP)?.sign}, ${grahanOrb}° apart. ${grahanSun ? "A Sun-Rahu or Sun-Ketu pairing is the solar form." : "A Moon-Rahu or Moon-Ketu pairing is the lunar form."}`
+      : `Neither the Sun nor the Moon shares a sign with Rahu or Ketu. The Sun is in ${sun?.sign}, the Moon in ${moonP?.sign}, Rahu in ${rahuP?.sign} and Ketu in ${ketuP?.sign}.`,
+  });
+
+  doshas.push({
+    name: "Guru chandala dosha",
+    present: together(jup, rahuP) || together(jup, ketuP),
+    rule: "Jupiter in the same sign as Rahu or Ketu.",
+    detail: together(jup, rahuP) || together(jup, ketuP)
+      ? `Jupiter is in ${jup?.sign} with ${together(jup, rahuP) ? "Rahu" : "Ketu"}, ${separation(jup, together(jup, rahuP) ? rahuP : ketuP)}° apart.`
+      : `Jupiter is in ${jup?.sign}, which is neither Rahu's sign (${rahuP?.sign}) nor Ketu's (${ketuP?.sign}).`,
+  });
+
+  doshas.push({
+    name: "Angarak dosha",
+    present: together(mars, rahuP),
+    rule: "Mars in the same sign as Rahu.",
+    detail: together(mars, rahuP)
+      ? `Mars is in ${mars?.sign} with Rahu, ${separation(mars, rahuP)}° apart.`
+      : `Mars is in ${mars?.sign} and Rahu in ${rahuP?.sign}, so the two do not share a sign.`,
+  });
+
+  doshas.push({
+    name: "Shrapit dosha",
+    present: together(sat, rahuP),
+    rule: "Saturn in the same sign as Rahu.",
+    detail: together(sat, rahuP)
+      ? `Saturn is in ${sat?.sign} with Rahu, ${separation(sat, rahuP)}° apart.`
+      : `Saturn is in ${sat?.sign} and Rahu in ${rahuP?.sign}, so the two do not share a sign.`,
+  });
+
+  const moonSignIndex = SIGN_INDEX(moonSign);
+  const neighbours = planets.filter(
+    (p) => p.planet !== "Moon" && p.planet !== "Rahu" && p.planet !== "Ketu" &&
+      [moonSignIndex, (moonSignIndex + 1) % 12, (moonSignIndex + 11) % 12].includes(SIGN_INDEX(p.sign))
+  );
+  doshas.push({
+    name: "Kemadruma dosha",
+    present: neighbours.length === 0,
+    rule: "No planet in the sign the Moon occupies, or in the sign before or after it, the two signs beside the Moon being the 12th and 2nd from it.",
+    detail: neighbours.length === 0
+      ? `The Moon is alone in ${moonSign}: no planet sits in ${SIGNS[(moonSignIndex + 11) % 12]}, ${moonSign} or ${SIGNS[(moonSignIndex + 1) % 12]}.`
+      : `The Moon in ${moonSign} has ${neighbours.map((p) => `${p.planet} in ${p.sign}`).join(", ")} in its own or an adjacent sign, so the condition is not met.`,
   });
 
   const limits: string[] = [];
