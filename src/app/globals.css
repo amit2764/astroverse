@@ -827,3 +827,77 @@ label:has(> input[type="checkbox"]) {
   border-color: transparent;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
+
+/* --- Category grid (question screen) --------------------------------------
+   Two columns of equal boxes: the icon disc on top, the label under it on one
+   line. Sized so "Relationships", the longest label, fits at 390pt. */
+.cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: 9px 6px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 10px 22px -18px rgba(60, 45, 30, 0.55);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.cat-card:active { transform: scale(0.98); opacity: 0.86; }
+
+.cat-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--bronze-1);
+}
+
+.cat-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .cat-disc {
+  background: rgba(181, 130, 74, 0.22);
+  color: #e6cfae;
+}
+
+/* Night fixes: the pager dots are solid at every size, the nav discs sit in the
+   bronze family, and the heading card separates from the cards below it. */
+:root[data-theme="dark"] .moon-dot {
+  background: rgba(248, 236, 220, 0.26);
+}
+
+:root[data-theme="dark"] .moon-dot[data-on="true"] {
+  background: #f4e6d2 !important;
+}
+
+:root[data-theme="dark"] .nav-disc {
+  border: 1px solid rgba(211, 170, 116, 0.34);
+  background: radial-gradient(120% 120% at 50% 0%, rgba(181, 130, 74, 0.34) 0%, rgba(101, 64, 31, 0.42) 100%);
+  box-shadow: 0 6px 18px -12px rgba(211, 170, 116, 0.55);
+  color: #e6cfae;
+}
+
+:root[data-theme="dark"] .screen header > h1:first-child {
+  border-bottom: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--surface) 82%, #000 18%);
+}

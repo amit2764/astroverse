@@ -288,10 +288,6 @@ export default function Page() {
             onEditBirth={() => setStep("birth")}
             onOpen={(system) => void openSystem(system)}
             onDeepDive={() => setStep("deepdive")}
-            onLearn={(system) => {
-              setLearnSystem(system);
-              setStep("learn");
-            }}
             onBack={() => setStep("landing")}
           />
         ) : null}
