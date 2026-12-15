@@ -111,31 +111,27 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         <p className="mt-2 text-[16px] leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>
       </header>
 
-      <div className="grid grid-cols-2 gap-2">
-        <section className="card p-3.5">
-          <p className="eyebrow mb-1.5">Good for</p>
-          <ul className="space-y-1">
-            {today.goodFor.map((item) => (
-              <li key={item} className="text-[14.5px] leading-[1.55] text-[var(--text-soft)]">
-                · {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="card-flat p-3.5">
-          <p className="eyebrow mb-1.5">Hold off on</p>
-          <ul className="space-y-1">
-            {today.holdOff.map((item) => (
-              <li key={item} className="text-[14.5px] leading-[1.55] text-[var(--text-soft)]">
-                · {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <section className="mt-6 border-t border-[var(--border)] pt-5">
+        <p className="eyebrow mb-2">Good for</p>
+        <ul className="space-y-1.5">
+          {today.goodFor.map((item) => (
+            <li key={item} className="text-[16px] leading-[1.55] text-[var(--text)]">
+              {item}
+            </li>
+          ))}
+        </ul>
+        <p className="eyebrow mb-2 mt-5 border-t border-[var(--border)] pt-4">Hold off on</p>
+        <ul className="space-y-1.5">
+          {today.holdOff.map((item) => (
+            <li key={item} className="text-[16px] leading-[1.55] text-[var(--text-soft)]">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <section className="card mt-3 p-4">
-        <p className="eyebrow mb-2">Your sky today, planet by planet</p>
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-3">Your sky today, planet by planet</p>
         <ul className="divide-y divide-[var(--border)]">
           {today.planets.map((p) => (
             <li key={p.planet} className="py-2 first:pt-0 last:pb-0">
@@ -143,7 +139,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
                 <span className="text-[15px] font-semibold">{p.planet}</span>
                 <span className="text-[13.5px] text-[var(--muted)]">
                   {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
-                  {p.retrograde ? " · R" : ""}
+                  {p.retrograde ? " · retrograde" : ""}
                 </span>
               </div>
               <p className="mt-0.5 text-[13.5px] leading-[1.5] text-[var(--text-soft)]">

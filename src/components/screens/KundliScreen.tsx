@@ -77,15 +77,15 @@ export function KundliScreen({
         </p>
       </header>
 
-      <section className="card p-4">
-        <p className="eyebrow mb-2">The nine planets</p>
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-3">The nine planets</p>
         <div className="space-y-2">
           {data.planets.map((p) => (
             <div key={p.planet} className="border-b border-[var(--border)] pb-2 last:border-0 last:pb-0">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[15px] font-semibold">
                   {p.planet}
-                  {p.retrograde ? <span className="ml-1 text-[12px] text-[var(--danger)]">R</span> : null}
+                  {p.retrograde ? <span className="ml-1.5 text-[12.5px] font-normal text-[var(--muted)]">retrograde</span> : null}
                 </span>
                 <span className="text-[13.5px] text-[var(--muted)]">
                   {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
@@ -100,8 +100,8 @@ export function KundliScreen({
       </section>
 
       {data.houses.length ? (
-        <section className="card mt-3 p-4">
-          <p className="eyebrow mb-2">The chart, in the North Indian layout</p>
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
+          <p className="eyebrow mb-3">The chart, in the North Indian layout</p>
           <NorthChart houses={data.houses} planets={data.planets} ascendant={data.ascendant?.sign ?? null} />
           <p className="mt-1 text-[12px] leading-[1.5] text-[var(--muted)]">
             House 1 is the top-centre diamond and the rest run anticlockwise. Su Sun, Mo Moon, Ma Mars, Me
@@ -111,8 +111,8 @@ export function KundliScreen({
       ) : null}
 
       {data.houses.length ? (
-        <section className="card mt-3 p-4">
-          <p className="eyebrow mb-2">The twelve houses</p>
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
+          <p className="eyebrow mb-3">The twelve houses</p>
           <div className="grid grid-cols-2 gap-2">
             {data.houses.map((h) => (
               <div key={h.house} className="rounded-[12px] border border-[var(--border)] p-2.5">
@@ -128,7 +128,7 @@ export function KundliScreen({
         </section>
       ) : null}
 
-      <section className="card mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Planet strength (partial, 3 of 6 shadbala parts)</p>
         <p className="mb-2 text-[13px] leading-[1.62] text-[var(--muted)]">
           Natural + exaltation + directional, each up to 60, so 180 at most. Ranks the planets against each other.
@@ -152,10 +152,10 @@ export function KundliScreen({
         </ul>
       </section>
 
-      <section className="mt-3 space-y-2">
+      <section className="mt-7 border-t border-[var(--border)] pt-6 space-y-3">
         <p className="eyebrow">Divisional charts</p>
         {data.vargas.map((v) => (
-          <div key={v.code} className="card p-4">
+          <div key={v.code} className="border-t border-[var(--border)] pt-4 first:border-0 first:pt-0">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="serif text-[17px] leading-tight">{v.name} ({v.code})</h2>
               <span className="chip shrink-0">{v.lagna ? `lagna ${v.lagna}` : "no lagna"}</span>
@@ -169,7 +169,7 @@ export function KundliScreen({
         ))}
       </section>
 
-      <section className="card mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Sade Sati</p>
         <p className="mb-2 text-[14px] leading-[1.62] text-[var(--text-soft)]">
           Saturn crossing the three signs around your Moon: {data.sadeSati.signs.join(", ")}.
@@ -208,7 +208,7 @@ export function KundliScreen({
       </section>
 
       {data.varshaphal ? (
-        <section className="card mt-3 p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-1">Varshaphal · the year chart</p>
           <p className="text-[14.5px] leading-[1.62] text-[var(--text-soft)]">
             Year {data.varshaphal.years}, from {data.varshaphal.returnAt.slice(0, 10)}
@@ -275,7 +275,7 @@ export function KundliScreen({
         </section>
       ) : null}
 
-      <section className="card mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Remedies · what the chart marks, and what the texts give for it</p>
         <p className="mb-2 text-[14px] leading-[1.62] text-[var(--text-soft)]">
           Read off the planets this chart shows under strain, the doshas it carries and the Sade
@@ -331,10 +331,10 @@ export function KundliScreen({
         </details>
       </section>
 
-      <section className="mt-3 space-y-3">
+      <section className="mt-7 border-t border-[var(--border)] pt-6 space-y-4">
         <p className="eyebrow">Doshas, with the condition checked</p>
         {data.doshas.map((d) => (
-          <div key={d.name} className={d.present ? "card p-4" : "card-flat p-4"}>
+          <div key={d.name} className="border-t border-[var(--border)] pt-4 first:border-0 first:pt-0">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="serif text-[17px] leading-tight">{d.name}</h2>
               <span
@@ -354,8 +354,8 @@ export function KundliScreen({
         ))}
       </section>
 
-      <section className="card-flat mt-3 p-4">
-        <p className="eyebrow mb-2">What this was computed from</p>
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-3">What this was computed from</p>
         <ul className="space-y-1.5">
           {data.cites.map((cite) => (
             <li key={cite} className="flex gap-2 text-[13.5px] leading-[1.5] text-[var(--muted)]">
