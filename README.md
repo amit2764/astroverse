@@ -3,6 +3,12 @@
 A Telegram Mini App for astrology and tarot. One birth chart drives every screen:
 today's reading, the natal chart wheel, tarot, compatibility and the question tab.
 
+## The flow
+
+Landing screen of life questions (marriage, business, career, study, relationships, health, money,
+family) -> birth details once -> a screen of systems (Western, Vedic, Tarot, Numerology) -> that
+system's reading for that question, computed from the chart on the server.
+
 ## What it actually does
 
 - **Natal chart.** Real ephemeris positions (astronomy-engine) for Sun to Pluto, the

@@ -4,7 +4,6 @@
  */
 import type { BirthChartResult, AstrologySystem } from "@/lib/astrology/types";
 import type { GeoPlace } from "@/lib/astrology/geo";
-import type { DailyReading } from "@/lib/ai/reading";
 
 export interface ManualPlace {
   latitude: number;
@@ -38,9 +37,6 @@ export interface AppSnapshot {
   resolved: ResolvedInfo | null;
   chartStatus: LoadStatus;
   chartError: string | null;
-  reading: DailyReading | null;
-  readingStatus: LoadStatus;
-  readingError: string | null;
 }
 
 const STORAGE_KEY = "astroverse.profile.v1";
@@ -52,9 +48,6 @@ export const SERVER_SNAPSHOT: AppSnapshot = {
   resolved: null,
   chartStatus: "idle",
   chartError: null,
-  reading: null,
-  readingStatus: "idle",
-  readingError: null,
 };
 
 let snapshot: AppSnapshot = SERVER_SNAPSHOT;
@@ -148,11 +141,7 @@ export async function calculateChart(profile?: BirthProfile): Promise<void> {
       resolved: data.resolved ?? null,
       chartStatus: "ready",
       chartError: null,
-      reading: null,
-      readingStatus: "idle",
-      readingError: null,
     });
-    void loadReading();
   } catch {
     emit({ chartStatus: "error", chartError: "Network problem while calculating. Try again." });
   }
@@ -160,14 +149,7 @@ export async function calculateChart(profile?: BirthProfile): Promise<void> {
 
 export function saveProfile(profile: BirthProfile): void {
   persist(profile);
-  emit({
-    profile,
-    hydrated: true,
-    chart: null,
-    resolved: null,
-    reading: null,
-    readingStatus: "idle",
-  });
+  emit({ profile, hydrated: true, chart: null, resolved: null });
   void calculateChart(profile);
 }
 
@@ -178,28 +160,6 @@ export function updateSystem(system: AstrologySystem): void {
   persist(next);
   emit({ profile: next });
   void calculateChart(next);
-}
-
-export async function loadReading(force = false): Promise<void> {
-  const chart = snapshot.chart;
-  if (!chart) return;
-  if (!force && snapshot.readingStatus === "ready") return;
-  emit({ readingStatus: "loading", readingError: null });
-  try {
-    const res = await fetch("/api/reading", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chart }),
-    });
-    const data = (await res.json()) as { reading?: DailyReading; error?: string };
-    if (!res.ok || !data.reading) {
-      emit({ readingStatus: "error", readingError: data.error ?? "Could not build today's reading." });
-      return;
-    }
-    emit({ reading: data.reading, readingStatus: "ready", readingError: null });
-  } catch {
-    emit({ readingStatus: "error", readingError: "Network problem while building the reading." });
-  }
 }
 
 export function resetProfile(): void {

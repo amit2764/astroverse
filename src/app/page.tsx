@@ -1,15 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Compass, Heart, Layers, MessageCircle, Settings, Sparkles, X } from "lucide-react";
+import { Settings, X } from "lucide-react";
 import { useApp, useTelegramState } from "@/lib/hooks";
 import {
+  calculateChart,
   hydrate,
+  placeLabelFor,
   resetProfile,
   saveProfile,
-  calculateChart,
-  placeLabelFor,
-  updateSystem,
   type BirthProfile,
 } from "@/lib/store";
 import {
@@ -21,20 +20,16 @@ import {
   showBackButton,
 } from "@/lib/telegram";
 import { formatOffset } from "@/lib/astrology/geo";
+import { getTopic, type SystemId, type SystemReading, type Topic } from "@/lib/systems/readings";
+import { UniverseBackground } from "@/components/UniverseBackground";
 import { BirthForm } from "@/components/BirthForm";
-import { Today, type TabId } from "@/components/screens/Today";
+import { Landing } from "@/components/screens/Landing";
+import { Systems } from "@/components/screens/Systems";
+import { Result } from "@/components/screens/Result";
 import { ChartScreen } from "@/components/screens/ChartScreen";
-import { TarotScreen } from "@/components/screens/TarotScreen";
-import { MatchScreen } from "@/components/screens/MatchScreen";
-import { AskScreen } from "@/components/screens/AskScreen";
+import { Banner, Spinner } from "@/components/ui";
 
-const TABS: Array<{ id: TabId; label: string; Icon: typeof Compass }> = [
-  { id: "today", label: "Today", Icon: Sparkles },
-  { id: "chart", label: "Chart", Icon: Compass },
-  { id: "tarot", label: "Tarot", Icon: Layers },
-  { id: "match", label: "Match", Icon: Heart },
-  { id: "ask", label: "Ask", Icon: MessageCircle },
-];
+type Step = "landing" | "birth" | "systems" | "result" | "chart";
 
 function Splash() {
   return (
@@ -53,8 +48,11 @@ function Splash() {
 export default function Page() {
   const app = useApp();
   const tg = useTelegramState();
-  const [step, setStep] = useState<"welcome" | "setup" | "app">("welcome");
-  const [tab, setTab] = useState<TabId>("today");
+  const [step, setStep] = useState<Step>("landing");
+  const [topic, setTopic] = useState<Topic | null>(null);
+  const [reading, setReading] = useState<SystemReading | null>(null);
+  const [readingError, setReadingError] = useState<string | null>(null);
+  const [readingFor, setReadingFor] = useState<SystemId | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
 
@@ -63,170 +61,205 @@ export default function Page() {
     hydrate();
   }, []);
 
-  const editingExisting = Boolean(app.profile) && step === "setup";
-  const view: "splash" | "welcome" | "setup" | "app" = !app.hydrated
-    ? "splash"
-    : step === "setup"
-      ? "setup"
-      : app.profile
-        ? "app"
-        : "welcome";
+  const view: Step | "splash" = !app.hydrated ? "splash" : step;
 
   useEffect(() => {
-    if (view === "app" && tab !== "today") {
+    if (view === "splash" || view === "landing") hideBackButton();
+    else if (view === "birth") {
       showBackButton(() => {
         haptic("light");
-        setTab("today");
+        setStep(app.profile ? "systems" : "landing");
       });
-    } else if (view === "setup" && app.profile) {
+    } else if (view === "result") {
       showBackButton(() => {
         haptic("light");
-        setStep("app");
+        setStep("systems");
       });
-    } else {
-      hideBackButton();
+    } else if (view === "chart") {
+      showBackButton(() => {
+        haptic("light");
+        setStep("systems");
+      });
+    } else if (view === "systems") {
+      showBackButton(() => {
+        haptic("light");
+        setStep("landing");
+      });
     }
-    setClosingConfirmation(view === "setup" && formDirty);
-  }, [view, tab, app.profile, formDirty]);
+    setClosingConfirmation(view === "birth" && formDirty);
+  }, [view, app.profile, formDirty]);
 
-  function goSetup() {
-    haptic("medium");
-    setStep("setup");
-    setSheetOpen(false);
+  function pickTopic(picked: Topic) {
+    haptic("light");
+    setTopic(picked);
+    setReading(null);
+    setReadingError(null);
+    setStep(app.profile ? "systems" : "birth");
   }
 
   function handleSave(profile: BirthProfile) {
     haptic("success");
     saveProfile(profile);
-    setStep("app");
-    setTab("today");
     setFormDirty(false);
+    setStep(topic ? "systems" : "landing");
+  }
+
+  async function openSystem(system: SystemId) {
+    if (!app.profile || !topic) return;
+    const coords = app.profile.place
+      ? {
+          latitude: app.profile.place.latitude,
+          longitude: app.profile.place.longitude,
+          timeZone: app.profile.place.timeZone,
+        }
+      : app.profile.manual;
+    if (!coords) {
+      setReadingError("That birth profile has no place. Add one again.");
+      return;
+    }
+
+    setReadingFor(system);
+    setReadingError(null);
+    setReading(null);
+    setStep("result");
+    try {
+      const res = await fetch("/api/systems/reading", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          birth: {
+            birthDate: app.profile.date,
+            birthTime: app.profile.timeUnknown ? null : app.profile.time,
+            birthTimeUnknown: app.profile.timeUnknown,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            timeZone: coords.timeZone,
+          },
+          topic: topic.id,
+          system,
+        }),
+      });
+      const data = (await res.json()) as { reading?: SystemReading; error?: string };
+      if (!res.ok || !data.reading) {
+        setReadingError(data.error ?? "That reading did not come through.");
+        return;
+      }
+      haptic("success");
+      setReading(data.reading);
+    } catch {
+      setReadingError("Network problem while building the reading.");
+    } finally {
+      setReadingFor(null);
+    }
   }
 
   if (view === "splash") return <Splash />;
 
-  if (view === "welcome") {
-    return (
-      <div className="app-shell px-6">
-        <div className="screen flex flex-col justify-between">
-          <div className="flex items-center justify-between pt-2">
-            <span className="eyebrow">AstroVerse</span>
-            <span className="eyebrow">{tg.todayIso || "Today"}</span>
-          </div>
-
-          <div className="flex flex-col items-center py-10 text-center">
-            <div className="relative mb-8 flex h-40 w-40 items-center justify-center">
-              <div className="orbit absolute inset-0 rounded-full border border-dashed border-[var(--border)]" />
-              <div className="absolute inset-6 rounded-full bg-[var(--surface-2)]" />
-              <div className="relative h-20 w-20 rounded-full bg-[linear-gradient(160deg,var(--accent-soft),var(--surface))] shadow-[0_20px_60px_-30px_var(--accent)]" />
-            </div>
-            <h1 className="serif text-[36px] leading-[1.1]">The sky has a story for you.</h1>
-            <p className="mt-3 max-w-[300px] text-[14px] leading-relaxed text-[var(--muted)]">
-              Your chart, today&apos;s transits, tarot and one place to ask questions about it.
-            </p>
-          </div>
-
-          <div className="space-y-3 pb-2">
-            <button type="button" className="btn btn-primary" onClick={goSetup}>
-              Set up my chart
-            </button>
-            <p className="text-center text-[11.5px] leading-relaxed text-[var(--muted)]">
-              Date, time and place. About twenty seconds, and it stays on this device.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (view === "setup") {
-    return (
-      <div className="app-shell px-5">
-        <div className="screen">
-          <header className="mb-5">
-            <p className="eyebrow">{editingExisting ? "Edit" : "The beginning"}</p>
-            <h1 className="serif mt-1 text-[30px] leading-tight">
-              {editingExisting ? "Your birth details" : "It starts with your birth."}
-            </h1>
-            <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
-              The time and place decide your Ascendant and houses, which is where most of the reading comes from.
-            </p>
-          </header>
-
-          <BirthForm
-            submitLabel={editingExisting ? "Save and recalculate" : "See my chart"}
-            busy={app.chartStatus === "loading"}
-            initial={app.profile ?? undefined}
-            onDirtyChange={setFormDirty}
-            onSubmit={handleSave}
-          />
-
-          {editingExisting ? (
-            <button
-              type="button"
-              className="btn btn-quiet mt-2"
-              onClick={() => {
-                setStep("app");
-                setFormDirty(false);
-              }}
-            >
-              Cancel
-            </button>
-          ) : null}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="app-shell">
-      <div className="flex items-center justify-between px-5 pt-[calc(var(--safe-top)+10px)] pb-1">
-        <button
-          type="button"
-          className="serif text-[17px] tracking-tight"
-          onClick={() => {
-            haptic("light");
-            setTab("today");
-          }}
-        >
-          AstroVerse
-        </button>
-        <button
-          type="button"
-          aria-label="Settings"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]"
-          onClick={() => {
-            haptic("light");
-            setSheetOpen(true);
-          }}
-        >
-          <Settings className="h-4 w-4" strokeWidth={1.7} />
-        </button>
-      </div>
-
-      {tab === "today" ? <Today onNavigate={setTab} onSetup={goSetup} /> : null}
-      {tab === "chart" ? <ChartScreen onSetup={goSetup} /> : null}
-      {tab === "tarot" ? <TarotScreen /> : null}
-      {tab === "match" ? <MatchScreen onSetup={goSetup} /> : null}
-      {tab === "ask" ? <AskScreen onSetup={goSetup} /> : null}
-
-      <nav className="tabbar">
-        {TABS.map(({ id, label, Icon }) => (
+    <div className="relative">
+      <UniverseBackground />
+      <div className="app-shell relative z-10">
+        <div className="flex items-center justify-between px-5 pt-[calc(var(--safe-top)+10px)] pb-1">
           <button
-            key={id}
             type="button"
-            className={`tab ${tab === id ? "tab-active" : ""}`}
-            aria-current={tab === id}
+            className="serif text-[17px] tracking-tight"
             onClick={() => {
               haptic("light");
-              setTab(id);
+              setStep("landing");
             }}
           >
-            <Icon className="h-[18px] w-[18px]" strokeWidth={tab === id ? 2.1 : 1.7} />
-            {label}
+            AstroVerse
           </button>
-        ))}
-      </nav>
+          <button
+            type="button"
+            aria-label="Settings"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]"
+            onClick={() => {
+              haptic("light");
+              setSheetOpen(true);
+            }}
+          >
+            <Settings className="h-4 w-4" strokeWidth={1.7} />
+          </button>
+        </div>
+
+        {view === "landing" ? (
+          <Landing
+            onPick={pickTopic}
+            hasProfile={Boolean(app.profile)}
+            onEditBirth={() => setStep("birth")}
+          />
+        ) : null}
+
+        {view === "birth" ? (
+          <div className="screen px-5">
+            <header className="mb-5">
+              <p className="eyebrow">{topic ? topic.label : "Your details"}</p>
+              <h1 className="serif mt-1 text-[30px] leading-tight">
+                {app.profile ? "Your birth details" : "First, your birth."}
+              </h1>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
+                Date, time and place. The time decides your rising sign and houses, and the place
+                decides the sky above you.
+              </p>
+            </header>
+            <BirthForm
+              submitLabel={app.profile ? "Save and continue" : "Continue"}
+              busy={app.chartStatus === "loading"}
+              initial={app.profile ?? undefined}
+              onDirtyChange={setFormDirty}
+              onSubmit={handleSave}
+            />
+          </div>
+        ) : null}
+
+        {view === "systems" && topic ? (
+          <Systems
+            topic={topic}
+            birthSummary={birthSummary(app, tg.todayIso)}
+            onEditBirth={() => setStep("birth")}
+            onOpen={(system) => void openSystem(system)}
+            onBack={() => setStep("landing")}
+          />
+        ) : null}
+
+        {view === "result" ? (
+          <div className="screen px-5">
+            {reading ? (
+              <Result
+                reading={reading}
+                onBack={() => setStep("systems")}
+                onChangeTopic={() => setStep("landing")}
+              />
+            ) : readingError ? (
+              <div className="pt-4">
+                <Banner tone="error">{readingError}</Banner>
+                <div className="mt-3 space-y-2">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => readingFor && void openSystem(readingFor)}
+                  >
+                    Try again
+                  </button>
+                  <button type="button" className="btn btn-secondary" onClick={() => setStep("systems")}>
+                    Pick another system
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+                <Spinner label="Reading your chart" />
+                <p className="text-[12px] text-[var(--muted)]">
+                  Computing the chart, then the reading.
+                </p>
+              </div>
+            )}
+          </div>
+        ) : null}
+
+        {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
+      </div>
 
       {sheetOpen ? (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/35" onClick={() => setSheetOpen(false)}>
@@ -255,18 +288,13 @@ export default function Page() {
                 {app.resolved ? (
                   <p className="text-[var(--muted)]">
                     {formatOffset(app.resolved.offsetMinutes)} on that date
-                    {app.resolved.timeZone ? ` · ${app.resolved.timeZone}` : ""}
                   </p>
                 ) : null}
-                <p className="text-[var(--muted)]">
-                  {app.profile.system === "vedic" ? "Vedic (sidereal)" : "Western (tropical)"} ·{" "}
-                  {app.chart?.ascendantSign ? `${app.chart.ascendantSign} rising` : "no rising sign"}
-                </p>
               </div>
             ) : null}
 
             <div className="space-y-2">
-              <button type="button" className="btn btn-secondary" onClick={goSetup}>
+              <button type="button" className="btn btn-secondary" onClick={() => { setSheetOpen(false); setStep("birth"); }}>
                 {app.profile ? "Edit birth details" : "Add birth details"}
               </button>
               {app.profile ? (
@@ -275,21 +303,12 @@ export default function Page() {
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => {
-                      updateSystem(app.profile?.system === "vedic" ? "western" : "vedic");
-                      haptic("light");
-                    }}
-                  >
-                    Switch to {app.profile.system === "vedic" ? "Western" : "Vedic"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => {
                       void calculateChart();
-                      haptic("light");
+                      setSheetOpen(false);
+                      setStep("chart");
                     }}
                   >
-                    Recalculate my chart
+                    See my natal chart
                   </button>
                   <button
                     type="button"
@@ -297,8 +316,9 @@ export default function Page() {
                     onClick={() => {
                       resetProfile();
                       setSheetOpen(false);
-                      setStep("welcome");
-                      setTab("today");
+                      setStep("landing");
+                      setTopic(null);
+                      setReading(null);
                     }}
                   >
                     Delete my details from this device
@@ -313,15 +333,22 @@ export default function Page() {
             </div>
 
             <p className="mt-3 text-center text-[11px] leading-relaxed text-[var(--muted)]">
-              {tg.auth === "unconfigured"
-                ? "Telegram sign-in is not configured on this deployment, so the app runs without an account."
-                : tg.auth === "error"
-                  ? tg.authMessage ?? "Telegram sign-in failed."
-                  : "Birth details stay on this device. Nothing is stored on a server."}
+              Birth details stay on this device. Readings are computed on the server and not stored.
             </p>
           </div>
         </div>
       ) : null}
     </div>
   );
+}
+
+function birthSummary(app: ReturnType<typeof useApp>, _today: string): string {
+  if (!app.profile) return "Add your birth details.";
+  const date = new Date(app.profile.date).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const time = app.profile.timeUnknown ? "time unknown" : app.profile.time;
+  return `${date} · ${time} · ${placeLabelFor(app.profile)}.`;
 }
