@@ -59,8 +59,8 @@ export function Landing({
               onClick={() => onPick(topic)}
               className="flex w-full items-baseline gap-3 border-t border-[var(--border)] py-3.5 text-left transition active:opacity-70"
             >
-              <span className="mt-0.5 shrink-0 text-[var(--accent)]">
-                <Icon className="h-4 w-4" strokeWidth={1.8} />
+              <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[var(--accent)]">
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-semibold leading-[1.35] text-[var(--text)]">

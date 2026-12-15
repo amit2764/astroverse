@@ -151,7 +151,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         </ul>
       </section>
 
-      <section className="card mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-2">The next seven days</p>
         <ul className="space-y-2">
           {week.slice(1).map((d) => (
@@ -174,7 +174,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         </ul>
       </section>
 
-      <section className="card mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-2">The next thirty days, when it moves</p>
         {monthHits.length ? (
           <ul className="space-y-2">
@@ -198,7 +198,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
       <button
         type="button"
-        className="card-flat mt-3 flex w-full items-center justify-between p-4 text-left"
+        className="mt-7 flex w-full items-center justify-between border-t border-[var(--border)] pt-5 text-left"
         onClick={onKundli}
       >
         <span>
@@ -210,7 +210,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         <span className="shrink-0 text-[var(--muted)]">→</span>
       </button>
 
-      <section className="card-flat mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-2">What this was read from</p>
         <ul className="space-y-1.5">
           {today.cites.map((cite) => (
@@ -224,7 +224,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
 
 
       {panchang ? (
-        <section className="card mt-3 p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">Panchang · {panchang.weekday} {panchang.date}</p>
           <div className="space-y-1.5 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
             <p><span className="font-semibold text-[var(--text)]">Tithi</span> · {panchang.tithi.paksha} {panchang.tithi.name} ({panchang.tithi.percent}% through)</p>
@@ -296,7 +296,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
         </section>
       ) : null}
 
-      <section className="card mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Today for each Moon sign</p>
         <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
           The Moon is the fastest thing in the sky, so the day reads differently from each sign.

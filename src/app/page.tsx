@@ -413,7 +413,7 @@ export default function Page() {
               </button>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
               <span className="text-[13px] font-semibold text-[var(--text)]">Reading theme</span>
               <span className="flex gap-1.5">
                 {(["light", "dark"] as const).map((option) => (

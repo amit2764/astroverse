@@ -211,7 +211,7 @@ export function Result({
       </div>
 
       {reading.timeline?.length ? (
-        <section className="card mt-3 p-4">
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">The dates that matter for this question</p>
           <ul className="space-y-2">
             {reading.timeline.map((entry) => (
@@ -230,7 +230,7 @@ export function Result({
 
       <button
         type="button"
-        className="card-flat mt-3 flex w-full items-center justify-between p-4 text-left"
+        className="mt-7 flex w-full items-center justify-between border-t border-[var(--border)] pt-5 text-left"
         onClick={onLearn}
       >
         <span>
@@ -244,7 +244,7 @@ export function Result({
         <span className="shrink-0 text-[var(--muted)]">→</span>
       </button>
 
-      <section className="card-flat mt-3 p-4">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-2">Every fact this reading used</p>
         <ul className="space-y-1.5">
           {reading.evidence.map((item) => (

@@ -103,7 +103,7 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
 
       <header className="mb-4">
         <p className="eyebrow">Gun milan · Ashtakoota</p>
-        <h1 className="serif mt-1 text-[34px] leading-none">
+        <h1 className="serif mt-2 text-[34px] leading-none">
           {data.total}
           <span className="text-[17px] text-[var(--muted)]"> / {data.outOf}</span>
         </h1>
@@ -114,11 +114,11 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         </p>
       </header>
 
-      <section className="card p-4">
-        <p className="eyebrow mb-2">The eight kootas</p>
-        <ul className="space-y-3">
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-3">The eight kootas</p>
+        <ul className="space-y-5">
           {data.kootas.map((koota) => (
-            <li key={koota.name}>
+            <li key={koota.name} className="border-t border-[var(--border)] pt-4 first:border-0 first:pt-0">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[17px] font-semibold">{koota.name}</span>
                 <span
@@ -144,16 +144,16 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
         </ul>
       </section>
 
-      <section className="card-flat mt-3 p-4">
-        <p className="eyebrow mb-2">Mangal dosha across the two charts</p>
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-3">Mangal dosha across the two charts</p>
         <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
           Yours: {data.mangal.groom ? "present" : "not present"}. Theirs:{" "}
           {data.mangal.bride ? "present" : "not present"}. {data.mangal.note}
         </p>
       </section>
 
-      <section className="card-flat mt-3 p-4">
-        <p className="eyebrow mb-2">Computed from</p>
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-3">Computed from</p>
         <ul className="space-y-1.5">
           {data.cites.map((cite) => (
             <li key={cite} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
