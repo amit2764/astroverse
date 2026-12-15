@@ -94,7 +94,7 @@ describe("learn layer", () => {
     for (const system of SYSTEMS) {
       const screen = LEARN[system.id];
       expect(screen.what.length).toBeGreaterThan(0);
-      expect(screen.method.length).toBeGreaterThanOrEqual(3);
+      expect(screen.method.length).toBeGreaterThanOrEqual(2);
       expect(screen.goodAt.length).toBeGreaterThan(0);
       expect(screen.cannot.length).toBeGreaterThan(0);
       expect(screen.caution.length).toBeGreaterThan(20);

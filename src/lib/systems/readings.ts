@@ -122,7 +122,9 @@ export type SystemId =
   | "jaimini"
   | "prashna"
   | "iching"
-  | "runes";
+  | "runes"
+  | "celtic"
+  | "yesno";
 
 export interface SystemInfo {
   id: SystemId;
@@ -191,6 +193,18 @@ export const SYSTEMS: SystemInfo[] = [
     label: "Runes",
     tagline: "Three Elder Futhark runes",
     detail: "Three runes drawn without repeats, past, present and future, with reversals where they exist.",
+  },
+  {
+    id: "celtic",
+    label: "Celtic cross",
+    tagline: "Ten tarot cards in ten positions",
+    detail: "The full ten-card spread from a 78-card deck: the matter, what crosses it, its roots, its drift and its outcome.",
+  },
+  {
+    id: "yesno",
+    label: "Yes or no",
+    tagline: "One card, upright or reversed",
+    detail: "A single tarot card answering yes or no by the upright and reversed rule, with its confidence stated.",
   },
 ];
 

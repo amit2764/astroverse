@@ -255,6 +255,40 @@ LEARN_TABLE.runes = {
   caution: "Treat it as a prompt, not a measurement. A fresh draw gives different runes.",
 };
 
+LEARN_TABLE.celtic = {
+  system: "celtic",
+  label: "Celtic cross",
+  what: [
+    "The Celtic cross is the best known tarot spread: ten cards, each in a position that asks a different question about the same matter, from what it is now to where it lands.",
+    "It gives a fuller picture than a three-card draw because the positions interact: the challenge sits across the present, the outcome sits at the end of the staff.",
+  ],
+  method: [
+    { step: "The deck", detail: "The full 78 cards: 22 major arcana and 56 minor arcana in four suits." },
+    { step: "The draw", detail: "Ten distinct cards from a cryptographic random source, each upright or reversed with equal chance." },
+    { step: "The positions", detail: "Present, challenge, foundation, recent past, crown, near future, self, surroundings, hopes and fears, outcome." },
+    { step: "The pattern", detail: "The count of upright cards, major arcana and suits across all ten is summarised." },
+  ],
+  goodAt: ["Seeing a situation from several sides at once.", "Showing the gap between what you hope and what you fear."],
+  cannot: ["It cannot give dates or name people.", "Minor arcana meanings here are short, composed from rank and suit; they are not full traditional texts."],
+  caution: "The outcome card is where things land if nothing changes. It is not a sentence.",
+};
+
+LEARN_TABLE.yesno = {
+  system: "yesno",
+  label: "Yes or no draw",
+  what: [
+    "One tarot card is drawn and read by a single convention: upright is yes, reversed is no, and a major arcana card says it more strongly.",
+    "It is the weakest method here and it says so, which is why its confidence is always low.",
+  ],
+  method: [
+    { step: "The draw", detail: "One card from the 78, random, upright or reversed with equal chance." },
+    { step: "The rule", detail: "Upright yes, reversed no." },
+  ],
+  goodAt: ["Noticing how you react to the answer, which often tells you what you want."],
+  cannot: ["It cannot know anything about your question: it is a coin with a card on it.", "It cannot be repeated for a consistent answer."],
+  caution: "If the answer surprises you, that is more informative than the answer.",
+};
+
 export const LEARN = LEARN_TABLE as Record<SystemId, LearnScreen>;
 
 export const SYSTEM_LEARN_ORDER: SystemId[] = [

@@ -383,6 +383,13 @@ export const GLOSSARY: Record<string, Term> = {
       "The Atmakaraka is the first of the Jaimini chara karakas. It is read as the planet the life is organised around, and every other karaka is ranked below it.",
     here: "The seven classical planets sorted by degrees within their sign.",
   },
+  "celtic-cross": {
+    id: "celtic-cross",
+    term: "Celtic cross",
+    short: "the classic ten-card tarot spread",
+    long: "The Celtic cross lays ten cards in fixed positions: a cross of six (the matter, what crosses it, its roots, the recent past, the aim, the near future) and a staff of four (you, your surroundings, hopes and fears, the outcome). Each position asks its own question.",
+    here: "Ten distinct cards from the 78-card deck, drawn with a cryptographic random source.",
+  },
   "element-timing": {
     id: "element-timing",
     term: "Suit timing",

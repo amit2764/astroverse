@@ -11,6 +11,7 @@ import {
 } from "@/lib/systems/readings";
 import { chineseReading, kpReading } from "@/lib/systems/content-chinese-kp";
 import { ichingReading, runesReading } from "@/lib/systems/content-oracles";
+import { celticCrossReading, yesNoReading } from "@/lib/systems/content-spreads";
 import { jaiminiReading, prashnaReading } from "@/lib/systems/content-jaimini-prashna";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { DISCLAIMER } from "@/lib/systems/readings";
@@ -27,7 +28,7 @@ const BirthSchema = z.object({
 const Body = z.object({
   birth: BirthSchema,
   topic: z.string().min(2).max(40),
-  system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes"]),
+  system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -82,6 +83,23 @@ export async function POST(req: NextRequest) {
     } else if (system === "vedic") {
       const chart = calculateBirthChart(input, "vedic");
       reading = vedicReading(chart, birthUtc, topic, now);
+    } else if (system === "celtic" || system === "yesno") {
+      const chart = calculateBirthChart(input, "western");
+      const built = system === "celtic" ? celticCrossReading(chart, topic) : yesNoReading(topic);
+      reading = {
+        system,
+        systemLabel: system === "celtic" ? "Celtic cross" : "Yes or no",
+        topic: topic.id,
+        topicLabel: topic.label,
+        headline: built.headline,
+        summary: built.summary,
+        answer: built.answer,
+        ...("verdict" in built ? { verdict: built.verdict } : {}),
+        sections: built.sections,
+        evidence: built.evidence,
+        disclaimer: DISCLAIMER,
+        source: "computed",
+      };
     } else if (system === "iching" || system === "runes") {
       const built = system === "iching" ? ichingReading(topic) : runesReading(topic);
       reading = {

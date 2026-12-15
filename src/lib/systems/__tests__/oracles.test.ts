@@ -44,3 +44,28 @@ describe("runes", () => {
     expect(r.sections.every((s) => s.cites.length > 0)).toBe(true);
   });
 });
+
+import { TAROT_DECK } from "@/lib/tarot/deck";
+import { CELTIC_POSITIONS, celticCrossReading, yesNoReading } from "../content-spreads";
+import { calculateBirthChart } from "@/lib/astrology/engine";
+
+describe("full deck and spreads", () => {
+  it("has 78 unique cards", () => {
+    expect(TAROT_DECK).toHaveLength(78);
+    expect(new Set(TAROT_DECK.map((c) => c.name)).size).toBe(78);
+    expect(TAROT_DECK.filter((c) => c.arcana === "Major")).toHaveLength(22);
+  });
+  it("draws ten distinct cards for the celtic cross", () => {
+    const chart = calculateBirthChart({ birthDate: "1990-06-15", birthTime: "14:20", birthTimeUnknown: false, latitude: 25.4, longitude: 81.8, timezoneOffsetMinutes: 330 }, "western");
+    const r = celticCrossReading(chart, getTopic("career"));
+    expect(r.cards).toHaveLength(10);
+    expect(new Set(r.cards.map((c) => c.name)).size).toBe(10);
+    expect(r.cards.map((c) => c.position)).toEqual(CELTIC_POSITIONS);
+    expect(r.sections.some((s) => s.limit)).toBe(true);
+  });
+  it("yes/no follows the rule", () => {
+    const y = yesNoReading(getTopic("money"));
+    expect(["Yes", "No"]).toContain(y.verdict.call);
+    expect(y.verdict.confidence).toBe("low");
+  });
+});
