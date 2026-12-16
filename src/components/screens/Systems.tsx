@@ -6,7 +6,6 @@ import { Spinner } from "@/components/ui";
 import { ExplainedText } from "./Result";
 import type { BirthPayload } from "./Today";
 import ThemePill from "@/components/ThemePill";
-import { isInTelegram } from "@/lib/telegram";
 
 const LEAN_LABEL = { supportive: "Leans yes", mixed: "Mixed", challenging: "Leans no" } as const;
 
@@ -107,6 +106,30 @@ export function Systems({
     };
   }, [birth, selected, topic.id, readings]);
 
+  // The native BackButton only counts once it is actually on screen. Until it is, and always in a
+  // plain browser, the row below is the way back: a screen with no exit is worse than a duplicate.
+  const [nativeBack, setNativeBack] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const check = () => {
+      if (cancelled) return;
+      const app = (window as unknown as { Telegram?: { WebApp?: { BackButton?: { isVisible?: boolean } } } }).Telegram?.WebApp;
+      // Ours stays unless the native one is genuinely on screen. Two looks, because the client
+      // hands the app its object at a different moment from the first render.
+      setNativeBack(Boolean(app?.BackButton?.isVisible));
+    };
+    check();
+    // Watch for three seconds rather than at two fixed moments: the client's button appears
+    // after the first render, and the check has to still be running when it does.
+    const poll = window.setInterval(check, 250);
+    const stop = window.setTimeout(() => window.clearInterval(poll), 3000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(poll);
+      window.clearTimeout(stop);
+    };
+  }, [topic.id]);
+
   const current = readings[selected];
   const label = methods.find((m) => m.id === selected)?.label ?? "";
   const strip = useRef<HTMLDivElement>(null);
@@ -139,7 +162,7 @@ export function Systems({
       <div className="topic-anchor">
         {/* Inside Telegram the mini app draws its own back button, and the app hands it the
             same close. In a plain browser there is no such control, so the row stays. */}
-        {!isInTelegram() ? (
+        {!nativeBack ? (
           <button type="button" className="btn btn-quiet btn-inline topic-back" onClick={onBack}>
             <span aria-hidden>&larr;</span> Back
           </button>
