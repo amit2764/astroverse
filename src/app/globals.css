@@ -2106,9 +2106,9 @@ html[data-has-profile] .prerender-frame {
   z-index: 12;
   /* The screen's own gutter is not inherited once the bar leaves the flow. */
   padding: 8px 24px;
-  /* A paper backdrop so the day scrolls under the tabs instead of through
-     them, fading out at the bottom edge so there is no hard band. */
-  background: linear-gradient(to bottom, var(--bg) 74%, rgba(245, 239, 230, 0));
+  /* Opaque behind the tabs, and the last 10px of the strip dissolve into the page: content
+     scrolls under the plate rather than through it, and there is no hard band at its edge. */
+  background: linear-gradient(to bottom, var(--bg) calc(100% - 10px), transparent 100%);
 }
 
 /* Wear and colour: two cells, one circular swatch of the actual colour. */
