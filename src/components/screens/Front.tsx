@@ -73,7 +73,10 @@ export function Front({
       ) : null}
 
       {data?.today.headline ? (
-        <h1 className="front-headline">{data.today.headline}</h1>
+        <div className="front-top">
+          <h1 className="front-headline">{data.today.headline}</h1>
+          {data.today.summary ? <p className="front-summary">{data.today.summary}</p> : null}
+        </div>
       ) : null}
 
       {birth && data?.decisions?.length ? (
