@@ -4,11 +4,9 @@
  *  previous chart's answer. */
 const KEY = "astroverse.day.v1";
 
-export interface CachedDay {
+export interface CachedDay<T = unknown> {
   key: string;
-  headline: string;
-  summary: string;
-  decisions: Array<{ question: string; verdict: string }>;
+  data: T;
 }
 
 export function dayKey(profile: {
@@ -22,23 +20,26 @@ export function dayKey(profile: {
   return [today, profile.date ?? "", profile.time ?? "", lat, lon].join("|");
 }
 
-export function writeDayCache(
-  profile: Parameters<typeof dayKey>[0],
-  data: {
-    today: { headline: string; summary: string };
-    decisions?: Array<{ question: string; verdict: string }>;
-  }
-): void {
+export function writeDayCache<T>(profile: Parameters<typeof dayKey>[0], data: T): void {
   try {
-    const payload: CachedDay = {
-      key: dayKey(profile),
-      headline: data.today.headline,
-      summary: data.today.summary,
-      decisions: (data.decisions ?? []).map((d) => ({ question: d.question, verdict: d.verdict })),
-    };
+    const payload: CachedDay<T> = { key: dayKey(profile), data };
     window.localStorage.setItem(KEY, JSON.stringify(payload));
   } catch {
     /* Blocked storage just means the next open waits as it does today. */
+  }
+}
+
+/** The stored reading for this chart and this date, or null when there is none
+ *  or it belongs to a different chart or a different day. */
+export function readDayCache<T>(profile: Parameters<typeof dayKey>[0]): T | null {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedDay<T>;
+    if (!parsed || parsed.key !== dayKey(profile)) return null;
+    return parsed.data;
+  } catch {
+    return null;
   }
 }
 

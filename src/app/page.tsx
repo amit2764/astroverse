@@ -344,10 +344,11 @@ var p=JSON.parse(localStorage.getItem("astroverse.profile.v1")||"null");if(!p||!
 var today=new Date().toISOString().slice(0,10);
 var key=[today,p.date||"",p.time||"",Number(p.place.latitude).toFixed(4),Number(p.place.longitude).toFixed(4)].join("|");
 var c=JSON.parse(localStorage.getItem("astroverse.day.v1")||"null");if(!c||c.key!==key)return;
-var h=document.getElementById("pf-headline");if(h&&c.headline)h.textContent=c.headline;
-var s=document.getElementById("pf-summary");if(s&&c.summary)s.textContent=c.summary;
+var d0=c.data||{};var t=d0.today||{};var ds=d0.decisions||[];
+var h=document.getElementById("pf-headline");if(h&&t.headline)h.textContent=t.headline;
+var s=document.getElementById("pf-summary");if(s&&t.summary)s.textContent=t.summary;
 var list=document.getElementById("pf-questions");
-if(list&&c.decisions){for(var i=0;i<list.children.length;i++){var row=list.children[i],d=c.decisions[i];if(!d)continue;
+if(list&&ds.length){for(var i=0;i<list.children.length;i++){var row=list.children[i],d=ds[i];if(!d)continue;
 var q=row.querySelector(".qbox-question"),v=row.querySelector(".qbox-verdict");
 if(q)q.textContent=d.question;if(v)v.textContent=d.verdict;}}
 }catch(e){}})();`,

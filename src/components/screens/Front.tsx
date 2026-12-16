@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import type { DaySnapshot } from "@/lib/astrology/daily";
 import type { Decision } from "@/lib/astrology/decisions";
 import { fetchInsight, prefetchToday } from "@/lib/insight-cache";
-import { writeDayCache } from "@/lib/day-cache";
+import { readDayCache, writeDayCache } from "@/lib/day-cache";
 import { todayBox } from "@/lib/astrology/todaybox";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
 import type { BirthPayload } from "@/components/screens/Today";
@@ -34,7 +34,16 @@ export function Front({
   onOpenPeriod: (period: Period) => void;
   onSetup: () => void;
 }) {
-  const [data, setData] = useState<Payload | null>(null);
+  const [data, setData] = useState<Payload | null>(() => {
+    if (!birth) return null;
+    // The reading kept from an earlier open today, drawn before the fetch even
+    // starts, so hydration does not blank the screen.
+    return readDayCache<Payload>({
+      date: birth.birthDate,
+      time: birth.birthTime,
+      place: { latitude: birth.latitude, longitude: birth.longitude },
+    });
+  });
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
 
