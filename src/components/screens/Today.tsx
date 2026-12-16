@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { fetchInsight } from "@/lib/insight-cache";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
@@ -8,7 +8,6 @@ import { todayBox, type TodayLine } from "@/lib/astrology/todaybox";
 import type { Decision } from "@/lib/astrology/decisions";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
 import { periodContent } from "@/components/screens/Horoscope";
-import FixedBarGap from "@/components/FixedBarGap";
 import { MuhurtaCard } from "./Muhurta";
 import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
@@ -479,7 +478,6 @@ export function Today({
   const [error, setError] = useState<string | null>(null);
   const [panchang, setPanchang] = useState<Panchang | null>(null);
   const [period, setPeriod] = useState<Period>(initialPeriod);
-  const segBar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!birth) return;
@@ -569,10 +567,6 @@ export function Today({
 
   return (
     <div className={frame}>
-      {/* The period control is fixed under the brand bar, so it covers the top of the scroll
-          content from the first paint. This inset holds its measured height, so at scroll 0 the
-          first line of the day card sits fully below the strip with the screen's normal gap. */}
-      <FixedBarGap of={segBar} className="seg-inset" />
       <section className="day-card">
         <div className="day-card-top">
           <h1 className="today-headline">{today.weekday}</h1>
@@ -609,7 +603,7 @@ export function Today({
 
       <ExpertCard />
 
-      <div className="seg-sticky" ref={segBar}>
+      <div className="seg-sticky mt-5">
         <div className="seg" role="tablist" aria-label="Horoscope period">
           {PERIODS.map((option) => (
             <button

@@ -2066,8 +2066,8 @@ html[data-has-profile] .prerender-frame {
   overflow: hidden;
 }
 
-/* The timeframe tabs: one segmented container, sticky under the top of the
-   screen so the period stays reachable while the day scrolls. */
+/* The timeframe tabs: one segmented container, in the flow after the expert card's chips
+   row, so it scrolls away with the page like the rest of the content. */
 .seg {
   display: flex;
   gap: 0;
@@ -2096,19 +2096,12 @@ html[data-has-profile] .prerender-frame {
 }
 
 .seg-sticky {
-  /* Fixed for the same reason as the two bars above it: the scroller must not position it. It
-     pins under the 52px brand bar rather than at the top edge, which is where the sticky version
-     put it, behind the bar's own opaque plate. */
-  position: fixed;
-  top: calc(var(--safe-top) + 52px);
-  left: max(0px, calc(50% - 240px));
-  width: min(100%, 480px);
-  z-index: 12;
-  /* The screen's own gutter is not inherited once the bar leaves the flow. */
-  padding: 8px 24px;
-  /* Opaque behind the tabs, and the last 10px of the strip dissolve into the page: content
-     scrolls under the plate rather than through it, and there is no hard band at its edge. */
-  background: linear-gradient(to bottom, var(--bg) calc(100% - 10px), transparent 100%);
+  /* Ordinary content: it sits in the flow after the expert card's chips row and scrolls away
+     with the page. No plate, divider or shadow: a solid band here was only ever needed while
+     the strip sat over scrolling content, and in the flow it reads as a rectangle floating on
+     the page. The pills keep their own ink and their filled active state. */
+  padding: 8px 0;
+  background: transparent;
 }
 
 /* Wear and colour: two cells, one circular swatch of the actual colour. */
