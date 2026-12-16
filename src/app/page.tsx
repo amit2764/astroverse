@@ -105,6 +105,13 @@ export default function Page() {
 
   const view: Step | "splash" = !app.hydrated ? "splash" : step;
 
+  // First open: the app asks for the birth details before it shows anything
+  // else, because nothing on the landing page is real without them. It never
+  // writes a profile by itself: the person has to submit the form.
+  useEffect(() => {
+    if (app.hydrated && !app.profile && step === "front") setStep("birth");
+  }, [app.hydrated, app.profile, step]);
+
   useEffect(() => {
     if (view === "splash" || view === "landing" || view === "front") hideBackButton();
     else if (view === "birth") {
@@ -158,7 +165,7 @@ export default function Page() {
     haptic("success");
     saveProfile(profile);
     setFormDirty(false);
-    setStep(topic ? "systems" : "landing");
+    setStep(topic ? "systems" : "front");
   }
 
   const birthPayload: BirthPayload | null = app.profile
@@ -263,7 +270,7 @@ export default function Page() {
               </h1>
             </header>
             <BirthForm
-              showName
+              showName={Boolean(app.profile)}
               submitLabel={app.profile ? "Save and continue" : "Continue"}
               busy={app.chartStatus === "loading"}
               initial={app.profile ?? undefined}
