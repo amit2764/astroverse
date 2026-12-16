@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
 import type { AheadDay } from "@/lib/astrology/daily";
-
+import { cap } from "@/lib/text";
 
 /** What each planet actually drives, and the one thing not to do while it does. */
 const DRIVER: Record<string, { good: string; hold: string }> = {
@@ -17,8 +16,7 @@ const DRIVER: Record<string, { good: string; hold: string }> = {
 
 const PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 
-const PERIODS = ["Daily", "Weekly", "Monthly", "Yearly"] as const;
-type Period = (typeof PERIODS)[number];
+export type Period = "Daily" | "Weekly" | "Monthly" | "Yearly";
 
 /** The planet with the most exact hits in the span, and the days it lands on. */
 function driverOf(days: AheadDay[]): { planet: string; dates: string[] } | null {
@@ -41,110 +39,75 @@ function driverOf(days: AheadDay[]): { planet: string; dates: string[] } | null 
 
 const short = (iso: string) => {
   const [, m, d] = iso.split("-");
-  return `${Number(d)} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(m) - 1]}`;
+  return `${Number(d)} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(m) - 1]}`;
 };
 
-export function Horoscope({
-  initialPeriod = "Daily",
-  goodFor,
-  holdOff,
-  week,
-  month,
-  yearLord,
-}: {
-  initialPeriod?: Period;
-  goodFor: string[];
-  holdOff: string[];
-  week: AheadDay[];
-  month: AheadDay[];
-  yearLord: { planet: string; rule: string } | null;
-}) {
-  const [period, setPeriod] = useState<Period>(initialPeriod);
+export interface PeriodView {
+  /** The one line that says what drives the span. */
+  meta: string;
+  /** The days it lands on, or the rule behind it. */
+  note?: string;
+  good: string[];
+  hold: string[];
+}
 
-  const weekDriver = driverOf(week.slice(1));
-  const monthDriver = driverOf(month.slice(1));
-  const year = yearLord ? DRIVER[yearLord.planet] : null;
+/** The body of one timeframe, without any tabs of its own: the Today screen
+ *  carries one segmented control and asks this for what sits under it. */
+export function periodContent(
+  period: Period,
+  {
+    goodFor,
+    holdOff,
+    week,
+    month,
+    yearLord,
+  }: {
+    goodFor: string[];
+    holdOff: string[];
+    week: AheadDay[];
+    month: AheadDay[];
+    yearLord: { planet: string; rule: string } | null;
+  },
+): PeriodView {
+  if (period === "Daily") {
+    return { meta: "Today", good: goodFor.map(cap), hold: holdOff.map(cap) };
+  }
 
-  return (
-    <section className="mt-6 border-t border-[var(--border)] pt-5">
-      <div className="period-row" role="tablist" aria-label="Horoscope period">
-        {PERIODS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            role="tab"
-            aria-selected={option === period}
-            className="period-box"
-            data-on={option === period}
-            onClick={() => setPeriod(option)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
+  if (period === "Weekly" || period === "Monthly") {
+    const d = period === "Weekly" ? driverOf(week.slice(1)) : driverOf(month.slice(1));
+    const theme = d ? DRIVER[d.planet] : null;
+    if (!d || !theme) {
+      return {
+        meta: period === "Weekly" ? "This week" : "This month",
+        note: `No exact transit to your Sun, Moon or ascendant in this ${period.toLowerCase()}. The span is quiet.`,
+        good: [],
+        hold: [],
+      };
+    }
+    return {
+      meta: `Driven by ${d.planet}, ${d.dates.length} exact ${d.dates.length === 1 ? "day" : "days"}`,
+      note: `${d.dates.slice(0, 4).map(short).join(", ")}${d.dates.length > 4 ? ` and ${d.dates.length - 4} more` : ""}.`,
+      good: [cap(theme.good)],
+      hold: [cap(theme.hold)],
+    };
+  }
 
-      {period === "Daily" ? (
-        <div className="mt-4">
-          <p className="t-secondary font-semibold text-[var(--text)]">Good for</p>
-          <ul className="bullet-list mt-1 space-y-1.5">
-            {goodFor.map((item) => (
-              <li key={item} className="t-body text-[var(--text)]">{item}</li>
-            ))}
-          </ul>
-          <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Hold off on</p>
-          <ul className="bullet-list mt-1 space-y-1.5">
-            {holdOff.map((item) => (
-              <li key={item} className="t-body text-[var(--text-soft)]">{item}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {period === "Weekly" || period === "Monthly" ? (
-        (() => {
-          const d = period === "Weekly" ? weekDriver : monthDriver;
-          const theme = d ? DRIVER[d.planet] : null;
-          if (!d || !theme) {
-            return (
-              <p className="mt-4 t-body leading-[1.6] text-[var(--text-soft)]">
-                No exact transit to your Sun, Moon or ascendant in this {period.toLowerCase()}. The span is quiet.
-              </p>
-            );
-          }
-          return (
-            <div className="mt-4">
-              <p className="t-secondary font-semibold text-[var(--text)]">
-                Driven by {d.planet} · {d.dates.length} exact {d.dates.length === 1 ? "day" : "days"}
-              </p>
-              <p className="mt-1 t-body text-[var(--text-soft)]">
-                {d.dates.slice(0, 4).map(short).join(", ")}
-                {d.dates.length > 4 ? ` and ${d.dates.length - 4} more` : ""}
-              </p>
-              <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Good for</p>
-              <p className="mt-1 t-body text-[var(--text)]">{theme.good}</p>
-              <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Hold off on</p>
-              <p className="mt-1 t-body text-[var(--text-soft)]">{theme.hold}</p>
-            </div>
-          );
-        })()
-      ) : null}
-
-      {period === "Yearly" ? (
-        yearLord && year ? (
-          <div className="mt-4">
-            <p className="t-secondary font-semibold text-[var(--text)]">Year lord: {yearLord.planet}</p>
-            <p className="mt-1 t-body leading-[1.6] text-[var(--text-soft)]">{yearLord.rule}</p>
-            <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Good for</p>
-            <p className="mt-1 t-body text-[var(--text)]">{year.good}</p>
-            <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Hold off on</p>
-            <p className="mt-1 t-body text-[var(--text-soft)]">{year.hold}</p>
-          </div>
-        ) : (
-          <p className="mt-4 t-body leading-[1.6] text-[var(--text-soft)]">
-            A year needs a birth time, because the year lord comes from the return chart.
-          </p>
-        )
-      ) : null}
-    </section>
-  );
+  if (!yearLord) {
+    return {
+      meta: "This year",
+      note: "A year needs a birth time, because the year lord comes from the return chart.",
+      good: [],
+      hold: [],
+    };
+  }
+  const theme = DRIVER[yearLord.planet];
+  if (!theme) {
+    return { meta: `Year lord: ${yearLord.planet}`, note: yearLord.rule, good: [], hold: [] };
+  }
+  return {
+    meta: `Year lord: ${yearLord.planet}`,
+    note: cap(yearLord.rule),
+    good: [cap(theme.good)],
+    hold: [cap(theme.hold)],
+  };
 }

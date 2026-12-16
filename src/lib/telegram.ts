@@ -121,7 +121,7 @@ function applyTheme() {
   root.style.removeProperty("--bg-grad");
 }
 
-const CHROME_BG = "#f7f2e8";
+const CHROME_BG = "#f5efe6";
 const CHROME_BG_DARK = "#1f1712";
 
 /** Tell the Telegram client what colour its header and backdrop should be, so

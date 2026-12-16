@@ -54,7 +54,6 @@ import dynamic from "next/dynamic";
 const UniverseBackground = dynamic(() => import("@/components/UniverseBackground").then((m) => m.UniverseBackground), { ssr: false });
 import { BirthForm } from "@/components/BirthForm";
 
-import { Front } from "@/components/screens/Front";
 import type { BirthPayload } from "@/components/screens/Today";
 
 // Only the first screen ships with the shell. Everything behind a tap is a
@@ -167,10 +166,9 @@ export default function Page() {
         setStep("systems");
       });
     } else if (view === "today" || view === "kundli" || view === "match") {
-      showBackButton(() => {
-        haptic("light");
-        setStep("landing");
-      });
+      // A bottom-tab screen is a root: the tab bar is how you leave it, so no
+      // back link sits at the top and the Telegram header shows no arrow.
+      hideBackButton();
     } else if (view === "deepdive") {
       showBackButton(() => {
         haptic("light");
@@ -316,8 +314,8 @@ export default function Page() {
                   { key: "settings", label: "Settings", Icon: Settings },
                 ].map(({ key, label, Icon }) => (
                   <span key={key} className="nav-item" data-active={key === "today"}>
-                    <span className={`nav-disc${key === "readings" ? " nav-disc-lg" : ""}`}>
-                      <Icon className={key === "readings" ? "h-6 w-6" : "h-5 w-5"} strokeWidth={1.6} />
+                    <span className="nav-disc">
+                      <Icon strokeWidth={1.6} />
                     </span>
                     <span className="nav-label">{label}</span>
                   </span>
@@ -337,15 +335,7 @@ export default function Page() {
         <div className="px-6 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
 
         {view === "front" ? (
-          <Front
-            birth={birthPayload}
-            onPickQuestion={() => setStep("today")}
-            onOpenPeriod={(period) => {
-              setTodayPeriod(period);
-              setStep("today");
-            }}
-            onSetup={() => setStep("birth")}
-          />
+          <Today birth={birthPayload} mode="landing" onKundli={() => setStep("kundli")} />
         ) : null}
 
         {view === "landing" ? <Landing onPick={pickTopic} /> : null}
@@ -415,16 +405,18 @@ export default function Page() {
 
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
 
-        {view === "today" ? <Today birth={birthPayload} period={todayPeriod} onKundli={() => setStep("kundli")} /> : null}
+        {view === "today" ? (
+          <Today birth={birthPayload} mode="tab" period={todayPeriod} onKundli={() => setStep("kundli")} />
+        ) : null}
 
         {view === "deepdive" && topic ? (
           <DeepDive topic={topic} birth={birthPayload} onBack={() => setStep("systems")} />
         ) : null}
 
-        {view === "match" ? <Match birth={birthPayload} onBack={() => setStep("landing")} /> : null}
+        {view === "match" ? <Match birth={birthPayload} /> : null}
 
         {view === "kundli" ? (
-          <KundliScreen birth={birthPayload} onBack={() => setStep("landing")} />
+          <KundliScreen birth={birthPayload} onSetup={() => setStep("birth")} />
         ) : null}
 
         {view === "learn" && learnSystem ? (
@@ -459,8 +451,8 @@ export default function Page() {
                   item.go();
                 }}
               >
-                <span className={`nav-disc${item.key === "readings" ? " nav-disc-lg" : ""}`}>
-                  <Icon className={item.key === "readings" ? "h-6 w-6" : "h-5 w-5"} strokeWidth={1.6} />
+                <span className="nav-disc">
+                  <Icon strokeWidth={1.6} />
                 </span>
                 <span className="nav-label">{item.label}</span>
               </button>
@@ -476,7 +468,7 @@ export default function Page() {
             }}
           >
             <span className="nav-disc">
-              <Settings className="h-5 w-5" strokeWidth={1.6} />
+              <Settings strokeWidth={1.6} />
             </span>
             <span className="nav-label">Settings</span>
           </button>
@@ -551,7 +543,7 @@ export default function Page() {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-quiet"
+                    className="btn btn-destructive"
                     onClick={() => {
                       resetProfile();
                       setSheetOpen(false);
@@ -565,7 +557,7 @@ export default function Page() {
                 </>
               ) : null}
               {tg.available ? (
-                <button type="button" className="btn btn-quiet" onClick={closeMiniApp}>
+                <button type="button" className="btn btn-subtle" onClick={closeMiniApp}>
                   Close AstroVerse
                 </button>
               ) : null}

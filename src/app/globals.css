@@ -8,8 +8,8 @@
   /* Reading theme, the default: warm paper, near-black ink, bronze kept for
      accents only. Every colour here is a token so the dark theme can swap the
      whole set in one place. */
-  --bg: #f7f2e8;
-  --bg-grad: radial-gradient(120% 70% at 50% 0%, #fdfaf3 0%, #f7f2e8 55%, #f2ebdd 100%);
+  --bg: #f5efe6;
+  --bg-grad: radial-gradient(120% 70% at 50% 0%, #fdfaf3 0%, #f5efe6 55%, #eee5d6 100%);
   --surface: #fffdf8;
   --surface-2: #f4ecdf;
   --text: #241c15;
@@ -17,11 +17,11 @@
   --muted: #6f6155;
   --label: #5c4e42;
   --border: rgba(90, 70, 45, 0.16);
-  --accent: #8a5a28;
+  --accent: #7a4e24;
   --accent-soft: #f1e3cd;
   --on-accent: #fffaf1;
   --gold: #9a6f2f;
-  --danger: #a03a34;
+  --danger: #b9382c;
   --success: #3d6b4a;
   --card-shadow: 0 1px 2px rgba(60, 45, 30, 0.05), 0 8px 22px -18px rgba(60, 45, 30, 0.5);
   /* Bronze card used by the method carousel. */
@@ -122,6 +122,9 @@ body {
   display: flex;
   flex-direction: column;
   position: relative;
+  /* A carousel that bleeds to the edge must never let the shell itself scroll
+     sideways, which would leave the next screen sitting a gutter off-centre. */
+  overflow-x: clip;
 }
 
 .screen {
@@ -321,8 +324,10 @@ input[type="datetime-local"] {
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
 
-/* Bottom navigation: round buttons on a dark glow, the active one a bright
-   white disc, the centre one larger. */
+/* Bottom navigation: five identical discs on one baseline. The bar is the full
+   width of the shell, sits on the paper ground with a hairline above it, and
+   carries the device's bottom safe area as padding so nothing is ever cut off.
+   One disc is filled, and only the active one: the earthy brown. */
 .nav {
   position: fixed;
   left: 0;
@@ -332,28 +337,28 @@ input[type="datetime-local"] {
   margin: 0 auto;
   width: 100%;
   max-width: min(460px, 100%);
-  padding: 8px 12px calc(var(--safe-bottom) + 10px);
+  padding: 8px 0 calc(var(--safe-bottom) + 8px);
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
 
 .nav-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  gap: 0;
+  width: 100%;
 }
 
 .nav-item {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: none;
   border: 0;
   padding: 0;
-  color: var(--text-soft);
+  color: var(--muted);
 }
 
 .nav-disc {
@@ -362,35 +367,37 @@ input[type="datetime-local"] {
   justify-content: center;
   width: 40px;
   height: 40px;
+  flex: 0 0 40px;
   border-radius: 999px;
-  border: 1px solid rgba(196, 168, 224, 0.28);
-  background: radial-gradient(120% 120% at 50% 0%, rgba(96, 106, 176, 0.42) 0%, rgba(44, 48, 92, 0.55) 100%);
-  box-shadow: 0 6px 18px -10px rgba(120, 130, 220, 0.8);
-  color: var(--text-soft);
-  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-disc svg {
+  width: 21px;
+  height: 21px;
 }
 
 .nav-item[data-active="true"] .nav-disc {
-  background: #e2d2ba;
-  border-color: #e2d2ba;
-  color: #2a1e18;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .nav-item[data-active="true"] .nav-label {
-  color: #c9b59e;
-}
-
-.nav-disc-lg {
-  width: 52px;
-  height: 52px;
-  margin-top: -10px;
+  color: var(--text);
+  font-weight: 700;
 }
 
 .nav-label {
-  font-size: var(--type-meta);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #c0ab93;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  text-transform: capitalize;
 }
 
 .skeleton {
@@ -750,7 +757,7 @@ input[type="datetime-local"] {
 
 /* Room for the fixed bottom navigation. */
 .screen {
-  padding-bottom: calc(var(--safe-bottom) + 92px);
+  padding-bottom: calc(var(--safe-bottom) + 108px);
 }
 
 /* Faint celestial line art behind the carousel: sun rays at the top, a couple
@@ -776,18 +783,6 @@ input[type="datetime-local"] {
 /* ---------------------------------------------------------------------------
    Light theme adjustments for the pieces that were drawn for a dark room.
 --------------------------------------------------------------------------- */
-:root:not([data-theme="dark"]) .nav-disc {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: 0 4px 12px -8px rgba(60, 45, 30, 0.45);
-  color: var(--text-soft);
-}
-
-:root:not([data-theme="dark"]) .nav-item[data-active="true"] .nav-disc {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
 
 /* The moving star field is a dark-room effect; in daylight it steps back to a
    faint warm wash so the paper stays the ground. */
@@ -797,15 +792,6 @@ input[type="datetime-local"] {
 
 :root:not([data-theme="dark"]) .method-card {
   box-shadow: 0 18px 36px -26px rgba(60, 45, 30, 0.7), inset 0 1px 0 rgba(255, 236, 205, 0.28);
-}
-
-:root:not([data-theme="dark"]) .nav-label {
-  color: var(--muted);
-}
-
-:root:not([data-theme="dark"]) .nav-item[data-active="true"] .nav-label {
-  color: var(--text);
-  font-weight: 700;
 }
 
 /* Typography for reading: one scale, generous air above headings, a real
@@ -1007,13 +993,6 @@ label:has(> input[type="checkbox"]) {
   background: #f4e6d2 !important;
 }
 
-:root[data-theme="dark"] .nav-disc {
-  border: 1px solid rgba(211, 170, 116, 0.34);
-  background: radial-gradient(120% 120% at 50% 0%, rgba(181, 130, 74, 0.34) 0%, rgba(101, 64, 31, 0.42) 100%);
-  box-shadow: 0 6px 18px -12px rgba(211, 170, 116, 0.55);
-  color: #e6cfae;
-}
-
 :root[data-theme="dark"] .screen header > h1:first-child {
   border-bottom: 2px solid var(--accent);
   background: color-mix(in srgb, var(--surface) 82%, #000 18%);
@@ -1120,14 +1099,28 @@ html[data-has-profile] .prerender-frame {
 .t-secondary { font-size: var(--type-secondary); line-height: 1.5; }
 .t-meta { font-size: var(--type-meta); line-height: 1.4; }
 
-/* --- Title case -------------------------------------------------------------
-   Every word in the interface begins with a capital: headings, card names,
-   taglines, buttons, nav labels, chips, empty states, list rows, the horoscope
-   rows, the yes/no bars, settings and the birth form. The long reading prose
-   keeps sentence case (marked .sentence), and data - a person's name, a place,
-   a unit, a time, a degree - is never rewritten. */
-body,
-body * {
+/* --- Case -------------------------------------------------------------------
+   Sentence case is the default everywhere, so body paragraphs read like prose:
+   "The Moon is 39.8% lit in Shukla Saptami", not "The Moon Is 39.8% Lit In
+   Shukla Saptami". Title Case is kept only for the things that are labels: main
+   headings, field and card labels, buttons, tabs, chips, pills and nav labels.
+   Data - a name, a place, a time, a degree - is never rewritten. */
+h1,
+h2,
+h3,
+.label,
+.btn,
+.chip,
+.pill,
+.period-box,
+.period-chip,
+.seg-item,
+.nav-label,
+.tbox-label,
+.qcard-question,
+.qcard-badge,
+.card-label,
+.section-label {
   text-transform: capitalize;
 }
 
@@ -1139,9 +1132,10 @@ body * {
 
 /* --- Topic carousel on the Readings screen ---------------------------------
    One engraved plate per topic, full bleed, the name large over it and one
-   line under the name. The next card peeks at the edge so the swipe is
-   obvious. This screen is a menu, so it may scroll; the landing page and the
-   method screen still may not. */
+   line under the name. Cards are 85% of the screen with a symmetric 12px gap
+   and centred snapping, so the neighbours peek evenly on both sides instead of
+   being cut off by the edge. This screen is a menu, so it may scroll; the
+   landing page and the method screen still may not. */
 .tcarousel {
   position: relative;
   width: 100%;
@@ -1161,21 +1155,23 @@ body * {
 }
 
 .tcarousel-slide {
-  flex: 0 0 74%;
+  flex: 0 0 85%;
   scroll-snap-align: center;
-  padding: 0 7px;
-  transform: scale(0.94);
-  opacity: 0.82;
-  transition: transform 0.28s ease, opacity 0.28s ease;
-}
-
-.tcarousel-slide[data-active="true"] {
-  transform: scale(1);
-  opacity: 1;
+  margin-inline: 6px;
+  opacity: 0.88;
+  transition: opacity 0.28s ease;
 }
 
 .tcarousel-slide:first-child {
-  margin-left: 13%;
+  margin-left: 7.5%;
+}
+
+.tcarousel-slide:last-child {
+  margin-right: 7.5%;
+}
+
+.tcarousel-slide[data-active="true"] {
+  opacity: 1;
 }
 
 .tcarousel-dots {
@@ -1219,8 +1215,17 @@ body * {
 .tcard-scrim {
   position: absolute;
   inset: auto 0 0 0;
-  height: 58%;
-  background: linear-gradient(to top, rgba(20, 13, 7, 0.95) 14%, rgba(20, 13, 7, 0.82) 34%, rgba(20, 13, 7, 0.45) 62%, rgba(20, 13, 7, 0) 100%);
+  height: 66%;
+  /* Deep enough that the serif name and the line under it sit on near-black
+     at the bottom of the plate, whatever the artwork is doing there. */
+  background: linear-gradient(
+    to top,
+    rgba(14, 9, 5, 0.97) 0%,
+    rgba(14, 9, 5, 0.94) 26%,
+    rgba(14, 9, 5, 0.78) 48%,
+    rgba(14, 9, 5, 0.42) 72%,
+    rgba(14, 9, 5, 0) 100%
+  );
 }
 
 .tcard-text {
@@ -1228,9 +1233,12 @@ body * {
   left: 0;
   right: 0;
   bottom: 0;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   padding: 14px 16px 16px;
   color: #fdf6e9;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
 .tcard-name {
@@ -1246,7 +1254,7 @@ body * {
   margin-top: 4px;
   font-size: var(--type-meta);
   line-height: 1.35;
-  color: rgba(253, 246, 233, 0.82);
+  color: rgba(253, 246, 233, 0.92);
 }
 
 /* --- The landing page -------------------------------------------------------
@@ -1255,7 +1263,6 @@ body * {
 .front {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 16px;
   padding-left: 16px;
   padding-right: 16px;
@@ -1273,6 +1280,9 @@ body * {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   padding: 2px 0;
+  /* Bleed past the screen gutter so a neighbour can peek from the true edge
+     of the phone rather than being cut off by the padding. */
+  margin-inline: -16px;
 }
 
 .qcarousel-track::-webkit-scrollbar {
@@ -1280,16 +1290,22 @@ body * {
 }
 
 .qcarousel-slide {
-  flex: 0 0 88%;
+  flex: 0 0 85%;
   scroll-snap-align: center;
-  padding: 0 5px;
-  transform: scale(0.96);
-  opacity: 0.84;
-  transition: transform 0.28s ease, opacity 0.28s ease;
+  margin-inline: 6px;
+  opacity: 0.88;
+  transition: opacity 0.28s ease;
+}
+
+.qcarousel-slide:first-child {
+  margin-left: 7.5%;
+}
+
+.qcarousel-slide:last-child {
+  margin-right: 7.5%;
 }
 
 .qcarousel-slide[data-active="true"] {
-  transform: scale(1);
   opacity: 1;
 }
 
@@ -1607,4 +1623,435 @@ body * {
 
 .qbox-ask-btn:disabled {
   opacity: 0.5;
+}
+
+/* ---------------------------------------------------------------------------
+   Today: the hero, the quick-decision carousel, the timeframe tabs and one
+   unified view of the day under them. Nothing here repeats anything above it.
+--------------------------------------------------------------------------- */
+.today-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.today-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.today-date {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* The Moon's phase as a badge: a disc filled to the phase, and the name and
+   illumination beside it. */
+.moon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--type-meta);
+  font-weight: 600;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.moon-badge-disc {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.moon-badge-disc > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.today-headline {
+  font-family: var(--font-serif);
+  font-size: var(--type-headline);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.today-summary {
+  font-size: var(--type-secondary);
+  line-height: 1.55;
+  color: var(--text-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The timeframe tabs: one segmented container, sticky under the top of the
+   screen so the period stays reachable while the day scrolls. */
+.seg {
+  display: flex;
+  gap: 0;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.seg-item {
+  flex: 1 1 0;
+  min-height: 34px;
+  padding: 6px 4px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  color: var(--text-soft);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.seg-item[data-on="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.seg-sticky {
+  position: sticky;
+  top: calc(var(--safe-top) + 4px);
+  z-index: 12;
+  padding: 6px 0;
+  margin: 0 -4px;
+  background: linear-gradient(to bottom, var(--bg) 68%, color-mix(in srgb, var(--bg) 0%, transparent));
+}
+
+/* Wear and colour: two cells, one circular swatch of the actual colour. */
+.wear-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--radius-box);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.wear-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s3) var(--s4);
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.wear-cell + .wear-cell {
+  border-left: 1px solid var(--border);
+}
+
+.wear-label {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.wear-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--type-secondary);
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(90, 70, 45, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+/* Good for / hold off: one card each, a mark per line. */
+.list-card {
+  border-radius: var(--radius-box);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: var(--s3) var(--s4) var(--s4);
+}
+
+.list-card + .list-card {
+  margin-top: var(--s2);
+}
+
+.list-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.list-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mark-good {
+  background: color-mix(in srgb, var(--success) 16%, var(--surface));
+  color: var(--success);
+}
+
+.mark-hold {
+  background: color-mix(in srgb, var(--muted) 16%, var(--surface));
+  color: var(--muted);
+}
+
+.card-detail {
+  margin-top: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: var(--type-secondary);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* A status badge on the decision cards: green yes, amber hold, red no. */
+.qcard-badge {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+}
+
+.qcard-badge[data-verdict="Yes"] {
+  background: color-mix(in srgb, #3d6b4a 14%, var(--surface));
+  border-color: color-mix(in srgb, #3d6b4a 32%, transparent);
+  color: #2f5a3c;
+}
+
+.qcard-badge[data-verdict="Hold"] {
+  background: color-mix(in srgb, #9a6a1f 16%, var(--surface));
+  border-color: color-mix(in srgb, #9a6a1f 34%, transparent);
+  color: #7d5314;
+}
+
+.qcard-badge[data-verdict="No"] {
+  background: color-mix(in srgb, #b9382c 12%, var(--surface));
+  border-color: color-mix(in srgb, #b9382c 30%, transparent);
+  color: #9b2f25;
+}
+
+.qcard-badge[data-verdict="Neutral"] {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+/* The ask-your-own row, which replaces the list of questions the carousel now
+   carries. */
+.ask-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  padding: 4px 4px 4px var(--s4);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ask-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-secondary);
+  color: var(--text);
+  padding: 8px 0;
+}
+
+.ask-row button {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--type-meta);
+  font-weight: 700;
+}
+
+.ask-row button:disabled {
+  opacity: 0.45;
+}
+
+/* Pills for a planet's condition: retrograde, own sign, a tight aspect. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.pill-soft {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--accent);
+}
+
+/* The planet's glyph in a soft tinted disc, so a list of them scans. */
+.planet-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* A call to action banner, used when the chart is missing something the person
+   can add. */
+.cta-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-box);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.cta-banner-text {
+  flex: 1 1 auto;
+  font-size: var(--type-secondary);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.cta-banner-button {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* The tap indicator inside a reading card. */
+.tcard-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s2);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 246, 233, 0.4);
+  background: rgba(20, 13, 7, 0.42);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fdf6e9;
+}
+
+/* Destructive and neutral actions, kept visually apart. */
+.btn-destructive {
+  background: transparent;
+  border-color: color-mix(in srgb, #b9382c 34%, transparent);
+  color: #b9382c;
+  font-weight: 600;
+}
+
+.btn-subtle {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  min-height: 44px;
+}
+
+/* The landing is the same Today screen held to one frame: the hero and the
+   carousel at full size, and the day's lists tightened so nothing runs under
+   the bar. The Today tab is where the whole day, and the sky under it, lives. */
+.front .today-headline {
+  font-size: 24px;
+}
+
+.front .today-summary {
+  font-size: var(--type-meta);
+  line-height: 1.45;
+}
+
+.front .wear-cell {
+  padding: 10px 14px;
+}
+
+.front .list-card {
+  padding: 10px 14px 12px;
+}
+
+.front .list-card li {
+  margin-top: 6px;
+  font-size: var(--type-secondary);
+  line-height: 1.35;
+}
+
+.front .list-card-title {
+  font-size: 12px;
 }
