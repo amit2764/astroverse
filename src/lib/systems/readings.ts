@@ -4,7 +4,7 @@ import type { ReadingSection, Stance } from "./lore";
 import { TOPICS, SYSTEMS, getTopic } from "./catalog";
 import type { TopicId, Topic, SystemId, SystemReading } from "./catalog";
 export * from "./catalog";
-import { lordStance, dashaSequence, antardashaOf, antardashaSeries, dignityOf, dateText } from "./lore";
+import { DASHA_YEAR_DAYS, lordStance, dashaSequence, antardashaOf, antardashaSeries, dignityOf, dateText } from "./lore";
 import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, windowBetween, type VerdictWindow } from "./verdict";
 export type { ReadingSection };
 import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
@@ -272,7 +272,7 @@ export function currentDasha(moonLongitude: number, birthUtc: Date, now: Date): 
   const years = DASHA_YEARS[lord];
   const elapsedAtBirth = fractionElapsed * years;
 
-  let cursor = new Date(birthUtc.getTime() - elapsedAtBirth * 365.2425 * 86400000);
+  let cursor = new Date(birthUtc.getTime() - elapsedAtBirth * DASHA_YEAR_DAYS * 86400000);
   let currentLord = lord;
   let currentIndex = lordIndex;
   let start = cursor;
@@ -280,14 +280,14 @@ export function currentDasha(moonLongitude: number, birthUtc: Date, now: Date): 
 
   // Walk forward until the period containing `now` is found.
   for (let i = 0; i < 12; i += 1) {
-    const end = new Date(start.getTime() + span * 365.2425 * 86400000);
+    const end = new Date(start.getTime() + span * DASHA_YEAR_DAYS * 86400000);
     if (now < end) {
       return {
         lord: currentLord,
         startsAt: start.toISOString(),
         endsAt: end.toISOString(),
         years: span,
-        elapsedYears: Number(((now.getTime() - start.getTime()) / (365.2425 * 86400000)).toFixed(2)),
+        elapsedYears: Number(((now.getTime() - start.getTime()) / (DASHA_YEAR_DAYS * 86400000)).toFixed(2)),
       };
     }
     start = end;
@@ -299,7 +299,7 @@ export function currentDasha(moonLongitude: number, birthUtc: Date, now: Date): 
   return {
     lord: currentLord,
     startsAt: start.toISOString(),
-    endsAt: new Date(start.getTime() + span * 365.2425 * 86400000).toISOString(),
+    endsAt: new Date(start.getTime() + span * DASHA_YEAR_DAYS * 86400000).toISOString(),
     years: span,
     elapsedYears: 0,
   };

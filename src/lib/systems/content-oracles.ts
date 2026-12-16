@@ -56,11 +56,15 @@ const HEX: Record<number, [string, string]> = {
   63: ["After Completion", "success that needs watching"], 64: ["Before Completion", "almost there, so do not rush"],
 };
 
+export type CastMethod = "coins" | "yarrow";
+
 export interface Cast {
   lines: number[]; // six values, 6, 7, 8 or 9, bottom to top
   primary: number;
   relating: number | null;
   changing: number[];
+  /** Which procedure produced the lines, so the reading can say which one it used. */
+  method: CastMethod;
 }
 
 /**
@@ -155,9 +159,8 @@ function hexNumber(bits: number[]): number {
   return KING_WEN[TRIGRAM_BITS.indexOf(lower)][TRIGRAM_BITS.indexOf(upper)];
 }
 
-/** Three-coin method: three tosses of 2 or 3 sum to 6, 7, 8 or 9, one line each. */
-export function castHexagram(rng: () => number = () => crypto.randomInt(0, 2)): Cast {
-  const lines = Array.from({ length: 6 }, () => 6 + [0, 0, 0].map(() => rng()).reduce((a, b) => a + b, 0));
+/** The rest of a cast, given its six line values. */
+function assemble(lines: number[], method: CastMethod): Cast {
   const primaryBits = lines.map((l) => (l === 7 || l === 9 ? 1 : 0));
   const changing = lines.map((l, i) => (l === 6 || l === 9 ? i + 1 : 0)).filter(Boolean);
   const relatingBits = lines.map((l) => (l === 9 ? 0 : l === 6 ? 1 : l === 7 ? 1 : 0));
@@ -166,7 +169,41 @@ export function castHexagram(rng: () => number = () => crypto.randomInt(0, 2)): 
     primary: hexNumber(primaryBits),
     relating: changing.length ? hexNumber(relatingBits) : null,
     changing,
+    method,
   };
+}
+
+/** Three-coin method: three tosses of 2 or 3 sum to 6, 7, 8 or 9, one line each. */
+export function castHexagram(rng: () => number = () => crypto.randomInt(0, 2)): Cast {
+  const lines = Array.from({ length: 6 }, () => 6 + [0, 0, 0].map(() => rng()).reduce((a, b) => a + b, 0));
+  return assemble(lines, "coins");
+}
+
+/**
+ * The yarrow-stalk method, as the Great Treatise describes it: fifty stalks, one set
+ * aside, then three changes. Each change splits the heap, holds one stalk from the
+ * right, counts both heaps by fours and sets the remainders aside; what is left after
+ * three changes, divided by four, is the line. The split is uniform, which is what
+ * gives the classical 1/16, 5/16, 7/16, 3/16 for 6, 7, 8 and 9.
+ */
+export function castYarrowHexagram(rng: () => number = () => crypto.randomInt(0, 2 ** 30) / 2 ** 30): Cast {
+  const lineValue = () => {
+    let stalks = 49;
+    for (let change = 0; change < 3; change += 1) {
+      const left = 1 + Math.floor(rng() * (stalks - 1));
+      const right = stalks - left;
+      const held = 1;
+      const rightAfterHold = right - held;
+      // Counting by fours: a heap whose size is a multiple of four leaves four, not
+      // zero, and the held stalk is always counted, so the change takes 5 or 9 the
+      // first time and 4 or 8 after that.
+      const leftRemainder = ((left - 1) % 4) + 1;
+      const rightRemainder = rightAfterHold > 0 ? ((rightAfterHold - 1) % 4) + 1 : 4;
+      stalks -= held + leftRemainder + rightRemainder;
+    }
+    return stalks / 4;
+  };
+  return assemble(Array.from({ length: 6 }, lineValue), "yarrow");
 }
 
 export function trigramNames(n: number): [string, string] {
@@ -183,8 +220,11 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
   const sections: ReadingSection[] = [
     {
       title: "The cast",
-      body: `Six lines, bottom to top: ${drawing.join("; ")}. A solid line is yang and a broken line is yin; a line marked as changing is one that is already turning into its opposite.\n\nRead the lower three lines as the situation you are in and the upper three as where it is going.`,
-      cites: [`Lines bottom to top: ${cast.lines.join(" ")}`, "Method: three coins per line"],
+      body: `Six lines, cast ${cast.method === "yarrow" ? "with yarrow stalks, three changes to a line" : "with three coins to a line"}, bottom to top: ${drawing.join("; ")}. A solid line is yang and a broken line is yin; a line marked as changing is one that is already turning into its opposite.\n\nRead the lower three lines as the situation you are in and the upper three as where it is going.`,
+      cites: [
+        `Lines bottom to top: ${cast.lines.join(" ")}`,
+        cast.method === "yarrow" ? "Method: yarrow stalks, three changes per line" : "Method: three coins per line",
+      ],
     },
     {
       title: `Hexagram ${cast.primary}: ${name}`,
