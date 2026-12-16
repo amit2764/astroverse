@@ -8,8 +8,6 @@ function buildVersion(): string {
   return process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_BUILD_SHA || "dev";
 }
 
-export const dynamic = "force-static";
-
 export function GET() {
   return new NextResponse(serviceWorkerSource(buildVersion()), {
     status: 200,
