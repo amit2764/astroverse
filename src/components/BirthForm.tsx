@@ -34,6 +34,13 @@ export interface BirthFormProps {
 }
 
 export function BirthForm({ initial, submitLabel, busy, compact, showName, onSubmit, onDirtyChange }: BirthFormProps) {
+  // Today's date is only known in the browser; computing it during a
+  // prerender would make the page uncacheable, so the field's ceiling is set
+  // after mount.
+  const [maxDate, setMaxDate] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    setMaxDate(todayIso());
+  }, []);
   const [name, setName] = useState(initial?.name ?? "");
   const [date, setDate] = useState(initial?.date ?? "");
   const [time, setTime] = useState(initial?.time ?? "");
@@ -188,7 +195,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
           type="date"
           className="field field-machine"
           value={date}
-          max={todayIso()}
+          max={maxDate}
           onChange={(e) => setDate(e.target.value)}
           required
         />

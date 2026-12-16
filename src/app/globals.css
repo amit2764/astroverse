@@ -1084,6 +1084,12 @@ label:has(> input[type="checkbox"]) {
 
 .bar-ask-btn:disabled { opacity: 0.5; }
 
+/* The prerendered birth form. It is real markup in the document, hidden before
+   the first paint for a device that already has a profile. */
+html[data-has-profile] .prerender-form {
+  display: none;
+}
+
 /* The five type steps. Every size in the app is one of these. */
 .t-headline { font-size: var(--type-headline); line-height: 1.15; }
 .t-title { font-size: var(--type-title); line-height: 1.25; }

@@ -39,6 +39,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${newsreader.variable} ${nunito.variable}`}>
+      <head>
+        {/* Before the first paint: a device that already has a profile hides the
+            prerendered birth form, so nobody who has set up sees it flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(document.cookie.indexOf("astroverse_profile=1")>-1||localStorage.getItem("astroverse.profile.v1")){document.documentElement.setAttribute("data-has-profile","1")}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="bg-[var(--bg)] font-sans text-[var(--text)] antialiased selection:bg-[#5a3a1f]">
         <Script
           src="https://telegram.org/js/telegram-web-app.js"

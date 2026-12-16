@@ -150,6 +150,25 @@ export async function calculateChart(profile?: BirthProfile): Promise<void> {
 }
 
 export function saveProfile(profile: BirthProfile): void {
+  // Tell the next open, before it paints, that this device has a profile.
+  try {
+    if (typeof document !== "undefined") {
+      document.cookie = "astroverse_profile=1; max-age=31536000; path=/; SameSite=Lax";
+    }
+  } catch {
+    /* A browser that refuses cookies still keeps the profile in storage. */
+  }
+
+  // Tell the server this device has a profile, so the next open can render the
+  // right first screen as HTML instead of guessing in the browser.
+  try {
+    if (typeof document !== "undefined") {
+      document.cookie = "astroverse_profile=1; max-age=31536000; path=/; SameSite=Lax";
+    }
+  } catch {
+    /* A browser that refuses cookies still keeps the profile in storage. */
+  }
+
   persist(profile);
   emit({ profile, hydrated: true, chart: null, resolved: null });
   void calculateChart(profile);

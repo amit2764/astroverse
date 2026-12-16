@@ -277,7 +277,22 @@ export default function Page() {
     }
   }
 
-  if (view === "splash") return <Splash />;
+  if (view === "splash") {
+    // The birth form is part of the document, so a first open paints it with
+    // the HTML instead of waiting for 162 KB of script. A device that already
+    // has a profile hides it before the first paint (see the head script and
+    // .prerender-form in the stylesheet) and goes straight to the app.
+    return (
+      <div className="prerender-form">
+        <div className="screen px-6">
+          <header className="mb-3">
+            <h1 className="serif t-headline leading-[1.15]">First, your birth.</h1>
+          </header>
+          <BirthForm showName={false} submitLabel="Continue" busy={false} onDirtyChange={() => {}} onSubmit={() => {}} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative">
