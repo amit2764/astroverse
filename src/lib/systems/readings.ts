@@ -8,7 +8,7 @@ import { DASHA_YEAR_DAYS, lordStance, dashaSequence, antardashaOf, antardashaSer
 import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, windowBetween, type VerdictWindow } from "./verdict";
 export type { ReadingSection };
 import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
-import { vedicNoTimeSections, vedicSections } from "./content-vedic";
+import { beneficHits, sadeSatiNow, vedicNoTimeSections, vedicSections } from "./content-vedic";
 import {
   lifePath,
   numerologySections,
@@ -408,9 +408,27 @@ export function vedicReading(
   const subPos = sidereal.planets.find((p) => p.planet === sub.lord) ?? null;
   if (sub.lord === houseLordName) score += 2;
   if (dasha.lord === houseLordName) score += 1;
+  // Sade Sati's peak is Saturn over the natal Moon, the classical strain on the Moon's
+  // matters, so it counts against the matter rather than being mentioned and ignored.
+  const sadeSati = sadeSatiNow(sidereal, now);
+  if (sadeSati?.phase === "peak") score -= 1;
   if (subPos?.house) score += [1, 2, 4, 5, 7, 9, 10, 11].includes(subPos.house) ? 1 : [6, 8, 12].includes(subPos.house) ? -1 : 0;
 
-  const window = matterWindow(sidereal, birthUtc, now, houseLordName);
+  // Two real windows can open this matter: the stretch the cycle hands to the planet
+  // that carries it, and the weeks around a benefic passage over the cusp that rules it.
+  // The reader gets whichever comes first, because that is the one he can act on.
+  const cycleWindow = matterWindow(sidereal, birthUtc, now, houseLordName);
+  const beneficWindow = (() => {
+    const hit = beneficHits(sidereal, topic, now, 24).find(
+      (h) => h.target === `${wordOrdinal(primary)} house cusp` && h.tone === "supportive"
+    );
+    return hit
+      ? windowAround(new Date(hit.when), 10, "a benefic passage over the point that rules this matter.")
+      : null;
+  })();
+  const window = [cycleWindow, beneficWindow]
+    .filter((w): w is VerdictWindow => Boolean(w))
+    .sort((a, b) => a.from.localeCompare(b.from))[0] ?? null;
   const verdict = composeVerdict({
     topicId: topic.id,
     lean: leanFromScore(score),
