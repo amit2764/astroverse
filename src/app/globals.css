@@ -1078,13 +1078,6 @@ body * {
   text-transform: capitalize;
 }
 
-/* What is typed into a field keeps the shape the person typed. */
-input,
-textarea,
-select {
-  text-transform: none;
-}
-
 /* --- Topic carousel on the Readings screen ---------------------------------
    One engraved plate per topic, full bleed, the name large over it and one
    line under the name. The next card peeks at the edge so the swipe is
