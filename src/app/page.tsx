@@ -45,6 +45,7 @@ import {
   haptic,
   hideBackButton,
   initTelegram,
+  isTelegramClient,
   setClosingConfirmation,
   showBackButton,
 } from "@/lib/telegram";
@@ -91,6 +92,9 @@ export default function Page() {
   const app = useApp();
   const tg = useTelegramState();
   const [step, setStep] = useState<Step>("today");
+  /** Whether the reading detail must not draw its own back row: the native one is in charge.
+   *  Set where the native button is turned on, so there is one source of truth and no polling. */
+  const [nativeBack, setNativeBack] = useState(() => typeof window !== "undefined" && isTelegramClient());
   /** Where the Readings deck was when a topic opened, so closing it lands there again. */
   const deckScroll = useRef(0);
   const restoreScroll = useRef<number | null>(null);
@@ -201,6 +205,7 @@ export default function Page() {
         setStep("systems");
       });
     } else if (view === "today" || view === "kundli" || view === "match") {
+      setNativeBack(false);
       // A bottom-tab screen is a root: the tab bar is how you leave it, so no
       // back link sits at the top and the Telegram header shows no arrow.
       hideBackButton();
@@ -216,6 +221,7 @@ export default function Page() {
       });
     } else if (view === "systems") {
       showBackButton(() => closeTopic());
+      setNativeBack(isTelegramClient());
     }
     setClosingConfirmation(view === "birth" && formDirty);
   }, [view, app.profile, formDirty]);
@@ -479,6 +485,7 @@ export default function Page() {
             birth={birthPayload}
             theme={theme}
             onTheme={chooseTheme}
+            nativeBack={nativeBack}
             onBack={closeTopic}
             hasName={Boolean(app.profile?.name)}
             defaultSystem={app.profile?.system}

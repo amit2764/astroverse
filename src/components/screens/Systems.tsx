@@ -49,6 +49,7 @@ export function Systems({
   defaultSystem,
   theme,
   onTheme,
+  nativeBack,
   onOpen,
   onDeepDive,
   onBack,
@@ -59,6 +60,8 @@ export function Systems({
   defaultSystem?: "western" | "vedic";
   theme: "light" | "dark";
   onTheme: (next: "light" | "dark") => void;
+  /** True when Telegram's own back button is in charge, so this screen must not draw one. */
+  nativeBack: boolean;
   onOpen: (system: SystemId) => void;
   onDeepDive: () => void;
   /** Close the topic and go back to the Readings deck. */
@@ -105,30 +108,6 @@ export function Systems({
       live = false;
     };
   }, [birth, selected, topic.id, readings]);
-
-  // The native BackButton only counts once it is actually on screen. Until it is, and always in a
-  // plain browser, the row below is the way back: a screen with no exit is worse than a duplicate.
-  const [nativeBack, setNativeBack] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    const check = () => {
-      if (cancelled) return;
-      const app = (window as unknown as { Telegram?: { WebApp?: { BackButton?: { isVisible?: boolean } } } }).Telegram?.WebApp;
-      // Ours stays unless the native one is genuinely on screen. Two looks, because the client
-      // hands the app its object at a different moment from the first render.
-      setNativeBack(Boolean(app?.BackButton?.isVisible));
-    };
-    check();
-    // Watch for three seconds rather than at two fixed moments: the client's button appears
-    // after the first render, and the check has to still be running when it does.
-    const poll = window.setInterval(check, 250);
-    const stop = window.setTimeout(() => window.clearInterval(poll), 3000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(poll);
-      window.clearTimeout(stop);
-    };
-  }, [topic.id]);
 
   const current = readings[selected];
   const label = methods.find((m) => m.id === selected)?.label ?? "";
