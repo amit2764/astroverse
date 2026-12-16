@@ -21,18 +21,24 @@ import {
 } from "@/lib/telegram";
 import { formatOffset } from "@/lib/astrology/geo";
 import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from "@/lib/systems/readings";
+import dynamic from "next/dynamic";
 import { UniverseBackground } from "@/components/UniverseBackground";
 import { BirthForm } from "@/components/BirthForm";
 import { Landing } from "@/components/screens/Landing";
 import { Front } from "@/components/screens/Front";
-import { Systems } from "@/components/screens/Systems";
-import { Result } from "@/components/screens/Result";
-import { ChartScreen } from "@/components/screens/ChartScreen";
-import { Learn } from "@/components/screens/Learn";
-import { Today, type BirthPayload } from "@/components/screens/Today";
-import { KundliScreen } from "@/components/screens/KundliScreen";
-import { DeepDive } from "@/components/screens/DeepDive";
-import { Match } from "@/components/screens/Match";
+import type { BirthPayload } from "@/components/screens/Today";
+
+// Only the first screen ships with the shell. Everything behind a tap is a
+// separate chunk, fetched when it is opened, so a cold open does not carry the
+// kundli, the match, the readings or the deep dive.
+const Systems = dynamic(() => import("@/components/screens/Systems").then((m) => m.Systems));
+const Result = dynamic(() => import("@/components/screens/Result").then((m) => m.Result));
+const ChartScreen = dynamic(() => import("@/components/screens/ChartScreen").then((m) => m.ChartScreen));
+const Learn = dynamic(() => import("@/components/screens/Learn").then((m) => m.Learn));
+const Today = dynamic(() => import("@/components/screens/Today").then((m) => m.Today));
+const KundliScreen = dynamic(() => import("@/components/screens/KundliScreen").then((m) => m.KundliScreen));
+const DeepDive = dynamic(() => import("@/components/screens/DeepDive").then((m) => m.DeepDive));
+const Match = dynamic(() => import("@/components/screens/Match").then((m) => m.Match));
 import { Banner, Spinner } from "@/components/ui";
 
 type Step = "front" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
