@@ -246,6 +246,21 @@ body {
   font-family: inherit;
 }
 
+/* iOS gives date and time inputs a native control with its own intrinsic
+   width, which ignores the field's 100% and runs past the screen edge. These
+   are the same field, sized by the box. */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 .field::placeholder {
   color: var(--muted);
   opacity: 1;
