@@ -203,7 +203,7 @@ export function Today({
         onClick={onKundli}
       >
         <span className="t-body font-semibold">Your full kundli</span>
-        <span className="shrink-0 text-[var(--muted)]">→</span>
+        <span className="t-body shrink-0 text-[var(--muted)]">→</span>
       </button>
 
 

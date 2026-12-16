@@ -258,7 +258,7 @@ export function Result({
             How this system is calculated here, what it is good at, and its limits.
           </span>
         </span>
-        <span className="shrink-0 text-[var(--muted)]">→</span>
+        <span className="t-body shrink-0 text-[var(--muted)]">→</span>
       </button>
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
