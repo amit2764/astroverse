@@ -1325,7 +1325,7 @@ select {
 .period-chip {
   flex: 1 1 0;
   padding: 9px 4px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
   font-size: 13.5px;
@@ -1443,4 +1443,106 @@ select {
 .front-quiet {
   font-size: 14px;
   color: var(--muted);
+}
+
+/* Periods and questions are boxes you tap: the active one is filled, the rest
+   are outlined, and a box's content arrives when it is tapped. */
+.period-row {
+  display: flex;
+  gap: 8px;
+}
+
+.period-box {
+  flex: 1 1 0;
+  padding: 10px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.period-box[data-on="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.qbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.qbox-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.qbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+}
+
+.qbox-question {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.qbox-verdict {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.qbox-panel {
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.qbox-ask {
+  gap: 8px;
+}
+
+.qbox-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.qbox-ask-btn {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.qbox-ask-btn:disabled {
+  opacity: 0.5;
 }

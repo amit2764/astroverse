@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import type { AheadDay } from "@/lib/astrology/daily";
-import { Segmented } from "@/components/ui";
+
 
 /** What each planet actually drives, and the one thing not to do while it does. */
 const DRIVER: Record<string, { good: string; hold: string }> = {
@@ -67,11 +67,21 @@ export function Horoscope({
 
   return (
     <section className="mt-6 border-t border-[var(--border)] pt-5">
-      <Segmented
-        options={PERIODS.map((p) => ({ value: p, label: p }))}
-        value={period}
-        onChange={setPeriod}
-      />
+      <div className="period-row" role="tablist" aria-label="Horoscope period">
+        {PERIODS.map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="tab"
+            aria-selected={option === period}
+            className="period-box"
+            data-on={option === period}
+            onClick={() => setPeriod(option)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
 
       {period === "Daily" ? (
         <div className="mt-4">

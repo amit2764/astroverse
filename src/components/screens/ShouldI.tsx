@@ -30,42 +30,42 @@ export function ShouldI({ decisions }: { decisions: Decision[] }) {
 
   return (
     <section className="mt-6 border-t border-[var(--border)] pt-5">
-      <div className="carousel-bars" role="list">
+      <div className="qbox-list">
         {decisions.map((d) => (
-          <div key={d.id} className="bar-slide" role="listitem">
+          <div key={d.id} className="qbox-item">
             <button
               type="button"
-              className="bar"
+              className="qbox"
               onClick={() => setOpen(open === d.id ? null : d.id)}
               aria-expanded={open === d.id}
             >
-              <span className="bar-question">{d.question}</span>
-              <span className={`bar-verdict ${TONE[d.verdict]}`}>{d.verdict}</span>
+              <span className="qbox-question">{d.question}</span>
+              <span className={`qbox-verdict ${TONE[d.verdict]}`}>{d.verdict}</span>
             </button>
-            {open === d.id ? <p className="bar-reason">{d.reason}</p> : null}
+            {open === d.id ? <p className="qbox-panel">{d.reason}</p> : null}
           </div>
         ))}
 
-        <div className="bar-slide" role="listitem">
-          <form onSubmit={ask} className="bar bar-ask">
+        <div className="qbox-item">
+          <form onSubmit={ask} className="qbox qbox-ask">
             <input
-              className="bar-input"
+              className="qbox-input"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               placeholder="Ask your own"
               aria-label="Ask your own decision"
             />
-            <button type="submit" className="bar-ask-btn" disabled={!typed.trim()}>
+            <button type="submit" className="qbox-ask-btn" disabled={!typed.trim()}>
               Decide
             </button>
           </form>
           {answer ? (
-            <p className="bar-reason">
+            <p className="qbox-panel">
               <span className={`font-semibold ${TONE[answer.verdict]}`}>{answer.verdict}</span> · {answer.reason}
             </p>
           ) : null}
           {missed ? (
-            <div className="bar-reason">
+            <div className="qbox-panel">
               <p>I cannot read that as a decision. Closest ones:</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 {missed.map((m) => (
