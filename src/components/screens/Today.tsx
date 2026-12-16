@@ -555,6 +555,8 @@ export function Today({
   });
   const moonSign = moonSignOf(today.moonNakshatra, today.moonPada);
   const doLine = lines.find((l) => l.key === "do");
+  /** The remedy card is today's, so it sits above the period ribbon rather than inside one period. */
+  const hasRemedy = lines.some((l) => l.key === "wear" || l.key === "colour");
   const avoidLine = lines.find((l) => l.key === "avoid");
 
   return (
@@ -595,7 +597,15 @@ export function Today({
 
       <ExpertCard />
 
-      <div className="seg-sticky mt-5">
+      {hasRemedy ? (
+        <div className="mt-5">
+          <WearColour lines={lines} lord={today.weekdayLord} />
+        </div>
+      ) : null}
+
+      {/* The ribbon's own padding adds 8, so 12 here keeps the gap below the remedy card
+          the same 20 as the gap above it. */}
+      <div className={hasRemedy ? "seg-sticky mt-3" : "seg-sticky mt-5"}>
         <div className="seg" role="tablist" aria-label="Horoscope period">
           {PERIODS.map((option) => (
             <button
@@ -616,7 +626,6 @@ export function Today({
       <div className="mt-3 space-y-2">
         {period === "Daily" ? (
           <>
-            <WearColour lines={lines} lord={today.weekdayLord} />
             <GoodHold
               good={today.goodFor}
               hold={today.holdOff}
