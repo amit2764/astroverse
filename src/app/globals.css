@@ -1733,9 +1733,10 @@ h3,
   position: sticky;
   top: calc(var(--safe-top) + 4px);
   z-index: 12;
-  padding: 6px 0;
-  margin: 0 -4px;
-  background: linear-gradient(to bottom, var(--bg) 68%, color-mix(in srgb, var(--bg) 0%, transparent));
+  padding: 8px 0;
+  /* A paper backdrop so the day scrolls under the tabs instead of through
+     them, fading out at the bottom edge so there is no hard band. */
+  background: linear-gradient(to bottom, var(--bg) 74%, rgba(245, 239, 230, 0));
 }
 
 /* Wear and colour: two cells, one circular swatch of the actual colour. */
@@ -2026,32 +2027,3 @@ h3,
   min-height: 44px;
 }
 
-/* The landing is the same Today screen held to one frame: the hero and the
-   carousel at full size, and the day's lists tightened so nothing runs under
-   the bar. The Today tab is where the whole day, and the sky under it, lives. */
-.front .today-headline {
-  font-size: 24px;
-}
-
-.front .today-summary {
-  font-size: var(--type-meta);
-  line-height: 1.45;
-}
-
-.front .wear-cell {
-  padding: 10px 14px;
-}
-
-.front .list-card {
-  padding: 10px 14px 12px;
-}
-
-.front .list-card li {
-  margin-top: 6px;
-  font-size: var(--type-secondary);
-  line-height: 1.35;
-}
-
-.front .list-card-title {
-  font-size: 12px;
-}
