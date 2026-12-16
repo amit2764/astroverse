@@ -2645,3 +2645,422 @@ h3,
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ---------------------------------------------------------------------------
+   The consultation card that replaced the ask bar.
+--------------------------------------------------------------------------- */
+.expert-wrap {
+  margin-top: var(--s4);
+}
+
+.expert-card {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  border: 1px solid #dfd2be;
+  border-radius: 16px;
+  background: #efe6d8;
+  padding: 10px 10px 10px 12px;
+}
+
+.expert-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(122, 78, 36, 0.12);
+  color: #7a4e24;
+}
+
+.expert-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.expert-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: #2c221e;
+}
+
+.expert-sub {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #5c4e42;
+}
+
+.expert-cta {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: #7a4e24;
+  color: #fffaf1;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.expert-chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.expert-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.expert-chip {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 11px;
+  white-space: nowrap;
+}
+
+.expert-chip[data-on="true"] {
+  border-color: #7a4e24;
+  background: #7a4e24;
+  color: #fffaf1;
+}
+
+.expert-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  border-top: 1px solid var(--border);
+  border-radius: 26px 26px 0 0;
+  background: var(--surface);
+  padding: var(--s3) var(--s6) calc(var(--safe-bottom) + 18px);
+}
+
+:root[data-theme="dark"] .expert-card {
+  border-color: #4a3a29;
+  background: #2b2118;
+}
+
+:root[data-theme="dark"] .expert-title { color: #e9dcc9; }
+:root[data-theme="dark"] .expert-sub { color: #c3b09a; }
+:root[data-theme="dark"] .expert-badge { background: rgba(201, 150, 94, 0.18); color: #e0b27a; }
+
+/* ---------------------------------------------------------------------------
+   The segmented period control: one pill, four equal columns, no wrapper.
+--------------------------------------------------------------------------- */
+.seg-sticky {
+  background: transparent;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid #e2d6c3;
+  background: #efe7da;
+}
+
+:root[data-theme="dark"] .seg {
+  border-color: #3d3126;
+  background: #2c2318;
+}
+
+.seg-item {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 4px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  color: #5c4e42;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.seg-item[data-on="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:root[data-theme="dark"] .seg-item {
+  color: #c3b09a;
+}
+
+/* ---------------------------------------------------------------------------
+   The remedy card: its own editorial header, a warm parchment ground, and a
+   colour dot with a white ring so the colour itself reads at a glance.
+--------------------------------------------------------------------------- */
+.remedy-card {
+  border: 1px solid #d4b996;
+  border-radius: var(--radius-box);
+  background: linear-gradient(160deg, #fdfbf7 0%, #f7efe2 100%);
+  padding: var(--s3);
+}
+
+.remedy-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px 8px;
+}
+
+.remedy-spark {
+  display: inline-flex;
+  color: #7a4e24;
+}
+
+.remedy-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a4e24;
+}
+
+.remedy-card .wear-card {
+  border: 1px solid #e6d9c3;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.remedy-card .wear-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.remedy-card .swatch {
+  width: 22px;
+  height: 22px;
+}
+
+:root[data-theme="dark"] .remedy-card {
+  border-color: #5b452e;
+  background: linear-gradient(160deg, #2a2018 0%, #33261a 100%);
+}
+
+:root[data-theme="dark"] .remedy-title,
+:root[data-theme="dark"] .remedy-spark {
+  color: #e0b27a;
+}
+
+:root[data-theme="dark"] .remedy-card .wear-card {
+  border-color: #4a3a29;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ---------------------------------------------------------------------------
+   Dosha state: present is terracotta with an alert dot, clear is sage with a
+   tick. Both are readable without the colour.
+--------------------------------------------------------------------------- */
+.dosha-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.dosha-pill .dosha-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.dosha-pill.is-present {
+  background: #fce6e2;
+  color: #9e2a1c;
+  border: 1px solid #f3c1b8;
+}
+
+.dosha-pill.is-present .dosha-dot {
+  background: #9e2a1c;
+}
+
+.dosha-pill.is-clear {
+  background: #e4efe2;
+  color: #255922;
+  border: 1px solid #c5dec1;
+}
+
+.dosha-pill.is-clear .dosha-dot {
+  background: #255922;
+}
+
+:root[data-theme="dark"] .dosha-pill.is-present { background: #3a1f1c; color: #eaa79e; border-color: #5a2c26; }
+:root[data-theme="dark"] .dosha-pill.is-clear { background: #22331f; color: #a9d3a2; border-color: #33472e; }
+
+.rule-line {
+  color: #5c5046;
+}
+
+:root[data-theme="dark"] .rule-line {
+  color: #c3b09a;
+}
+
+/* ---------------------------------------------------------------------------
+   Match: the two linked charts, the two system cards, and the form in one
+   elevated card.
+--------------------------------------------------------------------------- */
+.syn-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  padding: var(--s4) var(--s3);
+  margin-bottom: var(--s4);
+}
+
+.syn-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.syn-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.syn-circle.is-you {
+  background: #7a4e24;
+  color: #fffaf1;
+}
+
+.syn-circle.is-partner {
+  border: 2px dashed #b8a692;
+  color: var(--muted);
+}
+
+.syn-meta {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.syn-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.syn-link {
+  flex: 0 0 auto;
+  color: var(--accent);
+  opacity: 0.55;
+}
+
+.system-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+.system-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: var(--s3);
+}
+
+.system-card[data-on="true"] {
+  border: 2px solid #7a4e24;
+  background: #f6ede0;
+}
+
+:root[data-theme="dark"] .system-card[data-on="true"] {
+  background: #33261a;
+  border-color: #c08a4e;
+}
+
+.system-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #7a4e24;
+  color: #fffaf1;
+}
+
+.system-name {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.system-sub {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.match-form-card {
+  border: 1px solid #e6dcd0;
+  border-radius: 20px;
+  background: #fcf9f4;
+  padding: var(--s4);
+}
+
+:root[data-theme="dark"] .match-form-card {
+  border-color: #43372a;
+  background: #241c15;
+}
+
+.match-form-card .btn-primary {
+  width: 100%;
+  box-shadow: 0 10px 22px -14px rgba(60, 40, 20, 0.85);
+}
+
+/* The active system card carries a tick in the corner, so the name keeps clear
+   of it. */
+.system-card .system-name {
+  padding-right: 16px;
+}

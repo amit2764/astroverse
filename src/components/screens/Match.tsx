@@ -63,25 +63,54 @@ export function Match({ birth }: { birth: BirthPayload | null }) {
     return (
       <div className="screen px-6">
         <header className="mb-3">
-          <h1 className="serif t-headline leading-[1.12]">Match the other chart</h1>
+          <h1 className="serif t-headline leading-[1.12]">Chart compatibility</h1>
         </header>
+
+        <div className="syn-card">
+          <div className="syn-side">
+            <span className="syn-circle is-you" aria-hidden>
+              You
+            </span>
+            <span className="syn-meta">
+              {new Date(`${birth.birthDate}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+            </span>
+            <span className="syn-sub">Your saved chart</span>
+          </div>
+          <span className="syn-link" aria-hidden>
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.2">
+              <circle cx="15" cy="20" r="9" />
+              <circle cx="25" cy="20" r="9" />
+            </svg>
+          </span>
+          <div className="syn-side">
+            <span className="syn-circle is-partner" aria-hidden>
+              ?
+            </span>
+            <span className="syn-meta">Partner&rsquo;s chart</span>
+            <span className="syn-sub">Enter details below</span>
+          </div>
+        </div>
+
         {error ? <div className="banner banner-error mb-3">{error}</div> : null}
         {busy ? (
           <div className="flex justify-center py-6">
             <Spinner label="Scoring the eight kootas" />
           </div>
         ) : (
-          <BirthForm
-            submitLabel="See the match"
-            onSubmit={(profile) => {
-              const payload = toPayload(profile);
-              if (!payload) {
-                setError("That profile has no place. Pick a city or enter coordinates.");
-                return;
-              }
-              void run(payload);
-            }}
-          />
+          <div className="match-form-card">
+            <BirthForm
+              submitLabel="See the match"
+              richSystem
+              onSubmit={(profile) => {
+                const payload = toPayload(profile);
+                if (!payload) {
+                  setError("That profile has no place. Pick a city or enter coordinates.");
+                  return;
+                }
+                void run(payload);
+              }}
+            />
+          </div>
         )}
       </div>
     );

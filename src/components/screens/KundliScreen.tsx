@@ -272,19 +272,19 @@ export function KundliScreen({
           <div key={d.name} className="border-t border-[var(--border)] pt-4 first:border-0 first:pt-0">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="serif t-body leading-tight">{d.name}</h2>
-              <span
-                className="chip shrink-0"
-                style={
-                  d.present
-                    ? { background: "color-mix(in srgb, var(--danger) 12%, var(--surface))", color: "var(--danger)" }
-                    : undefined
-                }
-              >
-                {d.present ? "present" : "not present"}
+              <span className={`dosha-pill ${d.present ? "is-present" : "is-clear"}`}>
+                {d.present ? (
+                  <span className="dosha-dot" aria-hidden />
+                ) : (
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="m4 12.5 5 5L20 6.5" />
+                  </svg>
+                )}
+                {d.present ? "Present" : "Not Present"}
               </span>
             </div>
             <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{d.detail}</p>
-            <p className="mt-2 t-secondary leading-[1.6] text-[var(--muted)]">Rule: {d.rule}</p>
+            <p className="mt-2 t-secondary leading-[1.6] rule-line">Rule: {d.rule}</p>
           </div>
         ))}
       </section>
