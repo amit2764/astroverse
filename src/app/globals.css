@@ -1105,6 +1105,14 @@ html[data-has-profile] .prerender-form {
   display: none;
 }
 
+.prerender-frame {
+  display: none;
+}
+
+html[data-has-profile] .prerender-frame {
+  display: block;
+}
+
 /* The five type steps. Every size in the app is one of these. */
 .t-headline { font-size: var(--type-headline); line-height: 1.15; }
 .t-title { font-size: var(--type-title); line-height: 1.25; }

@@ -283,14 +283,50 @@ export default function Page() {
     // has a profile hides it before the first paint (see the head script and
     // .prerender-form in the stylesheet) and goes straight to the app.
     return (
-      <div className="prerender-form">
-        <div className="screen px-6">
-          <header className="mb-3">
-            <h1 className="serif t-headline leading-[1.15]">First, your birth.</h1>
-          </header>
-          <BirthForm showName={false} submitLabel="Continue" busy={false} onDirtyChange={() => {}} onSubmit={() => {}} />
+      <>
+        <div className="prerender-form">
+          <div className="screen px-6">
+            <header className="mb-3">
+              <h1 className="serif t-headline leading-[1.15]">First, your birth.</h1>
+            </header>
+            <BirthForm showName={false} submitLabel="Continue" busy={false} onDirtyChange={() => {}} onSubmit={() => {}} />
+          </div>
         </div>
-      </div>
+        <div className="prerender-frame" aria-hidden>
+          <div className="app-shell">
+            <div className="screen px-6">
+              <div className="skeleton mt-[6px] h-[26px] w-4/5 rounded-[6px]" />
+              <div className="skeleton mt-3 h-[13px] w-full rounded-[4px]" />
+              <div className="skeleton mt-2 h-[13px] w-11/12 rounded-[4px]" />
+              <div className="period-row mt-6">
+                {["Daily", "Weekly", "Monthly", "Yearly"].map((label, i) => (
+                  <span key={label} className="period-box" data-on={i === 0}>{label}</span>
+                ))}
+              </div>
+              <div className="skeleton mt-5 h-[54px] w-full rounded-[18px]" />
+              <div className="skeleton mt-2 h-[54px] w-full rounded-[18px]" />
+            </div>
+            <nav className="nav">
+              <div className="nav-row">
+                {[
+                  { key: "today", label: "Today", Icon: Sun },
+                  { key: "readings", label: "Readings", Icon: Compass },
+                  { key: "kundli", label: "Kundli", Icon: Moon },
+                  { key: "match", label: "Match", Icon: Heart },
+                  { key: "settings", label: "Settings", Icon: Settings },
+                ].map(({ key, label, Icon }) => (
+                  <span key={key} className="nav-item" data-active={key === "today"}>
+                    <span className={`nav-disc${key === "readings" ? " nav-disc-lg" : ""}`}>
+                      <Icon className={key === "readings" ? "h-6 w-6" : "h-5 w-5"} strokeWidth={1.6} />
+                    </span>
+                    <span className="nav-label">{label}</span>
+                  </span>
+                ))}
+              </div>
+            </nav>
+          </div>
+        </div>
+      </>
     );
   }
 
