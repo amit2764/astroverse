@@ -119,7 +119,9 @@ export function AutoCarousel<T>({
   );
 }
 
-/** The landing page card: the question, the verdict, and the reason it says so. */
+/** The landing page card: the question, the answer word, and the shortest true
+ *  reason. The rest of the reason waits behind a tap rather than sitting on the
+ *  card as a paragraph. */
 export function QuestionCard({
   decision,
   active,
@@ -131,17 +133,46 @@ export function QuestionCard({
   onOpen?: () => void;
   onFocus?: () => void;
 }) {
+  const [open, setOpen] = React.useState(false);
+  const clauses = decision.reason
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const first = clauses[0] ?? "";
+  const rest = clauses.slice(1);
+
   return (
-    <button
-      type="button"
-      className="qcard"
-      aria-label={`${decision.question}: ${decision.verdict}`}
-      onClick={() => (active ? onOpen?.() : onFocus?.())}
-    >
-      <span className="qcard-question">{decision.question}</span>
-      <span className={`qcard-verdict ${TONE[decision.verdict]}`}>{decision.verdict}</span>
-      <span className="qcard-reason">{decision.reason}</span>
-    </button>
+    <div className="qcard" data-open={open}>
+      <button
+        type="button"
+        className="qcard-tap"
+        aria-expanded={open}
+        aria-label={`${decision.question}: ${decision.verdict}`}
+        onClick={() => {
+          if (!active) {
+            onFocus?.();
+            return;
+          }
+          setOpen((was) => !was);
+        }}
+      >
+        <span className="qcard-question">{decision.question}</span>
+        <span className={`qcard-verdict ${TONE[decision.verdict]}`}>{decision.verdict}</span>
+        <span className="qcard-reason">{first}</span>
+      </button>
+      {open && rest.length ? (
+        <ul className="qcard-more">
+          {rest.map((clause) => (
+            <li key={clause}>{clause}</li>
+          ))}
+        </ul>
+      ) : null}
+      {open ? (
+        <button type="button" className="qcard-open" onClick={onOpen}>
+          Read the day
+        </button>
+      ) : null}
+    </div>
   );
 }
 
