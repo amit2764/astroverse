@@ -51,10 +51,6 @@ const SIGN_LORD: Record<string, string> = {
   Sagittarius: "Jupiter", Capricorn: "Saturn", Aquarius: "Saturn", Pisces: "Jupiter",
 };
 
-/** The house of loss for a matter: the twelfth counted from the house that
- *  carries it, where the thing is spent rather than gained. */
-const LOSS_OFFSET = 12;
-
 interface Vote {
   line: string;
   weight: -1 | 0 | 1;
@@ -66,6 +62,8 @@ interface Question {
   keywords: string[];
   /** The houses that carry the matter, the first one being the primary. */
   houses: number[];
+  /** The house whose lord is read, when it is not the primary house. */
+  lordHouse?: number;
   /** The planets whose own condition is read today. */
   conditionKaraka: string[];
   /** The tithi classes that favour this matter, and the one that empties it. */
@@ -96,6 +94,7 @@ const QUESTIONS: Question[] = [
     question: "Sign something today?",
     keywords: ["sign", "contract", "agreement", "paper", "document", "register"],
     houses: [3, 10],
+    lordHouse: 10,
     conditionKaraka: ["Mercury"],
     tithiPlus: ["Purna", "Bhadra"],
     tithiMinus: ["Rikta"],
@@ -201,35 +200,27 @@ export function decisionsFor(
     return ((Math.floor(norm360(longitude) / 30) - ascSign + 12) % 12) + 1;
   };
 
-  /** A planet sitting in one of the matter's houses supports it; in the house
-   *  of loss counted from it, the matter is being spent; anywhere else it says
-   *  nothing about the matter. */
-  function houseVote(planet: string, houses: number[], matter: string): Vote {
-    const body = byPlanet.get(planet);
-    const house = body ? houseOf(body.longitude) : null;
+  /** The Moon read against the matter's house rather than only in it: the
+   *  classical transit rule, where the Moon supports a house from the 1st, 2nd,
+   *  3rd, 5th, 7th, 9th and 11th from it, works against it from the 4th, 6th,
+   *  8th and 12th, and says nothing from the 10th. It moves every day. */
+  function moonVote(houses: number[], matter: string): Vote {
+    const house = houseOf(moon.longitude);
     if (house === null) {
       return {
-        line: `No birth time, so ${planet} cannot be placed in your houses`,
+        line: "No birth time, so the Moon cannot be placed against your houses",
         weight: 0,
       };
     }
-    if (houses.includes(house)) {
-      return {
-        line: `${planet} in your ${ordinal(house)} house, one of the houses that carries ${matter}`,
-        weight: 1,
-      };
+    const from = ((houses[0] - house + 12) % 12) + 1;
+    const where = `The Moon in your ${ordinal(house)} house is ${from === 1 ? "in" : `${ordinal(from)} from`} the ${ordinal(houses[0])} that carries ${matter}`;
+    if ([1, 2, 3, 5, 7, 9, 11].includes(from)) {
+      return { line: `${where}, a place that supports it`, weight: 1 };
     }
-    const loss = ((houses[0] - 1 + LOSS_OFFSET - 1) % 12) + 1;
-    if (house === loss) {
-      return {
-        line: `${planet} in your ${ordinal(house)} house, the house that spends ${matter}`,
-        weight: -1,
-      };
+    if ([4, 6, 8, 12].includes(from)) {
+      return { line: `${where}, a place that works against it`, weight: -1 };
     }
-    return {
-      line: `${planet} in your ${ordinal(house)} house, clear of the houses that carry ${matter}`,
-      weight: 0,
-    };
+    return { line: `${where}, which neither helps nor hurts`, weight: 0 };
   }
 
   /** Retrograde, burnt by the Sun, or in the sign that weakens it: any one of
@@ -267,14 +258,15 @@ export function decisionsFor(
 
   /** The lord of the house that carries the matter, read in its own transit:
    *  a house is only as good as its lord's condition that day. */
-  function lordVote(houses: number[]): Vote {
+  function lordVote(q: Question): Vote {
+    const houses = q.houses;
+    const house = q.lordHouse ?? houses[0];
     if (ascSign === null) {
       return {
-        line: `No birth time, so the lord of the ${ordinal(houses[0])} cannot be found`,
+        line: `No birth time, so the lord of the ${ordinal(house)} cannot be found`,
         weight: 0,
       };
     }
-    const house = houses[0];
     const signIndex = Math.floor(norm360(natal.houses[house - 1]) / 30) % 12;
     const lord = SIGN_LORD[SIGNS[signIndex]];
     const read = conditionOf(lord);
@@ -315,22 +307,22 @@ export function decisionsFor(
   }
 
   return QUESTIONS.map((q) => {
-    const moonVote = houseVote("Moon", q.houses, q.matter);
+    const moon = moonVote(q.houses, q.matter);
     const condition = karakaVote(q.conditionKaraka);
-    const lord = lordVote(q.houses);
+    const lord = lordVote(q);
     const tithi = tithiVote(q, panchang);
     const hora = horaVote(q, now, panchang);
     // The three votes about the chart itself carry double weight: what the
     // significators are doing is the reading, and the hour and the tithi are
     // the day's weather on top of it.
     const score =
-      2 * (moonVote.weight + condition.weight + lord.weight) + tithi.weight + hora.weight;
+      2 * (moon.weight + condition.weight + lord.weight) + tithi.weight + hora.weight;
     const verdict: Verdict =
       score >= 2 ? "Yes" : score >= 0 ? "Neutral" : score >= -2 ? "Hold" : "No";
 
     // The line that carries the verdict comes first, so the card's one reason
     // is the one that actually decided it.
-    const votes = [moonVote, condition, lord, tithi, hora];
+    const votes = [moon, condition, lord, tithi, hora];
     const lead =
       verdict === "Yes"
         ? votes.find((v) => v.weight === 1) ?? votes[0]
