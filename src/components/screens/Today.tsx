@@ -7,12 +7,12 @@ import type { Panchang } from "@/lib/astrology/panchang";
 import { todayBox, type TodayLine } from "@/lib/astrology/todaybox";
 import type { Decision } from "@/lib/astrology/decisions";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
-import { AskOwn } from "@/components/screens/ShouldI";
 import { periodContent } from "@/components/screens/Horoscope";
 import { MuhurtaCard } from "./Muhurta";
 import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
 import { DecisionBadge, DecisionIcon } from "@/components/DecisionBadge";
+import { EXPERT_TELEGRAM_URL, openTelegramLink } from "@/lib/links";
 import type { Decision as DecisionType, Verdict } from "@/lib/astrology/decisions";
 
 export interface BirthPayload {
@@ -74,10 +74,24 @@ function WearColour({ lines, lord }: { lines: TodayLine[]; lord: string }) {
   const [open, setOpen] = useState(false);
   if (!wear && !colour) return null;
   return (
-    <div>
+    <div className="remedy-card">
+      <div className="remedy-head">
+        <span className="remedy-spark" aria-hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.6 10.4 12.2 5 10.6 10.4 9z" />
+          </svg>
+        </span>
+        <p className="remedy-title">Today&rsquo;s remedy &amp; alignment</p>
+      </div>
       <div className="wear-card">
         <button type="button" className="wear-cell" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
-          <span className="wear-label">Wear</span>
+          <span className="wear-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M7 4h10l3 5-8 11L4 9z" />
+              <path d="M4 9h16M9.5 9 12 20l2.5-11" />
+            </svg>
+            Wear
+          </span>
           <span className="wear-value">{wear?.line ?? "None"}</span>
         </button>
         <button type="button" className="wear-cell" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
@@ -85,7 +99,14 @@ function WearColour({ lines, lord }: { lines: TodayLine[]; lord: string }) {
           <span className="wear-value">
             {colour ? (
               <>
-                <span className="swatch" aria-hidden style={{ background: colourDot(colour.line) }} />
+                <span
+                  className="swatch"
+                  aria-hidden
+                  style={{
+                    background: colourDot(colour.line),
+                    boxShadow: `inset 0 0 0 2px #fff, 0 0 0 1.5px ${colourDot(colour.line)}`,
+                  }}
+                />
                 {colour.line} ({lord} day)
               </>
             ) : (
@@ -407,6 +428,39 @@ function DecisionCard({
   );
 }
 
+/** The consultation card that replaces the free-text ask bar. The button and
+ *  the topic chips open the astrologer's Telegram chat, and nothing is sent
+ *  until he sends it himself. */
+function ExpertCard() {
+  const CHIPS = ["Career Move", "Marriage Timing", "Financial Decision"];
+  return (
+    <div className="expert-wrap">
+      <div className="expert-card">
+        <span className="expert-badge" aria-hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M6.3 6.3l2.1 2.1M15.6 15.6l2.1 2.1M17.7 6.3l-2.1 2.1M8.4 15.6l-2.1 2.1" />
+            <circle cx="12" cy="12" r="3.2" />
+          </svg>
+        </span>
+        <span className="expert-copy">
+          <span className="expert-title serif">Need a personal answer?</span>
+          <span className="expert-sub">Consult an astrologer for career, marriage, or exact timing.</span>
+        </span>
+        <button type="button" className="expert-cta" onClick={() => openTelegramLink(EXPERT_TELEGRAM_URL)}>
+          Talk to Expert →
+        </button>
+      </div>
+      <div className="expert-chips">
+        {CHIPS.map((chip) => (
+          <button key={chip} type="button" className="expert-chip" onClick={() => openTelegramLink(EXPERT_TELEGRAM_URL)}>
+            {chip}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Today({
   birth,
   period: initialPeriod = "Daily",
@@ -544,7 +598,7 @@ export function Today({
         </div>
       ) : null}
 
-      {data.decisions?.length ? <AskOwn decisions={data.decisions} /> : null}
+      <ExpertCard />
 
       <div className="seg-sticky mt-5">
         <div className="seg" role="tablist" aria-label="Horoscope period">

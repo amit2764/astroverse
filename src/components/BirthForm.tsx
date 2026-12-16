@@ -29,11 +29,14 @@ export interface BirthFormProps {
   compact?: boolean;
   /** Show the optional name field. Only the main birth form does. */
   showName?: boolean;
+  /** Two rich cards instead of the plain segmented pills. The match screen
+   *  uses it, because there the choice changes what gets computed. */
+  richSystem?: boolean;
   onSubmit: (profile: BirthProfile) => void;
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-export function BirthForm({ initial, submitLabel, busy, compact, showName, onSubmit, onDirtyChange }: BirthFormProps) {
+export function BirthForm({ initial, submitLabel, busy, compact, showName, richSystem, onSubmit, onDirtyChange }: BirthFormProps) {
   // Today's date is only known in the browser; computing it during a
   // prerender would make the page uncacheable, so the field's ceiling is set
   // after mount.
@@ -357,17 +360,48 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         ) : null}
       </div>
 
-      <div>
-        <span className="label">Zodiac system</span>
-        <Segmented
-          value={system}
-          onChange={setSystem}
-          options={[
-            { value: "western", label: "Western (tropical)" },
-            { value: "vedic", label: "Vedic (sidereal)" },
-          ]}
-        />
-      </div>
+      {richSystem ? (
+        <div>
+          <span className="label">Zodiac system</span>
+          <div className="system-cards">
+            {([
+              { value: "vedic" as const, name: "Vedic (Sidereal)", sub: "36-Point Ashtakoota & Manglik" },
+              { value: "western" as const, name: "Western (Tropical)", sub: "Synastry Aspects & Elements" },
+            ]).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className="system-card"
+                data-on={system === option.value}
+                aria-pressed={system === option.value}
+                onClick={() => setSystem(option.value)}
+              >
+                {system === option.value ? (
+                  <span className="system-check" aria-hidden>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m4 12.5 5 5L20 6.5" />
+                    </svg>
+                  </span>
+                ) : null}
+                <span className="system-name">{option.name}</span>
+                <span className="system-sub">{option.sub}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div>
+          <span className="label">Zodiac system</span>
+          <Segmented
+            value={system}
+            onChange={setSystem}
+            options={[
+              { value: "western", label: "Western (tropical)" },
+              { value: "vedic", label: "Vedic (sidereal)" },
+            ]}
+          />
+        </div>
+      )}
 
       {error ? <Banner tone="error">{error}</Banner> : null}
 
