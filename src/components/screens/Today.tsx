@@ -569,6 +569,10 @@ export function Today({
 
   return (
     <div className={frame}>
+      {/* The period control is fixed under the brand bar, so it covers the top of the scroll
+          content from the first paint. This inset holds its measured height, so at scroll 0 the
+          first line of the day card sits fully below the strip with the screen's normal gap. */}
+      <FixedBarGap of={segBar} className="seg-inset" />
       <section className="day-card">
         <div className="day-card-top">
           <h1 className="today-headline">{today.weekday}</h1>
@@ -605,9 +609,6 @@ export function Today({
 
       <ExpertCard />
 
-      {/* The period control is fixed under the brand bar, so the gap holds the space it took in
-          the flow, and the margin that used to sit on it lives here. */}
-      <FixedBarGap of={segBar} className="mt-5" />
       <div className="seg-sticky" ref={segBar}>
         <div className="seg" role="tablist" aria-label="Horoscope period">
           {PERIODS.map((option) => (
