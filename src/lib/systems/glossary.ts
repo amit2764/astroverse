@@ -1,6 +1,12 @@
 export interface Term {
   id: string;
+  /** The name, capitalised: what the explanation opens under, and what the link says
+   *  when it starts a sentence. */
   term: string;
+  /** The form the word takes in the middle of a sentence, where it is an ordinary word
+   *  rather than a name: "each one upright or reversed", not "each one Upright or
+   *  Reversed". Absent means the term is a name and keeps its capital everywhere. */
+  prose?: string;
   /** One line, the version that fits inside a sentence. */
   short: string;
   /** The full explanation that opens in place. */
@@ -18,6 +24,7 @@ export const GLOSSARY: Record<string, Term> = {
   house: {
     id: "house",
     term: "House",
+    prose: "house",
     short: "one of twelve areas of life, counted from your ascendant",
     long:
       "A house is one of twelve slices of the sky as it looked from your birthplace at your birth. Each slice carries a department of life: the second money you earn, the fourth home, the seventh marriage, the tenth career. Houses are not signs. The sign is the flavour, the house is the department.",
@@ -27,6 +34,7 @@ export const GLOSSARY: Record<string, Term> = {
   cusp: {
     id: "cusp",
     term: "Cusp",
+    prose: "cusp",
     short: "the exact degree where a house begins",
     long:
       "The cusp is the starting degree of a house. A house cusp sitting at 12° of a sign means the house begins there, and a planet at 15° of the same sign is inside it. Two degrees either side of a cusp is the shakiest part of any house reading, which is why birth-time accuracy matters.",
@@ -35,6 +43,7 @@ export const GLOSSARY: Record<string, Term> = {
   ruler: {
     id: "ruler",
     term: "Ruler",
+    prose: "ruler",
     short: "the planet that governs a sign, and so the house in it",
     long:
       "Every sign has a planet that rules it: Mars rules Aries, Venus rules Taurus and Libra, Mercury rules Gemini and Virgo, the Moon rules Cancer, the Sun rules Leo, Jupiter rules Sagittarius and Pisces, Saturn rules Capricorn and Aquarius. If a house begins in a sign, that sign's ruler is the house's ruler, and its condition describes how the house's business actually gets done.",
@@ -43,6 +52,7 @@ export const GLOSSARY: Record<string, Term> = {
   ascendant: {
     id: "ascendant",
     term: "Ascendant",
+    prose: "ascendant",
     short: "the sign rising on the eastern horizon at your birth",
     long:
       "The ascendant, or rising sign, is the degree of the zodiac coming over the eastern horizon at the moment you were born. It sets the whole frame of the chart: it is the first house, and every other house is counted from it. It changes roughly every two hours, which is why a birth time is the one detail that cannot be approximated.",
@@ -75,6 +85,7 @@ export const GLOSSARY: Record<string, Term> = {
   tropical: {
     id: "tropical",
     term: "Tropical zodiac",
+    prose: "tropical zodiac",
     short: "the zodiac measured from the equinox, used by Western astrology",
     long:
       "The tropical zodiac starts at the spring equinox and is tied to the seasons rather than to the stars behind the Sun. It is the system Western astrology uses, so a tropical Aries is a calendar position, not the constellation.",
@@ -83,6 +94,7 @@ export const GLOSSARY: Record<string, Term> = {
   sidereal: {
     id: "sidereal",
     term: "Sidereal zodiac",
+    prose: "sidereal zodiac",
     short: "the zodiac measured against the fixed stars, used in Vedic astrology",
     long:
       "The sidereal zodiac is fixed to the stars, so it does not drift with the seasons. Because the Earth's axis wobbles, the two zodiacs have separated by about 24 degrees, which is roughly one sign. That is why the same birth moment can be Sagittarius in the tropical zodiac and Scorpio in the sidereal one.",
@@ -147,6 +159,7 @@ export const GLOSSARY: Record<string, Term> = {
   retrograde: {
     id: "retrograde",
     term: "Retrograde",
+    prose: "retrograde",
     short: "appearing to move backwards from Earth's view",
     long:
       "A planet is retrograde when, seen from Earth, it seems to slow, stop and travel backwards through the zodiac. Nothing reverses in space; it is a line-of-sight effect. In reading, a retrograde planet is treated as working inwardly or with delay rather than directly.",
@@ -155,6 +168,7 @@ export const GLOSSARY: Record<string, Term> = {
   conjunction: {
     id: "conjunction",
     term: "Conjunction",
+    prose: "conjunction",
     short: "two planets at the same degree",
     long:
       "A conjunction puts two planets in the same place, so their meanings merge. A Venus conjunction to Saturn reads as affection with restraint built into it, not as two separate traits.",
@@ -163,6 +177,7 @@ export const GLOSSARY: Record<string, Term> = {
   sextile: {
     id: "sextile",
     term: "Sextile",
+    prose: "sextile",
     short: "two planets 60° apart, an easy cooperation",
     long:
       "A sextile is a 60° angle, read as a workable, optional opportunity: the two planets cooperate if you use them. It tends to describe skill rather than fate.",
@@ -171,6 +186,7 @@ export const GLOSSARY: Record<string, Term> = {
   square: {
     id: "square",
     term: "Square",
+    prose: "square",
     short: "two planets 90° apart, friction that forces action",
     long:
       "A square is 90°, the angle of tension. It is uncomfortable but productive: the two planets cannot ignore each other, so something has to give. Most decisive action in a life comes out of squares.",
@@ -179,6 +195,7 @@ export const GLOSSARY: Record<string, Term> = {
   trine: {
     id: "trine",
     term: "Trine",
+    prose: "trine",
     short: "two planets 120° apart, easy flow",
     long:
       "A trine is 120°, read as natural talent or ease. The risk is taking it for granted, because nothing pushes you to use it.",
@@ -187,6 +204,7 @@ export const GLOSSARY: Record<string, Term> = {
   opposition: {
     id: "opposition",
     term: "Opposition",
+    prose: "opposition",
     short: "two planets 180° apart, a see-saw",
     long:
       "An opposition puts two planets face to face. It reads as a pull between two needs, often projected onto other people until you own both ends of it.",
@@ -195,6 +213,7 @@ export const GLOSSARY: Record<string, Term> = {
   orb: {
     id: "orb",
     term: "Orb",
+    prose: "orb",
     short: "how far an aspect is from exact",
     long:
       "An orb is the slack allowed around an exact angle. A 2° orb is tight and loud; a 6° orb is present but quieter. When two readings disagree about whether an aspect counts, the orb is usually why.",
@@ -203,6 +222,7 @@ export const GLOSSARY: Record<string, Term> = {
   transit: {
     id: "transit",
     term: "Transit",
+    prose: "transit",
     short: "where a planet is now, against where it was at your birth",
     long:
       "A transit is a planet's current position compared with your birth chart. Transits describe weather rather than structure: the chart is the landscape, the transit is what is happening over it this month.",
@@ -211,6 +231,7 @@ export const GLOSSARY: Record<string, Term> = {
   natal: {
     id: "natal",
     term: "Natal",
+    prose: "natal",
     short: "from your birth moment, as opposed to now",
     long:
       "Natal simply means at birth. A natal placement never changes; a transit is the same planet moving now.",
@@ -219,6 +240,7 @@ export const GLOSSARY: Record<string, Term> = {
   dignity: {
     id: "dignity",
     term: "Dignity",
+    prose: "dignity",
     short: "whether a planet is comfortable in the sign it sits in",
     long:
       "Dignity describes how well a planet can do its job in a given sign. In its own sign it is at home; exalted it is at its strongest; debilitated it is at its weakest; in a friend's sign it works with help.",
@@ -227,6 +249,7 @@ export const GLOSSARY: Record<string, Term> = {
   exalted: {
     id: "exalted",
     term: "Exalted",
+    prose: "exalted",
     short: "a planet at its strongest, in a sign that lifts it",
     long:
       "A planet is exalted in the one sign that suits it best, for example the Sun in Aries or Saturn in Libra. Exalted planets deliver their meaning generously and early.",
@@ -235,6 +258,7 @@ export const GLOSSARY: Record<string, Term> = {
   debilitated: {
     id: "debilitated",
     term: "Debilitated",
+    prose: "debilitated",
     short: "a planet in the sign opposite its exaltation, at its weakest",
     long:
       "A debilitated planet struggles to express itself cleanly and often delivers its meaning late or through effort. It is not a curse, it is a place where the work is visible.",
@@ -283,6 +307,7 @@ export const GLOSSARY: Record<string, Term> = {
   suits: {
     id: "suits",
     term: "Suits",
+    prose: "suits",
     short: "cups, wands, swords and pentacles",
     long:
       "Cups are feeling and relationship, wands are drive and action, swords are thought and conflict, pentacles are money, body and work. The suit that dominates a draw says which kind of answer you are being given.",
@@ -291,6 +316,7 @@ export const GLOSSARY: Record<string, Term> = {
   reversed: {
     id: "reversed",
     term: "Reversed",
+    prose: "reversed",
     short: "a card drawn upside down",
     long:
       "A reversed card is read as the same theme turned inward, delayed or blocked. It is not the opposite of the upright card, it is the same thing with the flow interrupted.",
@@ -299,6 +325,7 @@ export const GLOSSARY: Record<string, Term> = {
   upright: {
     id: "upright",
     term: "Upright",
+    prose: "upright",
     short: "a card drawn the right way up",
     long: "An upright card is read in its direct sense: the theme is available and moving.",
     here: "Counted in the draw summary.",
@@ -306,6 +333,7 @@ export const GLOSSARY: Record<string, Term> = {
   spread: {
     id: "spread",
     term: "Spread",
+    prose: "spread",
     short: "the layout that gives each card a question",
     long:
       "A spread assigns meaning to position. This app uses three positions: past, present and guidance, so the same card means something different depending on where it lands.",
@@ -409,4 +437,19 @@ export function termsIn(text: string): string[] {
     if (!found.includes(match[1])) found.push(match[1]);
   }
   return found;
+}
+
+/** The word a [[id]] link shows. A link that starts a sentence, or stands as a heading,
+ *  takes the name's own capital; a link in the middle of a sentence takes the prose form,
+ *  which is lowercase for ordinary words and unchanged for names. */
+export function glossaryLabel(id: string, atSentenceStart: boolean): string {
+  const entry = GLOSSARY[id];
+  if (!entry) return id;
+  return atSentenceStart ? entry.term : entry.prose ?? entry.term;
+}
+
+/** True when the text before a link has ended a sentence, or there is nothing before it. */
+export function startsSentence(before: string): boolean {
+  const t = before.trimEnd();
+  return t === "" || /[.!?:;]$/.test(t);
 }

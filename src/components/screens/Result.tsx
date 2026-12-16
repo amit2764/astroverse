@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import type { SystemReading } from "@/lib/systems/catalog";
-import { GLOSSARY } from "@/lib/systems/glossary";
+import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary";
 
 /**
  * Renders reading text where every [[term]] is a tappable word. Tapping opens
@@ -31,7 +31,9 @@ export function ExplainedText({
           if (plain) nodes.push(<React.Fragment key={`t-${i}`}>{plain}</React.Fragment>);
           const id = parts[i + 1];
           if (!id) continue;
-          const label = parts[i + 2] ?? GLOSSARY[id]?.term ?? id;
+          // A link he wrote a label for keeps that label. A bare one takes its in-sentence
+          // form, unless it opens the sentence, where the name keeps its capital.
+          const label = parts[i + 2] ?? glossaryLabel(id, i === 0 && startsSentence(parts[i] ?? ""));
           const key = `${keyPrefix}-${pIndex}-${id}`;
           const open = openKey === key;
           nodes.push(
@@ -101,8 +103,15 @@ export function Result({
   const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
   const [saved, setSaved] = useState(false);
 
+  // The same words the screen shows, for the share sheet: a bare link flattened to its
+  // in-sentence form, an explicit label kept as written.
+  const flattenLinks = (text: string) =>
+    text.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (_m, id: string, label: string | undefined, offset: number, whole: string) =>
+      label ?? glossaryLabel(id, startsSentence(whole.slice(0, offset)))
+    );
+
   const readingText = () =>
-    [reading.headline, reading.summary, reading.answer, ...reading.sections.map((sec) => `${sec.title}\n${sec.body.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (_m, id: string, label?: string) => label ?? GLOSSARY[id]?.term ?? "")}`)]
+    [reading.headline, reading.summary, reading.answer, ...reading.sections.map((sec) => `${sec.title}\n${flattenLinks(sec.body)}`)]
       .filter(Boolean)
       .join("\n\n");
 
@@ -211,7 +220,7 @@ export function Result({
 
             {!isOpen(index) ? (
               <p className="mt-1 line-clamp-1 t-secondary text-[var(--muted)]">
-                {section.body.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (_m, id: string, label?: string) => label ?? GLOSSARY[id]?.term ?? "")}
+                {flattenLinks(section.body)}
               </p>
             ) : null}
 
