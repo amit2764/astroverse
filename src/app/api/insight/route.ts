@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { calculateBirthChart } from "@/lib/astrology/engine";
 import { isValidTimeZone, resolveBirthMoment } from "@/lib/astrology/geo";
-import { ahead, daySnapshot, moonSignDays, planetDays } from "@/lib/astrology/daily";
+import { ahead, daySnapshot, moonSignDays } from "@/lib/astrology/daily";
 import { decisionsFor } from "@/lib/astrology/decisions";
 import { moonVoidOfCourse } from "@/lib/astrology/moonvoc";
 import { fullKundli } from "@/lib/astrology/kundli";
@@ -10,6 +10,7 @@ import { gunMilan } from "@/lib/astrology/match";
 import { panchangFor } from "@/lib/astrology/panchang";
 import { muhurtaScan } from "@/lib/astrology/muhurta";
 import { varshaphalFor } from "@/lib/astrology/varshaphal";
+import { buildPeriods } from "@/lib/systems/periods";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const BirthSchema = z.object({
@@ -146,15 +147,16 @@ export async function POST(req: NextRequest) {
         moonSigns: moonSignDays(now, ayanamsa),
         week: ahead(sidereal, now, 7, ayanamsa),
         month: ahead(sidereal, now, 30, ayanamsa),
-        // The four periods on the Today screen are four windows counted from today, not one
-        // window with a longer tail: the day itself, the seven days after it, the thirty days
-        // after it, and the twelve months after it. Each is summarised as planet -> the days it
-        // lands on, so the screen can say what actually changes as the window opens.
-        scopes: {
-          week: planetDays(ahead(sidereal, now, 8, ayanamsa).slice(1)),
-          month: planetDays(ahead(sidereal, now, 31, ayanamsa).slice(1)),
-          year: planetDays(ahead(sidereal, now, 366, ayanamsa).slice(1)),
-        },
+        // The three longer periods on the Today screen: every row is a real window of
+        // dates, computed from the ephemeris for the span it prints, with the exact
+        // degrees kept for the verification footer.
+        periods: buildPeriods({
+          chart: sidereal,
+          birthUtc,
+          now,
+          offsetMinutes,
+          moonLongitude: sidereal.planets.find((p) => p.planet === "Moon")?.longitude ?? 0,
+        }),
         decisions: decisionsFor(sidereal, snapshot, panchangToday, new Date(now.getTime() + offsetMinutes * 60000)),
         // The year lord comes from the solar return chart, which is the honest
         // source for a yearly reading; the thirty-day list cannot stretch to it.

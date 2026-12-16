@@ -2404,6 +2404,25 @@ html[data-has-profile] .prerender-frame {
   color: var(--accent);
 }
 
+/* A dated window's badge: green for go, amber for hold, grey for steady. */
+.pill-good {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--success) 34%, transparent);
+  color: var(--success);
+}
+
+.pill-hold {
+  background: color-mix(in srgb, #9a6a1f 16%, var(--surface));
+  border-color: color-mix(in srgb, #9a6a1f 34%, transparent);
+  color: #7d5314;
+}
+
+.pill-steady {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
 /* The planet's glyph in a soft tinted disc, so a list of them scans. */
 .planet-badge {
   flex: 0 0 auto;
