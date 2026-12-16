@@ -45,19 +45,21 @@ const short = (iso: string) => {
 };
 
 export function Horoscope({
+  initialPeriod = "Daily",
   goodFor,
   holdOff,
   week,
   month,
   yearLord,
 }: {
+  initialPeriod?: Period;
   goodFor: string[];
   holdOff: string[];
   week: AheadDay[];
   month: AheadDay[];
   yearLord: { planet: string; rule: string } | null;
 }) {
-  const [period, setPeriod] = useState<Period>("Daily");
+  const [period, setPeriod] = useState<Period>(initialPeriod);
 
   const weekDriver = driverOf(week.slice(1));
   const monthDriver = driverOf(month.slice(1));

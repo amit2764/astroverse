@@ -24,6 +24,7 @@ import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from
 import { UniverseBackground } from "@/components/UniverseBackground";
 import { BirthForm } from "@/components/BirthForm";
 import { Landing } from "@/components/screens/Landing";
+import { Front } from "@/components/screens/Front";
 import { Systems } from "@/components/screens/Systems";
 import { Result } from "@/components/screens/Result";
 import { ChartScreen } from "@/components/screens/ChartScreen";
@@ -34,7 +35,7 @@ import { DeepDive } from "@/components/screens/DeepDive";
 import { Match } from "@/components/screens/Match";
 import { Banner, Spinner } from "@/components/ui";
 
-type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
+type Step = "front" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
 /** The shell that ships in the HTML. It is deliberately empty: the app opens
  *  onto the screen it is going to show, on the paper background, with no text,
@@ -51,7 +52,8 @@ function Splash() {
 export default function Page() {
   const app = useApp();
   const tg = useTelegramState();
-  const [step, setStep] = useState<Step>("landing");
+  const [step, setStep] = useState<Step>("front");
+  const [todayPeriod, setTodayPeriod] = useState<"Daily" | "Weekly" | "Monthly" | "Yearly">("Daily");
   const [topic, setTopic] = useState<Topic | null>(null);
   const [reading, setReading] = useState<SystemReading | null>(null);
   const [readingError, setReadingError] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export default function Page() {
   const view: Step | "splash" = !app.hydrated ? "splash" : step;
 
   useEffect(() => {
-    if (view === "splash" || view === "landing") hideBackButton();
+    if (view === "splash" || view === "landing" || view === "front") hideBackButton();
     else if (view === "birth") {
       showBackButton(() => {
         haptic("light");
@@ -239,9 +241,19 @@ export default function Page() {
       <div className="app-shell relative z-10">
         <div className="px-6 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
 
-        {view === "landing" ? (
-          <Landing onPick={pickTopic} />
+        {view === "front" ? (
+          <Front
+            birth={birthPayload}
+            onPickQuestion={() => setStep("today")}
+            onOpenPeriod={(period) => {
+              setTodayPeriod(period);
+              setStep("today");
+            }}
+            onSetup={() => setStep("birth")}
+          />
         ) : null}
+
+        {view === "landing" ? <Landing onPick={pickTopic} /> : null}
 
         {view === "birth" ? (
           <div className="screen px-6">
@@ -308,7 +320,7 @@ export default function Page() {
 
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
 
-        {view === "today" ? <Today birth={birthPayload} onKundli={() => setStep("kundli")} /> : null}
+        {view === "today" ? <Today birth={birthPayload} period={todayPeriod} onKundli={() => setStep("kundli")} /> : null}
 
         {view === "deepdive" && topic ? (
           <DeepDive topic={topic} birth={birthPayload} onBack={() => setStep("systems")} />

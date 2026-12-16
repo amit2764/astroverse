@@ -28,7 +28,15 @@ interface Payload {
   decisions?: Decision[];
 }
 
-export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundli: () => void }) {
+export function Today({
+  birth,
+  period = "Daily",
+  onKundli,
+}: {
+  birth: BirthPayload | null;
+  period?: "Daily" | "Weekly" | "Monthly" | "Yearly";
+  onKundli: () => void;
+}) {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [panchang, setPanchang] = useState<Panchang | null>(null);
@@ -113,6 +121,7 @@ export function Today({ birth, onKundli }: { birth: BirthPayload | null; onKundl
       </header>
 
       <Horoscope
+        initialPeriod={period}
         goodFor={today.goodFor}
         holdOff={today.holdOff}
         week={week}
