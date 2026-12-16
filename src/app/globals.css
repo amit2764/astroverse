@@ -342,7 +342,11 @@ input[type="datetime-local"] {
   margin: 0 auto;
   width: 100%;
   max-width: min(480px, 100%);
-  padding: 8px 0 calc(var(--safe-bottom) + 8px);
+  /* Room above the discs, and a floor of 12px below the labels so they are never
+     cut: inside a WebView env(safe-area-inset-bottom) can resolve to 0, and the
+     floor is then the only thing holding the labels clear of the edge. On a
+     phone with a home indicator the inset wins and the bar clears it. */
+  padding: 8px 0 max(12px, env(safe-area-inset-bottom, 0px));
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
@@ -1260,12 +1264,12 @@ html[data-has-profile] .prerender-frame {
 /* --- Case -------------------------------------------------------------------
    Sentence case is the default everywhere, so body paragraphs read like prose:
    "The Moon is 39.8% lit in Shukla Saptami", not "The Moon Is 39.8% Lit In
-   Shukla Saptami". Title Case is kept only for the things that are labels: main
-   headings, field and card labels, buttons, tabs, chips, pills and nav labels.
+   Shukla Saptami". Headings are not re-cased at all: the reading generators
+   write them in sentence case with proper nouns already capitalised, and a
+   text-transform here only overrode that, turning "What a solar return is" into
+   "What A Solar Return Is". Title Case is kept for the labels that are one or
+   two words: field and card labels, buttons, tabs, chips, pills and nav labels.
    Data - a name, a place, a time, a degree - is never rewritten. */
-h1,
-h2,
-h3,
 .label,
 .btn,
 .chip,
