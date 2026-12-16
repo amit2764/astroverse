@@ -70,6 +70,21 @@ export function AutoCarousel<T>({
     track.scrollTo({ left: el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
   }, []);
 
+  /** Move one card either way. The dots follow because the index is set here as
+   *  well as by the scroll listener: a click should light the next dot at once,
+   *  not only once the smooth scroll has landed. */
+  const move = useCallback(
+    (delta: number) => {
+      if (count < 2) return;
+      setActive((current) => {
+        const next = (current + delta + count) % count;
+        goTo(next);
+        return next;
+      });
+    },
+    [count, goTo]
+  );
+
   useEffect(() => {
     if (count < 2 || held) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -92,7 +107,20 @@ export function AutoCarousel<T>({
   if (!count) return null;
 
   return (
-    <section className={className} aria-label={label}>
+    <section
+      className={className}
+      aria-label={label}
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          move(-1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          move(1);
+        }
+      }}
+    >
       <div
         className={`${className}-track`}
         ref={trackRef}
@@ -112,6 +140,30 @@ export function AutoCarousel<T>({
           <span key={getKey(item)} className={`${className}-dot`} data-on={index === active} />
         ))}
       </div>
+      {count > 1 ? (
+        <div className={`${className}-nav`}>
+          <button
+            type="button"
+            className={`${className}-navbtn`}
+            aria-label="Previous card"
+            onClick={() => move(-1)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M10 3 5 8l5 5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={`${className}-navbtn`}
+            aria-label="Next card"
+            onClick={() => move(1)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }
