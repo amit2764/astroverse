@@ -71,7 +71,7 @@ const Match = dynamic(() => import("@/components/screens/Match").then((m) => m.M
 import { Banner, Spinner } from "@/components/ui";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
-type Step = "front" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
+type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
 /** The shell that ships in the HTML. It is deliberately empty: the app opens
  *  onto the screen it is going to show, on the paper background, with no text,
@@ -88,7 +88,7 @@ function Splash() {
 export default function Page() {
   const app = useApp();
   const tg = useTelegramState();
-  const [step, setStep] = useState<Step>("front");
+  const [step, setStep] = useState<Step>("today");
   const [todayPeriod, setTodayPeriod] = useState<"Daily" | "Weekly" | "Monthly" | "Yearly">("Daily");
   const [topic, setTopic] = useState<Topic | null>(null);
   const [reading, setReading] = useState<SystemReading | null>(null);
@@ -118,6 +118,16 @@ export default function Page() {
     document.documentElement.style.setProperty("color-scheme", next);
   }, []);
 
+  // Escape closes the settings sheet, the way a sheet is expected to behave.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSheetOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
+
   const chooseTheme = (next: "light" | "dark") => {
     haptic("light");
     setTheme(next);
@@ -145,11 +155,11 @@ export default function Page() {
   // else, because nothing on the landing page is real without them. It never
   // writes a profile by itself: the person has to submit the form.
   useEffect(() => {
-    if (app.hydrated && !app.profile && step === "front") setStep("birth");
+    if (app.hydrated && !app.profile && step === "today") setStep("birth");
   }, [app.hydrated, app.profile, step]);
 
   useEffect(() => {
-    if (view === "splash" || view === "landing" || view === "front") hideBackButton();
+    if (view === "splash" || view === "landing") hideBackButton();
     else if (view === "birth") {
       showBackButton(() => {
         haptic("light");
@@ -200,7 +210,7 @@ export default function Page() {
     haptic("success");
     saveProfile(profile);
     setFormDirty(false);
-    setStep(topic ? "systems" : "front");
+    setStep(topic ? "systems" : "today");
   }
 
   const birthPayload: BirthPayload | null = app.profile
@@ -293,16 +303,18 @@ export default function Page() {
         <div className="prerender-frame" aria-hidden>
           <div className="app-shell">
             <div className="screen px-6">
-              <div className="skeleton mt-[6px] h-[26px] w-4/5 rounded-[6px]" />
+              <div className="skeleton h-[20px] w-1/3 rounded-[6px]" />
+              <div className="skeleton mt-3 h-[26px] w-4/5 rounded-[6px]" />
               <div className="skeleton mt-3 h-[13px] w-full rounded-[4px]" />
-              <div className="skeleton mt-2 h-[13px] w-11/12 rounded-[4px]" />
-              <div className="period-row mt-6">
+              <div className="skeleton mt-2 h-[13px] w-5/6 rounded-[4px]" />
+              <div className="skeleton mt-5 h-[132px] w-full rounded-[26px]" />
+              <div className="mt-5 flex gap-0 rounded-full border border-[var(--border)] p-1">
                 {["Daily", "Weekly", "Monthly", "Yearly"].map((label, i) => (
-                  <span key={label} className="period-box" data-on={i === 0}>{label}</span>
+                  <span key={label} className="seg-item" data-on={i === 0}>{label}</span>
                 ))}
               </div>
-              <div className="skeleton mt-5 h-[54px] w-full rounded-[18px]" />
-              <div className="skeleton mt-2 h-[54px] w-full rounded-[18px]" />
+              <div className="skeleton mt-3 h-[74px] w-full rounded-[18px]" />
+              <div className="skeleton mt-2 h-[150px] w-full rounded-[18px]" />
             </div>
             <nav className="nav">
               <div className="nav-row">
@@ -333,10 +345,6 @@ export default function Page() {
       <UniverseBackground />
       <div className="app-shell relative z-10">
         <div className="px-6 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
-
-        {view === "front" ? (
-          <Today birth={birthPayload} mode="landing" onKundli={() => setStep("kundli")} />
-        ) : null}
 
         {view === "landing" ? <Landing onPick={pickTopic} /> : null}
 
@@ -406,7 +414,7 @@ export default function Page() {
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
 
         {view === "today" ? (
-          <Today birth={birthPayload} mode="tab" period={todayPeriod} onKundli={() => setStep("kundli")} />
+          <Today birth={birthPayload} period={todayPeriod} onKundli={() => setStep("kundli")} />
         ) : null}
 
         {view === "deepdive" && topic ? (
@@ -477,11 +485,21 @@ export default function Page() {
       )}
 
       {sheetOpen ? (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/35" onClick={() => setSheetOpen(false)}>
-          <div
-            className="w-full max-w-[460px] rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-6 pb-[calc(var(--safe-bottom)+18px)] pt-3"
-            onClick={(event) => event.stopPropagation()}
-          >
+        <div
+          className="fixed inset-0 z-40 flex items-end justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Your details"
+        >
+          {/* The backdrop is its own control, so a tap anywhere outside the
+              sheet closes it, and so does Escape. */}
+          <button
+            type="button"
+            aria-label="Close your details"
+            className="absolute inset-0 bg-black/35"
+            onClick={() => setSheetOpen(false)}
+          />
+          <div className="relative w-full max-w-[460px] rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-6 pb-[calc(var(--safe-bottom)+18px)] pt-3">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border)]" />
             <div className="mb-3 flex items-center justify-between">
               <h2 className="serif t-title">Your details</h2>

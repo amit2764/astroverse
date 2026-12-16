@@ -58,9 +58,9 @@ function heroLine(today: DaySnapshot): string {
 function heroSummary(today: DaySnapshot): string {
   const tightest = today.planets.find((p) => p.aspect);
   if (tightest) {
-    return `The tightest thing in the sky for you is transiting ${tightest.planet} ${tightest.aspect}.`;
+    return `Tightest in the sky for you: ${tightest.planet} ${tightest.aspect}.`;
   }
-  return `No transiting planet is within orb of your Sun, Moon or ascendant today, so the day runs on the general sky.`;
+  return `No transiting planet is within orb of your Sun, Moon or ascendant today.`;
 }
 
 function Mark({ tone }: { tone: "good" | "hold" }) {
@@ -162,14 +162,10 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
 
 export function Today({
   birth,
-  mode = "tab",
   period: initialPeriod = "Daily",
   onKundli,
 }: {
   birth: BirthPayload | null;
-  /** "landing" is the app's first screen: the same day, without the long read
-   *  under it. "tab" is the Today tab, which carries the rest of the sky. */
-  mode?: "landing" | "tab";
   period?: Period;
   onKundli: () => void;
 }) {
@@ -218,7 +214,9 @@ export function Today({
   }, [birth]);
 
   const lines = useMemo(() => (data ? todayBox(data.today) : []), [data]);
-  const frame = mode === "landing" ? "screen front" : "screen px-6";
+  // One screen, painted the same way on the first load and after any
+  // navigation: there is no compact variant for the prerender to disagree with.
+  const frame = "screen px-6";
 
   if (!birth) {
     return (
@@ -296,9 +294,9 @@ export function Today({
         </div>
       ) : null}
 
-      {data.decisions?.length && mode === "tab" ? <AskOwn decisions={data.decisions} /> : null}
+      {data.decisions?.length ? <AskOwn decisions={data.decisions} /> : null}
 
-      <div className={mode === "tab" ? "seg-sticky mt-5" : "mt-5"}>
+      <div className="seg-sticky mt-5">
         <div className="seg" role="tablist" aria-label="Horoscope period">
           {PERIODS.map((option) => (
             <button
@@ -339,8 +337,7 @@ export function Today({
         )}
       </div>
 
-      {mode === "tab" ? (
-        <>
+      <>
           <section className="mt-7 border-t border-[var(--border)] pt-6">
             <p className="eyebrow mb-3">Your sky today, planet by planet</p>
             <ul>
@@ -496,8 +493,7 @@ export function Today({
           </section>
 
           <MuhurtaCard birth={birth} />
-        </>
-      ) : null}
+      </>
     </div>
   );
 }
