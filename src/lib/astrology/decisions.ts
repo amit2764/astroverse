@@ -1,5 +1,6 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
 import { moonLongitudeAt } from "@/lib/astrology/daily";
+import type { Panchang } from "@/lib/astrology/panchang";
 import { getTransitPositions } from "@/lib/astrology/transits";
 
 export type Verdict = "Yes" | "Hold" | "No" | "Neutral";
@@ -40,6 +41,9 @@ const COMBUSTION_ORB: Record<string, number> = {
   Mercury: 14, Venus: 10, Mars: 17, Jupiter: 11, Saturn: 15, Moon: 12,
 };
 
+/** The five classical tithi classes, in order from the first of a fortnight. */
+const TITHI_CLASS = ["Nanda", "Bhadra", "Jaya", "Rikta", "Purna"];
+
 /** Which planet rules each sign. */
 const SIGN_LORD: Record<string, string> = {
   Aries: "Mars", Taurus: "Venus", Gemini: "Mercury", Cancer: "Moon",
@@ -64,6 +68,12 @@ interface Question {
   houses: number[];
   /** The planets whose own condition is read today. */
   conditionKaraka: string[];
+  /** The tithi classes that favour this matter, and the one that empties it. */
+  tithiPlus: string[];
+  tithiMinus: string[];
+  /** The planetary hours that suit this matter, and the ones that do not. */
+  horaPlus: string[];
+  horaMinus: string[];
   /** What the house vote is about, in a few words, for the line. */
   matter: string;
 }
@@ -75,6 +85,10 @@ const QUESTIONS: Question[] = [
     keywords: ["money", "pay", "loan", "invest", "refund", "salary", "bank"],
     houses: [2, 11],
     conditionKaraka: ["Jupiter"],
+    tithiPlus: ["Nanda", "Purna"],
+    tithiMinus: ["Rikta"],
+    horaPlus: ["Jupiter", "Venus", "Mercury"],
+    horaMinus: ["Saturn", "Mars", "Sun"],
     matter: "money in",
   },
   {
@@ -83,6 +97,10 @@ const QUESTIONS: Question[] = [
     keywords: ["sign", "contract", "agreement", "paper", "document", "register"],
     houses: [3, 10],
     conditionKaraka: ["Mercury"],
+    tithiPlus: ["Purna", "Bhadra"],
+    tithiMinus: ["Rikta"],
+    horaPlus: ["Mercury", "Jupiter", "Venus"],
+    horaMinus: ["Saturn", "Mars"],
     matter: "a signature",
   },
   {
@@ -91,6 +109,10 @@ const QUESTIONS: Question[] = [
     keywords: ["message", "text", "reply", "email", "call", "ask", "say"],
     houses: [3],
     conditionKaraka: ["Mercury"],
+    tithiPlus: ["Purna", "Bhadra"],
+    tithiMinus: ["Rikta"],
+    horaPlus: ["Mercury", "Jupiter", "Venus"],
+    horaMinus: ["Saturn", "Mars"],
     matter: "a message",
   },
   {
@@ -99,6 +121,10 @@ const QUESTIONS: Question[] = [
     keywords: ["travel", "trip", "journey", "train", "flight", "go to", "drive"],
     houses: [9, 3],
     conditionKaraka: ["Moon"],
+    tithiPlus: ["Jaya", "Purna"],
+    tithiMinus: ["Rikta"],
+    horaPlus: ["Moon", "Mercury", "Jupiter"],
+    horaMinus: ["Saturn", "Mars"],
     matter: "travel",
   },
   {
@@ -107,6 +133,10 @@ const QUESTIONS: Question[] = [
     keywords: ["start", "begin", "launch", "open", "new work", "apply"],
     houses: [10],
     conditionKaraka: ["Sun", "Mars"],
+    tithiPlus: ["Purna", "Jaya"],
+    tithiMinus: ["Rikta"],
+    horaPlus: ["Sun", "Mars", "Jupiter"],
+    horaMinus: ["Saturn", "Moon"],
     matter: "a new start",
   },
   {
@@ -115,6 +145,10 @@ const QUESTIONS: Question[] = [
     keywords: ["buy", "purchase", "order", "shop", "book"],
     houses: [2, 4],
     conditionKaraka: ["Venus"],
+    tithiPlus: ["Nanda", "Purna"],
+    tithiMinus: ["Rikta"],
+    horaPlus: ["Venus", "Jupiter", "Mercury"],
+    horaMinus: ["Saturn", "Mars", "Sun"],
     matter: "a purchase",
   },
   {
@@ -123,6 +157,10 @@ const QUESTIONS: Question[] = [
     keywords: ["hard", "confront", "argument", "difficult", "tell him", "tell her"],
     houses: [3, 6],
     conditionKaraka: ["Mars"],
+    tithiPlus: ["Jaya"],
+    tithiMinus: [],
+    horaPlus: ["Mars", "Saturn", "Sun"],
+    horaMinus: ["Venus", "Moon"],
     matter: "straight talk",
   },
 ];
@@ -135,7 +173,7 @@ const ordinal = (n: number) => {
 export function decisionsFor(
   natal: BirthChartResult,
   _day: unknown,
-  _panchang: unknown,
+  panchang: Panchang,
   now: Date
 ): Decision[] {
   const ayanamsa = natal.ayanamsaDegrees ?? 0;
@@ -246,17 +284,53 @@ export function decisionsFor(
     };
   }
 
+  /** The tithi's own class: the texts give each a character, and a Rikta one
+   *  is held to empty whatever is begun under it. */
+  function tithiVote(q: Question, panchang: Panchang): Vote {
+    const within = (panchang.tithi.index % 15) + 1;
+    const klass = TITHI_CLASS[(within - 1) % 5];
+    const name = `${panchang.tithi.paksha} ${panchang.tithi.name}`;
+    if (q.tithiMinus.includes(klass)) {
+      return { line: `${name} is a ${klass} tithi, which empties ${q.matter}`, weight: -1 };
+    }
+    if (q.tithiPlus.includes(klass)) {
+      return { line: `${name} is a ${klass} tithi, which favours ${q.matter}`, weight: 1 };
+    }
+    return { line: `${name} is a ${klass} tithi, which says nothing about ${q.matter}`, weight: 0 };
+  }
+
+  /** The planetary hour running now. Its lord's nature either suits the matter
+   *  or works against it, and it changes every hour. */
+  function horaVote(q: Question, nowLocal: Date, panchang: Panchang): Vote {
+    const hhmm = `${String(nowLocal.getHours()).padStart(2, "0")}:${String(nowLocal.getMinutes()).padStart(2, "0")}`;
+    const at = panchang.hora.find((h) => h.start <= hhmm && hhmm < h.end);
+    if (!at) return { line: "No hora is running yet, the day has not begun", weight: 0 };
+    if (q.horaPlus.includes(at.lord)) {
+      return { line: `The ${at.lord} hora is running, which suits ${q.matter}`, weight: 1 };
+    }
+    if (q.horaMinus.includes(at.lord)) {
+      return { line: `The ${at.lord} hora is running, which works against ${q.matter}`, weight: -1 };
+    }
+    return { line: `The ${at.lord} hora is running, which says nothing about ${q.matter}`, weight: 0 };
+  }
+
   return QUESTIONS.map((q) => {
     const moonVote = houseVote("Moon", q.houses, q.matter);
     const condition = karakaVote(q.conditionKaraka);
     const lord = lordVote(q.houses);
-    const score = moonVote.weight + condition.weight + lord.weight;
+    const tithi = tithiVote(q, panchang);
+    const hora = horaVote(q, now, panchang);
+    // The three votes about the chart itself carry double weight: what the
+    // significators are doing is the reading, and the hour and the tithi are
+    // the day's weather on top of it.
+    const score =
+      2 * (moonVote.weight + condition.weight + lord.weight) + tithi.weight + hora.weight;
     const verdict: Verdict =
-      score >= 1 ? "Yes" : score === 0 ? "Neutral" : score === -1 ? "Hold" : "No";
+      score >= 2 ? "Yes" : score >= 0 ? "Neutral" : score >= -2 ? "Hold" : "No";
 
     // The line that carries the verdict comes first, so the card's one reason
     // is the one that actually decided it.
-    const votes = [moonVote, condition, lord];
+    const votes = [moonVote, condition, lord, tithi, hora];
     const lead =
       verdict === "Yes"
         ? votes.find((v) => v.weight === 1) ?? votes[0]
