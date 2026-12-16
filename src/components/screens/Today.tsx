@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { fetchInsight } from "@/lib/insight-cache";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
@@ -8,6 +8,7 @@ import { todayBox, type TodayLine } from "@/lib/astrology/todaybox";
 import type { Decision } from "@/lib/astrology/decisions";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
 import { periodContent } from "@/components/screens/Horoscope";
+import FixedBarGap from "@/components/FixedBarGap";
 import { MuhurtaCard } from "./Muhurta";
 import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
@@ -478,6 +479,7 @@ export function Today({
   const [error, setError] = useState<string | null>(null);
   const [panchang, setPanchang] = useState<Panchang | null>(null);
   const [period, setPeriod] = useState<Period>(initialPeriod);
+  const segBar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!birth) return;
@@ -603,7 +605,10 @@ export function Today({
 
       <ExpertCard />
 
-      <div className="seg-sticky mt-5">
+      {/* The period control is fixed under the brand bar, so the gap holds the space it took in
+          the flow, and the margin that used to sit on it lives here. */}
+      <FixedBarGap of={segBar} className="mt-5" />
+      <div className="seg-sticky" ref={segBar}>
         <div className="seg" role="tablist" aria-label="Horoscope period">
           {PERIODS.map((option) => (
             <button

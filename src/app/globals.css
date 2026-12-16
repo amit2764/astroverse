@@ -774,21 +774,29 @@ input[type="datetime-local"] {
      which leaves it stuck 52px below its own flow position and over the reading
      underneath. The bleed this was guarding against came from the old carousel,
      which is gone. */
-  padding-top: 16px;
+  /* No air above the topic bar: the bar itself is fixed to the top edge now, and this padding
+     would leave a 16px band between the bar's bottom and the reading underneath it. The bar's own
+     12px of top padding is the air. */
+  padding-top: 0;
 }
 
 .topic-anchor {
   /* Anchoring adjusts the scroll position when content above the viewport resizes, which is
-     exactly the feedback a sticky bar's state change must not start. */
+     exactly the feedback a bar's state change must not start. */
   overflow-anchor: none;
-  position: sticky;
-  /* No brand bar on the reading detail, so the header pins to the top edge. */
+  /* Fixed, not sticky: a sticky bar is moved by the scroller, so it lands on fractional offsets
+     while the page scrolls, which is the shiver he sees on this bar. Fixed is positioned by the
+     compositor. The gap after it holds its 162px in the flow. */
+  position: fixed;
+  /* No brand bar on the reading detail, so this pins to the top edge. */
   top: var(--safe-top);
+  /* Inset to the 480px frame rather than the window, with no transform. */
+  left: max(0px, calc(50% - 240px));
+  width: min(100%, 480px);
   z-index: 30;
   padding: 12px 16px 8px;
   background: var(--bg);
   border-bottom: 1px solid transparent;
-  /* Not promoted either, for the same reason as the brand bar. */
 }
 
 /* The reading fades out as it goes under the topic ribbon instead of being cut
@@ -2088,10 +2096,16 @@ html[data-has-profile] .prerender-frame {
 }
 
 .seg-sticky {
-  position: sticky;
-  top: calc(var(--safe-top) + 4px);
+  /* Fixed for the same reason as the two bars above it: the scroller must not position it. It
+     pins under the 52px brand bar rather than at the top edge, which is where the sticky version
+     put it, behind the bar's own opaque plate. */
+  position: fixed;
+  top: calc(var(--safe-top) + 52px);
+  left: max(0px, calc(50% - 240px));
+  width: min(100%, 480px);
   z-index: 12;
-  padding: 8px 0;
+  /* The screen's own gutter is not inherited once the bar leaves the flow. */
+  padding: 8px 24px;
   /* A paper backdrop so the day scrolls under the tabs instead of through
      them, fading out at the bottom edge so there is no hard band. */
   background: linear-gradient(to bottom, var(--bg) 74%, rgba(245, 239, 230, 0));
@@ -3229,10 +3243,10 @@ html[data-has-profile] .prerender-frame {
 
 /* ---------------------------------------------------------------------------
    The segmented period control: one pill, four equal columns, no wrapper.
+   The strip's own backdrop is set with the bar itself, so this must not
+   override it back to transparent: a transparent bar lets the day scroll
+   through the tabs.
 --------------------------------------------------------------------------- */
-.seg-sticky {
-  background: transparent;
-}
 
 .seg {
   display: grid;
