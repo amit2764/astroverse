@@ -71,8 +71,6 @@ export function UniverseBackground() {
     let stars: Star[] = [];
     let clouds: Cloud[] = [];
     let groups: Group[] = [];
-    let raf = 0;
-    let start = 0;
 
     const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -257,63 +255,46 @@ export function UniverseBackground() {
         }
       }
 
-      // A shooting star, once every few seconds.
-      if (!reduced) {
-        const cycleIndex = Math.floor(t / METEOR_CYCLE);
-        const local = t - cycleIndex * METEOR_CYCLE;
-        const seed = (cycleIndex * 9301 + 49297) % 233280;
-        const rnd = seed / 233280;
-        const startX = width * (0.15 + rnd * 0.7);
-        const startY = height * (0.05 + ((cycleIndex * 37) % 30) / 100);
-        if (local < 1.1) {
-          const p = local / 1.1;
-          const travel = width * 0.55;
-          const x = startX - travel * p;
-          const y = startY + travel * 0.55 * p;
-          const tailX = x + 46;
-          const tailY = y - 25;
-          const streak = ctx.createLinearGradient(tailX, tailY, x, y);
-          streak.addColorStop(0, "rgba(104, 82, 186, 0)");
-          streak.addColorStop(0.7, "rgba(104, 82, 186, 0.5)");
-          streak.addColorStop(1, "rgba(70, 50, 140, 0.9)");
-          ctx.strokeStyle = streak;
-          ctx.lineWidth = 1.6;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(tailX, tailY);
-          ctx.lineTo(x, y);
-          ctx.stroke();
-          ctx.lineCap = "butt";
-        }
-      }
+      // The shooting star is a CSS element now, so it is composited rather than drawn.
     }
 
-    function loop(now: number) {
-      if (!start) start = now;
-      paint((now - start) / 1000);
-      raf = requestAnimationFrame(loop);
+    // One paint. The sky is a still image after this: the drift, the twinkle and the
+    // shooting star are CSS animations on composited layers, so the main thread does no
+    // work per frame at all. The moving canvas version held the main thread almost solid
+    // on a phone webview (3,964ms of long tasks in a four-second idle window) and that was
+    // the app's slowness.
+    let repaint = 0;
+    function paintOnce() {
+      if (repaint) cancelAnimationFrame(repaint);
+      repaint = requestAnimationFrame(() => {
+        repaint = 0;
+        resize();
+        paint(0);
+      });
     }
 
     resize();
-    if (reduced) paint(0);
-    else raf = requestAnimationFrame(loop);
+    paint(0);
 
-    const onResize = () => {
-      resize();
-      if (reduced) paint(0);
-    };
+    const onResize = () => paintOnce();
     window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    // Paper, Night and the two looks change the ink of the stars, so a change of either
+    // repaints the still sky once. Watching two attributes costs nothing per frame.
+    const watcher = new MutationObserver(() => paintOnce());
+    watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-look", "data-scheme"] });
     return () => {
-      cancelAnimationFrame(raf);
+      if (repaint) cancelAnimationFrame(repaint);
+      watcher.disconnect();
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
     };
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-    />
+    <div aria-hidden className="sky-layer">
+      <canvas ref={canvasRef} className="sky-canvas" />
+      <span className="sky-meteor" />
+    </div>
   );
 }
