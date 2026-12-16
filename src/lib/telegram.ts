@@ -49,6 +49,8 @@ interface BackButton {
 interface WebApp {
   initData?: string;
   initDataUnsafe?: { user?: TelegramUser };
+  /** "android", "ios", "tdesktop", "web", "unknown" in a plain browser. */
+  platform?: string;
   colorScheme?: "light" | "dark";
   themeParams?: ThemeParams;
   viewportStableHeight?: number;
@@ -273,4 +275,19 @@ export function closeMiniApp() {
 
 export function isInTelegram(): boolean {
   return Boolean(wa);
+}
+
+/**
+ * Whether this really is the Telegram client, rather than a browser that happens to have
+ * loaded telegram-web-app.js. That script defines window.Telegram.WebApp everywhere and its
+ * BackButton is a no-op outside the client, so the object existing proves nothing: a browser
+ * was left with no way back off a screen whose own back control had been hidden. The client
+ * itself sets initData, and reports a platform; a plain browser reports "unknown" and no data.
+ */
+export function isTelegramClient(): boolean {
+  const app = wa ?? getWebApp();
+  if (!app) return false;
+  if (app.initData && app.initData.length > 0) return true;
+  const platform = (app.platform || "").toLowerCase();
+  return platform !== "" && platform !== "unknown";
 }
