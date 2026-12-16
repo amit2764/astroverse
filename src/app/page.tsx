@@ -431,7 +431,15 @@ export default function Page() {
     <div className="relative">
       <UniverseBackground />
       <div className="app-shell relative z-10">
-        {view === "welcome" ? <div className="h-[calc(var(--safe-top)+8px)]" aria-hidden /> : <AppHeader theme={theme} onTheme={chooseTheme} />}
+        {view === "welcome" ? (
+          <div className="h-[calc(var(--safe-top)+8px)]" aria-hidden />
+        ) : view === "systems" ? (
+          // The reading detail carries its own compact header, with the theme switch in it:
+          // inside Telegram the mini app already draws a title bar and a native back button.
+          <div className="h-[var(--safe-top)]" aria-hidden />
+        ) : (
+          <AppHeader theme={theme} onTheme={chooseTheme} />
+        )}
 
         {view === "welcome" ? (
           <Welcome
@@ -469,6 +477,8 @@ export default function Page() {
           <Systems
             topic={topic}
             birth={birthPayload}
+            theme={theme}
+            onTheme={chooseTheme}
             onBack={closeTopic}
             hasName={Boolean(app.profile?.name)}
             defaultSystem={app.profile?.system}

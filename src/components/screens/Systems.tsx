@@ -5,6 +5,8 @@ import { SYSTEMS, type SystemId, type SystemReading, type Topic } from "@/lib/sy
 import { Spinner } from "@/components/ui";
 import { ExplainedText } from "./Result";
 import type { BirthPayload } from "./Today";
+import ThemePill from "@/components/ThemePill";
+import { isInTelegram } from "@/lib/telegram";
 
 const LEAN_LABEL = { supportive: "Leans yes", mixed: "Mixed", challenging: "Leans no" } as const;
 
@@ -46,6 +48,8 @@ export function Systems({
   birth,
   hasName,
   defaultSystem,
+  theme,
+  onTheme,
   onOpen,
   onDeepDive,
   onBack,
@@ -54,6 +58,8 @@ export function Systems({
   birth: BirthPayload | null;
   hasName: boolean;
   defaultSystem?: "western" | "vedic";
+  theme: "light" | "dark";
+  onTheme: (next: "light" | "dark") => void;
   onOpen: (system: SystemId) => void;
   onDeepDive: () => void;
   /** Close the topic and go back to the Readings deck. */
@@ -131,12 +137,20 @@ export function Systems({
       {/* The topic and the method strip travel together: the strip sits inside the anchored
           block so the topic you chose stays on screen while the reading scrolls under it. */}
       <div className="topic-anchor">
-        <button type="button" className="btn btn-quiet btn-inline topic-back" onClick={onBack}>
-          <span aria-hidden>&larr;</span> Back
-        </button>
-        <p className="eyebrow">{topic.question}</p>
-        <h1 className="serif t-headline leading-[1.12]">{topic.label}</h1>
-        <p className="mt-1 t-secondary leading-[1.5] text-[var(--muted)]">{topic.blurb}</p>
+        {/* Inside Telegram the mini app draws its own back button, and the app hands it the
+            same close. In a plain browser there is no such control, so the row stays. */}
+        {!isInTelegram() ? (
+          <button type="button" className="btn btn-quiet btn-inline topic-back" onClick={onBack}>
+            <span aria-hidden>&larr;</span> Back
+          </button>
+        ) : null}
+        <div className="topic-head">
+          <div className="topic-head-text">
+            <h1 className="topic-title serif">{topic.label}</h1>
+            <p className="topic-sub">{topic.blurb}</p>
+          </div>
+          <ThemePill theme={theme} onTheme={onTheme} />
+        </div>
         <div className="method-strip" role="tablist" aria-label={`Methods for ${topic.label}`} ref={strip}>
           {methods.map((m) => (
             <button
@@ -173,9 +187,7 @@ export function Systems({
         </div>
       ) : (
         <article className="reading-card">
-          <p className="eyebrow">
-            {current.systemLabel} · {topic.label}
-          </p>
+          <p className="eyebrow">{topic.question}</p>
           <h2 className="serif mt-1 t-title leading-[1.22]">{current.headline}</h2>
           <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.answer ?? current.summary}</p>
           {current.stance ? (
