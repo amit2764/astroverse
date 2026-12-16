@@ -184,38 +184,7 @@ export function KundliScreen({
       </section>
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
-        <p className="eyebrow mb-1">Sade Sati</p>
-        <p className="mb-2 t-secondary leading-[1.62] text-[var(--text-soft)]">
-          Saturn crossing the three signs around your Moon: {data.sadeSati.signs.join(", ")}.
-          Your Moon is in {data.sadeSati.moonSign}.
-        </p>
-        <div className="rounded-[12px] border border-[var(--border)] p-3">
-          <p className="t-secondary font-semibold text-[var(--text)]">
-            {data.sadeSati.active ? "Running now" : "Not running now"}
-          </p>
-          <p className="mt-0.5 t-secondary text-[var(--text-soft)]">
-            {data.sadeSati.active
-              ? `${data.sadeSati.active.start} to ${data.sadeSati.active.end}`
-              : data.sadeSati.next
-                ? `The next one starts ${data.sadeSati.next.start} and ends ${data.sadeSati.next.end}.`
-                : "No further period in the next eighty years."}
-          </p>
-        </div>
-        {(data.sadeSati.active ?? data.sadeSati.next) ? (
-          <ul className="mt-2 space-y-1">
-            {(data.sadeSati.active ?? data.sadeSati.next)!.phases.map((ph) => (
-              <li key={`${ph.phase}-${ph.start}`} className="flex items-baseline justify-between gap-2 t-secondary">
-                <span className="text-[var(--text-soft)]">
-                  {ph.phase === "rising" ? "Rising" : ph.phase === "peak" ? "Peak" : "Setting"} · Saturn in {ph.sign}
-                </span>
-                <span className="shrink-0 text-[var(--muted)]">{ph.start} to {ph.end}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="mt-2 t-secondary leading-[1.62] text-[var(--muted)]">
-          A classical marker, not a forecast: it marks a stretch, it does not say what happens in it.
-        </p>
+        <SadeSatiPanel data={data.sadeSati} />
       </section>
 
       {data.varshaphal ? (
@@ -375,3 +344,72 @@ function Notes({ notes }: { notes: string[] }) {
     </div>
   );
 }
+
+/** Saturn's three passes around the Moon, as three steps with the one running
+ *  now lit. The dates are Saturn's own, walked sign by sign, not a table. */
+function SadeSatiPanel({ data }: { data: Kundli["sadeSati"] }) {
+  const monthYear = (iso: string) =>
+    new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  const today = new Date().toISOString().slice(0, 10);
+  // The engine records one window per Saturn sign. Sade Sati is the run of
+  // three of them, rising then peak then setting, so the card gathers the three
+  // consecutive phases that hold today, or the next three that will.
+  const phases = data.periods.flatMap((period) => period.phases);
+  let from = phases.findIndex((ph) => ph.start <= today && ph.end >= today);
+  if (from < 0) from = phases.findIndex((ph) => ph.start > today);
+  const window: Array<{ sign: string; phase: string; start: string; end: string }> = [];
+  const seen = new Set<string>();
+  for (let k = from; k >= 0 && k < phases.length && seen.size < 3; k += 1) {
+    const ph = phases[k];
+    const last = window[window.length - 1];
+    // Saturn steps back over a sign boundary and returns, which records the
+    // same phase twice. One step, from the first entry to the last.
+    if (last && last.phase === ph.phase) last.end = ph.end;
+    else window.push({ ...ph });
+    seen.add(ph.phase);
+  }
+  const runningNow = phases.some((ph) => ph.start <= today && ph.end >= today);
+  const span = window.length ? { start: window[0].start, end: window[window.length - 1].end } : null;
+  return (
+    <div className="sati-card">
+      <div className="sati-head">
+        <p className="sati-title">Sade Sati</p>
+        {span ? (
+          <span className={`badge ${runningNow ? "badge-hold" : "badge-neutral"}`}>
+            {runningNow ? "Running now" : "Next"}: {monthYear(span.start)} to {monthYear(span.end)}
+          </span>
+        ) : null}
+      </div>
+      <p className="sati-sub">
+        Saturn crossing the three signs around your Moon: {data.signs.join(", ")}. Your Moon is in {data.moonSign}.
+      </p>
+      {window.length ? (
+        <ol className="sati-steps">
+          {window.map((ph) => {
+            const current = ph.start <= today && ph.end >= today;
+            return (
+              <li key={`${ph.phase}-${ph.start}`} className="sati-step" data-current={current}>
+                <span className="sati-dot" aria-hidden />
+                <span className="sati-step-body">
+                  <span className="sati-step-name">
+                    {ph.phase === "rising" ? "Rising" : ph.phase === "peak" ? "Peak" : "Setting"} · Saturn in {ph.sign}
+                  </span>
+                  <span className="sati-step-date">
+                    {monthYear(ph.start)} to {monthYear(ph.end)}
+                  </span>
+                </span>
+                {current ? <span className="sati-now">Now</span> : null}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="sati-sub">No further period in the next eighty years.</p>
+      )}
+      <p className="sati-note">
+        A classical marker, not a forecast: it marks a stretch of discipline, not misfortune.
+      </p>
+    </div>
+  );
+}
+

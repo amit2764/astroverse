@@ -2287,3 +2287,361 @@ h3,
   line-height: 1.6;
   color: var(--text-soft);
 }
+
+/* ---------------------------------------------------------------------------
+   Decision states. Four badges, each with its own ground, ink and icon, taken
+   from the palette the brief names. Nothing else in the app uses these four
+   colour pairs.
+--------------------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 8px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.badge-go {
+  background: #e2efe0;
+  color: #275a24;
+}
+
+.badge-hold {
+  background: #fcecd7;
+  color: #7e4511;
+}
+
+.badge-avoid {
+  background: #fce8e6;
+  color: #96281b;
+}
+
+.badge-neutral {
+  background: #efebe4;
+  color: #554b41;
+}
+
+:root[data-theme="dark"] .badge-go { background: #22331f; color: #a9d3a2; }
+:root[data-theme="dark"] .badge-hold { background: #3a2a16; color: #e8bf8a; }
+:root[data-theme="dark"] .badge-avoid { background: #3a1f1c; color: #eaa79e; }
+:root[data-theme="dark"] .badge-neutral { background: #2c2721; color: #c9bcae; }
+
+/* The day at a glance: the date line, the two system tags and the transit that
+   matters most. */
+.day-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  padding: var(--s4);
+}
+
+.day-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.day-card-date {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.day-card-phase {
+  font-size: var(--type-meta);
+  font-weight: 600;
+  color: var(--text-soft);
+  text-align: right;
+}
+
+.day-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--s3);
+}
+
+.day-tag {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-soft);
+  background: var(--surface-2);
+}
+
+.day-tag > span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.day-card-transit {
+  margin-top: var(--s3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--s3);
+  font-size: var(--type-secondary);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+/* A decision card: icon and question on top, the state under it, then the two
+   lines that explain it in both systems. */
+.dcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: var(--s4);
+  box-shadow: var(--card-shadow);
+}
+
+.dcard-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.dcard-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dcard-question {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.dcard-why {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dcard-line {
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.dcard-line > strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* The two split lists: the check is sage, the pause is amber, the same pair the
+   badges use. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mark-good {
+  background: #e2efe0;
+  color: #275a24;
+}
+
+.mark-hold {
+  background: #fcecd7;
+  color: #7e4511;
+}
+
+/* Sade Sati: the three passes as steps, the one running now lit, the dates in
+   months rather than ISO strings. */
+.sati-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  padding: var(--s4);
+}
+
+.sati-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+.sati-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.sati-sub {
+  margin-top: 6px;
+  font-size: var(--type-secondary);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.sati-steps {
+  margin-top: var(--s3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sati-step {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.sati-step[data-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sati-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.sati-step[data-current="true"] .sati-dot {
+  background: var(--accent);
+}
+
+.sati-step-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.sati-step-name {
+  font-size: var(--type-secondary);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sati-step-date {
+  font-size: var(--type-meta);
+  color: var(--muted);
+}
+
+.sati-now {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sati-note {
+  margin-top: var(--s3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--s3);
+  font-size: var(--type-meta);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* A decision question is a sentence, not a label: sentence case, whatever the
+   heading rule does to h3. */
+.dcard .dcard-question {
+  text-transform: none;
+}
+
+/* The method selector at the head of Readings: one card that says both systems
+   run on every topic, and a column for each. */
+.methods-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  padding: var(--s4);
+}
+
+.methods-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.methods-body {
+  margin-top: 6px;
+  font-size: var(--type-secondary);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.methods-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+
+.method-col {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: var(--s3);
+  background: var(--surface-2);
+}
+
+.method-name {
+  font-size: var(--type-meta);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.method-body {
+  margin-top: 5px;
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.method-link {
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

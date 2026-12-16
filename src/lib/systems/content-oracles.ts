@@ -90,7 +90,7 @@ export function trigramNames(n: number): [string, string] {
 export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
   const [name, meaning] = HEX[cast.primary];
   const [lower, upper] = trigramNames(cast.primary);
-  const drawing = cast.lines.map((l) => (l === 7 ? "yang ———" : l === 8 ? "yin — —" : l === 9 ? "yang, changing ——o——" : "yin, changing — x —")).reverse();
+  const drawing = cast.lines.map((l) => (l === 7 ? "yang ---" : l === 8 ? "yin - -" : l === 9 ? "yang, changing --o--" : "yin, changing - x -")).reverse();
   const rel = cast.relating ? HEX[cast.relating] : null;
 
   const sections: ReadingSection[] = [

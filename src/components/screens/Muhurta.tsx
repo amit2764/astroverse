@@ -26,8 +26,8 @@ function DateRow({ day }: { day: MuhurtaDate }) {
   const weak = day.tara ? BAD_TARAS.has(day.tara) : false;
   return (
     <div className="border-t border-[var(--border)] pt-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="t-body font-semibold text-[var(--text)]">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+        <span className="whitespace-nowrap t-body font-semibold text-[var(--text)]">
           {day.weekday} {day.date}
         </span>
         <span className="shrink-0 t-secondary text-[var(--muted)]">
