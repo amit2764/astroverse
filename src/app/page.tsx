@@ -169,17 +169,30 @@ export default function Page() {
   // One passive listener, one attribute write, and only when the answer changes: the bar's
   // hairline fades in once the page has left the top. Nothing here touches layout per frame.
   useEffect(() => {
-    let last = false;
-    const onScroll = () => {
-      const now = window.scrollY > 4;
-      if (now !== last) {
-        last = now;
-        document.documentElement.dataset.scrolled = now ? "true" : "false";
-      }
+    // Hysteresis, because a bar that enters its scrolled state at exactly the same position it
+    // leaves it will sit on the boundary and flicker. It comes in at 8px and goes away at 3px.
+    const ENTER = 8;
+    const LEAVE = 3;
+    let state: "top" | "scrolled" | null = null;
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const next = state === "scrolled" ? (y > LEAVE ? "scrolled" : "top") : y > ENTER ? "scrolled" : "top";
+      if (next === state) return;
+      state = next;
+      document.documentElement.dataset.scrolled = next === "scrolled" ? "true" : "false";
     };
-    onScroll();
+    // At most one write per frame, and only when the value actually changes.
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    apply();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {

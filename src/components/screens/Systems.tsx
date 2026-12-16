@@ -131,16 +131,36 @@ export function Systems({
   // never printed twice at once. It sits inside the ribbon that already pins, below the pills,
   // which is why it cannot overlap it.
   useEffect(() => {
-    const target = callout.current;
-    if (!target) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setQuestionStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { rootMargin: "-52px 0px 0px 0px", threshold: 0 }
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-    // The card only exists once its reading has arrived, so the observer has to be attached
-    // when that happens, not only when the topic opens.
+    let shown = false;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const target = callout.current;
+      // The callout lives in the card, not in the ribbon, so the ribbon is found from the screen.
+      const ribbon = document.querySelector(".topic-anchor");
+      if (!target || !ribbon) return;
+      const calloutBottom = target.getBoundingClientRect().bottom;
+      const ribbonBottom = ribbon.getBoundingClientRect().bottom;
+      // Enter when the card's own callout is clearly under the ribbon, leave only once it is
+      // clearly back below it, so a position sitting on the boundary cannot oscillate.
+      const next = shown ? calloutBottom < ribbonBottom + 20 : calloutBottom < ribbonBottom - 4;
+      if (next === shown) return;
+      shown = next;
+      setQuestionStuck(next);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+    // The card only exists once its reading has arrived, so this has to re-arm then, not only
+    // when the topic opens.
   }, [topic.id, selected, readings]);
 
   const current = readings[selected];
@@ -220,11 +240,12 @@ export function Systems({
           <span className="strip-fade strip-fade-left" aria-hidden />
           <span className="strip-fade strip-fade-right" aria-hidden />
         </div>
-        {questionStuck ? (
-          <p className="topic-mini" aria-hidden>
-            {topic.question}
-          </p>
-        ) : null}
+        {/* Always in the DOM and painted over the content below the ribbon, never in the flow:
+            a reminder that mounts and unmounts changes the document height, and a height change
+            during a scroll moves the scroll position, which can flip the same condition back. */}
+        <p className="topic-mini" data-show={questionStuck} aria-hidden>
+          {topic.question}
+        </p>
       </div>
 
       {!birth ? (
