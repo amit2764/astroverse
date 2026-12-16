@@ -1,0 +1,412 @@
+// The verdict layer.
+//
+// Every reading in the app answers the question first and explains itself second.
+// This module owns that first answer: the decision pill, the headline in plain
+// English, the two-sentence takeaway, and the two or three things to do about it.
+//
+// What lives here is wording and assembly, never astrology. Each method hands in
+// the lean its own rules produced, plus the dated window it actually computed (or
+// null when the method has no date to give), and this file turns that into the
+// block the screen shows at the top. The mechanics stay in the sections, which the
+// screen keeps collapsed under "See the astrological basis".
+//
+// The takeaway is written without planet, sign, card or number names on purpose:
+// it is the part a person reads if they read nothing else. A test enforces that.
+
+import type { TopicId } from "./catalog";
+
+export type Lean = "supportive" | "mixed" | "challenging";
+
+/** How strongly the method leans. Weak evidence must not be dressed as certainty. */
+export type Confidence = "low" | "moderate" | "high";
+
+/** A dated window the method actually computed, in ISO dates. */
+export interface VerdictWindow {
+  from: string;
+  to: string;
+  /** What the window is, in plain words, without the names of planets or periods. */
+  label: string;
+}
+
+export type ActionKind = "window" | "watch" | "step";
+
+export interface VerdictAction {
+  kind: ActionKind;
+  label: string;
+  text: string;
+}
+
+export interface ReadingVerdict {
+  /** The lean, in the app's own vocabulary. */
+  lean: Lean;
+  /** The pill: LEAN YES, PROCEED WITH CAUTION, NOT YET. */
+  pill: string;
+  /** The short clause that sits beside the pill. */
+  qualifier: string;
+  /** The answer to the question, in one plain sentence. */
+  headline: string;
+  /** Exactly two sentences. No planet, card or number names. */
+  takeaway: string;
+  /** Two or three concrete things to do, the first carrying the dates. */
+  actions: VerdictAction[];
+  /** The dated window, when the method computed one. */
+  window: VerdictWindow | null;
+  confidence: Confidence;
+  /** What this method could not compute for this answer, in plain words. */
+  honesty: string | null;
+}
+
+// --- Topic wording -----------------------------------------------------------
+// One entry per question the app answers. `watch` is the behavioural sign to look
+// for; the three leanings each get a headline, a two-sentence takeaway and the one
+// next step that fits. This is the writing the whole app is built on: it has to
+// hold up without a single astrological term in it.
+
+interface LeanCopy {
+  headline: string;
+  takeaway: string;
+  step: string;
+}
+
+interface TopicCopy {
+  /** What the decision is about, used where a sentence needs the subject. */
+  stake: string;
+  watch: string;
+  supportive: LeanCopy;
+  mixed: LeanCopy;
+  challenging: LeanCopy;
+}
+
+const TOPIC_COPY: Record<TopicId, TopicCopy> = {
+  marriage: {
+    stake: "a marriage decision",
+    watch: "Watch for someone who says what they mean the first time, rather than agreeing and then going quiet.",
+    supportive: {
+      headline: "The ground around a marriage decision is steady enough to move on it.",
+      takeaway:
+        "The ground around commitment is steady, so a decision made inside it is more likely to hold. Say what you want plainly and let the other person answer it before you plan anything around it.",
+      step: "Put the question to the person directly, and agree a date to decide by.",
+    },
+    mixed: {
+      headline: "Marriage can move, but one honest conversation has to come first.",
+      takeaway:
+        "The signs point both ways, which usually means the decision is fine and the conversation in front of it is not. Settle the one thing you have both been avoiding, then decide.",
+      step: "Name the one unresolved expectation out loud this week.",
+    },
+    challenging: {
+      headline: "Hold off on a marriage decision until the doubts are said out loud.",
+      takeaway:
+        "A commitment made now would rest on doubts nobody has said yet, and those do not stay quiet for long. Talk about expectations before families are involved, then decide with clean information.",
+      step: "Have the conversation about expectations before involving either family.",
+    },
+  },
+  business: {
+    stake: "the business",
+    watch: "Watch for a partner or customer who talks about scale before they have paid once.",
+    supportive: {
+      headline: "The business can take a real commitment of money or effort.",
+      takeaway:
+        "The conditions support building rather than waiting, so a decision you have been circling can be made. Put the money into the one place you can measure, instead of spreading it across three.",
+      step: "Commit to one measurable move and give it ninety days.",
+    },
+    mixed: {
+      headline: "The business can grow, but only on the part you can measure.",
+      takeaway:
+        "Half of what is here supports expansion and half warns about what it costs. Grow the piece that already earns and leave the rest until you have the numbers for it.",
+      step: "Write down the number that would tell you it is working, before you spend.",
+    },
+    challenging: {
+      headline: "Do not put new money into the business until the current leak is fixed.",
+      takeaway:
+        "The pressure here is on what already exists, not on what you could add to it. Close the loss you can already name; expansion on top of it only makes the loss bigger.",
+      step: "Find and close the one cost you already know is wrong.",
+    },
+  },
+  career: {
+    stake: "your work",
+    watch: "Watch for a manager who promises a role without a date or a number attached.",
+    supportive: {
+      headline: "The ask for the change you want at work is worth making.",
+      takeaway:
+        "The conditions favour a move that is already half in motion, so the ask is more likely to land now than later. Go in with the specific thing you want rather than the general dissatisfaction.",
+      step: "Make the ask in writing, with the role, the money and the date.",
+    },
+    mixed: {
+      headline: "A job change is possible, but it is neither urgent nor free.",
+      takeaway:
+        "Nothing here says stay and nothing says go, which means the decision is yours rather than the moment's. Test the market before you move anything real.",
+      step: "Have one exploratory conversation before you decide anything.",
+    },
+    challenging: {
+      headline: "Do not resign, or accept a new role, on this reading alone.",
+      takeaway:
+        "The friction is in the place you would be leaving, not in the offer, and that is the worst reason to move. Fix what is actually wrong where you are, or wait for an offer that is clearly better on paper.",
+      step: "Write down what would have to be true for a move to be clearly better.",
+    },
+  },
+  study: {
+    stake: "the exam",
+    watch: "Watch for preparation that feels busy but never produces a marked paper.",
+    supportive: {
+      headline: "The conditions favour sitting the exam, or submitting the work.",
+      takeaway:
+        "Concentration holds in this stretch, so the work you put in during it is the work that counts. Protect the hours and stop re-planning the schedule.",
+      step: "Fix the daily hours and keep them for the next six weeks.",
+    },
+    mixed: {
+      headline: "You can clear this, but the preparation is uneven.",
+      takeaway:
+        "The weak part is one specific section rather than the whole subject. Work the part you keep skipping, and the rest will hold.",
+      step: "Take one timed paper and mark exactly where you lose the marks.",
+    },
+    challenging: {
+      headline: "The result is at risk unless the gaps are closed.",
+      takeaway:
+        "What you have prepared is not yet enough for the result you want, and there is still time to change that. Cut the material down to what is actually examined.",
+      step: "Drop the extra reading and drill the exam's own pattern.",
+    },
+  },
+  relationships: {
+    stake: "this relationship",
+    watch: "Watch for someone who is available in words but not in plans.",
+    supportive: {
+      headline: "The pattern you keep repeating can be changed.",
+      takeaway:
+        "The conditions favour saying the thing you usually hold back, and the other person is more likely to hear it when you do. Say it once, plainly, and let the answer be the answer.",
+      step: "Say the one true thing you have been editing out.",
+    },
+    mixed: {
+      headline: "The pattern can change, but only if you stop repeating your half of it.",
+      takeaway:
+        "The same situation is being offered again with a different face, and the familiar move will produce the familiar result. Do the one thing you have never done in this situation.",
+      step: "Break one habit in the pattern, even a small one, this week.",
+    },
+    challenging: {
+      headline: "Do not start something new until the last one is properly finished.",
+      takeaway:
+        "Something unfinished is being carried into whatever comes next, and it will shape it. Close it, or name it out loud, before you begin again.",
+      step: "Finish, or formally end, the thing you have been leaving open.",
+    },
+  },
+  health: {
+    stake: "your health",
+    watch: "Watch for tiredness you keep calling normal.",
+    supportive: {
+      headline: "The routine you keep postponing is the thing to start.",
+      takeaway:
+        "The body responds to steady habits in this period more than to one sudden push. Pick the smallest change you can keep for a month, and keep only that.",
+      step: "Book the check you have been putting off, and start one habit.",
+    },
+    mixed: {
+      headline: "Nothing here is alarming, but the routine is the thing to fix.",
+      takeaway:
+        "The strain is in the everyday pattern rather than in one event. Fix sleep or food first, because everything else follows from those two.",
+      step: "Fix one daily habit for two weeks before adding anything else.",
+    },
+    challenging: {
+      headline: "This stretch asks you to get the symptoms looked at, not managed.",
+      takeaway:
+        "The pressure is on something you have been working around instead of treating. Get it checked properly; this reading is not a diagnosis and cannot stand in for one.",
+      step: "See a doctor about the symptom you have been explaining away.",
+    },
+  },
+  money: {
+    stake: "your money",
+    watch: "Watch for an offer that needs an answer today.",
+    supportive: {
+      headline: "Money put into the thing you have chosen is money that works.",
+      takeaway:
+        "The conditions favour putting money to work rather than holding it still, and a decision you have been delaying can be made. Choose one thing and fund it properly instead of splitting the amount.",
+      step: "Decide the amount and the date, and move it once.",
+    },
+    mixed: {
+      headline: "Money improves only where you have already fixed the leak.",
+      takeaway:
+        "Income and outflow are both moving, so what you keep is what you manage rather than what arrives. Track one month properly before you commit to anything new.",
+      step: "Write down every outgoing for thirty days.",
+    },
+    challenging: {
+      headline: "Do not take on new debt, or a new commitment, in this stretch.",
+      takeaway:
+        "The pressure is on what is already owed or already promised, and adding to it now would tighten everything else. Reduce the fixed outgoing before you consider anything new.",
+      step: "Cut one recurring payment you do not use.",
+    },
+  },
+  family: {
+    stake: "things at home",
+    watch: "Watch for a relative who agrees in the room and reopens it later.",
+    supportive: {
+      headline: "The thing that keeps coming up at home can be settled.",
+      takeaway:
+        "Home is more open to a straight conversation than usual, so the subject you keep postponing can be settled. Say what you need once, without the history attached to it.",
+      step: "Raise the subject once, calmly, and agree what actually changes.",
+    },
+    mixed: {
+      headline: "Things at home can settle, but someone has to give ground first.",
+      takeaway:
+        "Both sides are holding a position that is partly right. Move first on the small thing, and the larger one gets easier.",
+      step: "Give ground on one small point to open the rest.",
+    },
+    challenging: {
+      headline: "Do not force the family decision in this stretch; the ground is not ready.",
+      takeaway:
+        "Pushing now would harden positions rather than settle them, and the same conversation would have to be had again later. Keep the practical arrangements clear in the meantime.",
+      step: "Keep the arrangements clear and postpone the argument, not the decision.",
+    },
+  },
+};
+
+const PILL: Record<Lean, { pill: string; qualifier: string }> = {
+  supportive: { pill: "LEAN YES", qualifier: "the conditions are with you" },
+  mixed: { pill: "PROCEED WITH CAUTION", qualifier: "the conditions are mixed" },
+  challenging: { pill: "NOT YET", qualifier: "the conditions are against it for now" },
+};
+
+// --- Dates -------------------------------------------------------------------
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "14 Feb 2027", from an ISO date or timestamp. */
+export function plainDate(iso: string): string {
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** "14 Feb – 2 Jun 2027", dropping the year from the first end when it matches. */
+export function plainRange(from: string, to: string): string {
+  const a = new Date(from.length === 10 ? `${from}T00:00:00Z` : from);
+  const b = new Date(to.length === 10 ? `${to}T00:00:00Z` : to);
+  const sameYear = a.getUTCFullYear() === b.getUTCFullYear();
+  const left = `${a.getUTCDate()} ${MONTHS[a.getUTCMonth()]}${sameYear ? "" : ` ${a.getUTCFullYear()}`}`;
+  return `${left} – ${plainDate(to)}`;
+}
+
+const DAY_MS = 86400000;
+
+/** A window centred on an exact date, widened by `days` either side. */
+export function windowAround(when: Date, days: number, label: string): VerdictWindow {
+  return {
+    from: new Date(when.getTime() - days * DAY_MS).toISOString().slice(0, 10),
+    to: new Date(when.getTime() + days * DAY_MS).toISOString().slice(0, 10),
+    label,
+  };
+}
+
+/** A window between two moments, clamped to the present so it never opens in the past. */
+export function windowBetween(from: Date, to: Date, now: Date, label: string): VerdictWindow {
+  const start = from.getTime() < now.getTime() ? now : from;
+  return {
+    from: new Date(start).toISOString().slice(0, 10),
+    to: new Date(to).toISOString().slice(0, 10),
+    label,
+  };
+}
+
+// --- Assembly ----------------------------------------------------------------
+
+export interface VerdictInput {
+  topicId: TopicId;
+  lean: Lean;
+  confidence?: Confidence;
+  /** The window the method computed. Null when the method gives no date at all. */
+  window?: VerdictWindow | null;
+  /** What the method could not compute for this answer, in plain words. */
+  honesty?: string | null;
+  /** A more specific "what to look for" than the topic default. */
+  watch?: string | null;
+  /** A more specific next step than the topic default. */
+  step?: string | null;
+  /**
+   * A method's own words for the decision, where the tradition gives one that is
+   * not yes or no. The I Ching answers with a course of action, so it says so.
+   */
+  decision?: { pill: string; qualifier: string };
+}
+
+const NO_DATE = "This method reads the pattern, not the calendar, so it gives no date. Do not treat the answer as a deadline.";
+
+/**
+ * Build the verdict block from what a method actually computed.
+ *
+ * The window is the only source of dates in the block. When a method has none, the
+ * first bullet says so instead of inventing a month, and the honesty line repeats it
+ * so the answer is never mistaken for a forecast with a deadline.
+ */
+export function composeVerdict(input: VerdictInput): ReadingVerdict {
+  const copy = TOPIC_COPY[input.topicId];
+  const lean = copy[input.lean];
+  const pill = PILL[input.lean];
+  const window = input.window ?? null;
+  // A window that has not opened yet changes what the pill has to say: "lean yes"
+  // with an opening two years out would read as "go now", which the dates deny.
+  const opensLater = window ? new Date(`${window.from}T00:00:00Z`).getTime() - Date.now() > 60 * DAY_MS : false;
+  const qualifier = opensLater
+    ? `${pill.qualifier}, and the next opening is ${plainDate(window!.from)}`
+    : pill.qualifier;
+
+  const actions: VerdictAction[] = [
+    {
+      kind: "window",
+      label: "Timing",
+      text: window
+        ? `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`
+        : NO_DATE,
+    },
+    { kind: "watch", label: "What to look for", text: input.watch ?? copy.watch },
+    { kind: "step", label: "Next step", text: input.step ?? lean.step },
+  ];
+
+  return {
+    lean: input.lean,
+    pill: input.decision?.pill ?? pill.pill,
+    qualifier: input.decision?.qualifier ?? qualifier,
+    headline: lean.headline,
+    takeaway: lean.takeaway,
+    actions,
+    window,
+    confidence: input.confidence ?? "moderate",
+    honesty: input.honesty ?? (window ? null : NO_DATE),
+  };
+}
+
+/** The plain-language copy for a topic and lean, for callers that need a piece of it. */
+export function topicCopy(topicId: TopicId, lean: Lean): LeanCopy & { watch: string } {
+  const copy = TOPIC_COPY[topicId];
+  return { ...copy[lean], watch: copy.watch };
+}
+
+/** Every topic must have copy for every lean, so a missing entry fails loudly in a test. */
+export function topicCopyComplete(): Array<{ topicId: string; missing: string[] }> {
+  return Object.entries(TOPIC_COPY).map(([topicId, copy]) => {
+    const missing: string[] = [];
+    for (const lean of ["supportive", "mixed", "challenging"] as const) {
+      const entry = copy[lean];
+      if (!entry) missing.push(lean);
+      else for (const key of ["headline", "takeaway", "step"] as const) if (!entry[key]) missing.push(`${lean}.${key}`);
+    }
+    if (!copy.watch) missing.push("watch");
+    return { topicId, missing };
+  });
+}
+
+// --- Leans from computed facts ----------------------------------------------
+
+/** Turn a rule's score into a lean. Positive supports the matter, negative strains it. */
+export function leanFromScore(score: number): Lean {
+  if (score >= 2) return "supportive";
+  if (score <= -2) return "challenging";
+  return "mixed";
+}
+
+/**
+ * The classical house rule, as a score: a lord in a good house adds, in 6, 8 or 12
+ * takes away, and a debilitated lord takes away regardless of where it sits.
+ */
+export function houseScore(house: number | null, dignity: "exalted" | "own" | "debilitated" | "neutral"): number {
+  if (dignity === "debilitated") return -2;
+  if (house === null) return 0;
+  const strong = [1, 2, 4, 5, 7, 9, 10, 11];
+  const weak = [6, 8, 12];
+  const base = strong.includes(house) ? 2 : weak.includes(house) ? -2 : 0;
+  return base + (dignity === "exalted" || dignity === "own" ? 1 : 0);
+}

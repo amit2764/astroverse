@@ -225,6 +225,34 @@ export function antardashaOf(mahadasha: DashaPeriod, now: Date): SubPeriod {
   return found ?? { lord: mahadasha.lord, startsAt: mahadasha.startsAt, endsAt: mahadasha.endsAt, days: 0 };
 }
 
+/**
+ * The antardashas from the one running now onward, in order, up to `count`.
+ * The nine sub-periods of a mahadasha always follow the Vimshottari order from
+ * the mahadasha lord, and their lengths are fixed proportions of it, so the
+ * whole sequence can be laid out from the mahadasha's own start.
+ */
+export function antardashaSeries(mahadasha: DashaPeriod, now: Date, count = 9): SubPeriod[] {
+  const start = new Date(mahadasha.startsAt).getTime();
+  const startIndex = NAKSHATRA_LORDS.indexOf(mahadasha.lord);
+  const all: SubPeriod[] = [];
+  let cursor = start;
+  for (let i = 0; i < 9; i += 1) {
+    const lord = NAKSHATRA_LORDS[(startIndex + i) % 9];
+    const days = ((mahadasha.years * DASHA_YEARS[lord]) / 120) * 365.2425;
+    const end = cursor + days * 86400000;
+    all.push({
+      lord,
+      startsAt: new Date(cursor).toISOString(),
+      endsAt: new Date(end).toISOString(),
+      days: Number(days.toFixed(0)),
+    });
+    cursor = end;
+  }
+  const running = all.findIndex((p) => now.getTime() < new Date(p.endsAt).getTime());
+  const from = running < 0 ? all.length - 1 : running;
+  return all.slice(from, from + count);
+}
+
 /** The antardasha that follows the running one. */
 export function nextAntardasha(mahadasha: DashaPeriod, now: Date): SubPeriod {
   const current = antardashaOf(mahadasha, now);

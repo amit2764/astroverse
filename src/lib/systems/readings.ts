@@ -4,11 +4,12 @@ import type { ReadingSection, Stance } from "./lore";
 import { TOPICS, SYSTEMS, getTopic } from "./catalog";
 import type { TopicId, Topic, SystemId, SystemReading } from "./catalog";
 export * from "./catalog";
-import { lordStance, dashaSequence } from "./lore";
+import { lordStance, dashaSequence, antardashaOf, antardashaSeries, dignityOf, dateText } from "./lore";
+import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, windowBetween, type VerdictWindow } from "./verdict";
 export type { ReadingSection };
 import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
 import { vedicNoTimeSections, vedicSections } from "./content-vedic";
-import { numerologySections, tarotSections } from "./content-tarot-numerology";
+import { numerologySections, personalMonthWindow, personalYearLean, tarotSections } from "./content-tarot-numerology";
 
 
 function dateText2(d: Date): string {
@@ -115,6 +116,19 @@ export function westernReading(
     const moonSign = chart.moonSign;
     const sunPos = planetLine(chart, "Sun");
     const moonPos = planetLine(chart, "Moon");
+    // Without houses the question has no department to be read from, so the one
+    // real relation a birth date does give is used: the angle between the Sun and
+    // the Moon. It is a broad signal, and the confidence says so.
+    const sunMoon = chart.aspects.find(
+      (a) => (a.planetA === "Sun" && a.planetB === "Moon") || (a.planetA === "Moon" && a.planetB === "Sun")
+    );
+    const signScore = sunMoon
+      ? sunMoon.aspect === "Trine" || sunMoon.aspect === "Sextile"
+        ? 2
+        : sunMoon.aspect === "Square" || sunMoon.aspect === "Opposition"
+          ? -2
+          : 0
+      : 0;
     return {
       system: "western",
       systemLabel: "Western",
@@ -122,6 +136,14 @@ export function westernReading(
       topicLabel: topic.label,
       headline: `${sunSign} Sun · ${moonSign} Moon · no birth time`,
       summary: `There is no birth time on this profile, so the houses and the ascendant cannot be cast. This reading uses only what a birth date supports: the Sun, the Moon and the aspects between the planets. Add a time to unlock the house reading.`,
+      verdict: composeVerdict({
+        topicId: topic.id,
+        lean: leanFromScore(signScore),
+        confidence: "low",
+        window: null,
+        honesty:
+          "No birth time on this profile, so the houses were not cast and no date can be given. This answer is read from the Sun and Moon signs alone.",
+      }),
       sections: westernNoTimeSections(chart, topic),
       evidence: [
         `Sun: ${sunSign}${sunPos ? ` ${sunPos.degreeInSign}°` : ""}`,
@@ -162,6 +184,30 @@ export function westernReading(
 
   const sections = westernSections(chart, topic, date, { primary, secondary, ruler });
 
+  // The lean, from three classical readings of the same chart: where the planet
+  // that decides the matter sits, the tightest natal aspect it is in, and the tone
+  // of the transit pressing on the chart today. Each contributes one step, so no
+  // single placement can carry the answer on its own.
+  const rulerHouse = planetLine(chart, ruler)?.house ?? null;
+  const rulerDignity = dignityOf(ruler, signOf(chart, ruler));
+  let score = houseScore(rulerHouse, rulerDignity);
+  const tightestNatal = chart.aspects
+    .filter((a) => a.planetA === ruler || a.planetB === ruler)
+    .sort((a, b) => a.orb - b.orb)[0];
+  if (tightestNatal) {
+    if (tightestNatal.aspect === "Square" || tightestNatal.aspect === "Opposition") score -= 1;
+    if (tightestNatal.aspect === "Trine" || tightestNatal.aspect === "Sextile") score += 1;
+  }
+  if (relevantAspect) score += relevantAspect.tone === "supportive" ? 1 : relevantAspect.tone === "testing" ? -1 : 0;
+
+  const hit = nextTransitHit(planetLine(chart, ruler)?.longitude ?? 0, date, 18);
+  const verdict = composeVerdict({
+    topicId: topic.id,
+    lean: leanFromScore(score),
+    confidence: Math.abs(score) >= 3 ? "moderate" : "low",
+    window: hit ? windowAround(hit.when, 5, "the week the slow sky reaches the planet that decides this matter.") : null,
+  });
+
   const headline = `${primarySign} ${ordinal(primary)} house, ${ruler} in ${signOf(chart, ruler)}`;
   const summary = `Read in the tropical zodiac, ${topic.label.toLowerCase()} for you turns on the ${ordinal(primary)} house in ${primarySign} and its ruler ${ruler}, which sits in ${signOf(chart, ruler)}. ${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}.`;
 
@@ -172,12 +218,12 @@ export function westernReading(
     topicLabel: topic.label,
     headline,
     summary,
+    verdict,
     stance: lordStance(ruler, planetLine(chart, ruler)?.house ?? null, planetLine(chart, ruler)?.sign ?? null) ?? undefined,
     answer: `For ${topic.label.toLowerCase()}, your chart puts the matter in the ${ordinal(primary)} house in ${primarySign}, ruled by ${ruler} in ${signOf(chart, ruler)}. ${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}, and the deciding planet is ${ruler}, so the question moves when ${ruler}'s condition is met rather than when you push harder.`,
-    timeline: (() => {
-      const hit = nextTransitHit(planetLine(chart, ruler)?.longitude ?? 0, date, 18);
-      return hit ? [{ date: dateText2(hit.when), what: `Transiting ${hit.planet} ${hit.aspect.toLowerCase()} your natal ${ruler}` }] : [];
-    })(),
+    timeline: hit
+      ? [{ date: dateText2(hit.when), what: `Transiting ${hit.planet} ${hit.aspect.toLowerCase()} your natal ${ruler}` }]
+      : [],
     sections,
     evidence,
     disclaimer: DISCLAIMER,
@@ -249,6 +295,34 @@ export function currentDasha(moonLongitude: number, birthUtc: Date, now: Date): 
   };
 }
 
+/**
+ * The next stretch in which the planet that carries this matter is handed the
+ * running sub-period. The Vimshottari sequence is arithmetic, so this is a real
+ * dated window rather than an interpretation: the search walks the remaining
+ * sub-periods of the running mahadasha, then the next mahadasha's.
+ */
+function matterWindow(
+  sidereal: BirthChartResult,
+  birthUtc: Date,
+  now: Date,
+  houseLord: string
+): VerdictWindow | null {
+  const moon = sidereal.planets.find((p) => p.planet === "Moon")!;
+  const periods = dashaSequence(moon.longitude, birthUtc, now, 3);
+  for (const maha of periods) {
+    const match = antardashaSeries(maha, now, 9).find((s) => s.lord === houseLord);
+    if (match) {
+      return windowBetween(
+        new Date(match.startsAt),
+        new Date(match.endsAt),
+        now,
+        "a stretch the running cycle favours for this matter."
+      );
+    }
+  }
+  return null;
+}
+
 export function vedicReading(
   sidereal: BirthChartResult,
   birthUtc: Date,
@@ -263,6 +337,7 @@ export function vedicReading(
   if (sidereal.houses.length !== 12 || !sidereal.ascendantSign) {
     const moon = sidereal.planets.find((p) => p.planet === "Moon")!;
     const nakshatra = moon.nakshatra ?? "unknown";
+    const moonDignity = dignityOf("Moon", moon.sign);
     return {
       system: "vedic",
       systemLabel: "Vedic",
@@ -270,6 +345,14 @@ export function vedicReading(
       topicLabel: topic.label,
       headline: `${moon.sign} Moon · ${nakshatra} · no lagna`,
       summary: `No birth time, so there is no lagna and no house reading. This is the sidereal chart by date alone: the Moon at midday, its nakshatra, and the Sun.`,
+      verdict: composeVerdict({
+        topicId: topic.id,
+        lean: moonDignity === "debilitated" ? "challenging" : moonDignity === "neutral" ? "mixed" : "supportive",
+        confidence: "low",
+        window: null,
+        honesty:
+          "No birth time on this profile, so no lagna, no houses and no period can be cast, and no date is given. This answer is read from the Moon's sign alone.",
+      }),
       sections: vedicNoTimeSections(sidereal, topic),
       evidence: [
         `Moon: ${moon.sign} ${moon.degreeInSign}° in ${nakshatra} (at midday)`,
@@ -305,6 +388,26 @@ export function vedicReading(
   const houseLordPos = sidereal.planets.find((p) => p.planet === houseLordName) ?? null;
   const ascIdx = SIGNS.indexOf(lagna);
   const houseLordHouse = houseLordPos && ascIdx >= 0 ? ((SIGNS.indexOf(houseLordPos.sign) - ascIdx + 12) % 12) + 1 : null;
+
+  // The lean, from the lord of the house that rules the matter and from who is
+  // actually running the period right now: a sub-period handed to the matter's own
+  // lord is the strongest classical signal a dasha chart gives.
+  const lordDignity = houseLordPos ? dignityOf(houseLordName, houseLordPos.sign) : "neutral";
+  let score = houseScore(houseLordHouse, lordDignity);
+  const sub = antardashaOf(dasha, now);
+  const subPos = sidereal.planets.find((p) => p.planet === sub.lord) ?? null;
+  if (sub.lord === houseLordName) score += 2;
+  if (dasha.lord === houseLordName) score += 1;
+  if (subPos?.house) score += [1, 2, 4, 5, 7, 9, 10, 11].includes(subPos.house) ? 1 : [6, 8, 12].includes(subPos.house) ? -1 : 0;
+
+  const window = matterWindow(sidereal, birthUtc, now, houseLordName);
+  const verdict = composeVerdict({
+    topicId: topic.id,
+    lean: leanFromScore(score),
+    confidence: Math.abs(score) >= 3 ? "moderate" : "low",
+    window,
+  });
+
   return {
     system: "vedic",
     systemLabel: "Vedic",
@@ -312,8 +415,9 @@ export function vedicReading(
     topicLabel: topic.label,
     headline: `${lagna} lagna · ${nakshatra} Moon · ${dasha.lord} dasha`,
     summary: `Sidereal reading: lagna ${lagna}, the ${ordinal(primary)} house in ${primarySign}, Moon in ${nakshatra}, and a ${dasha.lord} mahadasha running now.`,
+    verdict,
     stance: lordStance(houseLordName, houseLordHouse, houseLordPos?.sign ?? null) ?? undefined,
-    answer: `For ${topic.label.toLowerCase()} your sidereal chart gives a ${lagna} lagna with the ${ordinal(primary)} house in ${primarySign}, carried by ${houseLordName}. The running period is ${dasha.lord} until ${new Date(dasha.endsAt).toISOString().slice(0, 10)}, so the matter moves with the dasha rather than with effort alone.`,
+    answer: `For ${topic.label.toLowerCase()} your sidereal chart gives a ${lagna} lagna with the ${ordinal(primary)} house in ${primarySign}, carried by ${houseLordName}. The running period is ${dasha.lord} until ${plainDate(dasha.endsAt)}, so the matter moves with the dasha rather than with effort alone.`,
     timeline: dashaSequence(moon.longitude, birthUtc, now, 2).map((p) => ({
       date: new Date(p.startsAt).toISOString().slice(0, 10),
       what: `${p.lord} mahadasha ${new Date(p.startsAt) <= now ? "began" : "begins"}`,
@@ -366,11 +470,14 @@ export function tarotReading(
     summary,
     stance: { lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging", why: `${uprightCount} of 3 cards upright (a weak signal: tarot is not a scoring system)` },
     answer: `Three cards drawn for ${topic.label.toLowerCase()}: ${cards.map((c) => `${c.name}${c.reversed ? " reversed" : ""}`).join(", ")}. ${uprightCount} of 3 landed upright, and the guidance card is ${cards[2]?.name ?? "not drawn"}.`,
-    verdict: {
-      call: uprightCount >= 2 ? "Leaning yes" : uprightCount === 1 ? "Unclear" : "Leaning no",
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging",
       confidence: "low",
-      reasoning: `${uprightCount} of the three cards landed upright, which is the only yes-or-no signal a three-card draw gives. Tarot is not a scoring system, so the confidence is deliberately low.`,
-    },
+      window: null,
+      honesty:
+        "A tarot draw gives no date, and one draw cannot be checked against another: ask again and the cards change. Read this as a prompt for thinking about the question.",
+    }),
     sections,
     evidence: [
       ...cards.map((c) => `${c.position}: ${c.name}${c.reversed ? " (reversed)" : ""}`),
@@ -409,6 +516,7 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date, na
   const path = lifePath(birthDate);
   const year = personalYear(birthDate, now.getUTCFullYear());
   const topicNumber = reduce(topic.number + year);
+  const month = personalMonthWindow(birthDate, topic.id, now);
 
   return {
     system: "numerology",
@@ -417,6 +525,12 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date, na
     topicLabel: topic.label,
     headline: `Life path ${path} · personal year ${year}`,
     summary: `Your birth date reduces to a life path of ${path}, and ${now.getUTCFullYear()} is a personal year of ${year}. For ${topic.label.toLowerCase()}, the combined number is ${topicNumber}.`,
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: personalYearLean(topic.id, year),
+      confidence: "low",
+      window: month ? { from: month.from, to: month.to, label: month.label } : null,
+    }),
     answer: `Your life path is ${path} and ${now.getUTCFullYear()} is a personal year of ${year} for you, so ${topic.label.toLowerCase()} combines to ${topicNumber} this year. That is the number to read: it is the note the matter carries until the year turns.`,
     sections: numerologySections(birthDate, topic, now, name),
     evidence: [

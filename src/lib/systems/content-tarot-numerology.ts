@@ -266,4 +266,61 @@ export function numerologySummary(birthDate: string, topic: Topic, now: Date) {
   return { path, year, topicNumber: reduceNumber(topic.number + year) };
 }
 
+// --- The personal-year fit ---------------------------------------------------
+//
+// The standard personal-year table says what each number's year is for: 1 starts,
+// 2 pairs, 3 expresses, 4 builds, 5 moves, 6 settles the home, 7 studies, 8 takes
+// the money seriously, 9 finishes. This table reads each question against those
+// meanings, which is the only way numerology reaches a question at all. It is a
+// table of the tradition, not a calculation, and the basis says so.
+
+const YEAR_FIT: Record<string, { supports: number[]; strains: number[] }> = {
+  marriage: { supports: [2, 6], strains: [5, 7, 9] },
+  business: { supports: [1, 4, 8], strains: [7, 9] },
+  career: { supports: [1, 4, 8], strains: [7, 9] },
+  study: { supports: [3, 7], strains: [5, 9] },
+  relationships: { supports: [2, 3, 6], strains: [7, 9] },
+  health: { supports: [4, 6], strains: [5, 9] },
+  money: { supports: [4, 8], strains: [5, 9] },
+  family: { supports: [2, 6], strains: [1, 5] },
+};
+
+/** Which way the personal year leans for this question, by the table above. */
+export function personalYearLean(topicId: string, year: number): "supportive" | "mixed" | "challenging" {
+  const fit = YEAR_FIT[topicId];
+  if (!fit) return "mixed";
+  if (fit.supports.includes(year)) return "supportive";
+  if (fit.strains.includes(year)) return "challenging";
+  return "mixed";
+}
+
+/**
+ * The next personal month, from now, whose number the table favours for this
+ * question. Personal months are real arithmetic on the birth date, and their
+ * boundaries are calendar months, so the window is a real dated stretch.
+ */
+export function personalMonthWindow(
+  birthDate: string,
+  topicId: string,
+  now: Date
+): { from: string; to: string; label: string; number: number } | null {
+  const fit = YEAR_FIT[topicId];
+  if (!fit) return null;
+  const year = personalYear(birthDate, now.getUTCFullYear());
+  for (let offset = 0; offset < 12; offset += 1) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1));
+    const month = d.getUTCMonth() + 1;
+    const number = reduceNumber(year + reduceNumber(month));
+    if (!fit.supports.includes(number)) continue;
+    const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0));
+    return {
+      from: d.toISOString().slice(0, 10),
+      to: end.toISOString().slice(0, 10),
+      label: `the personal month the table favours for this question (${MONTH_NAMES[d.getUTCMonth()]}).`,
+      number,
+    };
+  }
+  return null;
+}
+
 export { wordOrdinal };

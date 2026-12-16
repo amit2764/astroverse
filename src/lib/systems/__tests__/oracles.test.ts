@@ -65,7 +65,7 @@ describe("full deck and spreads", () => {
   });
   it("yes/no follows the rule", () => {
     const y = yesNoReading(getTopic("money"));
-    expect(["Yes", "No"]).toContain(y.verdict.call);
+    expect(["YES", "NO"]).toContain(y.verdict.pill);
     expect(y.verdict.confidence).toBe("low");
   });
 });

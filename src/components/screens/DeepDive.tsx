@@ -7,6 +7,11 @@ import type { BirthPayload } from "./Today";
 
 const LEAN_LABEL = { supportive: "leans yes", mixed: "mixed", challenging: "leans no" } as const;
 
+/** Every method now carries a verdict, so the compare view reads those instead of a stance. */
+function leanOf(r: SystemReading): "supportive" | "mixed" | "challenging" | null {
+  return r.verdict?.lean ?? r.stance?.lean ?? null;
+}
+
 export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthPayload | null; onBack: () => void }) {
   const [readings, setReadings] = useState<SystemReading[] | null>(null);
   const [failed, setFailed] = useState<string[]>([]);
@@ -42,9 +47,9 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
   if (!birth) return <div className="screen px-6"><p className="mt-6 t-body text-[var(--muted)]">Add your birth details first.</p></div>;
   if (!readings) return <div className="screen flex items-center justify-center px-6"><Spinner label="Running every method" /></div>;
 
-  const withStance = readings.filter((r) => r.stance);
-  const without = readings.filter((r) => !r.stance);
-  const count = (lean: string) => withStance.filter((r) => r.stance!.lean === lean).length;
+  const withStance = readings.filter((r) => leanOf(r) !== null);
+  const without = readings.filter((r) => leanOf(r) === null);
+  const count = (lean: string) => withStance.filter((r) => leanOf(r) === lean).length;
   const yes = count("supportive");
   const no = count("challenging");
   const mixed = count("mixed");
@@ -69,9 +74,11 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
           <div key={r.system} className="border-t border-[var(--border)] py-4 first:border-0 first:pt-0">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="serif t-body">{r.systemLabel}</h2>
-              <span className="chip">{LEAN_LABEL[r.stance!.lean]}</span>
+              <span className="chip">{r.verdict?.pill ?? LEAN_LABEL[leanOf(r)!]}</span>
             </div>
-            <p className="mt-1 t-secondary leading-[1.62] text-[var(--text-soft)]">{r.stance!.why}.</p>
+            <p className="mt-1 t-secondary leading-[1.62] text-[var(--text-soft)]">
+              {r.verdict?.headline ?? r.stance?.why ?? ""}
+            </p>
             {r.answer ? <p className="mt-1.5 t-secondary leading-[1.62] text-[var(--muted)]">{r.answer}</p> : null}
           </div>
         ))}

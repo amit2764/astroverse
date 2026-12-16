@@ -83,6 +83,30 @@ export function ExplainedText({
   );
 }
 
+/** What the collapsed accordion is called, per method: the divination methods have no chart to point at. */
+const BASIS_LABEL: Record<string, string> = {
+  western: "See the astrological basis",
+  vedic: "See the astrological basis",
+  progressions: "See the astrological basis",
+  solarReturn: "See the astrological basis",
+  transits: "See the astrological basis",
+  kp: "See the astrological basis",
+  jaimini: "See the astrological basis",
+  prashna: "See the astrological basis",
+  chinese: "See the astrological basis",
+  tarot: "See the cards and the basis",
+  celtic: "See the cards and the basis",
+  yesno: "See the card and the basis",
+  iching: "See the cast and the basis",
+  runes: "See the draw and the basis",
+  numerology: "See the arithmetic and the basis",
+  chaldean: "See the arithmetic and the basis",
+};
+
+export function basisLabel(system: string): string {
+  return BASIS_LABEL[system] ?? "See the basis";
+}
+
 export function Result({
   reading,
   onBack,
@@ -98,10 +122,12 @@ export function Result({
   const sections = reading.sections.filter((sec) => !/cannot answer/i.test(sec.title));
   const [openKey, setOpenKey] = useState<string | null>(null);
   const toggle = (key: string) => setOpenKey((current) => (current === key ? null : key));
-  // Long readings are scanned, not read straight through, so only the first
-  // three sections start open. This is the one pattern taken from CHANI.
+  // The mechanics are folded away by default: the answer is the screen, the working is
+  // there for anyone who wants to check it.
+  const [basisOpen, setBasisOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
   const [saved, setSaved] = useState(false);
+  const verdict = reading.verdict;
 
   // The same words the screen shows, for the share sheet: a bare link flattened to its
   // in-sentence form, an explicit label kept as written.
@@ -111,7 +137,13 @@ export function Result({
     );
 
   const readingText = () =>
-    [reading.headline, reading.summary, reading.answer, ...reading.sections.map((sec) => `${sec.title}\n${flattenLinks(sec.body)}`)]
+    [
+      verdict ? `${verdict.pill}${verdict.qualifier ? ` — ${verdict.qualifier}` : ""}` : "",
+      verdict?.headline ?? reading.headline,
+      verdict?.takeaway ?? reading.summary,
+      ...(verdict?.actions.map((a) => `${a.label}: ${a.text}`) ?? []),
+      ...reading.sections.map((sec) => `${sec.title}\n${flattenLinks(sec.body)}`),
+    ]
       .filter(Boolean)
       .join("\n\n");
 
@@ -125,7 +157,7 @@ export function Result({
         return;
       }
       if (navigator.share) {
-        void navigator.share({ title: reading.headline, text: text.slice(0, 900) });
+        void navigator.share({ title: verdict?.headline ?? reading.headline, text: text.slice(0, 900) });
         return;
       }
       window.open(url, "_blank");
@@ -159,130 +191,164 @@ export function Result({
           <span className="chip chip-active">{reading.systemLabel}</span>
           <span className="chip">{reading.topicLabel}</span>
         </div>
-        <h1 className="card serif mt-3 px-4 py-3 t-title leading-[1.16]">{reading.headline}</h1>
-        {reading.answer ? (
-          <div className="mt-4 border-l-2 border-[var(--accent)] pl-3.5">
-            <p className="eyebrow mb-1">The short answer</p>
-            <p className="t-body leading-[1.6] text-[var(--text)]">{reading.answer}</p>
-            {reading.verdict ? (
-              <p className="mt-2 border-t border-[var(--border)] pt-2 t-secondary leading-[1.62] text-[var(--text-soft)]">
-                <span className="font-semibold">{reading.verdict.call}</span> · {reading.verdict.confidence}{" "}
-                confidence. {reading.verdict.reasoning}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="mt-2 flex gap-2">
-          <button
-            type="button"
-            className="chip"
-            onClick={() => setCollapsed({})}
-          >
-            Open all
-          </button>
-          <button
-            type="button"
-            className="chip"
-            onClick={() =>
-              setCollapsed(
-                Object.fromEntries(sections.map((_, index) => [index, true]))
-              )
-            }
-          >
-            Fold all
-          </button>
-        </div>
       </header>
 
-      <div className="mt-7">
-        <div className="space-y-0">
-        {sections.map((section, index) => (
-          <section
-            key={`${section.title}-${index}`}
-            className={
-              section.limit
-                ? "border-t border-[var(--border)] py-5 text-[var(--muted)]"
-                : "border-t border-[var(--border)] py-5"
-            }
-          >
-            <button
-              type="button"
-              className="flex w-full items-baseline justify-between gap-3 text-left"
-              onClick={() => toggleSection(index)}
-              aria-expanded={isOpen(index)}
-            >
-              <h2 className="serif t-title leading-[1.25]">{section.title}</h2>
-              <span className="shrink-0 t-meta font-semibold text-[var(--muted)]">
-                {index + 1}/{sections.length} {isOpen(index) ? "−" : "+"}
-              </span>
-            </button>
+      {/* The verdict: the answer first, in plain words, with what to do about it.
+          Nothing above this line except the two chips that say what it is. */}
+      {verdict ? (
+        <section className="verdict-card">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="verdict-pill" data-lean={verdict.lean}>
+              {verdict.pill}
+            </span>
+            <span className="t-meta text-[var(--muted)]">{verdict.qualifier}</span>
+          </div>
+          <h1 className="serif mt-3 t-title leading-[1.16]">{verdict.headline}</h1>
+          <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{verdict.takeaway}</p>
 
-            {!isOpen(index) ? (
-              <p className="mt-1 line-clamp-1 t-secondary text-[var(--muted)]">
-                {flattenLinks(section.body)}
-              </p>
-            ) : null}
-
-            {isOpen(index) ? <ExplainedText
-              text={section.body}
-              openKey={openKey}
-              onToggle={toggle}
-              keyPrefix={`s${index}`}
-            /> : null}
-
-          </section>
-        ))}
-        </div>
-      </div>
-
-      {reading.timeline?.length ? (
-        <section className="mt-7 border-t border-[var(--border)] pt-6">
-          <p className="eyebrow mb-2">The dates that matter for this question</p>
-          <ul className="space-y-2">
-            {reading.timeline.map((entry) => (
-              <li key={`${entry.date}-${entry.what}`} className="flex gap-3">
-                <span className="w-16 shrink-0 t-secondary font-semibold text-[var(--accent)]">
-                  {entry.date}
-                </span>
-                <span className="min-w-0 t-secondary leading-[1.5] text-[var(--text-soft)]">
-                  {entry.what}
-                </span>
+          <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
+            {verdict.actions.map((action) => (
+              <li key={action.kind}>
+                <p className="eyebrow">{action.label}</p>
+                <p className="mt-1 t-secondary leading-[1.55] text-[var(--text)]">{action.text}</p>
               </li>
             ))}
           </ul>
+
+          {verdict.honesty ? (
+            <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">{verdict.honesty}</p>
+          ) : null}
         </section>
+      ) : (
+        <header>
+          <h1 className="card serif mt-3 px-4 py-3 t-title leading-[1.16]">{reading.headline}</h1>
+          <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{reading.summary}</p>
+        </header>
+      )}
+
+      {/* The mechanics, folded away. Everything technical lives behind this one control. */}
+      <button
+        type="button"
+        className="basis-toggle"
+        aria-expanded={basisOpen}
+        onClick={() => setBasisOpen((open) => !open)}
+      >
+        <span className="t-body font-semibold">{basisLabel(reading.system)}</span>
+        <span className="t-body shrink-0 text-[var(--muted)]" aria-hidden>
+          {basisOpen ? "−" : "+"}
+        </span>
+      </button>
+
+      {basisOpen ? (
+        <div className="mt-3">
+          <p className="t-secondary leading-[1.55] text-[var(--muted)]">
+            {reading.headline}. {reading.summary}
+          </p>
+
+          {reading.answer ? (
+            <p className="mt-2 t-secondary leading-[1.6] text-[var(--text-soft)]">{reading.answer}</p>
+          ) : null}
+
+          <div className="mt-2 flex gap-2">
+            <button type="button" className="chip" onClick={() => setCollapsed({})}>
+              Open all
+            </button>
+            <button
+              type="button"
+              className="chip"
+              onClick={() => setCollapsed(Object.fromEntries(sections.map((_, index) => [index, true])))}
+            >
+              Fold all
+            </button>
+          </div>
+
+          <div className="mt-3">
+            {sections.map((section, index) => (
+              <section
+                key={`${section.title}-${index}`}
+                className={
+                  section.limit
+                    ? "border-t border-[var(--border)] py-4 text-[var(--muted)]"
+                    : "border-t border-[var(--border)] py-4"
+                }
+              >
+                <button
+                  type="button"
+                  className="flex w-full items-baseline justify-between gap-3 text-left"
+                  onClick={() => toggleSection(index)}
+                  aria-expanded={isOpen(index)}
+                >
+                  <h2 className="serif t-secondary leading-[1.3] font-semibold">{section.title}</h2>
+                  <span className="shrink-0 t-meta font-semibold text-[var(--muted)]">
+                    {isOpen(index) ? "−" : "+"}
+                  </span>
+                </button>
+
+                {!isOpen(index) ? (
+                  <p className="mt-1 line-clamp-1 t-secondary text-[var(--muted)]">
+                    {flattenLinks(section.body)}
+                  </p>
+                ) : null}
+
+                {isOpen(index) ? (
+                  <ExplainedText
+                    text={section.body}
+                    openKey={openKey}
+                    onToggle={toggle}
+                    keyPrefix={`s${index}`}
+                  />
+                ) : null}
+              </section>
+            ))}
+          </div>
+
+          {reading.timeline?.length ? (
+            <section className="mt-3 border-t border-[var(--border)] pt-4">
+              <p className="eyebrow mb-2">The dates this reading computed</p>
+              <ul className="space-y-2">
+                {reading.timeline.map((entry) => (
+                  <li key={`${entry.date}-${entry.what}`} className="flex gap-3">
+                    <span className="w-20 shrink-0 t-secondary font-semibold text-[var(--accent)]">
+                      {entry.date}
+                    </span>
+                    <span className="min-w-0 t-secondary leading-[1.5] text-[var(--text-soft)]">
+                      {entry.what}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section className="mt-3 border-t border-[var(--border)] pt-4">
+            <p className="eyebrow mb-2">Every fact this reading used</p>
+            <ul className="space-y-1.5">
+              {reading.evidence.map((item) => (
+                <li key={item} className="flex gap-2 t-meta leading-[1.5] text-[var(--muted)]">
+                  <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">{reading.disclaimer}</p>
+        </div>
       ) : null}
 
       <button
         type="button"
-        className="mt-7 flex w-full items-center justify-between border-t border-[var(--border)] pt-5 text-left"
+        className="mt-6 flex w-full items-center justify-between border-t border-[var(--border)] pt-4 text-left"
         onClick={onLearn}
       >
         <span>
-          <span className="block t-body font-semibold">
-            What {reading.systemLabel} can and cannot do
-          </span>
+          <span className="block t-body font-semibold">What {reading.systemLabel} can and cannot do</span>
           <span className="mt-0.5 block t-secondary text-[var(--muted)]">
-            How this system is calculated here, what it is good at, and its limits.
+            How this method is worked out here, what it is good at, and its limits.
           </span>
         </span>
         <span className="t-body shrink-0 text-[var(--muted)]">→</span>
       </button>
-
-      <section className="mt-7 border-t border-[var(--border)] pt-6">
-        <p className="eyebrow mb-2">Every fact this reading used</p>
-        <ul className="space-y-1.5">
-          {reading.evidence.map((item) => (
-            <li key={item} className="flex gap-2 t-secondary leading-[1.5] text-[var(--muted)]">
-              <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <p className="mt-3 t-secondary leading-[1.62] text-[var(--muted)]">{reading.disclaimer}</p>
 
       <div className="mt-4 space-y-2">
         <button type="button" className="btn btn-primary" onClick={onBack}>

@@ -13,6 +13,8 @@ import {
 import type { Topic } from "./readings";
 import type { ReadingSection } from "./lore";
 import { DISCLAIMER } from "./readings";
+import { composeVerdict, houseScore, leanFromScore, windowAround, windowBetween } from "./verdict";
+import { dignityOf } from "./lore";
 import * as Astronomy from "astronomy-engine";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -100,7 +102,18 @@ export function progressionsReading(
     },
   ];
 
+  // The progressed Moon runs a 29.5-year cycle, and the half of it you are in is the
+  // one thing in this chart that changes while you watch: waxing builds, waning releases.
+  const waxing = prog.moonPhase.angle < 180;
   return {
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: waxing ? "supportive" : "challenging",
+      confidence: "low",
+      window: moonIngress
+        ? windowAround(moonIngress.when, 30, "the month the progressed Moon changes sign.")
+        : null,
+    }),
     system: "progressions" as const,
     systemLabel: "Progressions",
     topic: topic.id,
@@ -205,7 +218,24 @@ export function solarReturnReading(
     },
   ];
 
+  // The year's chart is judged by the condition of the planet that rules the house of
+  // the matter in the return chart: the same house-and-dignity rule the natal charts use.
+  const returnRulerHouse = topicRuler
+    ? chart.houses.length === 12
+      ? ((SIGNS_ORDER.indexOf(signOfLongitude(topicRuler.lon)) - SIGNS_ORDER.indexOf(signOfLongitude(asc)) + 12) % 12) + 1
+      : null
+    : null;
+  const returnRulerSign = topicRuler ? signOfLongitude(topicRuler.lon) : null;
+  const returnScore =
+    topicRuler && returnRulerSign ? houseScore(returnRulerHouse, dignityOf(topicRuler.name, returnRulerSign)) : 0;
+  const returnEnd = new Date(when.getTime() + 365 * 86400000);
   return {
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: leanFromScore(returnScore),
+      confidence: "low",
+      window: windowBetween(when, returnEnd, now, "the twelve months this chart covers, from the return itself."),
+    }),
     system: "solarReturn" as const,
     systemLabel: "Solar return",
     topic: topic.id,
@@ -231,6 +261,11 @@ const RULER_OF: Record<string, string> = {
   Virgo: "Mercury", Libra: "Venus", Scorpio: "Mars", Sagittarius: "Jupiter",
   Capricorn: "Saturn", Aquarius: "Saturn", Pisces: "Jupiter",
 };
+
+const SIGNS_ORDER = [
+  "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+];
 
 function ord(n: number): string {
   const s = ["th", "st", "nd", "rd"];
@@ -317,7 +352,24 @@ export function transitCalendarReading(
     what: `${h.planet} ${h.aspect} your natal ${h.target}${h.retrograde ? ", retrograde" : ""} (${h.tone})`,
   }));
 
+  // The lean is the net tone of the exact hits that touch this question: supportive
+  // angles count for it, squares and oppositions against, and the first useful date is
+  // the first supportive hit, or the first hit at all when there is none.
+  const judged = topicHits.length ? topicHits : hits;
+  const net = judged.reduce((total, h) => total + (h.tone === "supportive" ? 1 : h.tone === "testing" ? -1 : 0), 0);
+  const firstGood = judged.find((h) => h.tone === "supportive") ?? judged[0] ?? null;
   return {
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: net >= 2 ? "supportive" : net <= -2 ? "challenging" : "mixed",
+      confidence: judged.length >= 3 ? "moderate" : "low",
+      window: firstGood
+        ? windowAround(firstGood.when, 7, `the fortnight around the exact hit on your ${firstGood.target.toLowerCase()}.`)
+        : null,
+      honesty: firstGood
+        ? null
+        : "No exact hit from Jupiter, Saturn or Mars reaches the points that rule this question in the next twelve months, so no window can be given.",
+    }),
     system: "transits" as const,
     systemLabel: "Transit calendar",
     topic: topic.id,

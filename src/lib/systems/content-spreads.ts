@@ -3,6 +3,7 @@ import type { DrawnTarotCard } from "@/lib/tarot/deck";
 import { drawSpread } from "@/lib/tarot/deck";
 import type { Topic } from "./readings";
 import type { ReadingSection } from "./lore";
+import { composeVerdict } from "./verdict";
 
 export const CELTIC_POSITIONS = [
   "The present", "The challenge", "The foundation", "The recent past", "The crown",
@@ -41,7 +42,7 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
   const sections: ReadingSection[] = [
     {
       title: "The draw",
-      body: `Ten cards were drawn without repeats from the full 78-card deck on the server with a cryptographic random source, each upright or reversed with equal chance, and laid in the ten positions of the [[celtic-cross]]. This is a real [[spread]], not a selection, and a new draw gives different cards.`,
+      body: `Ten cards from the full 78-card deck, drawn without repeats and laid in the ten positions of the [[celtic-cross]]. The first six are the matter and its setting; the last four are you in it, the people around it, what you want and dread, and where it lands.`,
       cites: cards.map((c) => `${c.position}: ${name(c)}`),
     },
     ...cards.map((c): ReadingSection => ({
@@ -62,7 +63,18 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
     },
   ];
 
+  const spreadLean: "supportive" | "mixed" | "challenging" =
+    upright >= 7 ? "supportive" : upright <= 3 ? "challenging" : "mixed";
+
   return {
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: spreadLean,
+      confidence: "low",
+      window: null,
+      honesty:
+        "A ten-card spread gives no date, and one draw cannot be checked against another. Read it as a description of the situation and its drift.",
+    }),
     headline: `${name(cards[0])} crossed by ${name(cards[1])}`,
     summary: `Celtic cross for ${topic.label.toLowerCase()}: present ${name(cards[0])}, challenge ${name(cards[1])}, outcome ${name(outcome)}.`,
     answer: `The matter sits in ${name(cards[0])}, crossed by ${name(cards[1])}. If nothing changes it lands at ${name(outcome)}: ${meaning(outcome).toLowerCase()}`,
@@ -80,8 +92,8 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
   const sections: ReadingSection[] = [
     {
       title: "The card",
-      body: `One card was drawn from the full 78-card deck on the server: ${name(card)}. By the common convention a card that lands [[upright]] answers yes and one that lands [[reversed]] answers no, and a [[major-arcana|major arcana]] card says it ${strength}.\n\n${meaning(card)}`,
-      cites: [`Card: ${name(card)}`, `Arcana: ${card.arcana}`, "Draw: crypto.randomInt, one card from 78"],
+      body: `One card, from the full 78-card deck: ${name(card)}. By the common convention a card that lands [[upright]] answers yes and one that lands [[reversed]] answers no, and a [[major-arcana|major arcana]] card says it ${strength}.\n\n${meaning(card)}`,
+      cites: [`Card: ${name(card)}`, `Arcana: ${card.arcana}`, "One card from 78, upright or reversed"],
     },
     {
       title: "The rule, and how far to trust it",
@@ -94,11 +106,18 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
     headline: `${call}, ${strength}: ${name(card)}`,
     summary: `One card for ${topic.label.toLowerCase()}: ${name(card)}, which is a ${call.toLowerCase()} by the upright and reversed rule.`,
     answer: `${call}. The card is ${name(card)}, ${meaning(card).toLowerCase()}`,
-    verdict: {
-      call,
-      confidence: "low" as const,
-      reasoning: `The only input is whether one random card landed upright (${!card.reversed ? "it did" : "it did not"}). That is not evidence about your question, so confidence is deliberately low.`,
-    },
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: card.reversed ? "challenging" : "supportive",
+      confidence: "low",
+      window: null,
+      decision: {
+        pill: call.toUpperCase(),
+        qualifier: card.reversed ? "the card landed reversed" : "the card landed upright",
+      },
+      honesty:
+        "One card is one coin with a story attached: the only input is which way it landed, so it says nothing about when, and asking again can say the opposite.",
+    }),
     evidence: [`Card: ${name(card)}`, "Rule: upright yes, reversed no"],
     sections,
   };

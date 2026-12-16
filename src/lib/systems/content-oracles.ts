@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { Topic } from "./readings";
 import type { ReadingSection } from "./lore";
+import { composeVerdict, type Lean } from "./verdict";
 
 // --- I Ching -----------------------------------------------------------------
 
@@ -62,6 +63,92 @@ export interface Cast {
   changing: number[];
 }
 
+/**
+ * The Judgment of each hexagram, condensed to one line, and the course of action
+ * it advises. `act` is the text telling you to move, `wait` that the time is not
+ * yet, and `adapt` that the approach rather than the timing has to change. This is
+ * the classical judgment (Legge and Wilhelm read together), not a paraphrase of the
+ * app's own devising.
+ */
+export const HEX_JUDGMENT: Record<number, { text: string; call: "act" | "wait" | "adapt" }> = {
+  1: { text: "Sublime success. Persist in what is right and the matter carries.", call: "act" },
+  2: { text: "Success comes by following, not by leading. Take the position of the earth.", call: "adapt" },
+  3: { text: "A hard beginning. Do not press on alone; appoint helpers and wait.", call: "wait" },
+  4: { text: "Inexperience asking the way. Sincerity in the student, and no forcing of the teacher.", call: "wait" },
+  5: { text: "Waiting. Sincerity brings light; the moment has its own hour.", call: "wait" },
+  6: { text: "Conflict. Stop midway and settle it; pushing to the end costs more than it wins.", call: "adapt" },
+  7: { text: "The army. Discipline and a proper leader bring good fortune.", call: "act" },
+  8: { text: "Holding together. Ask again whether the alliance is right, then commit.", call: "act" },
+  9: { text: "Small restraints. Dense clouds, no rain yet: the small step is the one that works.", call: "wait" },
+  10: { text: "Treading carefully near danger. Conduct carries you past it.", call: "act" },
+  11: { text: "Peace. The small departs and the great arrives.", call: "act" },
+  12: { text: "Standstill. The great departs and the small arrives; hold still rather than push.", call: "wait" },
+  13: { text: "Fellowship in the open. Success in crossing the great water.", call: "act" },
+  14: { text: "Great possession. Supreme success, held with modesty and justice.", call: "act" },
+  15: { text: "Modesty. Success; the quiet course carries it through.", call: "act" },
+  16: { text: "Enthusiasm. It is favourable to set helpers in motion.", call: "act" },
+  17: { text: "Following. Success if what is followed is right.", call: "adapt" },
+  18: { text: "Work on what has decayed. Repair first; the new thing comes after.", call: "adapt" },
+  19: { text: "Approach. The great is near; move while it is here.", call: "act" },
+  20: { text: "Contemplation. Look at the whole before you act.", call: "wait" },
+  21: { text: "Biting through. Remove the obstacle decisively.", call: "act" },
+  22: { text: "Grace. Success in small matters, not in the great decision.", call: "wait" },
+  23: { text: "Splitting apart. Do not act; the decay has to finish on its own.", call: "wait" },
+  24: { text: "Return. The turning point has come; go back to the start of the path.", call: "act" },
+  25: { text: "Innocence. Act without calculation; a fixed purpose does not help here.", call: "adapt" },
+  26: { text: "Great taming. Store power; perseverance brings good fortune.", call: "wait" },
+  27: { text: "Nourishment. Watch what you feed, in food and in words.", call: "adapt" },
+  28: { text: "Great excess. The ridgepole sags: act boldly, then let it go.", call: "act" },
+  29: { text: "The abyss, repeated. Sincerity carries you through danger.", call: "adapt" },
+  30: { text: "The clinging fire. Perseverance brings success; tend what feeds the light.", call: "act" },
+  31: { text: "Influence. Mutual response; the courtship succeeds.", call: "act" },
+  32: { text: "Duration. Persevere on the course already set; no blame.", call: "act" },
+  33: { text: "Retreat. A timely withdrawal succeeds; a late one does not.", call: "wait" },
+  34: { text: "Great power. Persevere, and do not use force without right.", call: "act" },
+  35: { text: "Progress. Advance in the light; the way is open.", call: "act" },
+  36: { text: "Darkening of the light. Keep your own light hidden and endure.", call: "wait" },
+  37: { text: "The family. Roles and order at home; words carry weight.", call: "act" },
+  38: { text: "Opposition. Success in small matters; differences can still cooperate.", call: "adapt" },
+  39: { text: "Obstruction. The road is blocked: turn inward and ask for help.", call: "wait" },
+  40: { text: "Deliverance. Tension releases; return to ordinary life quickly.", call: "act" },
+  41: { text: "Decrease. Give something up to gain something; sincerity brings fortune.", call: "adapt" },
+  42: { text: "Increase. It is favourable to set out; use the gain well.", call: "act" },
+  43: { text: "Breakthrough. Make the matter known resolutely and honestly.", call: "act" },
+  44: { text: "Coming to meet. An unexpected encounter: do not give it power over you.", call: "wait" },
+  45: { text: "Gathering. People come together; the offering succeeds.", call: "act" },
+  46: { text: "Pushing upward. Seek the one who can help, and rise step by step.", call: "act" },
+  47: { text: "Oppression. Keep your word; the help arrives later than you want.", call: "wait" },
+  48: { text: "The well. Change the town, not the well; make sure the rope reaches.", call: "adapt" },
+  49: { text: "Revolution. Change whose time has come; on your own day you are believed.", call: "act" },
+  50: { text: "The cauldron. Transformation through a worthy vessel; supreme fortune.", call: "act" },
+  51: { text: "The arousing. A shock clears things; keep the offering steady.", call: "adapt" },
+  52: { text: "Keeping still. Stop at the right time; do not act on the impulse.", call: "wait" },
+  53: { text: "Gradual progress. Step by step, like a marriage arranged over time.", call: "act" },
+  54: { text: "The marrying maiden. A subordinate position; do not act from it.", call: "wait" },
+  55: { text: "Abundance. The peak is here; do not mourn that it will pass.", call: "act" },
+  56: { text: "The wanderer. Success in small matters; keep humble as a guest.", call: "adapt" },
+  57: { text: "The gentle. Quiet, persistent influence; the small succeeds.", call: "act" },
+  58: { text: "The joyous. Open exchange; perseverance is favourable.", call: "act" },
+  59: { text: "Dispersion. Dissolve what has hardened, then gather again.", call: "act" },
+  60: { text: "Limitation. Boundaries that serve you; do not overstep them.", call: "adapt" },
+  61: { text: "Inner truth. Sincerity moves what argument cannot.", call: "act" },
+  62: { text: "Small excess. Small things done well; do not attempt the great one.", call: "adapt" },
+  63: { text: "After completion. Success in small matters; watch, the order can slip.", call: "adapt" },
+  64: { text: "Before completion. Almost there: be careful at the end and do not rush.", call: "wait" },
+};
+
+const CALL_LEAN: Record<"act" | "wait" | "adapt", Lean> = {
+  act: "supportive",
+  wait: "challenging",
+  adapt: "mixed",
+};
+
+const CALL_PILL: Record<"act" | "wait" | "adapt", { pill: string; qualifier: string }> = {
+  act: { pill: "ACT NOW", qualifier: "the judgment favours moving" },
+  wait: { pill: "WAIT", qualifier: "the judgment says hold" },
+  adapt: { pill: "ADAPT", qualifier: "the judgment says change the approach" },
+};
+
 function hexNumber(bits: number[]): number {
   const lower = bits.slice(0, 3).join("");
   const upper = bits.slice(3, 6).join("");
@@ -96,13 +183,18 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
   const sections: ReadingSection[] = [
     {
       title: "The cast",
-      body: `Six lines were cast on the server with the three-coin method, each line from three coin tosses of a cryptographic random source: 6 is old yin, 7 young yang, 8 young yin and 9 old yang. Read from the top, the lines are ${drawing.join("; ")}.\n\nThis is a real random cast, so asking the same question again gives a different hexagram, and that is how the oracle works.`,
-      cites: [`Lines bottom to top: ${cast.lines.join(" ")}`, "Method: three coins per line, crypto.randomInt"],
+      body: `Six lines, bottom to top: ${drawing.join("; ")}. A solid line is yang and a broken line is yin; a line marked as changing is one that is already turning into its opposite.\n\nRead the lower three lines as the situation you are in and the upper three as where it is going.`,
+      cites: [`Lines bottom to top: ${cast.lines.join(" ")}`, "Method: three coins per line"],
     },
     {
       title: `Hexagram ${cast.primary}: ${name}`,
-      body: `The answer to ${topic.label.toLowerCase()} is hexagram ${cast.primary}, ${name}, built from ${lower} below and ${upper} above. Its traditional theme is ${meaning}.\n\nThe lower trigram is the situation you are in, and the upper is where it is heading. Read ${name} as a description of the moment, not as a yes or a no.`,
-      cites: [`Hexagram ${cast.primary}: ${name}`, `Lower trigram: ${lower}`, `Upper trigram: ${upper}`],
+      body: `${name}, built from ${lower} below and ${upper} above. Its traditional theme is ${meaning}.\n\nThe judgment: ${HEX_JUDGMENT[cast.primary]?.text ?? "not carried for this hexagram."} That is the line this reading's decision comes from, and it is the classical judgment rather than a reading of the moment.`,
+      cites: [
+        `Hexagram ${cast.primary}: ${name}`,
+        `Lower trigram: ${lower}`,
+        `Upper trigram: ${upper}`,
+        `Judgment call: ${HEX_JUDGMENT[cast.primary]?.call ?? "unknown"}`,
+      ],
     },
     {
       title: cast.changing.length ? `Changing lines: ${cast.changing.join(", ")}` : "No changing lines",
@@ -120,16 +212,26 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
     },
     {
       title: "What this cannot answer",
-      body: `Only the hexagram names, their trigrams and one-line themes are included. The Judgment, the Image and the six line texts, which are what a full I Ching reading is made of, are not reproduced, so this is a structural reading and not a complete one. It gives no yes or no and no dates.`,
-      cites: ["Included: cast, hexagram, trigrams, one-line theme, relating hexagram", "Not included: Judgment, Image, line texts"],
+      body: `Only the hexagram names, their trigrams, one-line themes and the judgment are carried here. The Image and the six line texts, which are what a full I Ching reading is made of, are not, so this is a structural reading and not a complete one. It gives no date.`,
+      cites: ["Included: cast, hexagram, trigrams, theme, judgment, relating hexagram", "Not included: the Image and the six line texts"],
       limit: true,
     },
   ];
+
+  const call = HEX_JUDGMENT[cast.primary]?.call ?? "adapt";
 
   return {
     headline: `${cast.primary}. ${name}${rel && cast.relating ? ` → ${cast.relating}. ${rel[0]}` : ""}`,
     summary: `Hexagram ${cast.primary}, ${name} (${lower} under ${upper}), with ${cast.changing.length ? `changing line${cast.changing.length > 1 ? "s" : ""} ${cast.changing.join(", ")}` : "no changing lines"}.`,
     answer: `For ${topic.label.toLowerCase()} the oracle gave ${name}: ${meaning}.${rel && cast.relating ? ` It is turning into ${rel[0]}: ${rel[1]}.` : " Nothing in it is changing yet."}`,
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: CALL_LEAN[call],
+      confidence: "low",
+      window: null,
+      decision: CALL_PILL[call],
+      honesty: "The I Ching answers with a course of action, not a date. Nothing here says when.",
+    }),
     evidence: [
       `Lines (bottom to top): ${cast.lines.join(" ")}`,
       `Primary: ${cast.primary} ${name}`,
@@ -141,31 +243,36 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
 
 // --- Runes -------------------------------------------------------------------
 
-const RUNES: Array<{ name: string; glyph: string; theme: string; reversible: boolean; reversed: string }> = [
-  { name: "Fehu", glyph: "ᚠ", theme: "wealth, cattle and what you have earned", reversible: true, reversed: "loss or a resource not flowing" },
-  { name: "Uruz", glyph: "ᚢ", theme: "raw strength and health", reversible: true, reversed: "weakness or missed opportunity" },
-  { name: "Thurisaz", glyph: "ᚦ", theme: "a thorn: defence and a threshold", reversible: true, reversed: "danger or a bad decision" },
-  { name: "Ansuz", glyph: "ᚨ", theme: "a message, speech and counsel", reversible: true, reversed: "misunderstanding" },
-  { name: "Raidho", glyph: "ᚱ", theme: "a journey and the right order of things", reversible: true, reversed: "delay or a broken plan" },
-  { name: "Kenaz", glyph: "ᚲ", theme: "a torch: knowledge and craft", reversible: true, reversed: "a fire going out" },
-  { name: "Gebo", glyph: "ᚷ", theme: "a gift and a fair exchange", reversible: false, reversed: "" },
-  { name: "Wunjo", glyph: "ᚹ", theme: "joy and belonging", reversible: true, reversed: "sorrow or alienation" },
-  { name: "Hagalaz", glyph: "ᚺ", theme: "hail: disruption you do not control", reversible: false, reversed: "" },
-  { name: "Nauthiz", glyph: "ᚾ", theme: "need and constraint", reversible: true, reversed: "a need ignored" },
-  { name: "Isa", glyph: "ᛁ", theme: "ice: a standstill", reversible: false, reversed: "" },
-  { name: "Jera", glyph: "ᛃ", theme: "harvest: results arriving in their season", reversible: false, reversed: "" },
-  { name: "Eihwaz", glyph: "ᛇ", theme: "the yew: endurance through change", reversible: false, reversed: "" },
-  { name: "Perthro", glyph: "ᛈ", theme: "chance and what is hidden", reversible: true, reversed: "a secret turning against you" },
-  { name: "Algiz", glyph: "ᛉ", theme: "protection", reversible: true, reversed: "vulnerability" },
-  { name: "Sowilo", glyph: "ᛊ", theme: "the sun: success and clarity", reversible: false, reversed: "" },
-  { name: "Tiwaz", glyph: "ᛏ", theme: "justice and a fight worth winning", reversible: true, reversed: "injustice or lost nerve" },
-  { name: "Berkano", glyph: "ᛒ", theme: "birth and new growth", reversible: true, reversed: "stalled growth" },
-  { name: "Ehwaz", glyph: "ᛖ", theme: "partnership and steady progress", reversible: true, reversed: "distrust or restlessness" },
-  { name: "Mannaz", glyph: "ᛗ", theme: "the self among other people", reversible: true, reversed: "isolation" },
-  { name: "Laguz", glyph: "ᛚ", theme: "water: intuition and flow", reversible: true, reversed: "confusion" },
-  { name: "Ingwaz", glyph: "ᛜ", theme: "completion and stored energy", reversible: false, reversed: "" },
-  { name: "Dagaz", glyph: "ᛞ", theme: "dawn: a breakthrough", reversible: false, reversed: "" },
-  { name: "Othala", glyph: "ᛟ", theme: "home and inheritance", reversible: true, reversed: "rootlessness or a loss of home" },
+/**
+ * The 24 Elder Futhark runes with their one-line themes, the merkstave reading where
+ * the shape allows it, and which way each rune leans when it is asked a yes-or-no
+ * question. The lean is this app's summary of the theme, not a claim the runes make.
+ */
+const RUNES: Array<{ name: string; glyph: string; theme: string; reversible: boolean; reversed: string; lean: Lean }> = [
+  { name: "Fehu", glyph: "\u16a0", theme: "wealth, cattle and what you have earned", reversible: true, reversed: "loss or a resource not flowing", lean: "supportive" },
+  { name: "Uruz", glyph: "\u16a2", theme: "raw strength and health", reversible: true, reversed: "weakness or missed opportunity", lean: "supportive" },
+  { name: "Thurisaz", glyph: "\u16a6", theme: "a thorn: defence and a threshold", reversible: true, reversed: "danger or a bad decision", lean: "challenging" },
+  { name: "Ansuz", glyph: "\u16a8", theme: "a message, speech and counsel", reversible: true, reversed: "misunderstanding", lean: "supportive" },
+  { name: "Raidho", glyph: "\u16b1", theme: "a journey and the right order of things", reversible: true, reversed: "delay or a broken plan", lean: "supportive" },
+  { name: "Kenaz", glyph: "\u16b2", theme: "a torch: knowledge and craft", reversible: true, reversed: "a fire going out", lean: "supportive" },
+  { name: "Gebo", glyph: "\u16b7", theme: "a gift and a fair exchange", reversible: false, reversed: "", lean: "supportive" },
+  { name: "Wunjo", glyph: "\u16b9", theme: "joy and belonging", reversible: true, reversed: "sorrow or alienation", lean: "supportive" },
+  { name: "Hagalaz", glyph: "\u16ba", theme: "hail: disruption you do not control", reversible: false, reversed: "", lean: "challenging" },
+  { name: "Nauthiz", glyph: "\u16be", theme: "need and constraint", reversible: true, reversed: "a need ignored", lean: "challenging" },
+  { name: "Isa", glyph: "\u16c1", theme: "ice: a standstill", reversible: false, reversed: "", lean: "challenging" },
+  { name: "Jera", glyph: "\u16c3", theme: "harvest: results arriving in their season", reversible: false, reversed: "", lean: "supportive" },
+  { name: "Eihwaz", glyph: "\u16c7", theme: "the yew: endurance through change", reversible: false, reversed: "", lean: "mixed" },
+  { name: "Perthro", glyph: "\u16c8", theme: "chance and what is hidden", reversible: true, reversed: "a secret turning against you", lean: "mixed" },
+  { name: "Algiz", glyph: "\u16c9", theme: "protection", reversible: true, reversed: "vulnerability", lean: "supportive" },
+  { name: "Sowilo", glyph: "\u16ca", theme: "the sun: success and clarity", reversible: false, reversed: "", lean: "supportive" },
+  { name: "Tiwaz", glyph: "\u16cf", theme: "justice and a fight worth winning", reversible: true, reversed: "injustice or lost nerve", lean: "supportive" },
+  { name: "Berkano", glyph: "\u16d2", theme: "birth and new growth", reversible: true, reversed: "stalled growth", lean: "supportive" },
+  { name: "Ehwaz", glyph: "\u16d6", theme: "partnership and steady progress", reversible: true, reversed: "distrust or restlessness", lean: "supportive" },
+  { name: "Mannaz", glyph: "\u16d7", theme: "the self among other people", reversible: true, reversed: "isolation", lean: "mixed" },
+  { name: "Laguz", glyph: "\u16da", theme: "water: intuition and flow", reversible: true, reversed: "confusion", lean: "mixed" },
+  { name: "Ingwaz", glyph: "\u16dc", theme: "completion and stored energy", reversible: false, reversed: "", lean: "supportive" },
+  { name: "Dagaz", glyph: "\u16de", theme: "dawn: a breakthrough", reversible: false, reversed: "", lean: "supportive" },
+  { name: "Othala", glyph: "\u16df", theme: "home and inheritance", reversible: true, reversed: "rootlessness or a loss of home", lean: "supportive" },
 ];
 
 export interface RuneDraw { index: number; reversed: boolean }
@@ -186,7 +293,7 @@ export function runesReading(topic: Topic, draw: RuneDraw[] = drawRunes()) {
   const sections: ReadingSection[] = [
     {
       title: "The draw",
-      body: `Three runes of the 24 in the Elder Futhark were drawn without repeats from a cryptographic random source: ${draw.map(label).join(", ")}. A rune can land reversed, called merkstave, only when its shape looks different upside down; the 8 symmetrical runes never do.\n\nThe runes are a divination tradition, not a calculation, and a fresh draw gives different runes.`,
+      body: `Three of the 24 Elder Futhark runes, drawn without repeats: ${draw.map(label).join(", ")}. A rune lands merkstave, its inverted reading, only when its shape looks different upside down; the eight symmetrical runes never do.\n\nRead the three as what brought the matter here, what is live in it now, and what is coming toward it.`,
       cites: draw.map((d, i) => `${stages[i]}: ${label(d)} ${RUNES[d.index].glyph}`),
     },
     ...draw.map((d, i): ReadingSection => {
@@ -201,16 +308,29 @@ export function runesReading(topic: Topic, draw: RuneDraw[] = drawRunes()) {
     }),
     {
       title: "What this cannot answer",
-      body: `Each rune has a one-line theme here, not the full verse tradition, and the divinatory meanings are modern reconstructions: no complete rune-casting practice survives from the period. It gives no yes or no and no dates. Treat it as a prompt for thinking about the question.`,
+      body: `Each rune has a one-line theme here, not the full verse tradition, and the divinatory meanings are modern reconstructions: no complete rune-casting practice survives from the period. It gives no date. Treat it as a prompt for thinking about the question.`,
       cites: ["Included: 24 runes, one-line themes, merkstave where it exists", "Not included: rune poems, casting patterns beyond three"],
       limit: true,
     },
   ];
+  // Merkstave withholds a rune's force, so a reversed rune counts against the
+  // matter whatever it was upright. The three are summed and the sum is the lean.
+  const score = draw.reduce((total, d) => {
+    const lean = d.reversed ? "challenging" : RUNES[d.index].lean;
+    return total + (lean === "supportive" ? 1 : lean === "challenging" ? -1 : 0);
+  }, 0);
   return {
     headline: `${RUNES[draw[1].index].glyph} ${label(draw[1])} at the centre`,
     summary: `Three runes for ${topic.label.toLowerCase()}: ${draw.map(label).join(", ")}.`,
     answer: `Past ${label(draw[0])}, present ${label(draw[1])}, future ${label(draw[2])}. The present rune says the matter is about ${RUNES[draw[1].index].theme}${draw[1].reversed ? `, blocked as ${RUNES[draw[1].index].reversed}` : ""}.`,
-    evidence: draw.map((d, i) => `${stages[i]}: ${label(d)}`).concat("Draw made with crypto.randomInt on the server"),
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: score >= 2 ? "supportive" : score <= -2 ? "challenging" : "mixed",
+      confidence: "low",
+      window: null,
+      honesty: "A rune cast gives no date, and the meanings used here are modern reconstructions rather than a surviving practice.",
+    }),
+    evidence: draw.map((d, i) => `${stages[i]}: ${label(d)}`).concat("Draw: three runes without repeats"),
     sections,
   };
 }
