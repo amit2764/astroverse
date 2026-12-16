@@ -7,8 +7,9 @@ import type { Panchang } from "@/lib/astrology/panchang";
 import { todayBox, type TodayLine } from "@/lib/astrology/todaybox";
 import type { Decision } from "@/lib/astrology/decisions";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
-import { periodContent } from "@/components/screens/Horoscope";
 import { MuhurtaCard } from "./Muhurta";
+import { PeriodReportView } from "./PeriodReport";
+import type { PeriodReport } from "@/lib/systems/periods";
 import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
 import { DecisionBadge, DecisionIcon } from "@/components/DecisionBadge";
@@ -30,8 +31,8 @@ interface Payload {
   moonSigns: MoonSignDay[];
   week: AheadDay[];
   month: AheadDay[];
-  /** planet -> days for each period window, counted from today. */
-  scopes?: { week: Record<string, Record<string, number>>; month: Record<string, Record<string, number>>; year: Record<string, Record<string, number>> };
+  /** The three longer periods, each computed for the window it prints. */
+  periods?: { Weekly: PeriodReport; Monthly: PeriodReport; Yearly: PeriodReport };
   varshaphal?: { yearLord: { planet: string; rule: string } | null };
   decisions?: Decision[];
   /** Present only when the Moon is void of course right now. */
@@ -545,14 +546,7 @@ export function Today({
 
   const { today, week, month } = data;
   const monthHits = month.filter((d) => d.hits.length > 0);
-  const content = periodContent(period, {
-    goodFor: today.goodFor,
-    holdOff: today.holdOff,
-    week,
-    month,
-    scopes: data.scopes,
-    yearLord: data.varshaphal?.yearLord ?? null,
-  });
+  const report = period === "Daily" ? null : data.periods?.[period] ?? null;
   const moonSign = moonSignOf(today.moonNakshatra, today.moonPada);
   const doLine = lines.find((l) => l.key === "do");
   /** The remedy card is today's, so it sits above the period ribbon rather than inside one period. */
@@ -632,16 +626,10 @@ export function Today({
               notes={{ good: doLine?.detail, hold: avoidLine?.detail }}
             />
           </>
+        ) : report ? (
+          <PeriodReportView report={report} />
         ) : (
-          <>
-            {content.meta ? (
-              <div className="list-card">
-                <p className="list-card-title">{content.meta}</p>
-                {content.note ? <p className="mt-2 t-secondary leading-[1.55] text-[var(--text-soft)]">{content.note}</p> : null}
-              </div>
-            ) : null}
-            <GoodHold good={content.good} hold={content.hold} notes={{}} />
-          </>
+          <p className="t-secondary text-[var(--muted)]">Reading this window for you.</p>
         )}
       </div>
 
