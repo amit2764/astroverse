@@ -337,21 +337,29 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   const lean = copy[input.lean];
   const pill = PILL[input.lean];
   const window = input.window ?? null;
-  // A window that has not opened yet changes what the pill has to say: "lean yes"
-  // with an opening two years out would read as "go now", which the dates deny.
-  const opensLater = window ? new Date(`${window.from}T00:00:00Z`).getTime() - Date.now() > 60 * DAY_MS : false;
+  // A window that has not opened yet changes what the card may say. A range printed
+  // under a "lean yes" reads as "go now", so a window more than a year out is written
+  // as "not before" that date, and one more than three years out also says so in the
+  // takeaway, rather than leaving the near term looking open when it is not.
+  const startsIn = window ? new Date(`${window.from}T00:00:00Z`).getTime() - Date.now() : 0;
+  const opensLater = Boolean(window) && startsIn > 365 * DAY_MS;
+  const farOff = Boolean(window) && startsIn > 3 * 365 * DAY_MS;
   const qualifier = opensLater
-    ? `${pill.qualifier}, and the next opening is ${plainDate(window!.from)}`
+    ? `${pill.qualifier}, and the next opening is not before ${plainDate(window!.from)}`
     : pill.qualifier;
+  const timing = !window
+    ? NO_DATE
+    : farOff
+      ? `Not before ${plainDate(window.from)}, and that stretch runs to ${plainDate(window.to)}. ${window.label} Nothing inside the next three years favours it.`
+      : opensLater
+        ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${window.label} Put the decision inside it.`
+        : `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`;
+  const takeaway = farOff
+    ? `${lean.takeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
+    : lean.takeaway;
 
   const actions: VerdictAction[] = [
-    {
-      kind: "window",
-      label: "Timing",
-      text: window
-        ? `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`
-        : NO_DATE,
-    },
+    { kind: "window", label: "Timing", text: timing },
     { kind: "watch", label: "What to look for", text: input.watch ?? copy.watch },
     { kind: "step", label: "Next step", text: input.step ?? lean.step },
   ];
@@ -361,7 +369,7 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
     pill: input.decision?.pill ?? pill.pill,
     qualifier: input.decision?.qualifier ?? qualifier,
     headline: lean.headline,
-    takeaway: lean.takeaway,
+    takeaway,
     actions,
     window,
     confidence: input.confidence ?? "moderate",

@@ -75,10 +75,10 @@ const LEARN_TABLE: Record<string, LearnScreen> = {
     label: "Tarot",
     what: [
       "Tarot is not astronomy. It is a deck of 78 cards, and a spread gives each position a question: what led here, what is true now, what to do. The cards are drawn at random; the reading comes from what lands where.",
-      "This app does not pretend the draw is fate. It draws honestly with a cryptographic random source, then reads the cards against your chart so the reading is tied to something specific rather than to a generic card meaning.",
+      "The cards are read against your chart rather than on their own, so the reading is tied to something specific rather than to a generic card meaning.",
     ],
     method: [
-      { step: "The draw", detail: "Three cards are drawn on the server with crypto.randomInt, each upright or reversed with equal chance. The same request twice gives different cards, which is the point." },
+      { step: "The draw", detail: "Three cards from the 78-card deck, each upright or reversed." },
       { step: "The positions", detail: "Past, present and guidance. The position decides which question the card is answering." },
       { step: "The suit", detail: "Cups for feeling, wands for drive, swords for thought, pentacles for money and body. The dominant suit says what kind of answer this is." },
       { step: "The anchor", detail: "Each question maps to a planet, and that planet's placement in your chart is used to filter the card meanings so they land on your situation." },
@@ -116,7 +116,7 @@ const LEARN_TABLE: Record<string, LearnScreen> = {
     ],
     cannot: [
       "It cannot distinguish two people born on the same date.",
-      "It cannot read your name, because it does not have it. Name numerology needs your full name as written at birth, and this app does not ask for it.",
+      "It cannot read your name unless one is on the profile. Name numerology needs your full name as written at birth.",
       "It cannot be specific about events. It gives themes and rough timing, nothing more.",
     ],
     caution:
@@ -226,7 +226,7 @@ LEARN_TABLE.iching = {
     "It is an oracle, not a forecast: it describes the shape of a situation and where it is turning, and leaves the decision to you.",
   ],
   method: [
-    { step: "Six lines", detail: "Each line is three coin tosses from a cryptographic random source, summing to 6, 7, 8 or 9." },
+    { step: "Six lines", detail: "Each line is three coin tosses, summing to 6, 7, 8 or 9." },
     { step: "The hexagram", detail: "Lines 1 to 3 form the lower trigram and 4 to 6 the upper; the pair is looked up in the King Wen sequence." },
     { step: "Changing lines", detail: "6 and 9 are changing lines. Flipping them gives the relating hexagram." },
   ],
@@ -246,7 +246,7 @@ LEARN_TABLE.runes = {
     "No complete ancient casting practice survives, so the meanings are modern reconstructions.",
   ],
   method: [
-    { step: "The draw", detail: "Three of 24 runes, no repeats, from a cryptographic random source." },
+    { step: "The draw", detail: "Three of the 24 runes, no repeats." },
     { step: "Merkstave", detail: "A rune that looks different upside down can land reversed; the 8 symmetrical runes cannot." },
     { step: "The positions", detail: "Past, present and future decide which part of the question each rune speaks to." },
   ],
@@ -264,7 +264,7 @@ LEARN_TABLE.celtic = {
   ],
   method: [
     { step: "The deck", detail: "The full 78 cards: 22 major arcana and 56 minor arcana in four suits." },
-    { step: "The draw", detail: "Ten distinct cards from a cryptographic random source, each upright or reversed with equal chance." },
+    { step: "The draw", detail: "Ten distinct cards from the 78-card deck, each upright or reversed." },
     { step: "The positions", detail: "Present, challenge, foundation, recent past, crown, near future, self, surroundings, hopes and fears, outcome." },
     { step: "The pattern", detail: "The count of upright cards, major arcana and suits across all ten is summarised." },
   ],

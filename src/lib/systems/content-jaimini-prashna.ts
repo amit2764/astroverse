@@ -229,7 +229,7 @@ export function prashnaReading(
     },
     {
       title: "What this cannot answer",
-      body: `It cannot answer a question about a different place than the one used here, because a horary chart is place-specific and this app only knows your birth place. It also cannot give timing: prashna timing needs the Moon's future aspects, which are not computed. And a horary chart is only valid for the question actually asked at that moment.`,
+      body: `It cannot answer a question about a different place than the one used here, because a horary chart is place-specific and only your birth place is on the profile. It also cannot give timing: prashna timing needs the Moon's future aspects, which are not computed. And a horary chart is only valid for the question actually asked at that moment.`,
       cites: ["Location: birth place, not current location", "Timing: not computed"],
       limit: true,
     },

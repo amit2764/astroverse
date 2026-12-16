@@ -15,7 +15,7 @@ import { jaiminiReading, prashnaReading } from "../content-jaimini-prashna";
 import { celticCrossReading, yesNoReading } from "../content-spreads";
 import { progressionsReading, solarReturnReading, transitCalendarReading } from "../content-timing";
 import { chaldeanReading } from "../content-chaldean";
-import { composeVerdict, plainRange, topicCopyComplete, type ReadingVerdict } from "../verdict";
+import { composeVerdict, plainDate, plainRange, topicCopyComplete, type ReadingVerdict } from "../verdict";
 
 const input = {
   birthDate: "1994-12-19",
@@ -126,11 +126,32 @@ describe("the verdict layer", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("writes the takeaway as exactly two sentences", () => {
+  it("writes the takeaway as two sentences, and a third only to rule out the near term", () => {
     for (const topic of TOPICS) {
       const verdict = westernReading(tropical, topic, now).verdict as ReadingVerdict;
-      expect(sentenceCount(verdict.takeaway), verdict.takeaway).toBe(2);
+      const count = sentenceCount(verdict.takeaway);
+      expect(count, verdict.takeaway).toBeGreaterThanOrEqual(2);
+      expect(count, verdict.takeaway).toBeLessThanOrEqual(3);
+      if (count === 3) expect(verdict.takeaway).toContain("Nothing in the next three years supports this matter");
     }
+  });
+
+  it("writes a window more than a year out as 'not before', never as a range that reads as now", () => {
+    const far = composeVerdict({
+      topicId: "marriage",
+      lean: "supportive",
+      window: { from: "2029-01-22", to: "2030-08-23", label: "a stretch the cycle favours." },
+    });
+    expect(far.actions[0].text.startsWith("Not before 22 Jan 2029")).toBe(true);
+    expect(far.actions[0].text).not.toContain("22 Jan 2029 – ");
+    expect(far.qualifier).toContain("not before 22 Jan 2029");
+
+    const farOff = composeVerdict({
+      topicId: "marriage",
+      lean: "supportive",
+      window: { from: "2034-01-22", to: "2035-08-23", label: "a stretch the cycle favours." },
+    });
+    expect(farOff.takeaway).toContain("Nothing in the next three years supports this matter");
   });
 
   it("gives two or three things to do, with the dates first", () => {
@@ -157,7 +178,12 @@ describe("the verdict layer", () => {
     expect(window.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(window.to).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(new Date(window.from).getTime()).toBeLessThanOrEqual(new Date(window.to).getTime());
-    expect(verdict.actions[0].text).toContain(plainRange(window.from, window.to));
+    // A window more than a year out is written as "not before" its opening date; a nearer
+    // one is written as the range itself.
+    const startsLater = new Date(`${window.from}T00:00:00Z`).getTime() - now.getTime() > 365 * 86400000;
+    expect(verdict.actions[0].text).toContain(
+      startsLater ? `Not before ${plainDate(window.from)}` : plainRange(window.from, window.to)
+    );
   });
 
   it("never puts a window that has already closed in front of the reader", () => {

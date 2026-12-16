@@ -286,7 +286,7 @@ export const GLOSSARY: Record<string, Term> = {
     short: "a 78-card deck read in spreads",
     long:
       "Tarot is a deck of 78 cards: 22 major arcana and 56 minor arcana in four suits. A spread gives each position a question, and the card that lands there answers it. It reads situations and choices rather than computing anything from the sky.",
-    here: "A three-card spread, drawn on the server with a cryptographic random source.",
+    here: "A three-card spread, past, present and guidance.",
   },
   "major-arcana": {
     id: "major-arcana",
@@ -416,7 +416,7 @@ export const GLOSSARY: Record<string, Term> = {
     term: "Celtic cross",
     short: "the classic ten-card tarot spread",
     long: "The Celtic cross lays ten cards in fixed positions: a cross of six (the matter, what crosses it, its roots, the recent past, the aim, the near future) and a staff of four (you, your surroundings, hopes and fears, the outcome). Each position asks its own question.",
-    here: "Ten distinct cards from the 78-card deck, drawn with a cryptographic random source.",
+    here: "Ten distinct cards from the 78-card deck.",
   },
   "element-timing": {
     id: "element-timing",

@@ -246,7 +246,7 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
 /**
  * The 24 Elder Futhark runes with their one-line themes, the merkstave reading where
  * the shape allows it, and which way each rune leans when it is asked a yes-or-no
- * question. The lean is this app's summary of the theme, not a claim the runes make.
+ * question. The lean is a summary of the theme, not a claim the runes make.
  */
 const RUNES: Array<{ name: string; glyph: string; theme: string; reversible: boolean; reversed: string; lean: Lean }> = [
   { name: "Fehu", glyph: "\u16a0", theme: "wealth, cattle and what you have earned", reversible: true, reversed: "loss or a resource not flowing", lean: "supportive" },

@@ -311,6 +311,53 @@ export function kpPoints(chart: BirthChartResult): KpPoint[] {
   return points;
 }
 
+
+// --- KP significators --------------------------------------------------------
+
+export interface Significators {
+  house: number;
+  /** Planets sitting in the house. */
+  occupants: string[];
+  /** The star lord of the house cusp. */
+  cuspStarLord: string | null;
+  /** Planets sitting in the nakshatra of an occupant. */
+  inOccupantStars: string[];
+  /** Planets sitting in the nakshatra of the cusp's star lord. */
+  inCuspLordStar: string[];
+  /** Strongest first: occupant, then the cusp's star lord, then the stars around them. */
+  ranked: string[];
+}
+
+/**
+ * KP significators for one house. The classical hierarchy is: the planets in the
+ * house, then the star lord of its cusp, then the planets in the stars of those two
+ * groups. A planet signifies what its star lord owns, which is why the second and
+ * fourth steps read the nakshatra rather than the house.
+ */
+export function significatorsFor(chart: BirthChartResult, house: number): Significators {
+  const hasHouses = chart.houses.length === 12;
+  const occupants = chart.planets.filter((p) => p.house === house).map((p) => p.planet);
+  const cuspStarLord = hasHouses ? subLordOf(chart.houses[house - 1]).starLord : null;
+
+  const starOf = (planet: string) => {
+    const pos = chart.planets.find((p) => p.planet === planet);
+    return pos ? subLordOf(pos.longitude).starLord : null;
+  };
+
+  const inOccupantStars = chart.planets
+    .filter((p) => occupants.some((o) => starOf(o) === p.planet) && !occupants.includes(p.planet))
+    .map((p) => p.planet);
+  const inCuspLordStar =
+    cuspStarLord === null
+      ? []
+      : chart.planets
+          .filter((p) => starOf(cuspStarLord) === p.planet && !occupants.includes(p.planet) && !inOccupantStars.includes(p.planet))
+          .map((p) => p.planet);
+
+  const ranked = [...new Set([...occupants, ...(cuspStarLord ? [cuspStarLord] : []), ...inOccupantStars, ...inCuspLordStar])];
+  return { house, occupants, cuspStarLord, inOccupantStars, inCuspLordStar, ranked };
+}
+
 export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
   const hasHouses = chart.houses.length === 12;
   const primary = topic.houses[0];
@@ -321,6 +368,16 @@ export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
   const ascSub = hasHouses ? subLordOf(chart.houses[0]) : null;
   const points = kpPoints(chart);
   const weekdayLord = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"][now.getUTCDay()];
+  // KP answers yes or no from the significators: the houses of gain for the matter
+  // (2, 7, 11) against the houses of denial (1, 6, 10), with the cusp's sub lord
+  // deciding which side it falls on.
+  const gainHouses = [2, 7, 11];
+  const denyHouses = [1, 6, 10];
+  const gain = gainHouses.flatMap((h) => significatorsFor(chart, h).ranked.map((planet) => ({ planet, house: h })));
+  const deny = denyHouses.flatMap((h) => significatorsFor(chart, h).ranked.map((planet) => ({ planet, house: h })));
+  const decisiveNow = cuspSub ? cuspSub.subLord : moonSub.subLord;
+  const forMatter = gain.filter((g) => g.planet === decisiveNow).map((g) => g.house);
+  const againstMatter = deny.filter((g) => g.planet === decisiveNow).map((g) => g.house);
 
   const sections: ReadingSection[] = [];
 
@@ -367,19 +424,36 @@ export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
     cites: table.map((p) => `${p.point}: ${p.starLord} → ${p.subLord}`),
   });
 
+  if (hasHouses) {
+    const gainText = gainHouses
+      .map((h) => `${wordOrdinal(h)}: ${significatorsFor(chart, h).ranked.join(", ") || "none"}`)
+      .join("; ");
+    const denyText = denyHouses
+      .map((h) => `${wordOrdinal(h)}: ${significatorsFor(chart, h).ranked.join(", ") || "none"}`)
+      .join("; ");
+    sections.push({
+      title: `Significators: ${decisiveNow} answers for ${forMatter.length ? `house ${forMatter.join(" and ")}` : "neither side"}`,
+      body: `KP decides a question by which significators the cusp's sub lord belongs to. The houses of gain for a matter are the second, seventh and eleventh; the houses of denial are the first, sixth and tenth.\n\nSignificators of gain: ${gainText}.\n\nSignificators of denial: ${denyText}.\n\nThe deciding planet here is ${decisiveNow}, and it is a significator of ${forMatter.length && againstMatter.length ? `both sides (gain ${forMatter.join(", ")}, denial ${againstMatter.join(", ")}), which KP reads as a promise that is delayed rather than refused` : forMatter.length ? `gain, through house ${forMatter.join(" and ")}` : againstMatter.length ? `denial, through house ${againstMatter.join(" and ")}` : "neither side, so KP reads no promise either way in this chart"}.`,
+      cites: [
+        ...gainHouses.map((h) => `Gain, house ${h}: ${significatorsFor(chart, h).ranked.join(", ") || "none"}`),
+        ...denyHouses.map((h) => `Denial, house ${h}: ${significatorsFor(chart, h).ranked.join(", ") || "none"}`),
+        `Deciding planet: ${decisiveNow}`,
+      ],
+    });
+  }
+
   sections.push({
     title: "What this cannot answer",
-    body: `This is the sub-lord layer only. KP also reads significators, the ruling-planet theory at the exact moment of a query and the fructification periods; those are not computed here, so no date is given. Without a birth time there are no cusps and the house half of this reading is missing rather than guessed.`,
-    cites: ["Computed: star lords and sub lords", "Not computed: significators, fructification periods"],
+    body: `The sub-lords and the significators are computed; the ruling-planet theory at the exact moment of a query and the fructification periods are not, so no date is given. Without a birth time there are no cusps, no significators of a house, and the house half of this reading is missing rather than guessed.`,
+    cites: ["Computed: star lords, sub lords, significators of 2, 7, 11 against 1, 6, 10", "Not computed: fructification periods"],
     limit: true,
   });
 
   const decisive = cuspSub ? cuspSub.subLord : moonSub.subLord;
-  const decisivePos = chart.planets.find((p) => p.planet === decisive) ?? null;
-  const kpScore = houseScore(decisivePos?.house ?? null, decisivePos ? dignityOf(decisive, decisivePos.sign) : "neutral");
+  const kpLean = forMatter.length && !againstMatter.length ? "supportive" : againstMatter.length && !forMatter.length ? "challenging" : "mixed";
   const kpVerdict = composeVerdict({
     topicId: topic.id,
-    lean: leanFromScore(kpScore),
+    lean: kpLean,
     confidence: cuspSub ? "moderate" : "low",
     window: null,
     honesty: cuspSub
