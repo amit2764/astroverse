@@ -175,8 +175,22 @@ export default function Page() {
     const LEAVE = 3;
     let state: "top" | "scrolled" | null = null;
     let frame = 0;
-    const apply = () => {
+    // The sky's drift is a continuous compositor animation, and the one place he notices it is
+    // while scrolling. It is paused for the gesture and comes back 150ms after the last scroll
+    // event: two attribute writes per scroll, none per frame, and nothing to lay out.
+    let idle = 0;
+    const apply = (fromScroll = false) => {
       frame = 0;
+      if (fromScroll) {
+        if (document.documentElement.dataset.scrolling !== "true") {
+          document.documentElement.dataset.scrolling = "true";
+        }
+        if (idle) clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          idle = 0;
+          delete document.documentElement.dataset.scrolling;
+        }, 150);
+      }
       const y = window.scrollY;
       const next = state === "scrolled" ? (y > LEAVE ? "scrolled" : "top") : y > ENTER ? "scrolled" : "top";
       if (next === state) return;
@@ -185,13 +199,14 @@ export default function Page() {
     };
     // At most one write per frame, and only when the value actually changes.
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(apply);
+      if (!frame) frame = requestAnimationFrame(() => apply(true));
     };
     apply();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
+      if (idle) clearTimeout(idle);
     };
   }, []);
 
