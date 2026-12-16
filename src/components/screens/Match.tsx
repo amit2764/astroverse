@@ -145,7 +145,7 @@ export function Match({
             <span className="syn-meta">
               {new Date(`${birth.birthDate}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
             </span>
-            {moonSign ? <span className="syn-sub">Moon in {moonSign}</span> : null}
+            <span className="syn-sub">{moonSign ? `Moon in ${moonSign}` : "Your saved chart"}</span>
           </div>
           <span className="syn-link" aria-hidden>
             <svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.2">
