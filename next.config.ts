@@ -1,4 +1,25 @@
 import type { NextConfig } from "next";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { panchangFor } from "./src/lib/astrology/panchang";
+
+// The day's panchang depends only on the date, so it is written as a plain file
+// for the days ahead while the build runs: a cold open then reads a static JSON
+// from the CDN instead of waking a function.
+function writeDayFiles() {
+  try {
+    mkdirSync("public/day", { recursive: true });
+    const now = new Date();
+    for (let i = 0; i < 5; i += 1) {
+      const date = new Date(now.getTime() + i * 86400000).toISOString().slice(0, 10);
+      const midday = new Date(`${date}T12:00:00+05:30`);
+      const panchang = panchangFor(midday, 25.44478, 81.84322, 330);
+      writeFileSync(`public/day/${date}.json`, JSON.stringify({ date, panchang }));
+    }
+  } catch {
+    // A build that cannot write the files still serves them from the route.
+  }
+}
+writeDayFiles();
 
 const commit = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GIT_COMMIT_SHA ?? "local";
 
@@ -28,6 +49,11 @@ const nextConfig: NextConfig = {
         // The worker itself is never cached, so a new build's worker lands.
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }],
+      },
+      {
+        // The day files are written at build time and change once a day.
+        source: "/day/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=86400" }],
       },
       {
         // Plates and fonts never change under the same name.

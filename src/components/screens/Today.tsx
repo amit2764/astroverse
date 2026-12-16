@@ -62,8 +62,15 @@ export function Today({
     let live = true;
     (async () => {
       try {
-        const json = await fetchInsight<{ panchang: Panchang }>(birth, "panchang");
-        if (live) setPanchang(json.panchang);
+        const day = new Date().toISOString().slice(0, 10);
+        const res = await fetch(`/day/${day}.json`);
+        if (res.ok) {
+          const json = (await res.json()) as { panchang: Panchang };
+          if (live) setPanchang(json.panchang);
+        } else {
+          const json = await fetchInsight<{ panchang: Panchang }>(birth, "panchang");
+          if (live) setPanchang(json.panchang);
+        }
       } catch {
         // The day's own reading still stands without the panchang card.
       }
