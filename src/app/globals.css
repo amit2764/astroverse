@@ -136,7 +136,6 @@ body {
 .eyebrow {
   font-size: 11.5px;
   letter-spacing: 0.08em;
-  text-transform: none;
   color: var(--muted);
   font-weight: 600;
   line-height: 1.5;
@@ -179,6 +178,21 @@ body {
 .btn-inline {
   width: auto;
   flex: 0 0 auto;
+}
+
+/* The deep dive row is plain text on the page, not a button in a bar: same
+   size and weight as the button it replaces, tappable across the full width. */
+.deep-row {
+  display: block;
+  width: 100%;
+  padding: 10px 24px;
+  background: none;
+  border: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
 }
 
 .btn:disabled {
@@ -479,8 +493,11 @@ body {
   width: 100%;
   /* The card is the frame: three quarters wide, tall enough that the block
      fills the space between header and nav without a band above or below. */
-  aspect-ratio: 1 / 1.9;
-  max-height: 520px;
+  aspect-ratio: 1 / 1.54;
+  /* The card is as tall as the proportion wants, but never taller than the
+     frame can hold: on a short screen it gives height back so the screen does
+     not scroll, and the block stays centred. */
+  max-height: min(430px, calc(var(--app-height, 100dvh) - 252px));
   border-radius: 26px;
   text-align: center;
   color: var(--on-bronze);
@@ -498,7 +515,7 @@ body {
      than clustered in the middle, which is what made it read as a slab. */
   justify-content: space-between;
   gap: 0;
-  padding: 40px 20px 16px;
+  padding: 36px 20px 16px;
   overflow: hidden;
 }
 
@@ -1049,3 +1066,21 @@ label:has(> input[type="checkbox"]) {
 }
 
 .bar-ask-btn:disabled { opacity: 0.5; }
+
+/* --- Title case -------------------------------------------------------------
+   Every word in the interface begins with a capital: headings, card names,
+   taglines, buttons, nav labels, chips, empty states, list rows, the horoscope
+   rows, the yes/no bars, settings and the birth form. The long reading prose
+   keeps sentence case (marked .sentence), and data - a person's name, a place,
+   a unit, a time, a degree - is never rewritten. */
+body,
+body * {
+  text-transform: capitalize;
+}
+
+/* What is typed into a field keeps the shape the person typed. */
+input,
+textarea,
+select {
+  text-transform: none;
+}
