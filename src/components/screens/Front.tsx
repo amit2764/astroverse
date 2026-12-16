@@ -72,6 +72,10 @@ export function Front({
         </button>
       ) : null}
 
+      {data?.today.headline ? (
+        <h1 className="front-headline">{data.today.headline}</h1>
+      ) : null}
+
       {birth && data?.decisions?.length ? (
         <AutoCarousel
           items={data.decisions}
