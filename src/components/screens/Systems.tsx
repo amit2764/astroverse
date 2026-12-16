@@ -8,6 +8,31 @@ import type { BirthPayload } from "./Today";
 
 const LEAN_LABEL = { supportive: "Leans yes", mixed: "Mixed", challenging: "Leans no" } as const;
 
+/** The method last read for each topic, for this session, so re-entering a topic lands on it. */
+const METHOD_KEY = "astroverse.method.v1";
+
+function rememberedMethod(topicId: string): SystemId | null {
+  try {
+    const raw = sessionStorage.getItem(METHOD_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, string>;
+    return (map[topicId] as SystemId) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberMethod(topicId: string, system: SystemId) {
+  try {
+    const raw = sessionStorage.getItem(METHOD_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    map[topicId] = system;
+    sessionStorage.setItem(METHOD_KEY, JSON.stringify(map));
+  } catch {
+    // A blocked session store only means the topic opens on the default method again.
+  }
+}
+
 /**
  * One topic, read by the method you pick.
  *
@@ -23,6 +48,7 @@ export function Systems({
   defaultSystem,
   onOpen,
   onDeepDive,
+  onBack,
 }: {
   topic: Topic;
   birth: BirthPayload | null;
@@ -30,12 +56,20 @@ export function Systems({
   defaultSystem?: "western" | "vedic";
   onOpen: (system: SystemId) => void;
   onDeepDive: () => void;
+  /** Close the topic and go back to the Readings deck. */
+  onBack: () => void;
 }) {
   const methods = useMemo(() => SYSTEMS.filter((s) => !s.requiresName || hasName), [hasName]);
   const [selected, setSelected] = useState<SystemId>(() => {
+    const remembered = rememberedMethod(topic.id);
+    if (remembered && methods.some((m) => m.id === remembered)) return remembered;
     if (defaultSystem && methods.some((m) => m.id === defaultSystem)) return defaultSystem;
     return methods[0]?.id ?? "western";
   });
+
+  useEffect(() => {
+    rememberMethod(topic.id, selected);
+  }, [topic.id, selected]);
   const [readings, setReadings] = useState<Partial<Record<SystemId, SystemReading | "error">>>({});
   const [openTerm, setOpenTerm] = useState<string | null>(null);
 
@@ -75,6 +109,9 @@ export function Systems({
       {/* The topic and the method strip travel together: the strip sits inside the anchored
           block so the topic you chose stays on screen while the reading scrolls under it. */}
       <div className="topic-anchor">
+        <button type="button" className="btn btn-quiet btn-inline topic-back" onClick={onBack}>
+          <span aria-hidden>&larr;</span> Back
+        </button>
         <p className="eyebrow">{topic.question}</p>
         <h1 className="serif t-headline leading-[1.12]">{topic.label}</h1>
         <p className="mt-1 t-secondary leading-[1.5] text-[var(--muted)]">{topic.blurb}</p>
