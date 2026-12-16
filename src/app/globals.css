@@ -307,6 +307,96 @@ input[type="datetime-local"] {
   color: var(--on-accent);
 }
 
+/* The verdict: the pill answers the question in one word, so it carries the accent
+   and the heaviest weight on the card. A supportive answer fills, a mixed one is
+   outlined in the accent, and a holding answer steps back to the plain surface so
+   it never reads as a green light. */
+.verdict-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.verdict-pill[data-lean="supportive"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.verdict-pill[data-lean="mixed"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--text);
+}
+
+.verdict-pill[data-lean="challenging"] {
+  background: var(--surface-2);
+  border-color: var(--muted);
+  color: var(--text-soft);
+}
+
+/* The verdict block reads as one object: the answer, then the three things to do. */
+.verdict-card {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+/* The verdict card is a card, not a prose section: the reading typography gives a
+   heading inside a section 2.2em of air above it, which is right in a section and
+   wrong under the pill. The card sets its own rhythm. */
+.screen .verdict-card > h1 {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.screen .verdict-card p + p {
+  margin-top: 8px;
+}
+
+.screen .verdict-card li p + p {
+  margin-top: 2px;
+}
+
+/* The same rhythm inside the topic card, where the reading is a heading and paragraphs
+   rather than a card of its own. */
+.screen .verdict-inline > h2 {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.screen .verdict-inline p + p {
+  margin-top: 8px;
+}
+
+.screen .verdict-inline li p + p {
+  margin-top: 2px;
+}
+
+/* The one control that opens the mechanics. Folded by default on every reading. */
+.basis-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  color: var(--text);
+}
+
 .divider {
   height: 1px;
   background: var(--border);

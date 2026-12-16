@@ -3,12 +3,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SYSTEMS, type SystemId, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import { Spinner } from "@/components/ui";
-import { ExplainedText } from "./Result";
+import { ExplainedText, basisLabel } from "./Result";
 import type { BirthPayload } from "./Today";
 import ThemePill from "@/components/ThemePill";
 import FixedBarGap from "@/components/FixedBarGap";
-
-const LEAN_LABEL = { supportive: "Leans yes", mixed: "Mixed", challenging: "Leans no" } as const;
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
 const METHOD_KEY = "astroverse.method.v1";
@@ -81,10 +79,13 @@ export function Systems({
   }, [topic.id, selected]);
   const [readings, setReadings] = useState<Partial<Record<SystemId, SystemReading | "error">>>({});
   const [openTerm, setOpenTerm] = useState<string | null>(null);
+  /** The mechanics stay folded away until asked for, and fold again on a new method. */
+  const [basisOpen, setBasisOpen] = useState(false);
 
   // A term opened on one method should not stay open when the method changes.
   useEffect(() => {
     setOpenTerm(null);
+    setBasisOpen(false);
   }, [selected]);
 
   useEffect(() => {
@@ -272,30 +273,81 @@ export function Systems({
             <p className="question-label">The question</p>
             <p className="question-text">{topic.question}</p>
           </div>
-          <h2 className="serif mt-1 t-title leading-[1.22]">{current.headline}</h2>
-          <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.answer ?? current.summary}</p>
-          {current.stance ? (
-            <p className="mt-2">
-              <span className="chip">{LEAN_LABEL[current.stance.lean]}</span>
-            </p>
-          ) : null}
 
-          <div className="mt-4">
-            {current.sections.map((section, index) => (
-              <section
-                key={`${section.title}-${index}`}
-                className="border-t border-[var(--border)] pt-3 first:border-0 first:pt-0 [&+&]:mt-3"
-              >
-                <h3 className="t-secondary font-semibold text-[var(--text)]">{section.title}</h3>
-                <ExplainedText
-                  text={section.body}
-                  openKey={openTerm}
-                  onToggle={(key) => setOpenTerm((cur) => (cur === key ? null : key))}
-                  keyPrefix={`${current.system}-${index}`}
-                />
-              </section>
-            ))}
-          </div>
+          {current.verdict ? (
+            <div className="verdict-inline mt-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="verdict-pill" data-lean={current.verdict.lean}>
+                  {current.verdict.pill}
+                </span>
+                <span className="t-meta text-[var(--muted)]">{current.verdict.qualifier}</span>
+              </div>
+              <h2 className="serif mt-3 t-title leading-[1.22]">{current.verdict.headline}</h2>
+              <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
+              <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
+                {current.verdict.actions.map((action) => (
+                  <li key={action.kind}>
+                    <p className="eyebrow">{action.label}</p>
+                    <p className="mt-1 t-secondary leading-[1.55] text-[var(--text)]">{action.text}</p>
+                  </li>
+                ))}
+              </ul>
+              {current.verdict.honesty ? (
+                <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">{current.verdict.honesty}</p>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              <h2 className="serif mt-1 t-title leading-[1.22]">{current.headline}</h2>
+              <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.answer ?? current.summary}</p>
+            </>
+          )}
+
+          <button
+            type="button"
+            className="basis-toggle"
+            aria-expanded={basisOpen}
+            onClick={() => setBasisOpen((open) => !open)}
+          >
+            <span className="t-secondary font-semibold">{basisLabel(current.system)}</span>
+            <span className="t-secondary shrink-0 text-[var(--muted)]" aria-hidden>
+              {basisOpen ? "\u2212" : "+"}
+            </span>
+          </button>
+
+          {basisOpen ? (
+            <div className="mt-2">
+              <p className="t-meta leading-[1.5] text-[var(--muted)]">
+                {current.headline}. {current.summary}
+              </p>
+              <div className="mt-3">
+                {current.sections.map((section, index) => (
+                  <section
+                    key={`${section.title}-${index}`}
+                    className="border-t border-[var(--border)] pt-3 first:border-0 first:pt-0 [&+&]:mt-3"
+                  >
+                    <h3 className="t-secondary font-semibold text-[var(--text)]">{section.title}</h3>
+                    <ExplainedText
+                      text={section.body}
+                      openKey={openTerm}
+                      onToggle={(key) => setOpenTerm((cur) => (cur === key ? null : key))}
+                      keyPrefix={`${current.system}-${index}`}
+                    />
+                  </section>
+                ))}
+              </div>
+              {current.timeline?.length ? (
+                <ul className="mt-3 space-y-2 border-t border-[var(--border)] pt-3">
+                  {current.timeline.map((entry) => (
+                    <li key={`${entry.date}-${entry.what}`} className="flex gap-3">
+                      <span className="w-20 shrink-0 t-meta font-semibold text-[var(--accent)]">{entry.date}</span>
+                      <span className="min-w-0 t-meta leading-[1.5] text-[var(--text-soft)]">{entry.what}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
 
           <button type="button" className="btn btn-quiet btn-inline mt-4" onClick={() => onOpen(current.system)}>
             Open the full {current.systemLabel} reading

@@ -1,6 +1,7 @@
 import type { Topic } from "./readings";
 import type { ReadingSection } from "./lore";
 import { DISCLAIMER } from "./readings";
+import { composeVerdict } from "./verdict";
 
 /**
  * Chaldean letter values. Note that 9 is not assigned to any letter in this
@@ -141,7 +142,19 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
     },
   ];
 
+  // The only real question Chaldean can be asked is whether the matter's number is one
+  // the person already carries. That is this app's bridge between the two, not a
+  // Chaldean rule, and the basis section says so.
+  const numbers = [full.reduced, soul.reduced, personality.reduced, psychic, destiny];
   return {
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: numbers.includes(topic.number) ? "supportive" : "mixed",
+      confidence: "low",
+      window: null,
+      honesty:
+        "Chaldean numerology has no timing rules at all, so it cannot say when. It reads one input, the spelling of a name.",
+    }),
     system: "chaldean" as const,
     systemLabel: "Chaldean",
     topic: topic.id,

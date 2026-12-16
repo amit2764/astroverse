@@ -3,6 +3,7 @@
 // the ephemeris, the tarot deck or the content builders into the browser.
 
 import type { ReadingSection, Stance } from "./lore";
+import type { ReadingVerdict } from "./verdict";
 
 export type TopicId =
   | "marriage"
@@ -255,10 +256,14 @@ export interface SystemReading {
   evidence: string[];
   disclaimer: string;
   source: "computed";
-  /** The answer to the question in one paragraph, at the top of the reading. */
+  /** The answer in one technical paragraph, shown inside the collapsed basis. */
   answer?: string;
-  /** A verdict, only where the tradition actually gives one. */
-  verdict?: { call: string; confidence: "low" | "moderate" | "high"; reasoning: string };
+  /**
+   * The answer the screen leads with: decision pill, plain headline, a two-sentence
+   * takeaway and two or three things to do. Every reading carries one, built from
+   * the facts that reading computed.
+   */
+  verdict?: ReadingVerdict;
   /** The dates that matter for this question, in order. */
   timeline?: Array<{ date: string; what: string }>;
   /** Which way this method leans, only where it has a rule that gives one. */

@@ -1,6 +1,8 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
 import type { Topic } from "./readings";
-import { houseSign, ordinal, wordOrdinal, type ReadingSection } from "./lore";
+import { dignityOf, houseSign, ordinal, wordOrdinal, type ReadingSection } from "./lore";
+import { composeVerdict, houseScore, leanFromScore, windowAround, type Lean } from "./verdict";
+import * as Astronomy from "astronomy-engine";
 
 const STEMS = ["Jia", "Yi", "Bing", "Ding", "Wu", "Ji", "Geng", "Xin", "Ren", "Gui"];
 const STEM_ELEMENT = ["Wood", "Wood", "Fire", "Fire", "Earth", "Earth", "Metal", "Metal", "Water", "Water"];
@@ -78,13 +80,7 @@ export function chineseReading(
   sunLongitude: number,
   topic: Topic,
   now: Date
-): {
-  sections: ReadingSection[];
-  answer: string;
-  evidence: string[];
-  headline: string;
-  summary: string;
-} {
+) {
   const { pillars } = fourPillars(birthDate, birthUtc, localHour, sunLongitude);
   const [yearP, monthP, dayP, hourP] = pillars;
   const animal = yearP.branch;
@@ -126,7 +122,20 @@ export function chineseReading(
     },
   ];
 
+  // The lean, from the five-element relation between the day master (the self in
+  // BaZi) and the element of the year now running: what feeds the self supports the
+  // matter, what controls the self strains it.
+  const yearElementNow = yearElementOf(now.getUTCFullYear());
+  const relation = elementRelation(dayElement, yearElementNow);
+  const chineseWindow = nextSolarMonthWindow(now, dayElement);
+
   return {
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: relation.lean,
+      confidence: relation.strong ? "moderate" : "low",
+      window: chineseWindow,
+    }),
     headline: `${element} ${animal} · ${dayP.stem} day master`,
     summary: `Four pillars for this moment: ${pillars.map((p) => `${p.stem} ${p.branch}`).join(", ")}. The year gives the ${element} ${animal}, and the day stem ${dayP.stem} is the self the chart is read around.`,
     answer: `In Chinese terms this is a ${element} ${animal} with a ${dayElement.toLowerCase()} day master, so ${topic.label.toLowerCase()} is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
@@ -148,6 +157,89 @@ function countElements(pillars: Pillar[]): string {
   return Object.entries(counts)
     .map(([element, count]) => `${element} ${count}`)
     .join(", ");
+}
+
+
+// --- Five-element relation ---------------------------------------------------
+
+const GENERATES: Record<string, string> = {
+  Wood: "Fire", Fire: "Earth", Earth: "Metal", Metal: "Water", Water: "Wood",
+};
+const CONTROLS: Record<string, string> = {
+  Wood: "Earth", Earth: "Water", Water: "Fire", Fire: "Metal", Metal: "Wood",
+};
+
+/** The element of a sexagenary year, from its stem. */
+export function yearElementOf(year: number): string {
+  const stem = (((year - 4) % 10) + 10) % 10;
+  return STEM_ELEMENT[stem];
+}
+
+/**
+ * How the year's element stands to the day master. In BaZi the year element that
+ * feeds the day master is a resource, the one that controls it is pressure, and the
+ * one it controls is wealth; the peers and the output are neutral for a decision.
+ */
+export function elementRelation(dayElement: string, yearElement: string): { lean: Lean; strong: boolean; note: string } {
+  if (GENERATES[yearElement] === dayElement) {
+    return { lean: "supportive", strong: true, note: `${yearElement} feeds ${dayElement}` };
+  }
+  if (CONTROLS[dayElement] === yearElement) {
+    return { lean: "supportive", strong: false, note: `${dayElement} controls ${yearElement}` };
+  }
+  if (GENERATES[dayElement] === yearElement) {
+    return { lean: "mixed", strong: false, note: `${dayElement} feeds ${yearElement}` };
+  }
+  if (CONTROLS[yearElement] === dayElement) {
+    return { lean: "challenging", strong: true, note: `${yearElement} controls ${dayElement}` };
+  }
+  return { lean: "mixed", strong: false, note: `${dayElement} and ${yearElement} are the same element` };
+}
+
+/**
+ * The next solar month whose element feeds the day master, as a dated window. The
+ * solar months are 30° of the Sun's longitude each, starting at 315° for the Tiger
+ * month; the boundary is found by scanning the Sun's own position, not assumed.
+ */
+export function nextSolarMonthWindow(now: Date, dayElement: string) {
+  const boundaries: Date[] = [];
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  let previous = Math.floor(norm(Astronomy.SunPosition(new Date(start)).elon) / 30);
+  for (let day = 1; day <= 420; day += 1) {
+    const when = new Date(start + day * 86400000);
+    const index = Math.floor(norm(Astronomy.SunPosition(when).elon) / 30);
+    if (index !== previous) {
+      // Bisect the day to the hour, so the boundary is a real moment.
+      let low = when.getTime() - 86400000;
+      let high = when.getTime();
+      for (let i = 0; i < 12; i += 1) {
+        const mid = (low + high) / 2;
+        if (Math.floor(norm(Astronomy.SunPosition(new Date(mid)).elon) / 30) === previous) low = mid;
+        else high = mid;
+      }
+      boundaries.push(new Date(high));
+      previous = index;
+    }
+    if (boundaries.length >= 14) break;
+  }
+
+  for (let i = 0; i < boundaries.length - 1; i += 1) {
+    const from = boundaries[i];
+    const to = boundaries[i + 1];
+    const yearOfMonth = from.getUTCFullYear();
+    const yearStem = (((yearOfMonth - 4) % 10) + 10) % 10;
+    const monthIndex = Math.floor(norm(Astronomy.SunPosition(new Date(from.getTime() + 86400000)).elon - 315) / 30);
+    const monthStem = (((yearStem * 2 + monthIndex + 2) % 10) + 10) % 10;
+    const monthElement = STEM_ELEMENT[monthStem];
+    if (monthElement === dayElement || GENERATES[monthElement] === dayElement) {
+      return {
+        from: from.toISOString().slice(0, 10),
+        to: to.toISOString().slice(0, 10),
+        label: "a solar month whose element feeds what you are made of.",
+      };
+    }
+  }
+  return null;
 }
 
 // --- KP ---------------------------------------------------------------------
@@ -219,17 +311,7 @@ export function kpPoints(chart: BirthChartResult): KpPoint[] {
   return points;
 }
 
-export function kpReading(
-  chart: BirthChartResult,
-  topic: Topic,
-  now: Date
-): {
-  sections: ReadingSection[];
-  answer: string;
-  evidence: string[];
-  headline: string;
-  summary: string;
-} {
+export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
   const hasHouses = chart.houses.length === 12;
   const primary = topic.houses[0];
   const cusp = hasHouses ? chart.houses[primary - 1] : null;
@@ -293,8 +375,20 @@ export function kpReading(
   });
 
   const decisive = cuspSub ? cuspSub.subLord : moonSub.subLord;
+  const decisivePos = chart.planets.find((p) => p.planet === decisive) ?? null;
+  const kpScore = houseScore(decisivePos?.house ?? null, decisivePos ? dignityOf(decisive, decisivePos.sign) : "neutral");
+  const kpVerdict = composeVerdict({
+    topicId: topic.id,
+    lean: leanFromScore(kpScore),
+    confidence: cuspSub ? "moderate" : "low",
+    window: null,
+    honesty: cuspSub
+      ? "KP can give a date only through its fructification periods, which are not computed here. Read this as whether the matter can deliver, not when."
+      : "Without a birth time there are no cusps, so KP's deciding planet cannot be found and no date can be given.",
+  });
 
   return {
+    verdict: kpVerdict,
     headline: cuspSub
       ? `${cap(wordOrdinal(primary))} cusp sub lord ${cuspSub.subLord}`
       : `Moon sub lord ${moonSub.subLord}`,

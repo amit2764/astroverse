@@ -1,6 +1,7 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
 import type { Topic } from "./readings";
-import { houseSign, ordinal, wordOrdinal, type ReadingSection } from "./lore";
+import { dignityOf, houseSign, ordinal, wordOrdinal, type ReadingSection } from "./lore";
+import { composeVerdict, houseScore, leanFromScore, type ReadingVerdict } from "./verdict";
 import { navamsaSign } from "@/lib/astrology/kundli";
 
 const SIGNS = [
@@ -48,16 +49,7 @@ export function charaKarakas(chart: BirthChartResult): Karaka[] {
   }));
 }
 
-export function jaiminiReading(
-  chart: BirthChartResult,
-  topic: Topic
-): {
-  sections: ReadingSection[];
-  answer: string;
-  evidence: string[];
-  headline: string;
-  summary: string;
-} {
+export function jaiminiReading(chart: BirthChartResult, topic: Topic) {
   const karakas = charaKarakas(chart);
   const ak = karakas[0];
   const dk = karakas.find((k) => k.karaka === "Darakaraka");
@@ -116,7 +108,29 @@ export function jaiminiReading(
     limit: true,
   });
 
+  // Jaimini has no houses to read the matter from, so the lean comes from the karakamsa
+  // itself: the sign the soul's own planet falls in, and the condition of its lord.
+  const karakamsaLord = RULER[karakamsa];
+  const karakamsaLordPos = chart.planets.find((p) => p.planet === karakamsaLord) ?? null;
+  const ascSign = chart.ascendantSign;
+  const karakamsaLordHouse =
+    karakamsaLordPos && ascSign
+      ? ((SIGNS.indexOf(karakamsaLordPos.sign) - SIGNS.indexOf(ascSign) + 12) % 12) + 1
+      : null;
+  const jaiminiScore = houseScore(
+    karakamsaLordHouse,
+    karakamsaLordPos ? dignityOf(karakamsaLord, karakamsaLordPos.sign) : "neutral"
+  );
+
   return {
+    verdict: composeVerdict({
+      topicId: topic.id,
+      lean: leanFromScore(jaiminiScore),
+      confidence: karakamsaLordHouse ? "moderate" : "low",
+      window: null,
+      honesty:
+        "Jaimini's rashi drishti and pada charts, which is where this school gets its timing, are not computed here. This says how the matter stands, not when it moves.",
+    }),
     headline: `Atmakaraka ${ak.planet} · karakamsa ${karakamsa}`,
     summary: `Jaimini reading: the Atmakaraka is ${ak.planet} at ${ak.degree}° of ${ak.sign}, the karakamsa is ${karakamsa}, and the Darakaraka is ${dk?.planet ?? "unplaced"}.`,
     answer: `Jaimini reads this question through ${ak.planet}, the Atmakaraka, and through the karakamsa in ${karakamsa}. ${dk ? `For ${topic.label.toLowerCase()}, the Darakaraka ${dk.planet} in ${dk.sign} is the partner this chart is pointed at.` : ""}`,
@@ -153,7 +167,7 @@ export function prashnaReading(
 ): {
   sections: ReadingSection[];
   answer: string;
-  verdict: { call: string; confidence: "low" | "moderate" | "high"; reasoning: string };
+  verdict: ReadingVerdict;
   evidence: string[];
   headline: string;
   summary: string;
@@ -171,11 +185,17 @@ export function prashnaReading(
   const moonStrong = moonHouse ? beneficHouses.includes(moonHouse) : false;
   const favourable = (lordWellPlaced ? 1 : 0) + (waxing ? 1 : 0) + (moonStrong ? 1 : 0);
 
-  const verdict = {
-    call: favourable >= 2 ? "Likely" : favourable === 1 ? "Unclear, leaning no" : "Unlikely",
-    confidence: (favourable >= 2 ? "moderate" : "low") as "low" | "moderate" | "high",
-    reasoning: `${favourable === 3 ? "All three" : `${favourable} of the three`} classical tests came out favourable: the lord of the question's house ${lordWellPlaced ? "is" : "is not"} in a supportive house, the Moon ${waxing ? "is waxing" : "is waning"}, and the Moon ${moonStrong ? "is" : "is not"} in a supportive house.`,
-  };
+  const reasoning = `${favourable === 3 ? "All three" : `${favourable} of the three`} classical tests came out favourable: the lord of the question's house ${lordWellPlaced ? "is" : "is not"} in a supportive house, the Moon ${waxing ? "is waxing" : "is waning"}, and the Moon ${moonStrong ? "is" : "is not"} in a supportive house.`;
+  const lean: "supportive" | "mixed" | "challenging" =
+    favourable >= 2 ? "supportive" : favourable === 1 ? "mixed" : "challenging";
+  const verdict = composeVerdict({
+    topicId: topic.id,
+    lean,
+    confidence: favourable === 3 ? "moderate" : "low",
+    window: null,
+    honesty:
+      "A horary chart is cast for the minute it is asked and the place it is asked in, and this one uses your birth place. Prashna timing needs the Moon's future aspects, which are not computed, so no date is given.",
+  });
 
   const sections: ReadingSection[] = [
     {
@@ -204,8 +224,8 @@ export function prashnaReading(
     },
     {
       title: "The verdict and its rule",
-      body: `Prashna's classical tests here are three: the lord of the question's house in a supportive house, a waxing Moon, and the Moon itself in a supportive house. ${verdict.reasoning} That gives ${verdict.call.toLowerCase()} with ${verdict.confidence} confidence.\n\nThis is a rule applied to a chart, not a prediction, and the confidence word is there because two of three tests is not a strong result.`,
-      cites: [`Tests favourable: ${favourable} of 3`, `Verdict: ${verdict.call} (${verdict.confidence})`],
+      body: `Prashna's classical tests here are three: the lord of the question's house in a supportive house, a waxing Moon, and the Moon itself in a supportive house. ${reasoning} That gives ${verdict.pill.toLowerCase()} with ${verdict.confidence} confidence.\n\nThis is a rule applied to a chart, not a prediction, and the confidence word is there because two of three tests is not a strong result.`,
+      cites: [`Tests favourable: ${favourable} of 3`, `Verdict: ${verdict.pill} (${verdict.confidence})`],
     },
     {
       title: "What this cannot answer",
@@ -216,9 +236,9 @@ export function prashnaReading(
   ];
 
   return {
-    headline: `${verdict.call} · ${primarySign} ${wordOrdinal(primary)} house`,
-    summary: `Prashna cast for now at ${placeLabel}: the ${wordOrdinal(primary)} house is in ${primarySign}, ruled by ${lord}, with the Moon ${waxing ? "waxing" : "waning"}. ${verdict.call}.`,
-    answer: `${verdict.call}, with ${verdict.confidence} confidence. ${verdict.reasoning}`,
+    headline: `${primarySign} ${wordOrdinal(primary)} house · lord ${lord}`,
+    summary: `Prashna cast for now at ${placeLabel}: the ${wordOrdinal(primary)} house is in ${primarySign}, ruled by ${lord}, with the Moon ${waxing ? "waxing" : "waning"}.`,
+    answer: `${verdict.pill}, with ${verdict.confidence} confidence. ${reasoning}`,
     verdict,
     evidence: [
       `Cast: ${now.toISOString()}`,
