@@ -189,7 +189,6 @@ export function Systems({
         <div className="topic-head">
           <div className="topic-head-text">
             <h1 className="topic-title serif">{topic.label}</h1>
-            <p className="topic-sub">{topic.blurb}</p>
           </div>
           <ThemePill theme={theme} onTheme={onTheme} />
         </div>
