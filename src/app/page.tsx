@@ -162,6 +162,22 @@ export default function Page() {
   // First open: the app asks for the birth details before it shows anything
   // else, because nothing on the landing page is real without them. It never
   // writes a profile by itself: the person has to submit the form.
+  // One passive listener, one attribute write, and only when the answer changes: the bar's
+  // hairline fades in once the page has left the top. Nothing here touches layout per frame.
+  useEffect(() => {
+    let last = false;
+    const onScroll = () => {
+      const now = window.scrollY > 4;
+      if (now !== last) {
+        last = now;
+        document.documentElement.dataset.scrolled = now ? "true" : "false";
+      }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     if (!app.hydrated) return;
     if (!app.profile && step === "today" && !skyFirst) setStep("welcome");
