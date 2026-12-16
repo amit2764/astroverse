@@ -2,7 +2,11 @@
    The cache is named after the build, so a new deploy installs a new cache and
    the old one is deleted on activate rather than served stale. */
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
-const CACHE = `astroverse-${VERSION}`;
+// The prefix carries a generation. Bumping it guarantees that a phone holding
+// a document from an older build starts from nothing rather than from a
+// half-deleted cache.
+const GENERATION = "v2";
+const CACHE = `astroverse-${GENERATION}-${VERSION}`;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
