@@ -255,11 +255,7 @@ export default function Page() {
         <div className="px-6 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
 
         {view === "landing" ? (
-          <Landing
-            onPick={pickTopic}
-            hasProfile={Boolean(app.profile)}
-            onEditBirth={() => setStep("birth")}
-          />
+          <Landing onPick={pickTopic} />
         ) : null}
 
         {view === "birth" ? (
