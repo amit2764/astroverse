@@ -147,7 +147,15 @@ export interface DashaPeriod {
   elapsedYears: number;
 }
 
-const YEAR_MS = 365.2425 * 86400000;
+/**
+ * The dasha year. Parashara gives the periods in years without fixing the length, and
+ * the published tables this app is checked against (and the calculators users will
+ * compare it with) use the Julian year of 365.25 days. Using the mean tropical year
+ * instead put every date two or three days early, which reads as an error to anyone
+ * checking against a published table, so the app follows the published convention.
+ */
+export const DASHA_YEAR_DAYS = 365.25;
+const YEAR_MS = DASHA_YEAR_DAYS * 86400000;
 
 /** The mahadasha containing `now`, plus the ones after it. */
 export function dashaSequence(
@@ -206,7 +214,7 @@ export function antardashaOf(mahadasha: DashaPeriod, now: Date): SubPeriod {
   let found: SubPeriod | null = null;
   for (let i = 0; i < 9; i += 1) {
     const subLord = NAKSHATRA_LORDS[(startIndex + i) % 9];
-    const subDays = (mahadasha.years * DASHA_YEARS[subLord]) / 120 * 365.2425;
+    const subDays = ((mahadasha.years * DASHA_YEARS[subLord]) / 120) * DASHA_YEAR_DAYS;
     const end = cursor + subDays * 86400000;
     const period = {
       lord: subLord,
@@ -238,7 +246,7 @@ export function antardashaSeries(mahadasha: DashaPeriod, now: Date, count = 9): 
   let cursor = start;
   for (let i = 0; i < 9; i += 1) {
     const lord = NAKSHATRA_LORDS[(startIndex + i) % 9];
-    const days = ((mahadasha.years * DASHA_YEARS[lord]) / 120) * 365.2425;
+    const days = ((mahadasha.years * DASHA_YEARS[lord]) / 120) * DASHA_YEAR_DAYS;
     const end = cursor + days * 86400000;
     all.push({
       lord,
@@ -258,7 +266,7 @@ export function nextAntardasha(mahadasha: DashaPeriod, now: Date): SubPeriod {
   const current = antardashaOf(mahadasha, now);
   const startIndex = NAKSHATRA_LORDS.indexOf(current.lord);
   const nextLord = NAKSHATRA_LORDS[(startIndex + 1) % 9];
-  const subDays = ((mahadasha.years * DASHA_YEARS[nextLord]) / 120) * 365.2425;
+  const subDays = ((mahadasha.years * DASHA_YEARS[nextLord]) / 120) * DASHA_YEAR_DAYS;
   const start = new Date(current.endsAt).getTime();
   return {
     lord: nextLord,

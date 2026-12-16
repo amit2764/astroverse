@@ -10,7 +10,7 @@ import {
   westernReading,
 } from "@/lib/systems/readings";
 import { chineseReading, kpReading } from "@/lib/systems/content-chinese-kp";
-import { ichingReading, runesReading } from "@/lib/systems/content-oracles";
+import { castYarrowHexagram, ichingReading, runesReading } from "@/lib/systems/content-oracles";
 import { chaldeanReading } from "@/lib/systems/content-chaldean";
 import { progressionsReading, solarReturnReading, transitCalendarReading } from "@/lib/systems/content-timing";
 import { celticCrossReading, yesNoReading } from "@/lib/systems/content-spreads";
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
         source: "computed",
       };
     } else if (system === "iching" || system === "runes") {
-      const built = system === "iching" ? ichingReading(topic) : runesReading(topic);
+      const built = system === "iching" ? ichingReading(topic, castYarrowHexagram()) : runesReading(topic);
       reading = {
         system,
         systemLabel: system === "iching" ? "I Ching" : "Runes",

@@ -13,7 +13,7 @@ import { subLordOf } from "@/lib/systems/content-chinese-kp";
 import { lifePath, personalYear } from "@/lib/systems/content-tarot-numerology";
 import { gunMilan } from "@/lib/astrology/match";
 import { TAROT_DECK } from "@/lib/tarot/deck";
-import { castHexagram } from "@/lib/systems/content-oracles";
+import { castHexagram, castYarrowHexagram } from "@/lib/systems/content-oracles";
 import type { BirthChartResult } from "@/lib/astrology/types";
 
 const DAY = 86400000;
@@ -241,7 +241,23 @@ describe("divination rules rather than only determinism", () => {
     expect(new Set(TAROT_DECK.map((c) => c.name)).size).toBe(78);
   });
 
-  it("casts lines with the three-coin distribution: 1/8, 3/8, 3/8, 1/8", () => {
+  it("casts yarrow-stalk lines with the classical 1/16, 5/16, 7/16, 3/16 distribution", () => {
+    const counts: Record<number, number> = { 6: 0, 7: 0, 8: 0, 9: 0 };
+    const casts = 20000;
+    for (let i = 0; i < casts; i += 1) {
+      for (const line of castYarrowHexagram().lines) counts[line] += 1;
+    }
+    const total = casts * 6;
+    // The idealised distribution is 1/16, 5/16, 7/16, 3/16. The stalk simulation sits
+    // within about a percentage point of it, because the residue classes of a split
+    // heap are not exactly uniform; the tolerance says so rather than hiding it.
+    for (const [value, expected] of [[6, 1 / 16], [7, 5 / 16], [8, 7 / 16], [9, 3 / 16]] as const) {
+      const share = counts[value] / total;
+      expect(Math.abs(share - expected)).toBeLessThan(0.02);
+    }
+  });
+
+  it("keeps the three-coin cast as a second, honest option: 1/8, 3/8, 3/8, 1/8", () => {
     const counts: Record<number, number> = { 6: 0, 7: 0, 8: 0, 9: 0 };
     const casts = 20000;
     for (let i = 0; i < casts; i += 1) {
