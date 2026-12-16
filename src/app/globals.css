@@ -906,7 +906,7 @@ input[type="datetime-local"] {
   background: #f5efe6;
   border-left: 3px solid #7a4e24;
   border-radius: 0 10px 10px 0;
-  padding: 9px 14px;
+  padding: 8px 14px;
   margin-bottom: 12px;
 }
 
@@ -919,9 +919,9 @@ input[type="datetime-local"] {
 }
 
 .question-text {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   color: #2c221e;
 }
 
