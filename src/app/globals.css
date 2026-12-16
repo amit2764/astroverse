@@ -1203,7 +1203,8 @@ select {
 .front {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  justify-content: center;
+  gap: 16px;
   padding-left: 16px;
   padding-right: 16px;
 }
