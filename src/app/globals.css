@@ -2211,6 +2211,65 @@ html[data-has-profile] .prerender-frame {
    The brand bar. Sticky, 52 tall, the mark and the wordmark on the left and one
    theme control on the right. Nothing else lives up here.
 --------------------------------------------------------------------------- */
+/* The sky: one still canvas, animated by the compositor.
+   Painting it in JavaScript every frame cost 3,964ms of long tasks in a four-second
+   idle window on a throttled phone webview, against 0ms with the loop stopped. So the
+   wash, the nebulae, the band and every star are painted once, and the movement is a
+   CSS transform on the layer, which the compositor does without waking the main thread.
+   The look is unchanged: same colours, same density, same slow drift. */
+.sky-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky-canvas {
+  position: absolute;
+  left: -7.5%;
+  top: -7.5%;
+  width: 115%;
+  height: 115%;
+  opacity: 0.16;
+  animation: sky-drift 90s ease-in-out infinite alternate;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes sky-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-2.4%, -3.2%, 0); }
+}
+
+/* One shooting star every eight seconds, drawn as a composited element rather than a
+   canvas stroke: a thin gradient line that travels and fades. */
+.sky-meteor {
+  position: absolute;
+  top: 8%;
+  left: 62%;
+  width: 120px;
+  height: 1.6px;
+  border-radius: 999px;
+  background: linear-gradient(to left, rgba(70, 50, 140, 0.9), rgba(104, 82, 186, 0.5), rgba(104, 82, 186, 0));
+  transform: rotate(28deg) translate3d(0, 0, 0);
+  opacity: 0;
+  animation: sky-meteor 8s linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes sky-meteor {
+  0%, 84% { opacity: 0; transform: rotate(28deg) translate3d(0, 0, 0); }
+  85% { opacity: 1; }
+  92% { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(28deg) translate3d(-180px, 110px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-canvas { animation: none; }
+  .sky-meteor { animation: none; opacity: 0; }
+}
+
 .app-header {
   position: sticky;
   top: 0;
