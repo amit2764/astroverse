@@ -977,27 +977,63 @@ input[type="datetime-local"] {
    off screen. */
 /* Painted under the ribbon's edge, never in the flow: the page height is the same whether the
    reminder is showing or not, so scrolling across its threshold cannot move the scroll. */
-/* The reminder carries the band's fade in its own last 10px. While it is showing, its bottom is
-   the band's bottom, so the fade has to travel with it: left at the ribbon's edge it sat under an
-   opaque band and the line below was sliced at a hairline instead of dissolving. */
+/* The band's own edge: a solid plate, a divider, and a 10px dissolve below the divider so the
+   line of text passing under it fades out instead of being cut. The dissolve is a pseudo-element
+   below the box, so the band is exactly as tall as it was before it existed and the page height
+   does not depend on whether the reminder is showing. */
 .topic-mini {
   position: absolute;
   left: 0;
   right: 0;
   top: 100%;
   margin: 0;
-  padding: 3px 16px 15px;
+  padding: 3px 16px 5px;
   font-size: 12px;
   line-height: 1.3;
-  color: var(--muted);
-  background: linear-gradient(to bottom, var(--bg) calc(100% - 10px), transparent 100%);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 600;
+  color: #2c221e;
+  background: #f5efe6;
+  border-bottom: 1px solid #e2d6c3;
+  box-shadow: 0 4px 12px rgba(44, 34, 30, 0.05);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 120ms linear;
+}
+
+/* The text keeps its own ellipsis, so the band itself does not have to clip and the dissolve can
+   sit outside it. */
+.topic-mini-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* One pixel lower than the padding box, so the dissolve starts under the divider rather than
+   painting its own first pixel over it. */
+.topic-mini::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 1px);
+  height: 10px;
+  background: linear-gradient(to bottom, #f5efe6, transparent);
+  pointer-events: none;
+}
+
+/* Night is not a parchment app: the plate takes the room's own darkest surface, the divider and
+   the shadow are built from black rather than the Paper ink, and the line is the light ink. */
+:root[data-theme="dark"] .topic-mini {
+  background: #171412;
+  border-bottom-color: #2e2823;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: #f3e7d8;
+}
+
+:root[data-theme="dark"] .topic-mini::after {
+  background: linear-gradient(to bottom, #171412, transparent);
 }
 
 .topic-mini[data-show="true"] {
@@ -2414,52 +2450,58 @@ html[data-has-profile] .prerender-frame {
 }
 
 .app-header {
-  position: sticky;
+  /* Fixed, not sticky. A sticky bar is moved by the scroller, so it lands on fractional
+     offsets while the page scrolls and is repainted as part of the content layer it sits
+     in. A fixed bar is positioned by the compositor on its own layer without being asked
+     to, which is the case that neither shivers nor repaints during a scroll. It leaves the
+     flow, so .app-header-gap holds its place. */
+  position: fixed;
   top: 0;
+  /* The app is a 480px frame on a desktop, so the bar is inset to the frame rather than
+     the window. No transform: a translate here would be a second positioning mechanism. */
+  left: max(0px, calc(50% - 240px));
+  width: min(100%, 480px);
   z-index: 40;
-  height: 52px;
+  /* 52px of bar and 10px of dissolve in the bar's own box: the fade is part of this
+     element's background, so nothing else has to be painted over the content below it. */
+  height: 62px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
-  padding: 0 var(--gutter);
+  padding: 0 var(--gutter) 10px;
   /* Opaque, not translucent: content scrolling under a see-through bar reads
-     as a rendering fault rather than a layer. */
-  background: var(--bg);
-  /* Solid, and deliberately not promoted. A sticky bar with its own compositor layer
-     (`transform: translateZ(0)` / `will-change: transform`) is drawn at a fractional
-     offset while the page scrolls, and on Android WebView that reads as the bar
-     shivering or showing a seam along its edge. The promotion was added for an iOS
-     repaint that does not happen here: a scripted scroll measures 16.8ms median frames
-     with no long tasks, so there is no paint cost to trade against a steady edge. The
-     hairline is a pseudo-element so the separation can fade in without a relayout. */
+     as a rendering fault rather than a layer. The last 10px dissolve into the page. */
+  background: linear-gradient(to bottom, var(--bg) 0 52px, transparent 62px);
+  /* The hairline is a pseudo-element so the separation can fade in without a relayout. */
   isolation: isolate;
   border-bottom: 0;
+  pointer-events: none;
 }
 
-/* The hairline and the fade under the bar. Both are painted once and then only
-   their opacity changes, so the fade costs nothing per frame. */
+/* The bar's children still take taps; only the fade band lets them through. */
+.app-header > * {
+  pointer-events: auto;
+}
+
+/* Holds the fixed bar's place in the flow: exactly the 52px of bar, never the fade. */
+.app-header-gap {
+  height: 52px;
+  flex: none;
+}
+
+/* The hairline sits on the bar's bottom edge, above the 10px dissolve that is now part of
+   the bar's own background. It is painted once and then only its opacity changes. */
 .app-header::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 52px;
   height: 1px;
   background: var(--border);
   opacity: 0;
   transition: opacity 160ms linear;
-  pointer-events: none;
-}
-
-.app-header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 10px;
-  background: linear-gradient(to bottom, var(--bg), transparent);
   pointer-events: none;
 }
 

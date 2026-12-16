@@ -244,7 +244,7 @@ export function Systems({
             a reminder that mounts and unmounts changes the document height, and a height change
             during a scroll moves the scroll position, which can flip the same condition back. */}
         <p className="topic-mini" data-show={questionStuck} aria-hidden>
-          {topic.question}
+          <span className="topic-mini-text">{topic.question}</span>
         </p>
       </div>
 
