@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { fetchInsight, prefetchToday } from "@/lib/insight-cache";
-import { writeDayCache } from "@/lib/day-cache";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
 import { Horoscope } from "@/components/screens/Horoscope";
@@ -49,10 +48,6 @@ export function Today({
       try {
         const json = await fetchInsight<Payload>(birth, "today");
         if (live) setData(json);
-        writeDayCache(
-          { date: birth.birthDate, time: birth.birthTime, place: { latitude: birth.latitude, longitude: birth.longitude } },
-          json
-        );
       } catch (err) {
         if (live) setError(err instanceof Error ? err.message : "Something went wrong.");
       }

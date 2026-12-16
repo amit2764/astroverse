@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import type { DaySnapshot } from "@/lib/astrology/daily";
 import type { Decision } from "@/lib/astrology/decisions";
 import { fetchInsight, prefetchToday } from "@/lib/insight-cache";
-import { readDayCache, writeDayCache } from "@/lib/day-cache";
 import { todayBox } from "@/lib/astrology/todaybox";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
 import type { BirthPayload } from "@/components/screens/Today";
@@ -34,16 +33,7 @@ export function Front({
   onOpenPeriod: (period: Period) => void;
   onSetup: () => void;
 }) {
-  const [data, setData] = useState<Payload | null>(() => {
-    if (!birth) return null;
-    // The reading kept from an earlier open today, drawn before the fetch even
-    // starts, so hydration does not blank the screen.
-    return readDayCache<Payload>({
-      date: birth.birthDate,
-      time: birth.birthTime,
-      place: { latitude: birth.latitude, longitude: birth.longitude },
-    });
-  });
+  const [data, setData] = useState<Payload | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -54,12 +44,6 @@ export function Front({
       try {
         const json = await fetchInsight<Payload>(birth, "today");
         if (live) setData(json);
-        // Keep the day on the device so the next open draws it with the
-        // document instead of waiting for this fetch again.
-        writeDayCache(
-          { date: birth.birthDate, time: birth.birthTime, place: { latitude: birth.latitude, longitude: birth.longitude } },
-          json
-        );
         // Warm what the Today screen will ask for, so tapping Today is not a
         // second round trip.
         prefetchToday(birth);

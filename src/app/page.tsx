@@ -292,26 +292,19 @@ export default function Page() {
             <BirthForm showName={false} submitLabel="Continue" busy={false} onDirtyChange={() => {}} onSubmit={() => {}} />
           </div>
         </div>
-        <div className="prerender-frame">
+        <div className="prerender-frame" aria-hidden>
           <div className="app-shell">
             <div className="screen px-6">
-              <h1 id="pf-headline" className="serif t-headline leading-[1.15]" />
-              <p id="pf-summary" className="t-body mt-2 text-[var(--text-soft)]" />
+              <div className="skeleton mt-[6px] h-[26px] w-4/5 rounded-[6px]" />
+              <div className="skeleton mt-3 h-[13px] w-full rounded-[4px]" />
+              <div className="skeleton mt-2 h-[13px] w-11/12 rounded-[4px]" />
               <div className="period-row mt-6">
                 {["Daily", "Weekly", "Monthly", "Yearly"].map((label, i) => (
                   <span key={label} className="period-box" data-on={i === 0}>{label}</span>
                 ))}
               </div>
-              <div id="pf-questions" className="qbox-list mt-5">
-                {Array.from({ length: 7 }).map((_, i) => (
-                  <div key={i} className="qbox-item">
-                    <div className="qbox">
-                      <span className="qbox-question" />
-                      <span className="qbox-verdict" />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <div className="skeleton mt-5 h-[54px] w-full rounded-[18px]" />
+              <div className="skeleton mt-2 h-[54px] w-full rounded-[18px]" />
             </div>
             <nav className="nav">
               <div className="nav-row">
@@ -333,27 +326,6 @@ export default function Page() {
             </nav>
           </div>
         </div>
-        {/* The stored reading is painted into the frame as the markup is parsed,
-            so the first thing on screen is today's answer rather than a
-            skeleton. The key carries the birth details, so a changed chart can
-            never show the previous one's reading. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{
-var p=JSON.parse(localStorage.getItem("astroverse.profile.v1")||"null");if(!p||!p.place)return;
-var today=new Date().toISOString().slice(0,10);
-var key=[today,p.date||"",p.time||"",Number(p.place.latitude).toFixed(4),Number(p.place.longitude).toFixed(4)].join("|");
-var c=JSON.parse(localStorage.getItem("astroverse.day.v1")||"null");if(!c||c.key!==key)return;
-var d0=c.data||{};var t=d0.today||{};var ds=d0.decisions||[];
-var h=document.getElementById("pf-headline");if(h&&t.headline)h.textContent=t.headline;
-var s=document.getElementById("pf-summary");if(s&&t.summary)s.textContent=t.summary;
-var list=document.getElementById("pf-questions");
-if(list&&ds.length){for(var i=0;i<list.children.length;i++){var row=list.children[i],d=ds[i];if(!d)continue;
-var q=row.querySelector(".qbox-question"),v=row.querySelector(".qbox-verdict");
-if(q)q.textContent=d.question;if(v)v.textContent=d.verdict;}}
-}catch(e){}})();`,
-          }}
-        />
       </>
     );
   }
