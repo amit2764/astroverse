@@ -111,17 +111,25 @@ function windowView(
   }
 
   const counted = (e: Entry) => `${e.planet}, ${e.days.length} ${e.days.length === 1 ? "day" : "days"}`;
-  const good = list.slice(0, 2).map((e) => `${counted(e)}: ${DRIVER[e.planet].good}`);
-  const hold = list.slice(0, 2).map((e) => `${counted(e)}: ${DRIVER[e.planet].hold}`);
-  const others = list.slice(1);
+  // Three planets, not two: whatever the summary sentence goes on to name has to be one of them,
+  // or the sentence promises something the lists do not show.
+  const listed = list.slice(0, 3);
+  const listedPlanets = new Set(listed.map((e) => e.planet));
+  const good = listed.map((e) => `${counted(e)}: ${DRIVER[e.planet].good}`);
+  const hold = listed.map((e) => `${counted(e)}: ${DRIVER[e.planet].hold}`);
+  const others = list.slice(listed.length);
   const rest = others.length
-    ? ` ${listNames(others.map((e) => `${e.planet} ${e.days.length} ${e.days.length === 1 ? "day" : "days"}`))} land${others.length === 1 ? "s" : ""} in this window too.`
+    ? ` Also in the window, in fewer days: ${listNames(others.map((e) => `${e.planet} ${e.days.length} ${e.days.length === 1 ? "day" : "days"}`))}.`
     : "";
 
   if (period === "Yearly") {
-    const meta = `Year lord ${yearLord?.planet ?? "unknown"} · ${lead.planet} lands ${lead.days.length} ${lead.days.length === 1 ? "day" : "days"} across the year`;
-    const rule = yearLord ? ` The year lord sets the tone: ${cap(yearLord.rule)}` : "";
-    return { meta, note: `${lead.planet} by month: ${monthList(lead.days)}.${rest}${rule}`, good, hold };
+    // The headline names the planet the lists lead with, so there is one answer, not two. The
+    // year lord is a second idea and is introduced as one.
+    const meta = `${lead.planet} leads the year, ${lead.days.length} ${lead.days.length === 1 ? "day" : "days"}`;
+    const lord = yearLord
+      ? ` The year lord is ${yearLord.planet}, the ruler of the muntha sign, and it sets the tone the year is read against.`
+      : "";
+    return { meta, note: `${lead.planet} by month: ${monthList(lead.days)}.${rest}${lord}`, good, hold };
   }
 
   const meta = `Driven by ${lead.planet}, ${lead.days.length} exact ${lead.days.length === 1 ? "day" : "days"}`;
@@ -133,14 +141,22 @@ function windowView(
     const added = list.filter((e) => !weekPlanets.has(e.planet));
     const inWeek = new Set(Object.keys(shorter?.[lead.planet] ?? {}));
     const beyond = lead.days.filter(([date]) => !inWeek.has(date));
-    if (added.length) {
-      tail = ` The month adds ${added
+    // Only a planet the lists already carry can be named as what the month adds; anything else
+    // is described as the window's shape, not as something the lists are showing.
+    const shown = added.filter((e) => listedPlanets.has(e.planet));
+    const unshown = added.filter((e) => !listedPlanets.has(e.planet));
+    if (shown.length) {
+      tail += ` The month adds ${shown
         .map((e) => `${e.planet}, ${e.days.length} ${e.days.length === 1 ? "day" : "days"} from ${short(e.days[0][0])}`)
         .join(", and ")}.`;
-    } else if (beyond.length) {
-      tail = ` Same driver as the week, stretched: the thirty days add ${beyond.length} more ${lead.planet} ${beyond.length === 1 ? "day" : "days"} (${beyond.slice(0, 6).map(([d]) => short(d)).join(", ")}${beyond.length > 6 ? ", …" : ""}) and no other planet.`;
-    } else {
-      tail = ` The thirty days add no day the week does not already carry, and no other planet.`;
+    }
+    if (unshown.length) {
+      tail += ` It also reaches ${listNames(unshown.map((e) => e.planet))}, in fewer days than the three above.`;
+    }
+    if (!added.length) {
+      tail = beyond.length
+        ? ` Same driver as the week, stretched: the thirty days add ${beyond.length} more ${lead.planet} ${beyond.length === 1 ? "day" : "days"} (${beyond.slice(0, 6).map(([d]) => short(d)).join(", ")}${beyond.length > 6 ? ", …" : ""}) and no other planet.`
+        : ` The thirty days add no day the week does not already carry, and no other planet.`;
     }
   }
   return { meta, note: `${lead.planet}: ${dayList(lead.days)}.${rest}${tail}`, good, hold };

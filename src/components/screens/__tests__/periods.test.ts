@@ -60,13 +60,15 @@ describe("the four periods on the Today screen", () => {
   it("counts the days in its own window, not the longest one", () => {
     expect(view("Weekly").meta).toContain("3 exact days");
     expect(view("Monthly").meta).toContain("6 exact days");
-    expect(view("Yearly").meta).toContain("11 days across the year");
+    expect(view("Yearly").meta).toContain("leads the year, 11 days");
   });
 
   it("takes good and hold from the planets that land in the window", () => {
+    // Two planets land in this week, so two lines; the month carries three, so three.
     expect(view("Weekly").good).toHaveLength(2);
     expect(view("Weekly").good[0]).toContain("Mercury, 3 days");
     expect(view("Weekly").good[1]).toContain("Moon, 1 day");
+    expect(view("Monthly").good).toHaveLength(3);
     // The month carries a third planet, so the longer view says something the week cannot.
     expect(view("Monthly").note).toContain("The month adds Venus, 1 day from 7 Jan");
     expect(view("Monthly").hold[0]).toContain("Mercury, 6 days");
