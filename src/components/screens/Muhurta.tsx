@@ -27,17 +27,17 @@ function DateRow({ day }: { day: MuhurtaDate }) {
   return (
     <div className="border-t border-[var(--border)] pt-2">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[16px] font-semibold text-[var(--text)]">
+        <span className="t-body font-semibold text-[var(--text)]">
           {day.weekday} {day.date}
         </span>
-        <span className="shrink-0 text-[14.5px] text-[var(--muted)]">
+        <span className="shrink-0 t-secondary text-[var(--muted)]">
           {day.window ? `${day.window.name} ${day.window.start} to ${day.window.end}` : "no clean window"}
         </span>
       </div>
-      <p className="mt-0.5 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">
+      <p className="mt-0.5 t-secondary leading-[1.5] text-[var(--text-soft)]">
         {day.tithi} · {day.nakshatra} · {day.yoga} yoga
       </p>
-      <p className="text-[14px] leading-[1.5] text-[var(--muted)]">
+      <p className="t-secondary leading-[1.5] text-[var(--muted)]">
         Moon in the {ordinal(day.moonFromNatal)} from your Moon
         {day.tara ? ` · ${day.tara} tara${weak ? ", one of the three read as unfit" : ""}` : ""}
       </p>
@@ -92,13 +92,13 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
         ))}
       </div>
 
-      <p className="mt-3 text-[15px] leading-[1.5] text-[var(--muted)]">{picked.blurb}</p>
+      <p className="mt-3 t-secondary leading-[1.5] text-[var(--muted)]">{picked.blurb}</p>
 
       <div className="mt-2 space-y-2">
         {picked.dates.length ? (
           picked.dates.map((day) => <DateRow key={day.date} day={day} />)
         ) : (
-          <p className="text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
+          <p className="t-secondary leading-[1.62] text-[var(--text-soft)]">
             No date in the next six months passes every condition for this.
           </p>
         )}
@@ -111,20 +111,20 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
         aria-expanded={openWhy}
       >
         <span className="eyebrow">Why these dates</span>
-        <span className="text-[14px] font-semibold text-[var(--muted)]">{openWhy ? "−" : "+"}</span>
+        <span className="t-secondary font-semibold text-[var(--muted)]">{openWhy ? "−" : "+"}</span>
       </button>
 
       {openWhy ? (
         <div className="mt-2 space-y-3">
           <ul className="space-y-1">
             {picked.rules.map((rule) => (
-              <li key={rule} className="flex gap-2 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">
+              <li key={rule} className="flex gap-2 t-secondary leading-[1.5] text-[var(--text-soft)]">
                 <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
                 {rule}
               </li>
             ))}
           </ul>
-          <p className="text-[14px] leading-[1.62] text-[var(--muted)]">
+          <p className="t-secondary leading-[1.62] text-[var(--muted)]">
             A date that passes every rule is a date the classical lists allow, not a promise about
             what happens on it.
           </p>

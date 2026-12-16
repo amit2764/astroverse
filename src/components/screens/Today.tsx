@@ -87,7 +87,7 @@ export function Today({
   if (!birth) {
     return (
       <div className="screen px-6">
-        <p className="mt-6 text-[17px] text-[var(--muted)]">
+        <p className="mt-6 t-body text-[var(--muted)]">
           Add your birth details first, then today&apos;s sky can be read against your chart.
         </p>
       </div>
@@ -116,8 +116,8 @@ export function Today({
   return (
     <div className="screen px-6">
       <header className="mb-4">
-        <h1 className="serif text-[28px] leading-[1.12]">{today.headline}</h1>
-        <p className="mt-2 text-[17px] leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>
+        <h1 className="serif t-headline leading-[1.12]">{today.headline}</h1>
+        <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{today.summary}</p>
       </header>
 
       <Horoscope
@@ -137,13 +137,13 @@ export function Today({
           {today.planets.map((p) => (
             <li key={p.planet} className="border-t border-[var(--border)] py-3 first:border-0 first:pt-0">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[17px] font-semibold text-[var(--text)]">{p.planet}</span>
-                <span className="text-[15px] text-[var(--muted)]">
+                <span className="t-body font-semibold text-[var(--text)]">{p.planet}</span>
+                <span className="t-secondary text-[var(--muted)]">
                   {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
                   {p.retrograde ? " · retrograde" : ""}
                 </span>
               </div>
-              <p className="mt-0.5 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">
+              <p className="mt-0.5 t-secondary leading-[1.5] text-[var(--text-soft)]">
                 {p.nakshatra} pada {p.pada}
                 {p.aspect ? ` · ${p.aspect}` : " · no tight aspect to your chart"}
               </p>
@@ -157,17 +157,17 @@ export function Today({
         <ul className="space-y-2">
           {week.slice(1).map((d) => (
             <li key={d.date} className="flex gap-2.5">
-              <span className="w-9 shrink-0 text-[14px] font-semibold text-[var(--muted)]">{d.weekday}</span>
+              <span className="w-9 shrink-0 t-secondary font-semibold text-[var(--muted)]">{d.weekday}</span>
               <span className="min-w-0">
-                <span className="block text-[15px] text-[var(--text-soft)]">
+                <span className="block t-secondary text-[var(--text-soft)]">
                   {d.tithi} · {d.nakshatra}
                 </span>
                 {d.hits.length ? (
-                  <span className="mt-0.5 block text-[14.5px] leading-[1.5] text-[var(--accent)]">
+                  <span className="mt-0.5 block t-secondary leading-[1.5] text-[var(--accent)]">
                     {d.hits.join(" · ")}
                   </span>
                 ) : (
-                  <span className="mt-0.5 block text-[14px] text-[var(--muted)]">quiet day</span>
+                  <span className="mt-0.5 block t-secondary text-[var(--muted)]">quiet day</span>
                 )}
               </span>
             </li>
@@ -181,17 +181,17 @@ export function Today({
           <ul className="space-y-2">
             {monthHits.map((d) => (
               <li key={d.date} className="flex gap-2.5">
-                <span className="w-14 shrink-0 text-[14px] font-semibold text-[var(--muted)]">
+                <span className="w-14 shrink-0 t-secondary font-semibold text-[var(--muted)]">
                   {d.date.slice(5)}
                 </span>
-                <span className="min-w-0 text-[14.5px] leading-[1.5] text-[var(--text-soft)]">
+                <span className="min-w-0 t-secondary leading-[1.5] text-[var(--text-soft)]">
                   {d.hits.join(" · ")}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-[15px] text-[var(--muted)]">
+          <p className="t-secondary text-[var(--muted)]">
             No tight transit to your Sun, Moon or ascendant in the next thirty days.
           </p>
         )}
@@ -202,7 +202,7 @@ export function Today({
         className="mt-7 flex w-full items-center justify-between border-t border-[var(--border)] pt-5 text-left"
         onClick={onKundli}
       >
-        <span className="text-[17px] font-semibold">Your full kundli</span>
+        <span className="t-body font-semibold">Your full kundli</span>
         <span className="shrink-0 text-[var(--muted)]">→</span>
       </button>
 
@@ -210,7 +210,7 @@ export function Today({
       {panchang ? (
         <section className="mt-7 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">Panchang</p>
-          <div className="space-y-1.5 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">
+          <div className="space-y-1.5 t-secondary leading-[1.62] text-[var(--text-soft)]">
             <p><span className="font-semibold text-[var(--text)]">Tithi</span> · {panchang.tithi.paksha} {panchang.tithi.name} ({panchang.tithi.percent}% through)</p>
             <p><span className="font-semibold text-[var(--text)]">Nakshatra</span> · {panchang.nakshatra.name}, pada {panchang.nakshatra.pada}</p>
             <p><span className="font-semibold text-[var(--text)]">Yoga</span> · {panchang.yoga.name}</p>
@@ -222,7 +222,7 @@ export function Today({
           </div>
           <div className="mt-3 space-y-2">
             {[panchang.rahuKaal, panchang.gulikaKaal, panchang.abhijit].filter(Boolean).map((w) => (
-              <div key={w!.name} className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2 text-[15px]">
+              <div key={w!.name} className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2 t-secondary">
                 <span className="font-semibold text-[var(--text)]">{w!.name}</span>
                 <span className="text-[var(--muted)]">{w!.start} to {w!.end}</span>
               </div>
@@ -239,7 +239,7 @@ export function Today({
           {panchang.hora.length ? (
             <div className="mt-3">
               <p className="eyebrow mb-1">Hora · the planetary hours</p>
-              <p className="text-[15px] leading-[1.5] text-[var(--text-soft)]">
+              <p className="t-secondary leading-[1.5] text-[var(--text-soft)]">
                 {(() => {
                   const now = new Date();
                   const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -250,12 +250,12 @@ export function Today({
                 })()}
               </p>
               <details className="mt-1.5">
-                <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--text-soft)]">
+                <summary className="cursor-pointer t-secondary font-semibold text-[var(--text-soft)]">
                   All 24 hours, sunrise to sunrise
                 </summary>
                 <ul className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
                   {panchang.hora.map((h) => (
-                    <li key={`${h.lord}-${h.start}`} className="flex items-baseline justify-between gap-1 text-[14.5px]">
+                    <li key={`${h.lord}-${h.start}`} className="flex items-baseline justify-between gap-1 t-secondary">
                       <span className="text-[var(--text-soft)]">{h.lord}</span>
                       <span className="text-[var(--muted)]">{h.start}</span>
                     </li>
@@ -270,19 +270,19 @@ export function Today({
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-1">Today for each Moon sign</p>
         <details className="mt-2">
-          <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--text-soft)]">
+          <summary className="cursor-pointer t-secondary font-semibold text-[var(--text-soft)]">
             All twelve signs
           </summary>
           <ul className="mt-2 space-y-3">
             {data.moonSigns.map((m) => (
               <li key={m.sign} className="border-t border-[var(--border)] pt-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[16px] font-semibold text-[var(--text)]">{m.sign}</span>
-                  <span className="shrink-0 text-[14px] text-[var(--muted)]">
+                  <span className="t-body font-semibold text-[var(--text)]">{m.sign}</span>
+                  <span className="shrink-0 t-secondary text-[var(--muted)]">
                     Moon in the {m.moonHouse}th · Sun in the {m.sunHouse}th
                   </span>
                 </div>
-                <p className="mt-1 text-[15px] leading-[1.6] text-[var(--text-soft)]">
+                <p className="mt-1 t-secondary leading-[1.6] text-[var(--text-soft)]">
                   Moon: {m.moonTheme}. Sun: {m.sunTheme}.
                 </p>
               </li>

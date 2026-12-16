@@ -1084,6 +1084,13 @@ label:has(> input[type="checkbox"]) {
 
 .bar-ask-btn:disabled { opacity: 0.5; }
 
+/* The five type steps. Every size in the app is one of these. */
+.t-headline { font-size: var(--type-headline); line-height: 1.15; }
+.t-title { font-size: var(--type-title); line-height: 1.25; }
+.t-body { font-size: var(--type-body); line-height: 1.5; }
+.t-secondary { font-size: var(--type-secondary); line-height: 1.5; }
+.t-meta { font-size: var(--type-meta); line-height: 1.4; }
+
 /* --- Title case -------------------------------------------------------------
    Every word in the interface begins with a capital: headings, card names,
    taglines, buttons, nav labels, chips, empty states, list rows, the horoscope

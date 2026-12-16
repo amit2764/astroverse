@@ -4,7 +4,7 @@ import React from "react";
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-[16px] text-[var(--muted)]">
+    <span className="inline-flex items-center gap-2 t-body text-[var(--muted)]">
       <span className="spinner" aria-hidden />
       {label}
     </span>
@@ -31,7 +31,7 @@ export function Banner({
 export function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between">
-      <h2 className="serif text-[19px] leading-tight">{children}</h2>
+      <h2 className="serif t-title leading-tight">{children}</h2>
       {aside}
     </div>
   );
@@ -52,8 +52,8 @@ export function EmptyState({
 }) {
   return (
     <div className="card p-6 text-center">
-      <h3 className="serif text-[21px]">{title}</h3>
-      <p className="mt-2 text-[17px] leading-[1.62] text-[var(--muted)]">{body}</p>
+      <h3 className="serif t-title">{title}</h3>
+      <p className="mt-2 t-body leading-[1.62] text-[var(--muted)]">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -65,7 +65,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       tone="error"
       action={
         onRetry ? (
-          <button type="button" className="text-[15.5px] font-semibold underline" onClick={onRetry}>
+          <button type="button" className="t-secondary font-semibold underline" onClick={onRetry}>
             Try again
           </button>
         ) : null
@@ -105,8 +105,8 @@ export function Segmented<T extends string>({
 export function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="card-flat px-3 py-3 text-center">
-      <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">{label}</div>
-      <div className="serif mt-1 text-[17px] leading-tight">{value}</div>
+      <div className="t-meta font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">{label}</div>
+      <div className="serif mt-1 t-body leading-tight">{value}</div>
     </div>
   );
 }

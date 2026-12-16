@@ -271,7 +271,7 @@ export default function Page() {
         {view === "birth" ? (
           <div className="screen px-6">
             <header className="mb-3">
-              <h1 className="serif text-[28px] leading-[1.15]">
+              <h1 className="serif t-headline leading-[1.15]">
                 {app.profile ? "Your birth details" : "First, your birth."}
               </h1>
             </header>
@@ -409,14 +409,14 @@ export default function Page() {
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border)]" />
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="serif text-[20px]">Your details</h2>
+              <h2 className="serif t-title">Your details</h2>
               <button type="button" aria-label="Close" onClick={() => setSheetOpen(false)}>
                 <X className="h-5 w-5 text-[var(--muted)]" />
               </button>
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-              <span className="text-[13px] font-semibold text-[var(--text)]">Reading theme</span>
+              <span className="t-meta font-semibold text-[var(--text)]">Reading theme</span>
               <span className="flex gap-1.5">
                 {(["light", "dark"] as const).map((option) => (
                   <button
@@ -433,7 +433,7 @@ export default function Page() {
             </div>
 
             {app.profile ? (
-              <div className="mb-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[15px] text-[var(--text-soft)]">
+              <div className="mb-3 space-y-1.5 border-t border-[var(--border)] pt-3 t-secondary text-[var(--text-soft)]">
                 <p className="font-semibold text-[var(--text)]">
                   {tg.user?.first_name ? tg.user.first_name : "You"}
                   {tg.user?.username ? ` · @${tg.user.username}` : ""}

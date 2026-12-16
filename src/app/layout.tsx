@@ -5,7 +5,7 @@ import { TelegramProvider } from "@/components/TelegramProvider";
 import "./globals.css";
 
 const newsreader = Newsreader({
-  weight: ["400", "500"],
+  weight: ["400"],
   subsets: ["latin"],
   variable: "--font-serif",
   display: "swap",
@@ -42,7 +42,7 @@ export default function RootLayout({
       <body className="bg-[var(--bg)] font-sans text-[var(--text)] antialiased selection:bg-[#5a3a1f]">
         <Script
           src="https://telegram.org/js/telegram-web-app.js"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
         />
         <TelegramProvider>{children}</TelegramProvider>
       </body>

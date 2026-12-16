@@ -204,7 +204,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
           disabled={timeUnknown}
           onChange={(e) => setTime(e.target.value)}
         />
-        <label className="mt-2 flex min-h-[32px] cursor-pointer items-center gap-2.5 text-[15.5px] text-[var(--muted)]">
+        <label className="mt-2 flex min-h-[32px] cursor-pointer items-center gap-2.5 t-secondary text-[var(--muted)]">
           <input
             type="checkbox"
             checked={timeUnknown}
@@ -250,7 +250,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
             ) : null}
             <button
               type="button"
-              className="text-[15px] font-semibold text-[var(--muted)] underline"
+              className="t-secondary font-semibold text-[var(--muted)] underline"
               onClick={() => {
                 setPlace(null);
                 setCityQuery("");
@@ -276,8 +276,8 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
                     setManualOpen(false);
                   }}
                 >
-                  <span className="text-[17px] font-semibold">{candidate.name}</span>
-                  <span className="text-[14.5px] text-[var(--muted)]">
+                  <span className="t-body font-semibold">{candidate.name}</span>
+                  <span className="t-secondary text-[var(--muted)]">
                     {[candidate.region, candidate.country].filter(Boolean).join(", ")} · {candidate.timeZone}
                   </span>
                 </button>
@@ -287,7 +287,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         ) : null}
 
         {!place && !searching && searchFailed && cityQuery.trim().length >= 2 ? (
-          <p className="mt-2 text-[15px] text-[var(--muted)]">
+          <p className="mt-2 t-secondary text-[var(--muted)]">
             No match for that name.{" "}
             <button type="button" className="font-semibold underline" onClick={() => setManualOpen(true)}>
               Enter latitude and longitude instead
@@ -298,7 +298,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         {!manualOpen ? (
           <button
             type="button"
-            className="mt-2 text-[15px] font-semibold text-[var(--muted)] underline"
+            className="mt-2 t-secondary font-semibold text-[var(--muted)] underline"
             onClick={() => setManualOpen(true)}
           >
             I&apos;d rather enter coordinates myself

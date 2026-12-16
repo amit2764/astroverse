@@ -85,16 +85,16 @@ export function Horoscope({
 
       {period === "Daily" ? (
         <div className="mt-4">
-          <p className="text-[15px] font-semibold text-[var(--text)]">Good for</p>
+          <p className="t-secondary font-semibold text-[var(--text)]">Good for</p>
           <ul className="bullet-list mt-1 space-y-1.5">
             {goodFor.map((item) => (
-              <li key={item} className="text-[16px] text-[var(--text)]">{item}</li>
+              <li key={item} className="t-body text-[var(--text)]">{item}</li>
             ))}
           </ul>
-          <p className="mt-4 text-[15px] font-semibold text-[var(--text)]">Hold off on</p>
+          <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Hold off on</p>
           <ul className="bullet-list mt-1 space-y-1.5">
             {holdOff.map((item) => (
-              <li key={item} className="text-[16px] text-[var(--text-soft)]">{item}</li>
+              <li key={item} className="t-body text-[var(--text-soft)]">{item}</li>
             ))}
           </ul>
         </div>
@@ -106,24 +106,24 @@ export function Horoscope({
           const theme = d ? DRIVER[d.planet] : null;
           if (!d || !theme) {
             return (
-              <p className="mt-4 text-[16px] leading-[1.6] text-[var(--text-soft)]">
+              <p className="mt-4 t-body leading-[1.6] text-[var(--text-soft)]">
                 No exact transit to your Sun, Moon or ascendant in this {period.toLowerCase()}. The span is quiet.
               </p>
             );
           }
           return (
             <div className="mt-4">
-              <p className="text-[15px] font-semibold text-[var(--text)]">
+              <p className="t-secondary font-semibold text-[var(--text)]">
                 Driven by {d.planet} · {d.dates.length} exact {d.dates.length === 1 ? "day" : "days"}
               </p>
-              <p className="mt-1 text-[16px] text-[var(--text-soft)]">
+              <p className="mt-1 t-body text-[var(--text-soft)]">
                 {d.dates.slice(0, 4).map(short).join(", ")}
                 {d.dates.length > 4 ? ` and ${d.dates.length - 4} more` : ""}
               </p>
-              <p className="mt-4 text-[15px] font-semibold text-[var(--text)]">Good for</p>
-              <p className="mt-1 text-[16px] text-[var(--text)]">{theme.good}</p>
-              <p className="mt-4 text-[15px] font-semibold text-[var(--text)]">Hold off on</p>
-              <p className="mt-1 text-[16px] text-[var(--text-soft)]">{theme.hold}</p>
+              <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Good for</p>
+              <p className="mt-1 t-body text-[var(--text)]">{theme.good}</p>
+              <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Hold off on</p>
+              <p className="mt-1 t-body text-[var(--text-soft)]">{theme.hold}</p>
             </div>
           );
         })()
@@ -132,15 +132,15 @@ export function Horoscope({
       {period === "Yearly" ? (
         yearLord && year ? (
           <div className="mt-4">
-            <p className="text-[15px] font-semibold text-[var(--text)]">Year lord: {yearLord.planet}</p>
-            <p className="mt-1 text-[16px] leading-[1.6] text-[var(--text-soft)]">{yearLord.rule}</p>
-            <p className="mt-4 text-[15px] font-semibold text-[var(--text)]">Good for</p>
-            <p className="mt-1 text-[16px] text-[var(--text)]">{year.good}</p>
-            <p className="mt-4 text-[15px] font-semibold text-[var(--text)]">Hold off on</p>
-            <p className="mt-1 text-[16px] text-[var(--text-soft)]">{year.hold}</p>
+            <p className="t-secondary font-semibold text-[var(--text)]">Year lord: {yearLord.planet}</p>
+            <p className="mt-1 t-body leading-[1.6] text-[var(--text-soft)]">{yearLord.rule}</p>
+            <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Good for</p>
+            <p className="mt-1 t-body text-[var(--text)]">{year.good}</p>
+            <p className="mt-4 t-secondary font-semibold text-[var(--text)]">Hold off on</p>
+            <p className="mt-1 t-body text-[var(--text-soft)]">{year.hold}</p>
           </div>
         ) : (
-          <p className="mt-4 text-[16px] leading-[1.6] text-[var(--text-soft)]">
+          <p className="mt-4 t-body leading-[1.6] text-[var(--text-soft)]">
             A year needs a birth time, because the year lord comes from the return chart.
           </p>
         )

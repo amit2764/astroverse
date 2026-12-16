@@ -39,7 +39,7 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
     };
   }, [birth, topic.id]);
 
-  if (!birth) return <div className="screen px-6"><p className="mt-6 text-[17px] text-[var(--muted)]">Add your birth details first.</p></div>;
+  if (!birth) return <div className="screen px-6"><p className="mt-6 t-body text-[var(--muted)]">Add your birth details first.</p></div>;
   if (!readings) return <div className="screen flex items-center justify-center px-6"><Spinner label="Running every method" /></div>;
 
   const withStance = readings.filter((r) => r.stance);
@@ -60,19 +60,19 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
     <div className="screen px-6">
       <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>← Back</button>
       <header className="mb-3">
-        <h1 className="serif text-[28px] leading-[1.12]">Every method, one question</h1>
-        <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 text-[15.5px] font-semibold leading-[1.5]">{summary}</p>
+        <h1 className="serif t-headline leading-[1.12]">Every method, one question</h1>
+        <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary font-semibold leading-[1.5]">{summary}</p>
       </header>
 
       <section className="mt-6">
         {withStance.map((r) => (
           <div key={r.system} className="border-t border-[var(--border)] py-4 first:border-0 first:pt-0">
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="serif text-[17px]">{r.systemLabel}</h2>
+              <h2 className="serif t-body">{r.systemLabel}</h2>
               <span className="chip">{LEAN_LABEL[r.stance!.lean]}</span>
             </div>
-            <p className="mt-1 text-[15.5px] leading-[1.62] text-[var(--text-soft)]">{r.stance!.why}.</p>
-            {r.answer ? <p className="mt-1.5 text-[15px] leading-[1.62] text-[var(--muted)]">{r.answer}</p> : null}
+            <p className="mt-1 t-secondary leading-[1.62] text-[var(--text-soft)]">{r.stance!.why}.</p>
+            {r.answer ? <p className="mt-1.5 t-secondary leading-[1.62] text-[var(--muted)]">{r.answer}</p> : null}
           </div>
         ))}
       </section>
@@ -82,7 +82,7 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
           <p className="eyebrow mb-2">Descriptive only, no lean</p>
           <ul className="space-y-2">
             {without.map((r) => (
-              <li key={r.system} className="text-[15px] leading-[1.62] text-[var(--text-soft)]">
+              <li key={r.system} className="t-secondary leading-[1.62] text-[var(--text-soft)]">
                 <span className="font-semibold">{r.systemLabel}:</span> {r.headline}
               </li>
             ))}
@@ -94,7 +94,7 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
 
       <section className="banner mt-3">
         <p className="eyebrow mb-1">What this comparison cannot do</p>
-        <p className="text-[15px] leading-[1.62]">
+        <p className="t-secondary leading-[1.62]">
           A lean is one classical rule per method, not a forecast. Agreement between methods is not proof, because several of them read the same sky. Tarot is a random draw and is weighted as a weak signal in the wording, not in the count.
         </p>
       </section>
