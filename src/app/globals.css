@@ -744,6 +744,14 @@ input[type="datetime-local"] {
   outline-offset: 2px;
 }
 
+/* Night needs more of the accent in the ring to read at Paper's weight: the
+   same 34% of a lighter bronze over a dark surface disappears. Only the ring's
+   alpha changes; nothing else about the chevrons does. */
+:root[data-theme="dark"] .qcarousel-navbtn,
+:root[data-theme="dark"] .tcarousel-navbtn {
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+}
+
 @media (hover: none) and (pointer: coarse) {
   .qcarousel-nav,
   .tcarousel-nav {

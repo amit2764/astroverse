@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { serviceWorkerSource } from "@/lib/service-worker-source";
 
-/** Runs public/sw.js in a small stand-in for a service worker scope, so the
- *  fetch strategy can be tested without a browser. */
+/** Runs the worker the /sw.js route serves in a small stand-in for a service
+ *  worker scope, so the fetch strategy can be tested without a browser. The
+ *  version is in the body now, not in the registration URL, so the source is
+ *  built here the same way the route builds it. */
 function loadWorker(opts: {
   caches: Map<string, Map<string, Response>>;
   online: boolean;
@@ -42,7 +43,7 @@ function loadWorker(opts: {
   };
 
   const self = {
-    location: new URL("https://app.test/sw.js?v=build-2"),
+    location: new URL("https://app.test/sw.js"),
     skipWaiting: async () => {},
     clients: { claim: async () => {} },
     addEventListener: (type: string, fn: (event: unknown) => void) => {
@@ -56,10 +57,17 @@ function loadWorker(opts: {
     return new Response("<html>build two</html>", { status: 200 });
   };
 
-  const code = readFileSync(join(process.cwd(), "public/sw.js"), "utf8");
+  const code = serviceWorkerSource("build-2");
   const run = new Function("self", "caches", "fetch", "Response", "URL", "setTimeout", code);
   run(self, cachesApi, fetchImpl, Response, URL, setTimeout);
-  return { listeners, pruned };
+  return { listeners, pruned, self, cachesApi };
+}
+
+function activate(listeners: Record<string, ((event: unknown) => void)[]>) {
+  const waits: Promise<unknown>[] = [];
+  const event = { waitUntil: (p: Promise<unknown>) => waits.push(p) };
+  for (const fn of listeners.activate ?? []) fn(event);
+  return Promise.all(waits);
 }
 
 function navigate(listeners: Record<string, ((event: unknown) => void)[]>, path = "/") {
@@ -101,6 +109,20 @@ describe("the service worker", () => {
     await navigate(listeners);
     expect(pruned).toEqual([]);
     expect(caches.has("astroverse-v2-build-1")).toBe(true);
+  });
+
+  it("drops every other astroverse cache when the worker activates", async () => {
+    const caches = new Map<string, Map<string, Response>>([
+      ["astroverse-v2-build-1", new Map([["/", new Response("<html>old</html>")]])],
+      ["astroverse-v2-build-0", new Map([["/", new Response("<html>older</html>")]])],
+      ["unrelated-cache", new Map()],
+    ]);
+    const { listeners } = loadWorker({ caches, online: true });
+    await activate(listeners);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(caches.has("astroverse-v2-build-1")).toBe(false);
+    expect(caches.has("astroverse-v2-build-0")).toBe(false);
+    expect(caches.has("unrelated-cache")).toBe(true);
   });
 
   it("prunes the older build once the new document is stored", async () => {
