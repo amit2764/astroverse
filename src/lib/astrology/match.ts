@@ -274,7 +274,7 @@ export function gunMilan(groom: BirthChartResult, bride: BirthChartResult): Matc
     },
     limits: [
       "This is Ashtakoota, the eight-koota Moon match. It uses the two Moons only, not the full charts.",
-      "Yoni is scored as same, classical enemy, or neutral. The full fourteen-by-fourteen matrix is not implemented.",
+      "Yoni is scored on three cases only: the same animal, a classical enemy pair, or neutral. The full fourteen-by-fourteen matrix is not implemented, so a neutral pair scores 2 where the published matrix may give 3.",
       "Dosha cancellations are not applied: a mangal chart that would be cancelled still shows as mangal here.",
       "No kuta is a prediction about the two people. It is a compatibility checklist from one tradition.",
     ],
