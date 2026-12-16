@@ -20,7 +20,7 @@ import {
   showBackButton,
 } from "@/lib/telegram";
 import { formatOffset } from "@/lib/astrology/geo";
-import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from "@/lib/systems/readings";
+import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import dynamic from "next/dynamic";
 import { UniverseBackground } from "@/components/UniverseBackground";
 import { BirthForm } from "@/components/BirthForm";

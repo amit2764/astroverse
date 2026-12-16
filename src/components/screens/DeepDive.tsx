@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
-import { SYSTEMS, type SystemReading, type Topic } from "@/lib/systems/readings";
+import { SYSTEMS, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import type { BirthPayload } from "./Today";
 
 const LEAN_LABEL = { supportive: "leans yes", mixed: "mixed", challenging: "leans no" } as const;

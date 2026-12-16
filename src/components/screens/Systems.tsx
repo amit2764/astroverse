@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { SYSTEMS, type SystemId } from "@/lib/systems/readings";
+import { SYSTEMS, type SystemId } from "@/lib/systems/catalog";
 import { MethodMark } from "@/components/MethodMark";
 import { openFounderChat } from "@/lib/founder";
 

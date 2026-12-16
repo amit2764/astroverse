@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { SystemId } from "@/lib/systems/readings";
+import type { SystemId } from "@/lib/systems/catalog";
 import { LEARN } from "@/lib/systems/learn";
 
 export function Learn({ system, onBack }: { system: SystemId; onBack: () => void }) {

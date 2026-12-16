@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import type { SystemReading } from "@/lib/systems/readings";
+import type { SystemReading } from "@/lib/systems/catalog";
 import { GLOSSARY } from "@/lib/systems/glossary";
 
 /**

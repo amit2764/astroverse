@@ -1,5 +1,5 @@
 import React from "react";
-import type { SystemId } from "@/lib/systems/readings";
+import type { SystemId } from "@/lib/systems/catalog";
 
 /**
  * One thin line-art symbol per reading method, drawn with strokes only.

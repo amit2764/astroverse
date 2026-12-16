@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { TOPICS, type Topic } from "@/lib/systems/readings";
+import { TOPICS, type Topic } from "@/lib/systems/catalog";
 import { AutoCarousel, TopicCard } from "@/components/ShouldCarousel";
 
 /**
