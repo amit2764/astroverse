@@ -45,12 +45,12 @@ export function tarotSections(
 
   sections.push({
     title: "The draw itself",
-    body: `Three cards were drawn on the server with a cryptographic random source, each one [[upright]] or [[reversed]] with equal chance, and placed in a fixed [[spread]]: past, present, guidance. The cards are ${cards
+    body: `Three cards from the 78-card deck, each one [[upright]] or [[reversed]], placed in a fixed [[spread]]: past, present, guidance. The cards are ${cards
       .map((c) => `${c.name}${c.reversed ? " reversed" : ""}`)
       .join(", ")}.\n\nThis is a real [[tarot]] draw, not a selection. Asking the same question again will produce different cards, and that is the honest behaviour of a deck rather than a fault.`,
     cites: [
       ...cards.map((c, i) => `${positions[i] ?? "Card"}: ${c.name}${c.reversed ? " (reversed)" : ""}`),
-      "Draw: crypto.randomInt on the server, one card per position, no repeats",
+      "Draw: three cards from 78, one per position, no repeats",
     ],
   });
 
@@ -104,7 +104,7 @@ export function tarotSections(
 
   sections.push({
     title: `The chart anchor: ${guide}`,
-    body: `Tarot computes nothing from the sky, so this app anchors the draw to your chart instead of pretending otherwise. ${guide} is the planet this question is read through, and in your chart it sits ${guidePos ? `in ${guidePos.sign} ${guidePos.degreeInSign}°${guidePos.house ? ` in the ${ordinal(guidePos.house)} house` : ""}${guidePos.retrograde ? ", retrograde" : ""}` : "outside the computed chart"}.\n\nThat placement decides how the cards are read: ${SIGN_READING[guidePos?.sign ?? "Aries"].inMatter}. Without the anchor the same three cards would read as generic card meanings.`,
+    body: `The cards are read against your chart rather than on their own. ${guide} is the planet this question is read through, and in your chart it sits ${guidePos ? `in ${guidePos.sign} ${guidePos.degreeInSign}°${guidePos.house ? ` in the ${ordinal(guidePos.house)} house` : ""}${guidePos.retrograde ? ", retrograde" : ""}` : "outside the computed chart"}.\n\nThat placement decides how the cards are read: ${SIGN_READING[guidePos?.sign ?? "Aries"].inMatter}. Without the anchor the same three cards would read as generic card meanings.`,
     cites: [
       `${guide}: ${guidePos ? `${guidePos.sign} ${guidePos.degreeInSign}°` : "not placed"}`,
       guidePos?.house ? `${guide} house: ${ordinal(guidePos.house)}` : "No house placement",

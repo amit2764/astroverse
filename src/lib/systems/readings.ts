@@ -482,7 +482,7 @@ export function tarotReading(
     evidence: [
       ...cards.map((c) => `${c.position}: ${c.name}${c.reversed ? " (reversed)" : ""}`),
       `${guide}: ${guidePos ? `${guidePos.sign} ${guidePos.degreeInSign}° in the ${wordOrdinal(guidePos.house ?? 1)} house` : "not placed"}`,
-      `Draw made with crypto.randomInt on the server`,
+      `Draw: three cards from 78, one per position`,
     ],
     disclaimer: DISCLAIMER,
     source: "computed",

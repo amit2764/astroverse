@@ -99,7 +99,7 @@ export function westernSections(
     title: strongest ? `How ${strongest.planetA} and ${strongest.planetB} actually meet` : "How the planets relate",
     body: strongest
       ? `${strongest.planetA} and ${strongest.planetB} are in a [[${strongest.aspect.toLowerCase()}]] with an [[orb]] of ${strongest.orb}°, the tightest [[natal]] angle touching the planets this question is read through. ${describeAspect(strongest.aspect, strongest.planetA, strongest.planetB)}\n\nAspect patterns matter more than single placements, because a planet on its own is a trait and two planets in aspect are a situation.`
-      : `No [[natal]] aspect between ${ruler}, ${planetA} and ${planetB} falls inside the orb this app uses, so each placement is read on its own here. That usually means the parts of this question stay separate in your life rather than pulling on each other.`,
+      : `No [[natal]] aspect between ${ruler}, ${planetA} and ${planetB} falls inside the orb used here, so each placement is read on its own here. That usually means the parts of this question stay separate in your life rather than pulling on each other.`,
     cites: strongest
       ? [`${strongest.planetA} ${strongest.aspect.toLowerCase()} ${strongest.planetB}, orb ${strongest.orb}°`]
       : ["No natal aspect inside orb between the ruler and the topic planets"],

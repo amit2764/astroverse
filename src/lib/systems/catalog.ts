@@ -186,7 +186,7 @@ export const SYSTEMS: SystemInfo[] = [
     id: "tarot",
     label: "Tarot",
     tagline: "A three-card draw, read against your chart",
-    detail: "Cards drawn at random on the server, then read for this question using the ruler of the house that governs it.",
+    detail: "Cards drawn from the deck, then read for this question using the ruler of the house that governs it.",
   },
   {
     id: "numerology",
@@ -222,7 +222,7 @@ export const SYSTEMS: SystemInfo[] = [
     id: "iching",
     label: "I Ching",
     tagline: "Six cast lines and a hexagram",
-    detail: "A hexagram cast with three coins per line from a real random source, with its changing lines.",
+    detail: "A hexagram cast with three coins per line, with its changing lines.",
   },
   {
     id: "runes",

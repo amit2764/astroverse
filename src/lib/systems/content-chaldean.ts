@@ -127,16 +127,16 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
     },
     {
       title: `For ${topic.label.toLowerCase()}`,
-      body: `Chaldean numerology has no houses, no planets and no timing rules, so it cannot answer when or with whom. What it can do is say which of your numbers the question sits on. The theme number this app gives ${topic.label.toLowerCase()} is ${topic.number}, and ${
+      body: `Chaldean numerology has no houses, no planets and no timing rules, so it cannot answer when or with whom. What it can do is say which of your numbers the question sits on. The theme number read for ${topic.label.toLowerCase()} is ${topic.number}, and ${
         [full.reduced, soul.reduced, personality.reduced, psychic, destiny].includes(topic.number)
           ? `${topic.number} is among your numbers, so the matter is one your own chart of numbers already carries: ${meaningOf(topic.number).inMatter}.`
           : `${topic.number} is not among your numbers (${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].join(", ")}), so this matter is not one your name or birth numbers lean toward: it is something you are doing rather than something you are.`
-      }\n\nThat match against the topic number is this app's own bridge between the two, not a Chaldean rule. The tradition itself reads the numbers on their own.`,
+      }\n\nThat match against the topic number is a bridge built here, not a Chaldean rule. The tradition itself reads the numbers on their own.`,
       cites: [`Topic number ${topic.number}`, `Your numbers: ${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].join(", ")}`],
     },
     {
       title: "What this cannot answer",
-      body: `Chaldean numerology cannot time anything, cannot describe a chart, and cannot tell you whether a decision is right. It reads one input, the spelling of a name, so it changes when the spelling changes: "Amit" and "Ameet" are different readings, and neither is wrong. It is read here for the name you entered, which may not be the name on your birth certificate; Chaldean traditionally uses the full name as given at birth, and this app does not know that. Compound-number texts are not carried. Nothing here is checked against anything outside the arithmetic.`,
+      body: `Chaldean numerology cannot time anything, cannot describe a chart, and cannot tell you whether a decision is right. It reads one input, the spelling of a name, so it changes when the spelling changes: "Amit" and "Ameet" are different readings, and neither is wrong. It is read here for the name you entered, which may not be the name on your birth certificate; Chaldean traditionally uses the full name as given at birth, and the profile does not carry that. Compound-number texts are not carried. Nothing here is checked against anything outside the arithmetic.`,
       cites: ["Input: one name, one birth date", "Not computed: compound-number meanings, birth-certificate name"],
       limit: true,
     },
@@ -161,7 +161,7 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
     topicLabel: topic.label,
     headline: `Name number ${full.reduced}, soul urge ${soul.reduced}, destiny ${destiny}`,
     summary: `"${clean}" adds to ${full.total}, which reduces to ${full.reduced}, with a soul urge of ${soul.reduced} and a destiny number of ${destiny}.`,
-    answer: `Your name number is ${full.reduced} and your soul urge is ${soul.reduced}, from "${clean}" adding to ${full.total}. Your psychic number is ${psychic} and your destiny number is ${destiny}. For ${topic.label.toLowerCase()} the theme number this app uses is ${topic.number}, which ${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].includes(topic.number) ? `is already among your numbers: ${meaningOf(topic.number).inMatter}` : `is not among your numbers (${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].join(", ")})`}.`,
+    answer: `Your name number is ${full.reduced} and your soul urge is ${soul.reduced}, from "${clean}" adding to ${full.total}. Your psychic number is ${psychic} and your destiny number is ${destiny}. For ${topic.label.toLowerCase()} the theme number read for the matter is ${topic.number}, which ${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].includes(topic.number) ? `is already among your numbers: ${meaningOf(topic.number).inMatter}` : `is not among your numbers (${[full.reduced, soul.reduced, personality.reduced, psychic, destiny].join(", ")})`}.`,
     evidence: [
       `Name: ${clean}`,
       `Name number ${full.reduced} from ${full.total}`,

@@ -96,7 +96,7 @@ export function progressionsReading(
     },
     {
       title: "What this cannot answer",
-      body: `A progressed chart cannot give a date for an event. It marks slow change in what a planet means for you, and the timing it offers is measured in years, not weeks. The progressed [[ascendant]] and the progressed house cusps are not computed here, because a progressed ascendant needs a progression rate for the ascendant itself and a house system choice that this app has not made. Only the five visible planets are progressed; the outer planets move too slowly to change sign in a lifetime and are not shown.`,
+      body: `A progressed chart cannot give a date for an event. It marks slow change in what a planet means for you, and the timing it offers is measured in years, not weeks. The progressed [[ascendant]] and the progressed house cusps are not computed here, because a progressed ascendant needs a progression rate for the ascendant itself and a house-system choice this reading does not make. Only the five visible planets are progressed; the outer planets move too slowly to change sign in a lifetime and are not shown.`,
       cites: ["Computed: Sun, Moon, Mercury, Venus, Mars", "Not computed: progressed ascendant, progressed cusps, outer planets"],
       limit: true,
     },
