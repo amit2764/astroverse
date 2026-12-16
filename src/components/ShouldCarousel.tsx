@@ -134,12 +134,8 @@ export function QuestionCard({
   onFocus?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
-  const clauses = decision.reason
-    .split(";")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  const first = clauses[0] ?? "";
-  const rest = clauses.slice(1);
+  const first = decision.lines[0] ?? "";
+  const rest = decision.lines.slice(1);
 
   return (
     <div className="qcard" data-open={open}>

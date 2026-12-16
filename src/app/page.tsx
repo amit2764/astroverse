@@ -344,6 +344,7 @@ export default function Page() {
         ) : null}
       </div>
 
+      {view === "birth" && !app.profile ? null : (
       <nav className="nav" aria-label="Sections">
         <div className="nav-row">
           {[
@@ -392,6 +393,7 @@ export default function Page() {
           </button>
         </div>
       </nav>
+      )}
 
       {sheetOpen ? (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/35" onClick={() => setSheetOpen(false)}>

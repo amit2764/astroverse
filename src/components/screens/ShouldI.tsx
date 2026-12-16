@@ -7,6 +7,7 @@ import { classify } from "@/lib/astrology/decisions";
 const TONE: Record<string, string> = {
   Yes: "text-[var(--accent)]",
   Hold: "text-[var(--muted)]",
+  Neutral: "text-[var(--muted)]",
   No: "text-[var(--text)]",
 };
 
@@ -42,7 +43,15 @@ export function ShouldI({ decisions }: { decisions: Decision[] }) {
               <span className="qbox-question">{d.question}</span>
               <span className={`qbox-verdict ${TONE[d.verdict]}`}>{d.verdict}</span>
             </button>
-            {open === d.id ? <p className="qbox-panel">{d.reason}</p> : null}
+            {open === d.id ? (
+              <div className="qbox-panel">
+                <ul className="qbox-lines">
+                  {d.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         ))}
 
@@ -60,9 +69,14 @@ export function ShouldI({ decisions }: { decisions: Decision[] }) {
             </button>
           </form>
           {answer ? (
-            <p className="qbox-panel">
-              <span className={`font-semibold ${TONE[answer.verdict]}`}>{answer.verdict}</span> · {answer.reason}
-            </p>
+            <div className="qbox-panel">
+              <p className={`font-semibold ${TONE[answer.verdict]}`}>{answer.verdict}</p>
+              <ul className="qbox-lines">
+                {answer.lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
           ) : null}
           {missed ? (
             <div className="qbox-panel">

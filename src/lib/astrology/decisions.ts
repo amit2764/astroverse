@@ -1,95 +1,279 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
-import { nakshatraOf } from "@/lib/astrology/daily";
-import type { Panchang } from "@/lib/astrology/panchang";
-import type { DaySnapshot } from "@/lib/astrology/daily";
+import { moonLongitudeAt } from "@/lib/astrology/daily";
+import { getTransitPositions } from "@/lib/astrology/transits";
+
+export type Verdict = "Yes" | "Hold" | "No" | "Neutral";
 
 export interface Decision {
   id: string;
   question: string;
   keywords: string[];
-  verdict: "Yes" | "Hold" | "No";
+  verdict: Verdict;
+  /** Three short lines, one per vote. The first is the one that decided it. */
+  lines: string[];
+  /** The same three lines in one string, for callers that render a paragraph. */
   reason: string;
 }
 
-/** Tara bal: the nine taras counted from the birth nakshatra to today's Moon. */
-const GOOD_TARAS = new Set([2, 4, 6, 8, 9]);
+const SIGNS = [
+  "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+];
 
-function taraFrom(natalIndex: number, todayIndex: number): { tara: number; good: boolean } {
-  const tara = ((todayIndex - natalIndex + 27) % 27) % 9 + 1;
-  return { tara, good: GOOD_TARAS.has(tara) };
+const norm360 = (deg: number) => ((deg % 360) + 360) % 360;
+
+/** The sign a planet owns, and the sign that exalts or debilitates it. This is
+ *  the classical table, not a guess: a planet in its own or exaltation sign
+ *  works from strength, in its debilitation sign it does not. */
+const DIGNITY: Record<string, { own: string[]; exalt: string; debilitate: string }> = {
+  Sun: { own: ["Leo"], exalt: "Aries", debilitate: "Libra" },
+  Moon: { own: ["Cancer"], exalt: "Taurus", debilitate: "Scorpio" },
+  Mars: { own: ["Aries", "Scorpio"], exalt: "Capricorn", debilitate: "Cancer" },
+  Mercury: { own: ["Gemini", "Virgo"], exalt: "Virgo", debilitate: "Pisces" },
+  Jupiter: { own: ["Sagittarius", "Pisces"], exalt: "Cancer", debilitate: "Capricorn" },
+  Venus: { own: ["Taurus", "Libra"], exalt: "Pisces", debilitate: "Virgo" },
+  Saturn: { own: ["Capricorn", "Aquarius"], exalt: "Libra", debilitate: "Aries" },
+};
+
+/** How close to the Sun a planet has to be before the texts call it burnt. */
+const COMBUSTION_ORB: Record<string, number> = {
+  Mercury: 14, Venus: 10, Mars: 17, Jupiter: 11, Saturn: 15, Moon: 12,
+};
+
+/** Which planet rules each sign. */
+const SIGN_LORD: Record<string, string> = {
+  Aries: "Mars", Taurus: "Venus", Gemini: "Mercury", Cancer: "Moon",
+  Leo: "Sun", Virgo: "Mercury", Libra: "Venus", Scorpio: "Mars",
+  Sagittarius: "Jupiter", Capricorn: "Saturn", Aquarius: "Saturn", Pisces: "Jupiter",
+};
+
+/** The house of loss for a matter: the twelfth counted from the house that
+ *  carries it, where the thing is spent rather than gained. */
+const LOSS_OFFSET = 12;
+
+interface Vote {
+  line: string;
+  weight: -1 | 0 | 1;
 }
 
-/** Rikta tithis (4, 9, 14 in either fortnight) are the classical ones to avoid for starts. */
-function rikta(tithiIndex: number): boolean {
-  const within = (tithiIndex % 15) + 1;
-  return within === 4 || within === 9 || within === 14;
+interface Question {
+  id: string;
+  question: string;
+  keywords: string[];
+  /** The houses that carry the matter, the first one being the primary. */
+  houses: number[];
+  /** The planets whose own condition is read today. */
+  conditionKaraka: string[];
+  /** What the house vote is about, in a few words, for the line. */
+  matter: string;
 }
+
+const QUESTIONS: Question[] = [
+  {
+    id: "money",
+    question: "Money in or out today?",
+    keywords: ["money", "pay", "loan", "invest", "refund", "salary", "bank"],
+    houses: [2, 11],
+    conditionKaraka: ["Jupiter"],
+    matter: "money in",
+  },
+  {
+    id: "sign",
+    question: "Sign something today?",
+    keywords: ["sign", "contract", "agreement", "paper", "document", "register"],
+    houses: [3, 10],
+    conditionKaraka: ["Mercury"],
+    matter: "a signature",
+  },
+  {
+    id: "message",
+    question: "Send that message today?",
+    keywords: ["message", "text", "reply", "email", "call", "ask", "say"],
+    houses: [3],
+    conditionKaraka: ["Mercury"],
+    matter: "a message",
+  },
+  {
+    id: "travel",
+    question: "Travel today?",
+    keywords: ["travel", "trip", "journey", "train", "flight", "go to", "drive"],
+    houses: [9, 3],
+    conditionKaraka: ["Moon"],
+    matter: "travel",
+  },
+  {
+    id: "start",
+    question: "Start the new work today?",
+    keywords: ["start", "begin", "launch", "open", "new work", "apply"],
+    houses: [10],
+    conditionKaraka: ["Sun", "Mars"],
+    matter: "a new start",
+  },
+  {
+    id: "buy",
+    question: "Buy the thing today?",
+    keywords: ["buy", "purchase", "order", "shop", "book"],
+    houses: [2, 4],
+    conditionKaraka: ["Venus"],
+    matter: "a purchase",
+  },
+  {
+    id: "hard",
+    question: "Have the hard conversation today?",
+    keywords: ["hard", "confront", "argument", "difficult", "tell him", "tell her"],
+    houses: [3, 6],
+    conditionKaraka: ["Mars"],
+    matter: "straight talk",
+  },
+];
+
+const ordinal = (n: number) => {
+  const suffix = n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th";
+  return `${n}${suffix}`;
+};
 
 export function decisionsFor(
   natal: BirthChartResult,
-  day: DaySnapshot,
-  panchang: Panchang,
+  _day: unknown,
+  _panchang: unknown,
   now: Date
 ): Decision[] {
-  const natalMoon = natal.planets.find((p: { planet: string }) => p.planet === "Moon");
-  const natalIndex = natalMoon ? nakshatraOf(natalMoon.longitude).index : 0;
-  const tara = taraFrom(natalIndex, panchang.nakshatra.index);
+  const ayanamsa = natal.ayanamsaDegrees ?? 0;
+  const positions = getTransitPositions(now).map((p) => ({
+    ...p,
+    longitude: norm360(p.longitude - ayanamsa),
+    sign: SIGNS[Math.floor(norm360(p.longitude - ayanamsa) / 30) % 12],
+  }));
+  const moonLongitude = norm360(moonLongitudeAt(now) - ayanamsa);
+  const sun = positions.find((p) => p.planet === "Sun")!;
+  const byPlanet = new Map(positions.map((p) => [p.planet, p]));
+  const moon = {
+    planet: "Moon",
+    longitude: moonLongitude,
+    sign: SIGNS[Math.floor(moonLongitude / 30) % 12],
+    retrograde: false,
+  };
+  byPlanet.set("Moon", moon);
 
-  const clock = now.getHours() * 60 + now.getMinutes();
-  const window = panchang.choghadiya.find((w) => {
-    const [sh, sm] = w.start.split(":").map(Number);
-    const [eh, em] = w.end.split(":").map(Number);
-    return clock >= sh * 60 + sm && clock < eh * 60 + em;
-  });
-  const chogGood = Boolean(window?.good);
+  const hasHouses = natal.houses.length === 12;
+  const ascSign = hasHouses ? Math.floor(norm360(natal.houses[0]) / 30) % 12 : null;
 
-  const rahu = panchang.rahuKaal;
-  const inRahu = rahu
-    ? (() => {
-        const [sh, sm] = rahu.start.split(":").map(Number);
-        const [eh, em] = rahu.end.split(":").map(Number);
-        return clock >= sh * 60 + sm && clock < eh * 60 + em;
-      })()
-    : false;
-
-  const material = !rikta(panchang.tithi.index);
-  const movement = !inRahu;
-
-  const votes = (a: boolean, b: boolean, c: boolean) => Number(a) + Number(b) + Number(c);
-
-  const make = (
-    id: string,
-    question: string,
-    keywords: string[],
-    ruleGood: boolean,
-    ruleName: string
-  ): Decision => {
-    const score = votes(tara.good, chogGood, ruleGood);
-    const verdict = score >= 2 ? "Yes" : score === 1 ? "Hold" : "No";
-    const reasons = [
-      `tara bal ${tara.good ? "is with you" : "is against you"} (tara ${tara.tara} from your birth star)`,
-      `${window ? window.name : "this part of the day"} is ${chogGood ? "a good choghadiya" : "not a good choghadiya"}`,
-      ruleName,
-    ];
-    return { id, question, keywords, verdict, reason: reasons.join("; ") };
+  const houseOf = (longitude: number): number | null => {
+    if (ascSign === null) return null;
+    return ((Math.floor(norm360(longitude) / 30) - ascSign + 12) % 12) + 1;
   };
 
-  return [
-    make("money", "Money in or out today?", ["money", "pay", "loan", "invest", "refund", "salary"], material,
-      material ? "the tithi is not a rikta one, so it carries material work" : "the tithi is rikta, which the texts keep clear of material work"),
-    make("sign", "Sign something today?", ["sign", "contract", "agreement", "paper", "document", "register"], material,
-      material ? "the tithi is not a rikta one, so paper work holds" : "the tithi is rikta, which the texts keep clear of signing"),
-    make("message", "Send that message today?", ["message", "text", "reply", "email", "call", "ask"], movement,
-      movement ? "you are clear of rahu kaal" : "you are inside rahu kaal, which the texts keep clear of new speech"),
-    make("travel", "Travel today?", ["travel", "trip", "journey", "train", "flight", "go to", "drive"], movement,
-      movement ? "you are clear of rahu kaal" : "you are inside rahu kaal, which the texts keep clear of setting out"),
-    make("start", "Start the new work today?", ["start", "begin", "launch", "open", "new work", "apply"], material,
-      material ? "the tithi is not a rikta one, so beginnings hold" : "the tithi is rikta, which the texts keep clear of beginnings"),
-    make("buy", "Buy the thing today?", ["buy", "purchase", "order", "shop", "book"], material,
-      material ? "the tithi is not a rikta one, so buying holds" : "the tithi is rikta, which the texts keep clear of buying"),
-    make("hard", "Have the hard conversation today?", ["hard", "confront", "argument", "difficult", "tell him", "tell her"], movement,
-      movement ? "you are clear of rahu kaal" : "you are inside rahu kaal, which the texts keep clear of confrontation"),
-  ];
+  /** A planet sitting in one of the matter's houses supports it; in the house
+   *  of loss counted from it, the matter is being spent; anywhere else it says
+   *  nothing about the matter. */
+  function houseVote(planet: string, houses: number[], matter: string): Vote {
+    const body = byPlanet.get(planet);
+    const house = body ? houseOf(body.longitude) : null;
+    if (house === null) {
+      return {
+        line: `No birth time, so ${planet} cannot be placed in your houses`,
+        weight: 0,
+      };
+    }
+    if (houses.includes(house)) {
+      return {
+        line: `${planet} in your ${ordinal(house)} house, one of the houses that carries ${matter}`,
+        weight: 1,
+      };
+    }
+    const loss = ((houses[0] - 1 + LOSS_OFFSET - 1) % 12) + 1;
+    if (house === loss) {
+      return {
+        line: `${planet} in your ${ordinal(house)} house, the house that spends ${matter}`,
+        weight: -1,
+      };
+    }
+    return {
+      line: `${planet} in your ${ordinal(house)} house, clear of the houses that carry ${matter}`,
+      weight: 0,
+    };
+  }
+
+  /** Retrograde, burnt by the Sun, or in the sign that weakens it: any one of
+   *  those is a real drag. Own sign or exaltation is real strength. */
+  function conditionOf(planet: string): { weight: -1 | 0 | 1; phrase: string } {
+    const body = byPlanet.get(planet);
+    if (!body) return { weight: 0, phrase: "is not in today's sky" };
+    const dignity = DIGNITY[planet];
+    const orb = COMBUSTION_ORB[planet] ?? 0;
+    let gap = Math.abs(body.longitude - sun.longitude);
+    if (gap > 180) gap = 360 - gap;
+    if (dignity && body.sign === dignity.debilitate) {
+      return { weight: -1, phrase: `is in ${body.sign}, the sign that weakens it` };
+    }
+    if (orb && gap <= orb) {
+      return { weight: -1, phrase: `is ${gap.toFixed(1)}° from the Sun, so burnt` };
+    }
+    if (body.retrograde) {
+      return { weight: -1, phrase: "is retrograde, so it works backwards" };
+    }
+    if (dignity && (dignity.own.includes(body.sign) || body.sign === dignity.exalt)) {
+      return { weight: 1, phrase: `is in ${body.sign}, a sign that lifts it` };
+    }
+    return { weight: 0, phrase: `is in ${body.sign}, nothing working against it` };
+  }
+
+  /** The planet the natural significator question is read from: the strongest
+   *  or the most afflicted of them decides, and the line names which. */
+  function karakaVote(planets: string[]): Vote {
+    const read = planets.map((p) => ({ planet: p, ...conditionOf(p) }));
+    const pick =
+      read.find((r) => r.weight === -1) ?? read.find((r) => r.weight === 1) ?? read[0];
+    return { line: `${pick.planet} ${pick.phrase}`, weight: pick.weight };
+  }
+
+  /** The lord of the house that carries the matter, read in its own transit:
+   *  a house is only as good as its lord's condition that day. */
+  function lordVote(houses: number[]): Vote {
+    if (ascSign === null) {
+      return {
+        line: `No birth time, so the lord of the ${ordinal(houses[0])} cannot be found`,
+        weight: 0,
+      };
+    }
+    const house = houses[0];
+    const signIndex = Math.floor(norm360(natal.houses[house - 1]) / 30) % 12;
+    const lord = SIGN_LORD[SIGNS[signIndex]];
+    const read = conditionOf(lord);
+    return {
+      line: `Your ${ordinal(house)} lord ${lord} ${read.phrase}`,
+      weight: read.weight,
+    };
+  }
+
+  return QUESTIONS.map((q) => {
+    const moonVote = houseVote("Moon", q.houses, q.matter);
+    const condition = karakaVote(q.conditionKaraka);
+    const lord = lordVote(q.houses);
+    const score = moonVote.weight + condition.weight + lord.weight;
+    const verdict: Verdict =
+      score >= 1 ? "Yes" : score === 0 ? "Neutral" : score === -1 ? "Hold" : "No";
+
+    // The line that carries the verdict comes first, so the card's one reason
+    // is the one that actually decided it.
+    const votes = [moonVote, condition, lord];
+    const lead =
+      verdict === "Yes"
+        ? votes.find((v) => v.weight === 1) ?? votes[0]
+        : verdict === "Hold" || verdict === "No"
+          ? votes.find((v) => v.weight === -1) ?? votes[0]
+          : votes[0];
+    const ordered = [lead, ...votes.filter((v) => v !== lead)];
+
+    return {
+      id: q.id,
+      question: q.question,
+      keywords: q.keywords,
+      verdict,
+      lines: ordered.map((v) => v.line),
+      reason: ordered.map((v) => v.line).join("; "),
+    };
+  });
 }
 
 /** The closest seeded decisions for a typed line, or none when nothing matches. */

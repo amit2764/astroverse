@@ -1508,6 +1508,16 @@ select {
   letter-spacing: 0.06em;
 }
 
+.qbox-lines {
+  margin: 0;
+  padding-left: 15px;
+  list-style: disc;
+}
+
+.qbox-lines li + li {
+  margin-top: 3px;
+}
+
 .qbox-panel {
   margin-top: 6px;
   padding: 10px 14px;
