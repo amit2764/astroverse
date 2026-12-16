@@ -782,6 +782,12 @@ input[type="datetime-local"] {
   border-bottom: 1px solid transparent;
 }
 
+.topic-back {
+  margin: 0 0 6px -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
 .topic-anchor .eyebrow {
   margin-bottom: 2px;
 }
@@ -852,14 +858,6 @@ input[type="datetime-local"] {
   border-radius: 18px;
   border: 1px solid var(--border);
   background: var(--surface);
-}
-
-/* A method name on a card, where one is still shown: warm white on the bronze,
-   never dark brown on brown, and in Title Case rather than faint uppercase. */
-.method-name {
-  color: #fcf9f4;
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 /* Moon-phase pager: the dots are the phases, and the current one is ringed. */
@@ -2774,8 +2772,8 @@ h3,
 .method-name {
   font-size: var(--type-meta);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  /* A method is a name, so Title Case: "Western" and "Vedic (Kundli)", never shouted caps. */
   color: var(--accent);
 }
 

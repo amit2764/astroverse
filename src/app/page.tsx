@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 /** The six icons the tab bar and the sheet use, drawn inline so the first
  *  screen does not carry an icon library to render them. */
 type IconProps = { className?: string; strokeWidth?: number };
@@ -91,6 +91,9 @@ export default function Page() {
   const app = useApp();
   const tg = useTelegramState();
   const [step, setStep] = useState<Step>("today");
+  /** Where the Readings deck was when a topic opened, so closing it lands there again. */
+  const deckScroll = useRef(0);
+  const restoreScroll = useRef<number | null>(null);
   const [todayPeriod, setTodayPeriod] = useState<"Daily" | "Weekly" | "Monthly" | "Yearly">("Daily");
   const [topic, setTopic] = useState<Topic | null>(null);
   const [reading, setReading] = useState<SystemReading | null>(null);
@@ -196,21 +199,83 @@ export default function Page() {
         setStep(topic ? "systems" : "landing");
       });
     } else if (view === "systems") {
-      showBackButton(() => {
-        haptic("light");
-        setStep("landing");
-      });
+      showBackButton(() => closeTopic());
     }
     setClosingConfirmation(view === "birth" && formDirty);
   }, [view, app.profile, formDirty]);
 
   function pickTopic(picked: Topic) {
     haptic("light");
+    deckScroll.current = typeof window === "undefined" ? 0 : window.scrollY;
     setTopic(picked);
     setReading(null);
     setReadingError(null);
     setStep(app.profile ? "systems" : "birth");
   }
+
+  /** Back to the Readings deck, with the deck where the reader left it. */
+  const backToDeck = useCallback(() => {
+    setTopic(null);
+    setReading(null);
+    setReadingError(null);
+    restoreScroll.current = deckScroll.current;
+    setStep("landing");
+  }, []);
+
+  // The screen the popstate handler is looking at right now, and the guards that keep one
+  // tap from unwinding two entries.
+  const viewRef = useRef<Step | "splash">(view);
+  viewRef.current = view;
+  const closing = useRef(false);
+
+  /** Close the open topic and put the reader back on the Readings deck, where they left it. */
+  const closeTopic = useCallback(() => {
+    haptic("light");
+    // Unwind the history entry a topic open pushed, so the gesture and this control agree and
+    // neither leaves an entry behind for the next gesture to swallow.
+    if (window.history.state && window.history.state.astroverseTopic && !closing.current) {
+      closing.current = true;
+      window.history.back();
+      return;
+    }
+    backToDeck();
+  }, [backToDeck]);
+
+  // A topic is a page you can come back from: opening one pushes a history entry, so the
+  // browser or phone back gesture closes the topic instead of leaving the app. The in-page
+  // Back control and Telegram's own BackButton unwind that same entry, so all three routes
+  // agree. While a reading is open the gesture steps back to the topic rather than out.
+  useEffect(() => {
+    if (!topic) return;
+    window.history.pushState({ astroverseTopic: true }, "");
+    const onPop = () => {
+      closing.current = false;
+      const at = viewRef.current;
+      // A reading, the Compare all page, a learn page or a chart opened from the topic is one
+      // step inside it, so the gesture steps back to the topic and the topic entry stays.
+      const insideTopic = at === "result" || at === "deepdive" || at === "learn" || at === "chart";
+      if (insideTopic) {
+        setReading(null);
+        setStep("systems");
+        window.history.pushState({ astroverseTopic: true }, "");
+        return;
+      }
+      // A tab screen is not the topic: the gesture belongs to the app, not to us.
+      if (at !== "systems") return;
+      backToDeck();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [topic, backToDeck]);
+
+  // The deck is a carousel whose position matters; coming back to it should not start at the top.
+  useEffect(() => {
+    if (view !== "landing" || restoreScroll.current === null) return;
+    const y = restoreScroll.current;
+    restoreScroll.current = null;
+    const frame = requestAnimationFrame(() => window.scrollTo(0, y));
+    return () => cancelAnimationFrame(frame);
+  }, [view]);
 
   function handleSave(profile: BirthProfile) {
     haptic("success");
@@ -388,6 +453,7 @@ export default function Page() {
           <Systems
             topic={topic}
             birth={birthPayload}
+            onBack={closeTopic}
             hasName={Boolean(app.profile?.name)}
             defaultSystem={app.profile?.system}
             onOpen={(system) => void openSystem(system)}
@@ -463,7 +529,7 @@ export default function Page() {
         <div className="nav-row">
           {[
             { key: "today", label: "Today", icon: Sun, go: () => setStep("today") },
-            { key: "readings", label: "Readings", icon: Compass, go: () => setStep(topic ? "systems" : "landing") },
+            { key: "readings", label: "Readings", icon: Compass, go: () => (topic ? closeTopic() : setStep("landing")) },
             { key: "kundli", label: "Kundli", icon: Moon, go: () => setStep("kundli") },
             { key: "match", label: "Match", icon: Heart, go: () => setStep("match") },
           ].map((item) => {
