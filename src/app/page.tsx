@@ -386,8 +386,10 @@ export default function Page() {
 
         {view === "systems" && topic ? (
           <Systems
+            topic={topic}
+            birth={birthPayload}
             hasName={Boolean(app.profile?.name)}
-            onEditBirth={() => setStep("birth")}
+            defaultSystem={app.profile?.system}
             onOpen={(system) => void openSystem(system)}
             onDeepDive={() => setStep("deepdive")}
           />
