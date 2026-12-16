@@ -900,6 +900,93 @@ input[type="datetime-local"] {
   border-color: #c79257;
 }
 
+/* The question, made impossible to scroll past. It replaces the small muted line that used to
+   sit here, so the card gains a banner rather than another line of copy. */
+.question-callout {
+  background: #f5efe6;
+  border-left: 3px solid #7a4e24;
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.question-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #7a4e24;
+}
+
+.question-text {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #2c221e;
+}
+
+/* Night is not a parchment app: the banner takes the card's own raised surface, the bronze
+   border lightens to the accent used for the active pill, and the ink is the warm white. */
+:root[data-theme="dark"] .question-callout {
+  background: #3d2b20;
+  border-left-color: #c79257;
+}
+
+:root[data-theme="dark"] .question-label {
+  color: #c79257;
+}
+
+:root[data-theme="dark"] .question-text {
+  color: #f3e7d8;
+}
+
+/* The pill strip's edges: the fades are pinned to the wrapper, not masked onto the scroller, so
+   a pill that is fully visible is never dimmed and the last one reads in full at the end. */
+.method-strip-wrap {
+  position: relative;
+}
+
+.strip-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms linear;
+}
+
+.strip-fade-left {
+  left: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+
+.strip-fade-right {
+  right: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+
+.method-strip-wrap[data-fade="left"] .strip-fade-left,
+.method-strip-wrap[data-fade="both"] .strip-fade-left,
+.method-strip-wrap[data-fade="right"] .strip-fade-right,
+.method-strip-wrap[data-fade="both"] .strip-fade-right {
+  opacity: 1;
+}
+
+/* The reminder in the ribbon, below the pills: one line, only while the card's own callout is
+   off screen. */
+.topic-mini {
+  margin-top: 2px;
+  padding: 3px 0 5px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .reading-card {
   margin: 0 16px;
   padding: 16px 16px 18px;

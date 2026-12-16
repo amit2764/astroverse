@@ -109,9 +109,49 @@ export function Systems({
     };
   }, [birth, selected, topic.id, readings]);
 
+  function updateFade() {
+    const track = strip.current;
+    if (!track) return;
+    const max = track.scrollWidth - track.clientWidth;
+    const left = track.scrollLeft > 4;
+    const right = max > 4 && track.scrollLeft < max - 4;
+    const next = left && right ? "both" : left ? "left" : right ? "right" : "none";
+    setFade((cur) => (cur === next ? cur : next));
+  }
+
+  useEffect(() => {
+    updateFade();
+    const onResize = () => updateFade();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+    // The strip's width changes with the topic and the methods it offers.
+  }, [topic.id, methods.length]);
+
+  // The reminder appears only once the card's callout has left the screen, so the question is
+  // never printed twice at once. It sits inside the ribbon that already pins, below the pills,
+  // which is why it cannot overlap it.
+  useEffect(() => {
+    const target = callout.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setQuestionStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { rootMargin: "-52px 0px 0px 0px", threshold: 0 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+    // The card only exists once its reading has arrived, so the observer has to be attached
+    // when that happens, not only when the topic opens.
+  }, [topic.id, selected, readings]);
+
   const current = readings[selected];
   const label = methods.find((m) => m.id === selected)?.label ?? "";
   const strip = useRef<HTMLDivElement>(null);
+  const callout = useRef<HTMLDivElement>(null);
+  /** Which ends of the pill strip have content beyond them, so the edge fade only shows there. */
+  const [fade, setFade] = useState<"none" | "left" | "right" | "both">("none");
+  /** True once the card's own question has scrolled up out of the reading, so the ribbon can
+   *  carry a one-line reminder without the two ever being on screen together. */
+  const [questionStuck, setQuestionStuck] = useState(false);
 
   // A topic reopened with the method he read last can have that pill parked off to the right,
   // leaving the reading under a strip that shows the wrong end of the list. Bring the chosen
@@ -153,7 +193,14 @@ export function Systems({
           </div>
           <ThemePill theme={theme} onTheme={onTheme} />
         </div>
-        <div className="method-strip" role="tablist" aria-label={`Methods for ${topic.label}`} ref={strip}>
+        <div className="method-strip-wrap" data-fade={fade}>
+        <div
+          className="method-strip"
+          role="tablist"
+          aria-label={`Methods for ${topic.label}`}
+          ref={strip}
+          onScroll={updateFade}
+        >
           {methods.map((m) => (
             <button
               key={m.id}
@@ -171,6 +218,14 @@ export function Systems({
             Compare all
           </button>
         </div>
+          <span className="strip-fade strip-fade-left" aria-hidden />
+          <span className="strip-fade strip-fade-right" aria-hidden />
+        </div>
+        {questionStuck ? (
+          <p className="topic-mini" aria-hidden>
+            {topic.question}
+          </p>
+        ) : null}
       </div>
 
       {!birth ? (
@@ -189,7 +244,10 @@ export function Systems({
         </div>
       ) : (
         <article className="reading-card">
-          <p className="eyebrow">{topic.question}</p>
+          <div className="question-callout" ref={callout}>
+            <p className="question-label">The question</p>
+            <p className="question-text">{topic.question}</p>
+          </div>
           <h2 className="serif mt-1 t-title leading-[1.22]">{current.headline}</h2>
           <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.answer ?? current.summary}</p>
           {current.stance ? (
