@@ -434,7 +434,6 @@ function DecisionCard({
  *  the topic chips open the astrologer's Telegram chat, and nothing is sent
  *  until he sends it himself. */
 function ExpertCard() {
-  const CHIPS = ["Career Move", "Marriage Timing", "Financial Decision"];
   return (
     <div className="expert-wrap">
       <div className="expert-card">
@@ -451,13 +450,6 @@ function ExpertCard() {
         <button type="button" className="expert-cta" onClick={() => openTelegramLink(EXPERT_TELEGRAM_URL)}>
           Talk to Expert →
         </button>
-      </div>
-      <div className="expert-chips">
-        {CHIPS.map((chip) => (
-          <button key={chip} type="button" className="expert-chip" onClick={() => openTelegramLink(EXPERT_TELEGRAM_URL)}>
-            {chip}
-          </button>
-        ))}
       </div>
     </div>
   );
