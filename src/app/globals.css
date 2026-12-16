@@ -2449,6 +2449,14 @@ html[data-has-profile] .prerender-frame {
   .sky-meteor { animation: none; opacity: 0; }
 }
 
+/* While the page is scrolling the sky holds still, and it picks up again 150ms after the last
+   scroll event. Paused rather than removed: it resumes on the frame it stopped on, and the drift
+   is slow enough that stopping it for half a second is not visible. */
+:root[data-scrolling="true"] .sky-canvas,
+:root[data-scrolling="true"] .sky-meteor {
+  animation-play-state: paused;
+}
+
 .app-header {
   /* Fixed, not sticky. A sticky bar is moved by the scroller, so it lands on fractional
      offsets while the page scrolls and is repainted as part of the content layer it sits
