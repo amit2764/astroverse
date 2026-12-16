@@ -1,36 +1,32 @@
-/* The app is cached after the first visit so the second open is instant.
-   The cache is named after the build, so a new deploy installs a new cache and
-   the old one is deleted on activate rather than served stale. */
+/* The app is cached after the first visit so a repeat open does not wait on the
+   network. Two rules keep a deploy from ever leaving a phone holding a document
+   whose code has been deleted:
+
+   1. The document is network-first. A phone that is online always gets the
+      build that matches the chunks it can actually fetch; the cache is the
+      offline fallback, not the default.
+   2. Old caches are pruned only after a new document has been stored, never on
+      activate. The previous build's chunks stay available while its document
+      may still be on screen. */
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
-// The prefix carries a generation. Bumping it guarantees that a phone holding
-// a document from an older build starts from nothing rather than from a
-// half-deleted cache.
 const GENERATION = "v2";
 const CACHE = `astroverse-${GENERATION}-${VERSION}`;
+const NETWORK_TIMEOUT = 4000;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE);
-      try {
-        await cache.add("/");
-      } catch {
-        /* The shell is cached on the first navigation instead. */
-      }
-      await self.skipWaiting();
-    })()
-  );
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
-      await self.clients.claim();
-    })()
-  );
+  event.waitUntil(self.clients.claim());
 });
+
+async function pruneOtherCaches() {
+  const keys = await caches.keys();
+  await Promise.all(
+    keys.filter((k) => k !== CACHE && k.startsWith("astroverse-")).map((k) => caches.delete(k))
+  );
+}
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -38,11 +34,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Everything under /_next/static is hashed and immutable, and so are the
-  // plates and the fonts: cache first, no network at all once they are in.
   const immutable =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/topics/") ||
+    url.pathname.startsWith("/day/") ||
     /\.(?:woff2?|css|js|webp|png|ico|svg)$/.test(url.pathname);
   if (immutable) {
     event.respondWith(
@@ -61,22 +56,25 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // The document: answer from the cache immediately so a repeat open paints
-  // with no network wait, and refresh it in the background for the next time.
   if (req.mode === "navigate") {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE);
+        const network = fetch(req).then(async (res) => {
+          if (res && res.ok) {
+            await cache.put("/", res.clone());
+            // Only now is it safe to drop the previous build.
+            void pruneOtherCaches();
+          }
+          return res;
+        });
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NETWORK_TIMEOUT));
+        const fresh = await Promise.race([network.catch(() => null), timeout]);
+        if (fresh) return fresh;
         const cached = await cache.match("/");
-        const network = fetch(req)
-          .then((res) => {
-            if (res.ok) cache.put("/", res.clone());
-            return res;
-          })
-          .catch(() => null);
         if (cached) return cached;
-        const fresh = await network;
-        return fresh || Response.error();
+        const late = await network.catch(() => null);
+        return late || Response.error();
       })()
     );
   }
