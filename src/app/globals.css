@@ -143,7 +143,7 @@ body {
    leading. The shell is 460px at most, so the measure is already phone-width. */
 .prose-block p,
 .prose-block li {
-  font-size: 16px;
+  font-size: var(--type-body);
   line-height: 1.62;
 }
 .prose-block li {
@@ -151,7 +151,7 @@ body {
 }
 
 .eyebrow {
-  font-size: 11.5px;
+  font-size: var(--type-meta);
   letter-spacing: 0.08em;
   color: var(--muted);
   font-weight: 600;
@@ -182,7 +182,7 @@ body {
   min-height: 50px;
   padding: 14px 18px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--type-secondary);
   font-weight: 600;
   transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
   border: 1px solid transparent;
@@ -206,7 +206,7 @@ body {
   background: none;
   border: 0;
   text-align: center;
-  font-size: 15px;
+  font-size: var(--type-secondary);
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
@@ -241,7 +241,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 13px 14px;
-  font-size: 15px;
+  font-size: var(--type-secondary);
   color: var(--text);
   font-family: inherit;
 }
@@ -258,7 +258,7 @@ body {
 
 .label {
   display: block;
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 600;
   color: var(--text-soft);
   margin-bottom: 6px;
@@ -273,7 +273,7 @@ body {
   border-radius: var(--radius-box);
   border: 1px solid var(--border);
   background: var(--surface-2);
-  font-size: 12.5px;
+  font-size: var(--type-meta);
   font-weight: 600;
   color: var(--text-soft);
 }
@@ -293,7 +293,7 @@ body {
 .banner {
   border-radius: var(--radius-md);
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: var(--type-meta);
   line-height: 1.5;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -372,7 +372,7 @@ body {
 }
 
 .nav-label {
-  font-size: 10.5px;
+  font-size: var(--type-meta);
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #c0ab93;
@@ -443,7 +443,7 @@ body {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 8.5px;
+  font-size: var(--type-meta);
   font-weight: 700;
   text-decoration: none;
   vertical-align: super;
@@ -588,7 +588,7 @@ body {
 }
 
 .method-count {
-  font-size: 11px;
+  font-size: var(--type-meta);
   font-weight: 600;
   letter-spacing: 0.06em;
   color: rgba(253, 246, 233, 0.62);
@@ -602,11 +602,11 @@ body {
 }
 
 .method-mid .method-name {
-  font-size: 30px;
+  font-size: var(--type-headline);
 }
 
 .method-mid .method-tagline {
-  font-size: 16.5px;
+  font-size: var(--type-body);
   max-width: 22ch;
 }
 
@@ -628,7 +628,7 @@ body {
   position: relative;
   z-index: 1;
   font-family: var(--font-sans);
-  font-size: 25px;
+  font-size: var(--type-headline);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.1;
@@ -638,7 +638,7 @@ body {
 .method-tagline {
   position: relative;
   z-index: 1;
-  font-size: 12px;
+  font-size: var(--type-meta);
   line-height: 1.45;
   color: color-mix(in srgb, var(--on-bronze) 82%, transparent);
   max-width: 90%;
@@ -665,7 +665,7 @@ body {
 
 .method-corner {
   position: absolute;
-  font-size: 11px;
+  font-size: var(--type-meta);
   line-height: 1;
   color: color-mix(in srgb, var(--on-bronze) 62%, transparent);
 }
@@ -836,7 +836,7 @@ body {
 .bullet-list li {
   position: relative;
   padding-left: 1.1em;
-  font-size: 17px;
+  font-size: var(--type-body);
   line-height: 1.55;
 }
 
@@ -903,7 +903,7 @@ label:has(> input[type="checkbox"]) {
   border: 1px solid rgba(250, 226, 186, 0.5);
   background: rgba(28, 18, 10, 0.34);
   color: var(--on-bronze);
-  font-size: 13px;
+  font-size: var(--type-meta);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -968,7 +968,7 @@ label:has(> input[type="checkbox"]) {
 }
 
 .cat-label {
-  font-size: 15px;
+  font-size: var(--type-secondary);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0.01em;
@@ -1038,21 +1038,21 @@ label:has(> input[type="checkbox"]) {
 }
 
 .bar-question {
-  font-size: 16px;
+  font-size: var(--type-body);
   font-weight: 600;
   color: var(--text);
 }
 
 .bar-verdict {
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: var(--type-body);
   font-weight: 700;
 }
 
 .bar-reason {
   margin-top: 6px;
   padding: 0 4px;
-  font-size: 14.5px;
+  font-size: var(--type-secondary);
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -1068,7 +1068,7 @@ label:has(> input[type="checkbox"]) {
   background: transparent;
   border: 0;
   outline: none;
-  font-size: 16px;
+  font-size: var(--type-body);
   color: var(--text);
 }
 
@@ -1078,7 +1078,7 @@ label:has(> input[type="checkbox"]) {
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 14px;
+  font-size: var(--type-secondary);
   font-weight: 700;
 }
 
@@ -1207,7 +1207,7 @@ body * {
 .tcard-name {
   display: block;
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: var(--type-headline);
   line-height: 1.05;
   letter-spacing: -0.01em;
 }
@@ -1215,7 +1215,7 @@ body * {
 .tcard-blurb {
   display: block;
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: var(--type-meta);
   line-height: 1.35;
   color: rgba(253, 246, 233, 0.82);
 }
@@ -1307,7 +1307,7 @@ body * {
   margin-top: 2px;
   padding-left: 14px;
   list-style: disc;
-  font-size: 13px;
+  font-size: var(--type-meta);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -1315,26 +1315,26 @@ body * {
 .qcard-open {
   margin-top: 6px;
   align-self: flex-start;
-  font-size: 13px;
+  font-size: var(--type-meta);
   font-weight: 700;
   color: var(--accent);
 }
 
 .qcard-question {
-  font-size: 17px;
+  font-size: var(--type-body);
   font-weight: 700;
   line-height: 1.25;
   color: var(--text);
 }
 
 .qcard-verdict {
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
 
 .qcard-reason {
-  font-size: 13px;
+  font-size: var(--type-meta);
   line-height: 1.4;
   color: var(--text-soft);
 }
@@ -1351,7 +1351,7 @@ body * {
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
-  font-size: 13.5px;
+  font-size: var(--type-meta);
   font-weight: 600;
   color: var(--text);
 }
@@ -1385,7 +1385,7 @@ body * {
 
 .tbox-label {
   flex: 0 0 56px;
-  font-size: 11.5px;
+  font-size: var(--type-meta);
   font-weight: 700;
   letter-spacing: 0.07em;
   color: var(--muted);
@@ -1393,14 +1393,14 @@ body * {
 
 .tbox-line {
   flex: 1 1 auto;
-  font-size: 15.5px;
+  font-size: var(--type-secondary);
   line-height: 1.35;
   color: var(--text);
 }
 
 .tbox-detail {
   padding: 0 14px 12px 80px;
-  font-size: 13.5px;
+  font-size: var(--type-meta);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -1411,7 +1411,7 @@ body * {
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  font-size: 10.5px;
+  font-size: var(--type-meta);
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -1431,13 +1431,13 @@ body * {
 }
 
 .front-empty-title {
-  font-size: 16.5px;
+  font-size: var(--type-body);
   font-weight: 700;
   color: var(--text);
 }
 
 .front-empty-line {
-  font-size: 14.5px;
+  font-size: var(--type-secondary);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -1449,14 +1449,14 @@ body * {
 }
 
 .front-summary {
-  font-size: 15px;
+  font-size: var(--type-secondary);
   line-height: 1.5;
   color: var(--text-soft);
 }
 
 .front-headline {
   font-family: var(--font-serif);
-  font-size: 25px;
+  font-size: var(--type-headline);
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--text);
@@ -1464,7 +1464,7 @@ body * {
 }
 
 .front-quiet {
-  font-size: 14px;
+  font-size: var(--type-secondary);
   color: var(--muted);
 }
 
@@ -1481,7 +1481,7 @@ body * {
   border-radius: var(--radius-box);
   border: 1px solid var(--border);
   background: var(--surface);
-  font-size: 13.5px;
+  font-size: var(--type-meta);
   font-weight: 600;
   color: var(--text);
 }
@@ -1519,14 +1519,14 @@ body * {
 }
 
 .qbox-question {
-  font-size: 15.5px;
+  font-size: var(--type-secondary);
   font-weight: 600;
   color: var(--text);
 }
 
 .qbox-verdict {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 700;
   letter-spacing: 0.06em;
 }
@@ -1546,7 +1546,7 @@ body * {
   padding: 10px 14px;
   border-radius: 14px;
   background: var(--accent-soft);
-  font-size: 14px;
+  font-size: var(--type-secondary);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -1562,7 +1562,7 @@ body * {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg);
-  font-size: 14.5px;
+  font-size: var(--type-secondary);
   color: var(--text);
 }
 
@@ -1572,7 +1572,7 @@ body * {
   border-radius: 10px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 13px;
+  font-size: var(--type-meta);
   font-weight: 700;
 }
 

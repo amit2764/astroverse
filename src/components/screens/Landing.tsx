@@ -12,6 +12,7 @@ import { AutoCarousel, TopicCard } from "@/components/ShouldCarousel";
 export function Landing({ onPick }: { onPick: (topic: Topic) => void }) {
   return (
     <div className="screen flex flex-col justify-center px-0">
+      <h1 className="serif t-headline px-6 pb-2">Readings</h1>
       <AutoCarousel
         items={TOPICS}
         getKey={(topic) => topic.id}
