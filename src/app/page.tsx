@@ -444,7 +444,7 @@ export default function Page() {
           <DeepDive topic={topic} birth={birthPayload} onBack={() => setStep("systems")} />
         ) : null}
 
-        {view === "match" ? <Match birth={birthPayload} /> : null}
+        {view === "match" ? <Match birth={birthPayload} system={app.profile?.system} /> : null}
 
         {view === "kundli" ? (
           <KundliScreen birth={birthPayload} onSetup={() => setStep("birth")} />

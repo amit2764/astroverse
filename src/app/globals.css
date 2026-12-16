@@ -988,19 +988,14 @@ label:has(> input[type="checkbox"]) {
   color: #e6cfae;
 }
 
-/* Night fixes: the pager dots are solid at every size, the nav discs sit in the
-   bronze family, and the heading card separates from the cards below it. */
+/* Night fixes: the pager dots are solid at every size, and the nav discs sit in
+   the bronze family. */
 :root[data-theme="dark"] .moon-dot {
   background: rgba(248, 236, 220, 0.26);
 }
 
 :root[data-theme="dark"] .moon-dot[data-on="true"] {
   background: #f4e6d2 !important;
-}
-
-:root[data-theme="dark"] .screen header > h1:first-child {
-  border-bottom: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--surface) 82%, #000 18%);
 }
 
 /* --- Should I? bars -------------------------------------------------------

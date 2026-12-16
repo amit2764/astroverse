@@ -22,7 +22,15 @@ function toPayload(profile: BirthProfile): BirthPayload | null {
   };
 }
 
-export function Match({ birth }: { birth: BirthPayload | null }) {
+export function Match({
+  birth,
+  system,
+}: {
+  birth: BirthPayload | null;
+  /** The saved profile's zodiac system, so the partner form opens on the same
+   *  one instead of always on the western cards. */
+  system?: "western" | "vedic";
+}) {
   const [partner, setPartner] = useState<BirthPayload | null>(null);
   const [data, setData] = useState<MatchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,6 +109,7 @@ export function Match({ birth }: { birth: BirthPayload | null }) {
             <BirthForm
               submitLabel="See the match"
               richSystem
+              initial={system ? { system } : undefined}
               onSubmit={(profile) => {
                 const payload = toPayload(profile);
                 if (!payload) {
