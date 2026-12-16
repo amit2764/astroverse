@@ -37,7 +37,7 @@ export function AskOwn({ decisions }: { decisions: Decision[] }) {
         <input
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          placeholder="Ask your own question"
+          placeholder="Should I buy that ticket?"
           aria-label="Ask your own decision"
         />
         <button type="submit" disabled={!typed.trim()}>

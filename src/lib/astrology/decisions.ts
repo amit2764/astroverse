@@ -36,6 +36,28 @@ const DIGNITY: Record<string, { own: string[]; exalt: string; debilitate: string
   Saturn: { own: ["Capricorn", "Aquarius"], exalt: "Libra", debilitate: "Aries" },
 };
 
+/** What each planet governs, in the words the reading uses when it has to say
+ *  why a retrograde matters to the question at hand. */
+const DOMAIN: Record<string, string> = {
+  Mercury: "speech, trade and paperwork",
+  Venus: "money, comfort and agreements",
+  Mars: "effort and nerve",
+  Jupiter: "money and growth",
+  Saturn: "commitments and time",
+  Sun: "standing and authority",
+  Moon: "mood and the body",
+};
+
+const STALLS: Record<string, string> = {
+  Mercury: "details get lost and papers need a second read",
+  Venus: "value is hard to judge and comfort is postponed",
+  Mars: "effort meets friction",
+  Jupiter: "expansion stalls",
+  Saturn: "commitments move slowly",
+  Sun: "authority does not land",
+  Moon: "the mood keeps changing",
+};
+
 /** How close to the Sun a planet has to be before the texts call it burnt. */
 const COMBUSTION_ORB: Record<string, number> = {
   Mercury: 14, Venus: 10, Mars: 17, Jupiter: 11, Saturn: 15, Moon: 12,
@@ -162,6 +184,21 @@ const QUESTIONS: Question[] = [
     horaMinus: ["Venus", "Moon"],
     matter: "straight talk",
   },
+  {
+    // His fifth category. The classical reading of pruning is the waning Moon
+    // and the cutting nakshatras, with the sixth house carrying health and
+    // what is cleared out of the body and the routine.
+    id: "cut",
+    question: "Cut something loose today?",
+    keywords: ["cut", "declutter", "quit", "stop", "clean", "throw", "end it", "health", "detox", "fast"],
+    houses: [6, 8, 12],
+    conditionKaraka: ["Mars", "Saturn"],
+    tithiPlus: ["Rikta"],
+    tithiMinus: ["Purna"],
+    horaPlus: ["Saturn", "Mars"],
+    horaMinus: ["Jupiter", "Venus"],
+    matter: "clearing out",
+  },
 ];
 
 const ordinal = (n: number) => {
@@ -239,7 +276,7 @@ export function decisionsFor(
       return { weight: -1, phrase: `is ${gap.toFixed(1)}° from the Sun, so burnt` };
     }
     if (body.retrograde) {
-      return { weight: -1, phrase: "is retrograde, so it works backwards" };
+      return { weight: -1, phrase: `is retrograde, and as the planet of ${DOMAIN[planet] ?? "the matter"}, ${STALLS[planet] ?? "what it does stalls"}` };
     }
     if (dignity && (dignity.own.includes(body.sign) || body.sign === dignity.exalt)) {
       return { weight: 1, phrase: `is in ${body.sign}, a sign that lifts it` };

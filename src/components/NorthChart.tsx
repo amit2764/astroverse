@@ -71,7 +71,7 @@ export function NorthChart({
               {slot.house}
             </text>
             <text x={cx} y={cy + 1} textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--accent)">
-              {house ? SIGN_ABBREV[house.sign] : "—"}
+              {house ? SIGN_ABBREV[house.sign] : "·"}
             </text>
             <text x={cx} y={cy + 14} textAnchor="middle" fontSize="9" fill="var(--text)">
               {inHouse.map((pl) => ABBREV[pl.planet] ?? pl.planet).join(" ")}

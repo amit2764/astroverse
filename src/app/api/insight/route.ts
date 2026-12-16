@@ -4,6 +4,7 @@ import { calculateBirthChart } from "@/lib/astrology/engine";
 import { isValidTimeZone, resolveBirthMoment } from "@/lib/astrology/geo";
 import { ahead, daySnapshot, moonSignDays } from "@/lib/astrology/daily";
 import { decisionsFor } from "@/lib/astrology/decisions";
+import { moonVoidOfCourse } from "@/lib/astrology/moonvoc";
 import { fullKundli } from "@/lib/astrology/kundli";
 import { gunMilan } from "@/lib/astrology/match";
 import { panchangFor } from "@/lib/astrology/panchang";
@@ -111,8 +112,19 @@ export async function POST(req: NextRequest) {
       const ayanamsa = sidereal.ayanamsaDegrees ?? 0;
       const snapshot = daySnapshot(sidereal, now, sidereal.houses.length === 12, ayanamsa);
       const panchangToday = panchangFor(now, birth.latitude, birth.longitude, offsetMinutes);
+      const localNow = new Date(now.getTime() + offsetMinutes * 60000);
+      const voc = moonVoidOfCourse(localNow);
       const body = {
         today: snapshot,
+        // The Moon's void stretch, which is the Western caution the brief asks
+        // for on travel and money. Null when it is not void.
+        voidOfCourse: voc.void && voc.ingressMs !== null
+          ? {
+              moonSign: voc.moonSign,
+              until: new Date(voc.ingressMs + offsetMinutes * 60000).toISOString().slice(11, 16),
+              hours: Number(((voc.ingressMs - localNow.getTime()) / 3600000).toFixed(1)),
+            }
+          : null,
         moonSigns: moonSignDays(now, ayanamsa),
         week: ahead(sidereal, now, 7, ayanamsa),
         month: ahead(sidereal, now, 30, ayanamsa),

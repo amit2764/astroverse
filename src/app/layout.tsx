@@ -19,7 +19,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "AstroVerse — Global Astrology & Tarot",
+  title: "AstroVerse: Global Astrology & Tarot",
   description: "Editorial Western & Vedic astrology, tarot, and compatibility.",
 };
 

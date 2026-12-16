@@ -12,6 +12,8 @@ import { periodContent } from "@/components/screens/Horoscope";
 import { MuhurtaCard } from "./Muhurta";
 import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
+import { DecisionBadge, DecisionIcon } from "@/components/DecisionBadge";
+import type { Decision as DecisionType, Verdict } from "@/lib/astrology/decisions";
 
 export interface BirthPayload {
   name?: string | null;
@@ -30,6 +32,8 @@ interface Payload {
   month: AheadDay[];
   varshaphal?: { yearLord: { planet: string; rule: string } | null };
   decisions?: Decision[];
+  /** Present only when the Moon is void of course right now. */
+  voidOfCourse?: { moonSign: string; until: string; hours: number } | null;
 }
 
 export type Period = "Daily" | "Weekly" | "Monthly" | "Yearly";
@@ -47,32 +51,24 @@ const SWATCH: Record<string, string> = {
   Saturn: "#2b3a67",
 };
 
-/** The day's line for the hero: the phase and the nakshatra it sits in, which
- *  is what the whole page is read from. */
-function heroLine(today: DaySnapshot): string {
-  return `${today.phase.name}, Moon in ${today.moonNakshatra}`;
-}
-
-/** The one sentence of the day's reading that is about him, kept to two lines.
- *  The phase, the tithi and the ruler are already in the hero above it. */
-function heroSummary(today: DaySnapshot): string {
-  const tightest = today.planets.find((p) => p.aspect);
-  if (tightest) {
-    return `Tightest in the sky for you: ${tightest.planet} ${tightest.aspect}.`;
-  }
-  return `No transiting planet is within orb of your Sun, Moon or ascendant today.`;
-}
-
 function Mark({ tone }: { tone: "good" | "hold" }) {
   return (
     <span className={`mark ${tone === "good" ? "mark-good" : "mark-hold"}`} aria-hidden>
-      {tone === "good" ? "✓" : "–"}
+      {tone === "good" ? (
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m4 12.5 5 5L20 6.5" />
+        </svg>
+      ) : (
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 5v14M15 5v14" />
+        </svg>
+      )}
     </span>
   );
 }
 
 /** Wear and colour, side by side, with the colour itself as a dot. */
-function WearColour({ lines }: { lines: TodayLine[] }) {
+function WearColour({ lines, lord }: { lines: TodayLine[]; lord: string }) {
   const wear = lines.find((l) => l.key === "wear");
   const colour = lines.find((l) => l.key === "colour");
   const [open, setOpen] = useState(false);
@@ -82,22 +78,18 @@ function WearColour({ lines }: { lines: TodayLine[] }) {
       <div className="wear-card">
         <button type="button" className="wear-cell" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
           <span className="wear-label">Wear</span>
-          <span className="wear-value">{wear?.line ?? "—"}</span>
+          <span className="wear-value">{wear?.line ?? "None"}</span>
         </button>
         <button type="button" className="wear-cell" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
           <span className="wear-label">Colour</span>
           <span className="wear-value">
             {colour ? (
               <>
-                <span
-                  className="swatch"
-                  aria-hidden
-                  style={{ background: SWATCH[wear?.detail.split(" ")[0] ?? ""] ?? "var(--accent)" }}
-                />
-                {colour.line}
+                <span className="swatch" aria-hidden style={{ background: colourDot(colour.line) }} />
+                {colour.line} ({lord} day)
               </>
             ) : (
-              "—"
+              "None"
             )}
           </span>
         </button>
@@ -121,7 +113,6 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
             onClick={() => setOpen(open === "good" ? null : "good")}
           >
             <span>Good for</span>
-            <span aria-hidden>✓</span>
           </button>
           <ul>
             {good.map((item) => (
@@ -143,7 +134,6 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
             onClick={() => setOpen(open === "hold" ? null : "hold")}
           >
             <span>Hold off on</span>
-            <span aria-hidden>–</span>
           </button>
           <ul>
             {hold.map((item) => (
@@ -277,6 +267,146 @@ function SkyOnly({ onCast }: { onCast: () => void }) {
   );
 }
 
+/** The colour the day names, as a dot you can see. The classical set, plus the
+ *  shades the daily box actually uses. */
+const COLOUR_DOT: Record<string, string> = {
+  green: "#3f6b3a", emerald: "#2f6b4f", blue: "#2f4f7a", red: "#8c2f2a",
+  yellow: "#c9a227", white: "#efe6d4", orange: "#c1662f", pink: "#d98fa0",
+  purple: "#5b3f7a", black: "#2b2622", brown: "#7a4e24", grey: "#8a8177",
+  gray: "#8a8177", gold: "#b8912f", silver: "#b9b9b9", cream: "#ece0cc",
+  maroon: "#6d2b2b", saffron: "#d08a2c", turquoise: "#2f8b8b", indigo: "#3a3f7a",
+};
+
+function colourDot(text: string): string {
+  const lower = text.toLowerCase();
+  for (const [name, hex] of Object.entries(COLOUR_DOT)) {
+    if (lower.includes(name)) return hex;
+  }
+  return "var(--accent)";
+}
+
+const SIGN_ORDER = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+
+/** A planet's absolute longitude from the sign and degree the day already
+ *  carries, so the summary can say how far a planet sits from the Sun. */
+function absoluteDegree(p: { sign: string; degree: number }): number {
+  return SIGN_ORDER.indexOf(p.sign) * 30 + p.degree;
+}
+
+const NAKSHATRAS = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"];
+
+/** The sign the Moon is in, from the nakshatra and pada the day already
+ *  carries: a pada is 3 degrees 20 minutes, so its sign is certain unless the
+ *  pada crosses a sign boundary, in which case this says nothing rather than
+ *  guessing. */
+function moonSignOf(nakshatra: string, pada: number): string | null {
+  const index = NAKSHATRAS.findIndex((n) => n.toLowerCase() === nakshatra.toLowerCase());
+  if (index < 0 || !pada) return null;
+  const start = index * (360 / 27) + (pada - 1) * (360 / 108);
+  const end = start + 360 / 108;
+  const a = Math.floor(start / 30) % 12;
+  const b = Math.floor(end / 30) % 12;
+  return a === b ? SIGN_ORDER[a] : null;
+}
+
+/** How close to the Sun a planet has to be before the texts call it burnt. */
+const COMBUSTION: Record<string, number> = { Mercury: 14, Venus: 10, Mars: 17, Jupiter: 11, Saturn: 15, Moon: 12 };
+
+/** The one sentence that says what the sky is doing to him today: the tightest
+ *  aspect to his own chart, then any planet the Sun has burnt. Both are read
+ *  from the day's own numbers, not written in. */
+function keyTransit(today: DaySnapshot): string {
+  const parts: string[] = [];
+  const tightest = today.planets.find((p) => p.aspect);
+  if (tightest) parts.push(`${tightest.planet} ${tightest.aspect}`);
+  const sun = today.planets.find((p) => p.planet === "Sun");
+  if (sun) {
+    const burnt = today.planets.filter((p) => {
+      const orb = COMBUSTION[p.planet];
+      if (!orb || p.planet === "Sun") return false;
+      const gap = Math.abs(((absoluteDegree(p) - absoluteDegree(sun) + 540) % 360) - 180);
+      return gap <= orb;
+    });
+    if (burnt.length) {
+      const names = burnt.map((p) => p.planet).join(" and ");
+      parts.push(`${names} ${burnt.length > 1 ? "are" : "is"} within combustion orb of the Sun, so it works at less than full strength`);
+    }
+  }
+  const retro = today.planets.filter((p) => p.retrograde).map((p) => p.planet);
+  if (retro.length) parts.push(`${retro.join(" and ")} ${retro.length > 1 ? "are" : "is"} retrograde`);
+  if (!parts.length) return "No tight transit to your chart and nothing retrograde today.";
+  return `${parts[0]}.`;
+}
+
+/** The Western half of a decision: what the planet that carries the matter is
+ *  doing in today's sky, in his chart where there is an aspect to read. */
+const KARAKA: Record<string, string[]> = {
+  message: ["Mercury", "Moon"],
+  hard: ["Mercury", "Mars"],
+  sign: ["Mercury", "Saturn"],
+  money: ["Venus", "Jupiter"],
+  buy: ["Venus", "Moon"],
+  travel: ["Moon", "Mercury"],
+  start: ["Jupiter", "Sun"],
+  cut: ["Mars", "Saturn"],
+};
+
+function westernLine(decision: DecisionType, today: DaySnapshot): string {
+  const names = KARAKA[decision.id] ?? ["Moon"];
+  for (const name of names) {
+    const p = today.planets.find((x) => x.planet === name);
+    if (!p) continue;
+    if (p.aspect) return `${p.planet} ${p.aspect}.`;
+    return `${p.planet} is ${p.retrograde ? "retrograde" : "direct"} in ${p.sign} today, with no tight aspect to your chart.`;
+  }
+  return "No planet carrying this matter is in a tight aspect today.";
+}
+
+/** One decision card: the question, the state, and the two lines that explain
+ *  it, one from each system. */
+function DecisionCard({
+  decision,
+  today,
+  panchang,
+  voc,
+}: {
+  decision: DecisionType;
+  today: DaySnapshot;
+  panchang: Panchang | null;
+  voc: { moonSign: string; until: string; hours: number } | null;
+}) {
+  const rahu = panchang?.rahuKaal ?? null;
+  return (
+    <article className="dcard">
+      <div className="dcard-head">
+        <span className="dcard-icon">
+          <DecisionIcon id={decision.id} />
+        </span>
+        <h3 className="dcard-question">{decision.question}</h3>
+      </div>
+      <div>
+        <DecisionBadge verdict={decision.verdict as Verdict} />
+      </div>
+      <div className="dcard-why">
+        <p className="dcard-line">
+          <strong>Why.</strong> {cap(decision.lines[0])}.
+        </p>
+        <p className="dcard-line">
+          <strong>Western.</strong> {cap(westernLine(decision, today))}
+          {voc && (decision.id === "travel" || decision.id === "sign" || decision.id === "money")
+            ? ` The Moon is also void of course until ${voc.until}, which is the Western caution against committing before it lands.`
+            : ""}
+        </p>
+        {rahu && decision.verdict !== "Yes" ? (
+          <p className="dcard-line">
+            <strong>Window.</strong> {cap(`Rahu Kaal runs ${rahu.start} to ${rahu.end}, so keep anything binding out of it`)}.
+          </p>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
 export function Today({
   birth,
   period: initialPeriod = "Daily",
@@ -374,34 +504,41 @@ export function Today({
     month,
     yearLord: data.varshaphal?.yearLord ?? null,
   });
+  const moonSign = moonSignOf(today.moonNakshatra, today.moonPada);
   const doLine = lines.find((l) => l.key === "do");
   const avoidLine = lines.find((l) => l.key === "avoid");
 
   return (
     <div className={frame}>
-      <header className="today-hero">
-        <div className="today-hero-top">
-          <span className="today-date">{today.weekday}</span>
-          <span className="moon-badge">
-            <span className="moon-badge-disc" aria-hidden>
-              <span style={{ transform: `scale(${Math.max(0.08, today.phase.illumination / 100)})` }} />
-            </span>
-            {today.phase.name} · {today.phase.illumination}%
-          </span>
+      <section className="day-card">
+        <div className="day-card-top">
+          <h1 className="today-headline">{today.weekday}</h1>
+
         </div>
-        <h1 className="today-headline">{heroLine(today)}</h1>
-        <p className="today-summary">{heroSummary(today)}</p>
-      </header>
+        <p className="day-card-phase">
+          {`${cap(today.phase.name)} · Moon ${today.phase.illumination}% lit in ${today.moonNakshatra}${moonSign ? ` (${moonSign})` : ""}`}
+        </p>
+        <div className="day-card-tags">
+          <span className="day-tag"><span>Vedic:</span> {panchang ? `${panchang.tithi.paksha} ${panchang.tithi.name}` : "Reading the panchang"}</span>
+          <span className="day-tag"><span>Western:</span> Moon in {moonSign ?? `the ${today.moonNakshatra} nakshatra`}</span>
+        </div>
+        <p className="day-card-transit">
+          {keyTransit(today)}
+          {data.voidOfCourse
+            ? ` The Moon is void of course until ${data.voidOfCourse.until}, so start nothing you want to last.`
+            : ""}
+        </p>
+      </section>
 
       {data.decisions?.length ? (
         <div className="mt-4">
           <AutoCarousel
             items={data.decisions}
             getKey={(d) => d.id}
-            label="Questions"
+            label="Today's decisions"
             className="qcarousel"
-            renderItem={(decision, _index, active) => (
-              <QuestionCard decision={decision} active={active} onOpen={() => {}} onFocus={() => {}} />
+            renderItem={(decision) => (
+              <DecisionCard decision={decision} today={today} panchang={panchang} voc={data.voidOfCourse ?? null} />
             )}
           />
         </div>
@@ -430,7 +567,7 @@ export function Today({
       <div className="mt-3 space-y-2">
         {period === "Daily" ? (
           <>
-            <WearColour lines={lines} />
+            <WearColour lines={lines} lord={today.weekdayLord} />
             <GoodHold
               good={today.goodFor}
               hold={today.holdOff}
