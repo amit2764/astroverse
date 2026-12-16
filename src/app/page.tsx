@@ -40,6 +40,7 @@ const KundliScreen = dynamic(() => import("@/components/screens/KundliScreen").t
 const DeepDive = dynamic(() => import("@/components/screens/DeepDive").then((m) => m.DeepDive));
 const Match = dynamic(() => import("@/components/screens/Match").then((m) => m.Match));
 import { Banner, Spinner } from "@/components/ui";
+import { ServiceWorker } from "@/components/ServiceWorker";
 
 type Step = "front" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
@@ -350,6 +351,7 @@ export default function Page() {
         ) : null}
       </div>
 
+      <ServiceWorker />
       {view === "birth" && !app.profile ? null : (
       <nav className="nav" aria-label="Sections">
         <div className="nav-row">

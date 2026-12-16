@@ -25,6 +25,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // The worker itself is never cached, so a new build's worker lands.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }],
+      },
+      {
+        // Plates and fonts never change under the same name.
+        source: "/topics/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/((?!_next/static|_next/image|favicon.ico).*)",
         headers: [
           { key: "Cache-Control", value: "no-store, no-cache, must-revalidate, max-age=0" },
