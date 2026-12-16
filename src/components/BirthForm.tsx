@@ -186,7 +186,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         <input
           id="birth-date"
           type="date"
-          className="field"
+          className="field field-machine"
           value={date}
           max={todayIso()}
           onChange={(e) => setDate(e.target.value)}
@@ -199,7 +199,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, onSub
         <input
           id="birth-time"
           type="time"
-          className="field disabled:opacity-50"
+          className="field field-machine disabled:opacity-50"
           value={time}
           disabled={timeUnknown}
           onChange={(e) => setTime(e.target.value)}

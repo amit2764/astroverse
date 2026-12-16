@@ -1078,6 +1078,12 @@ body * {
   text-transform: capitalize;
 }
 
+/* A field the browser fills with its own machine text - a date, a time - keeps
+   that text as the browser writes it, because "Mm/Dd/Yyyy" is not a date. */
+.field-machine {
+  text-transform: none;
+}
+
 /* --- Topic carousel on the Readings screen ---------------------------------
    One engraved plate per topic, full bleed, the name large over it and one
    line under the name. The next card peeks at the edge so the swipe is
