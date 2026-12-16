@@ -8,6 +8,17 @@ import type { BirthPayload } from "./Today";
 
 const LEAN_LABEL = { supportive: "Leans yes", mixed: "Mixed", challenging: "Leans no" } as const;
 
+/** Readings already fetched this session, keyed by topic, method and birth data. A reading is
+ *  a server round trip, so coming back to one should not pay for it again: switching method
+ *  and switching back, or reopening a topic, is instant. */
+const READING_CACHE = new Map<string, SystemReading>();
+
+function cacheKey(topicId: string, system: SystemId, birth: BirthPayload | null): string {
+  if (!birth) return `${topicId}|${system}|none`;
+  return [topicId, system, birth.birthDate, birth.birthTime ?? "", birth.birthTimeUnknown ? "unknown" : "",
+    birth.latitude, birth.longitude, birth.name ?? ""].join("|");
+}
+
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
 const METHOD_KEY = "astroverse.method.v1";
 
@@ -83,6 +94,14 @@ export function Systems({
     if (readings[selected] !== undefined) return;
     let live = true;
     (async () => {
+      const key = cacheKey(topic.id, selected, birth);
+      const hit = READING_CACHE.get(key);
+      if (hit) {
+        setReadings((cur) => ({ ...cur, [selected]: hit }));
+        return () => {
+          live = false;
+        };
+      }
       try {
         const res = await fetch("/api/systems/reading", {
           method: "POST",
@@ -91,6 +110,7 @@ export function Systems({
         });
         const json = await res.json();
         if (!live) return;
+        if (res.ok && json.reading) READING_CACHE.set(key, json.reading as SystemReading);
         setReadings((cur) => ({ ...cur, [selected]: res.ok ? (json.reading as SystemReading) : "error" }));
       } catch {
         if (live) setReadings((cur) => ({ ...cur, [selected]: "error" }));

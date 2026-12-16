@@ -77,7 +77,9 @@ export function UniverseBackground() {
     const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
     function build() {
-      const density = Math.min(360, Math.max(120, Math.round((width * height) / 1800)));
+      // The sky sits at 16% opacity, so a fifth of the stars is not visible as a change, and
+      // every one of them is an arc painted on every frame of a phone webview.
+      const density = Math.min(220, Math.max(90, Math.round((width * height) / 3000)));
       stars = Array.from({ length: density }, () => {
         const depth = Math.random();
         return {
@@ -132,6 +134,25 @@ export function UniverseBackground() {
           color: "176, 141, 87",
         },
       ];
+    }
+
+    // One 64px glow per colour, built once and drawn at whatever size is needed.
+    const glowCache = new Map<string, HTMLCanvasElement>();
+    function glowSprite(color: string): HTMLCanvasElement {
+      const hit = glowCache.get(color);
+      if (hit) return hit;
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext("2d")!;
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, `rgba(${color}, 1)`);
+      grad.addColorStop(0.4, `rgba(${color}, 0.33)`);
+      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      glowCache.set(color, c);
+      return c;
     }
 
     function resize() {
@@ -229,13 +250,15 @@ export function UniverseBackground() {
           pulse: reduced ? 0.85 : 0.7 + Math.sin(t * 1.2 + p.phase + i) * 0.3,
         }));
 
+        const sprite = glowSprite(group.color);
         for (const p of pos) {
           const glowR = p.r * 7 * p.pulse;
-          const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
-          glow.addColorStop(0, `rgba(${group.color}, 0.4)`);
-          glow.addColorStop(0.4, `rgba(${group.color}, 0.13)`);
-          glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-          ctx.fillStyle = glow;
+          // A cached sprite drawn at size, rather than a radial gradient rebuilt for every
+          // point on every frame: the gradient construction was the most expensive thing here.
+          ctx.globalAlpha = 0.4 * p.pulse;
+          ctx.drawImage(sprite, p.x - glowR, p.y - glowR, glowR * 2, glowR * 2);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = `rgba(${group.color}, 0.13)`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
           ctx.fill();
@@ -288,24 +311,48 @@ export function UniverseBackground() {
       }
     }
 
+    // The sky drifts slowly, so it does not need a frame every 16ms: painting it at 60fps
+    // held the main thread almost solid on a throttled phone webview, which is what made the
+    // whole app feel slow. 20fps is indistinguishable for this motion and costs a third as
+    // much, and the loop stops entirely while the page is in the background.
+    const FRAME_MS = 1000 / 15;
+    let lastPaint = -Infinity;
     function loop(now: number) {
       if (!start) start = now;
-      paint((now - start) / 1000);
       raf = requestAnimationFrame(loop);
+      if (now - lastPaint < FRAME_MS) return;
+      lastPaint = now;
+      paint((now - start) / 1000);
+    }
+
+    function startLoop() {
+      if (reduced || raf) return;
+      raf = requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
     }
 
     resize();
     if (reduced) paint(0);
-    else raf = requestAnimationFrame(loop);
+    else startLoop();
 
     const onResize = () => {
       resize();
       if (reduced) paint(0);
     };
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
     window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
