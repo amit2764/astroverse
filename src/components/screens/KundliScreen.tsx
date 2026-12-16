@@ -333,15 +333,45 @@ export function KundliScreen({
       </section>
 
       <section className="banner mt-3">
-        <p className="eyebrow mb-1">What this kundli cannot do</p>
-        <ul className="space-y-1">
-          {data.limits.map((limit) => (
-            <li key={limit} className="t-secondary leading-[1.62]">
-              · {limit}
-            </li>
+        <Notes notes={data.limits} />
+      </section>
+    </div>
+  );
+}
+
+/** The calculation notes: the first one always visible, the rest behind a
+ *  chevron. The section used to be a full screen of bullets. */
+function Notes({ notes }: { notes: string[] }) {
+  const [open, setOpen] = useState(false);
+  if (!notes.length) return null;
+  return (
+    <div className="notes-card">
+      <button type="button" className="notes-summary" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
+        <span>Transparency &amp; Calculation Notes ({notes.length})</span>
+        <svg
+          className="notes-chev"
+          data-open={open}
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <p className="notes-lead">{notes[0]}</p>
+      {open ? (
+        <ul className="notes-list">
+          {notes.slice(1).map((note) => (
+            <li key={note}>{note}</li>
           ))}
         </ul>
-      </section>
+      ) : null}
     </div>
   );
 }
