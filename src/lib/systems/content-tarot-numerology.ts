@@ -162,9 +162,15 @@ export function reduceNumber(n: number): number {
   return n;
 }
 
+/**
+ * The life path, reduced component by component rather than by adding every digit at
+ * once. The order matters: a day, a month or a year that is itself 11, 22 or 33 is a
+ * master number and is carried whole, so 11 November 2009 gives 11 + 11 + 11 = 33,
+ * not the 6 that summing all the digits would give.
+ */
 export function lifePath(birthDate: string): number {
-  const digits = birthDate.replace(/\D/g, "").split("").map(Number);
-  return reduceNumber(digits.reduce((a, b) => a + b, 0));
+  const [year, month, day] = birthDate.split("-").map(Number);
+  return reduceNumber(reduceNumber(day) + reduceNumber(month) + reduceNumber(year));
 }
 
 export function personalYear(birthDate: string, year: number): number {

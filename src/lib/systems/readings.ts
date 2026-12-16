@@ -9,7 +9,17 @@ import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, win
 export type { ReadingSection };
 import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
 import { vedicNoTimeSections, vedicSections } from "./content-vedic";
-import { numerologySections, personalMonthWindow, personalYearLean, tarotSections } from "./content-tarot-numerology";
+import {
+  lifePath,
+  numerologySections,
+  personalMonthWindow,
+  personalYear,
+  personalYearLean,
+  reduceNumber as reduce,
+  tarotSections,
+} from "./content-tarot-numerology";
+
+export { lifePath, personalYear };
 
 
 function dateText2(d: Date): string {
@@ -492,25 +502,6 @@ export function tarotReading(
 // ---------------------------------------------------------------------------
 // Numerology: life path, personal year, topic number
 // ---------------------------------------------------------------------------
-
-function reduce(n: number): number {
-  while (n > 9 && n !== 11 && n !== 22 && n !== 33) {
-    n = String(n)
-      .split("")
-      .reduce((sum, digit) => sum + Number(digit), 0);
-  }
-  return n;
-}
-
-export function lifePath(birthDate: string): number {
-  const digits = birthDate.replace(/\D/g, "").split("").map(Number);
-  return reduce(digits.reduce((a, b) => a + b, 0));
-}
-
-export function personalYear(birthDate: string, year: number): number {
-  const [, month, day] = birthDate.split("-").map(Number);
-  return reduce(reduce(day) + reduce(month) + reduce(year));
-}
 
 export function numerologyReading(birthDate: string, topic: Topic, now: Date, name?: string | null): SystemReading {
   const path = lifePath(birthDate);
