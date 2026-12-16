@@ -150,6 +150,13 @@ export async function calculateChart(profile?: BirthProfile): Promise<void> {
 }
 
 export function saveProfile(profile: BirthProfile): void {
+  // A new chart must never show the previous one's reading.
+  try {
+    window.localStorage.removeItem("astroverse.day.v1");
+  } catch {
+    /* Nothing stored, nothing to clear. */
+  }
+
   // Tell the next open, before it paints, that this device has a profile.
   try {
     if (typeof document !== "undefined") {

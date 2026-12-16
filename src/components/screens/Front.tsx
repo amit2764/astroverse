@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import type { DaySnapshot } from "@/lib/astrology/daily";
 import type { Decision } from "@/lib/astrology/decisions";
 import { fetchInsight, prefetchToday } from "@/lib/insight-cache";
+import { writeDayCache } from "@/lib/day-cache";
 import { todayBox } from "@/lib/astrology/todaybox";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
 import type { BirthPayload } from "@/components/screens/Today";
@@ -44,6 +45,12 @@ export function Front({
       try {
         const json = await fetchInsight<Payload>(birth, "today");
         if (live) setData(json);
+        // Keep the day on the device so the next open draws it with the
+        // document instead of waiting for this fetch again.
+        writeDayCache(
+          { date: birth.birthDate, time: birth.birthTime, place: { latitude: birth.latitude, longitude: birth.longitude } },
+          json
+        );
         // Warm what the Today screen will ask for, so tapping Today is not a
         // second round trip.
         prefetchToday(birth);
