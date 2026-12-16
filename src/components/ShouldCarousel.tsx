@@ -144,3 +144,46 @@ export function QuestionCard({
     </button>
   );
 }
+
+/** The artwork for each topic, drawn as one engraved plate per subject. */
+const TOPIC_ART: Record<string, string> = {
+  marriage: "/topics/topic-marriage.jpg",
+  business: "/topics/topic-business.jpg",
+  career: "/topics/topic-career.jpg",
+  study: "/topics/topic-study.jpg",
+  relationships: "/topics/topic-relationships.jpg",
+  health: "/topics/topic-health.jpg",
+  money: "/topics/topic-money.jpg",
+  family: "/topics/topic-home.jpg",
+};
+
+/** The Readings card: the plate full bleed, the topic name large, one line
+ *  under it saying what the reading actually looks at. */
+export function TopicCard({
+  topic,
+  active,
+  onOpen,
+  onFocus,
+}: {
+  topic: { id: string; label: string; blurb: string };
+  active: boolean;
+  onOpen?: () => void;
+  onFocus?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="tcard"
+      aria-label={`${topic.label}: ${topic.blurb}`}
+      onClick={() => (active ? onOpen?.() : onFocus?.())}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={TOPIC_ART[topic.id]} alt="" className="tcard-art" loading="lazy" />
+      <span className="tcard-scrim" aria-hidden />
+      <span className="tcard-text">
+        <span className="tcard-name">{topic.label}</span>
+        <span className="tcard-blurb">{topic.blurb}</span>
+      </span>
+    </button>
+  );
+}

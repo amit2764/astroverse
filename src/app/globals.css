@@ -1084,3 +1084,115 @@ textarea,
 select {
   text-transform: none;
 }
+
+/* --- Topic carousel on the Readings screen ---------------------------------
+   One engraved plate per topic, full bleed, the name large over it and one
+   line under the name. The next card peeks at the edge so the swipe is
+   obvious. This screen is a menu, so it may scroll; the landing page and the
+   method screen still may not. */
+.tcarousel {
+  position: relative;
+  width: 100%;
+}
+
+.tcarousel-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 10px 0 6px;
+}
+
+.tcarousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.tcarousel-slide {
+  flex: 0 0 74%;
+  scroll-snap-align: center;
+  padding: 0 7px;
+  transform: scale(0.94);
+  opacity: 0.82;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.tcarousel-slide[data-active="true"] {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.tcarousel-slide:first-child {
+  margin-left: 13%;
+}
+
+.tcarousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.tcarousel-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+}
+
+.tcarousel-dot[data-on="true"] {
+  background: var(--accent);
+}
+
+.tcard {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.7);
+  text-align: left;
+}
+
+.tcard-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tcard-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 58%;
+  background: linear-gradient(to top, rgba(24, 16, 9, 0.9) 12%, rgba(24, 16, 9, 0.55) 45%, rgba(24, 16, 9, 0) 100%);
+}
+
+.tcard-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  padding: 14px 16px 16px;
+  color: #fdf6e9;
+}
+
+.tcard-name {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.tcard-blurb {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: rgba(253, 246, 233, 0.82);
+}

@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { TOPICS, type Topic } from "@/lib/systems/readings";
+import { AutoCarousel, TopicCard } from "@/components/ShouldCarousel";
 
 const ICONS: Record<Topic["id"], typeof Heart> = {
   marriage: Heart,
@@ -34,8 +35,23 @@ export function Landing({
   onEditBirth: () => void;
 }) {
   return (
-    <div className="screen flex flex-col px-6">
-      <div className="flex-1">
+    <div className="screen flex flex-col">
+      <AutoCarousel
+        items={TOPICS}
+        getKey={(topic) => topic.id}
+        label="Topics"
+        className="tcarousel"
+        renderItem={(topic, _index, active) => (
+          <TopicCard
+            topic={topic}
+            active={active}
+            onOpen={() => onPick(topic)}
+            onFocus={() => {}}
+          />
+        )}
+      />
+
+      <div className="flex-1 px-6 pt-2">
         <div className="cat-grid">
           {TOPICS.map((topic) => {
             const Icon = ICONS[topic.id];
@@ -57,7 +73,7 @@ export function Landing({
         </div>
       </div>
 
-      <div className="mt-3 shrink-0 text-center">
+      <div className="mt-3 shrink-0 px-6 text-center">
         {hasProfile ? (
           <button type="button" className="btn btn-quiet" onClick={onEditBirth}>
             Edit my birth details
