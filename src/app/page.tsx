@@ -24,13 +24,14 @@ import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from
 import dynamic from "next/dynamic";
 import { UniverseBackground } from "@/components/UniverseBackground";
 import { BirthForm } from "@/components/BirthForm";
-import { Landing } from "@/components/screens/Landing";
+
 import { Front } from "@/components/screens/Front";
 import type { BirthPayload } from "@/components/screens/Today";
 
 // Only the first screen ships with the shell. Everything behind a tap is a
 // separate chunk, fetched when it is opened, so a cold open does not carry the
 // kundli, the match, the readings or the deep dive.
+const Landing = dynamic(() => import("@/components/screens/Landing").then((m) => m.Landing));
 const Systems = dynamic(() => import("@/components/screens/Systems").then((m) => m.Systems));
 const Result = dynamic(() => import("@/components/screens/Result").then((m) => m.Result));
 const ChartScreen = dynamic(() => import("@/components/screens/ChartScreen").then((m) => m.ChartScreen));
