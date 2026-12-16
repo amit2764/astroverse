@@ -45,7 +45,8 @@
   --s5: 24px;
   --s6: 32px;
   --gutter: 24px;
-  --radius-card: 18px;
+  --radius-box: 18px;
+  --radius-card: 28px;
   --type-headline: 28px;
   --type-title: 20px;
   --type-body: 17px;
@@ -162,14 +163,14 @@ body {
      being hidden behind them. Still light enough to keep text crisp. */
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-box);
   box-shadow: var(--card-shadow);
 }
 
 .card-flat {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-box);
 }
 
 .btn {
@@ -268,8 +269,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px;
-  border-radius: 999px;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--radius-box);
   border: 1px solid var(--border);
   background: var(--surface-2);
   font-size: 12.5px;
@@ -514,7 +515,7 @@ body {
      frame can hold: on a short screen it gives height back so the screen does
      not scroll, and the block stays centred. */
   max-height: min(430px, calc(var(--app-height, 100dvh) - 252px));
-  border-radius: 26px;
+  border-radius: var(--radius-card);
   text-align: center;
   color: var(--on-bronze);
   background:
@@ -945,8 +946,8 @@ label:has(> input[type="checkbox"]) {
      the edit control all clear the bottom nav. */
   aspect-ratio: 17 / 16;
   min-height: 72px;
-  padding: 9px 6px;
-  border-radius: 18px;
+  padding: var(--s2) var(--s1);
+  border-radius: var(--radius-box);
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: 0 10px 22px -18px rgba(60, 45, 30, 0.55);
@@ -1029,8 +1030,8 @@ label:has(> input[type="checkbox"]) {
   gap: 12px;
   width: 100%;
   min-height: 56px;
-  padding: 12px 16px;
-  border-radius: 18px;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-box);
   border: 1px solid var(--border);
   background: var(--surface);
   text-align: left;
@@ -1164,7 +1165,7 @@ body * {
   display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.7);
@@ -1280,8 +1281,8 @@ body * {
   gap: 6px;
   width: 100%;
   min-height: 112px;
-  padding: 15px 16px;
-  border-radius: 18px;
+  padding: var(--s4);
+  border-radius: var(--radius-card);
   border: 1px solid var(--border);
   background: var(--surface);
   text-align: left;
@@ -1357,7 +1358,7 @@ body * {
 /* The Today box: four lines, each one opening into its own explanation. */
 .tbox {
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-box);
   background: var(--surface);
   overflow: hidden;
 }
@@ -1469,8 +1470,8 @@ body * {
 
 .period-box {
   flex: 1 1 0;
-  padding: 10px 4px;
-  border-radius: 12px;
+  padding: var(--s2) var(--s1);
+  border-radius: var(--radius-box);
   border: 1px solid var(--border);
   background: var(--surface);
   font-size: 13.5px;
@@ -1503,8 +1504,8 @@ body * {
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-box);
   border: 1px solid var(--border);
   background: var(--surface);
   text-align: left;
