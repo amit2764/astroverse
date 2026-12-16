@@ -323,6 +323,11 @@ export interface VerdictInput {
   decision?: { pill: string; qualifier: string };
 }
 
+/** A window label is written mid-sentence, so it starts lowercase; this is for where it follows a full stop. */
+function cap(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 const NO_DATE = "This method reads the pattern, not the calendar, so it gives no date. Do not treat the answer as a deadline.";
 
 /**
@@ -350,9 +355,9 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   const timing = !window
     ? NO_DATE
     : farOff
-      ? `Not before ${plainDate(window.from)}, and that stretch runs to ${plainDate(window.to)}. ${window.label} Nothing inside the next three years favours it.`
+      ? `Not before ${plainDate(window.from)}, and that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Nothing inside the next three years favours it.`
       : opensLater
-        ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${window.label} Put the decision inside it.`
+        ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Put the decision inside it.`
         : `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`;
   const takeaway = farOff
     ? `${lean.takeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
