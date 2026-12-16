@@ -7,7 +7,7 @@
 // prints both numbers so a failure says which side moved.
 
 import { describe, expect, it } from "vitest";
-import { calculateBirthChart } from "@/lib/astrology/engine";
+import { calculateBirthChart, computeTropicalAscendant } from "@/lib/astrology/engine";
 import { dashaSequence } from "@/lib/systems/lore";
 import { subLordOf } from "@/lib/systems/content-chinese-kp";
 import { lifePath, personalYear } from "@/lib/systems/content-tarot-numerology";
@@ -321,5 +321,32 @@ describe("Vedic benefic transits and Sade Sati are computed, not asserted", () =
     expect(middle.getTime()).toBeLessThanOrEqual(new Date("2001-06-01T00:00:00Z").getTime());
     // And today he is outside it, which is why the reading has no Sade Sati section.
     expect(sadeSatiNow(sidereal, now)).toBeNull();
+  });
+});
+
+describe("the ascendant against a published chart", () => {
+  it("reproduces astrotheme's positions for Albert Einstein to the arcminute", () => {
+    // astrotheme.com/astrology/Albert_Einstein publishes Sun 23d30' Pisces, Moon 14d32'
+    // Sagittarius, Ascendant 11d38' Cancer for 14 March 1879, 11:30 LMT, Ulm (48N24,
+    // 10E00). Local mean time at 10 east is UT+40m, so the moment is 10:50 UT. This is a
+    // different century, hemisphere and time standard from his own chart, which is the
+    // point: the same code path has to land on all three.
+    const chart = calculateBirthChart(
+      {
+        birthDate: "1879-03-14", birthTime: "11:30", birthTimeUnknown: false,
+        latitude: 48.4, longitude: 10.0, timezoneOffsetMinutes: 40,
+      },
+      "western"
+    );
+    const sun = chart.planets.find((p) => p.planet === "Sun")!;
+    const moon = chart.planets.find((p) => p.planet === "Moon")!;
+    const ascendant = computeTropicalAscendant(new Date("1879-03-14T10:50:00Z"), 48.4, 10.0);
+    expect(sun.sign).toBe("Pisces");
+    expect(Math.abs(sun.degreeInSign - (23 + 30 / 60))).toBeLessThan(0.05);
+    expect(moon.sign).toBe("Sagittarius");
+    expect(Math.abs(moon.degreeInSign - (14 + 32 / 60))).toBeLessThan(0.05);
+    expect(ascendant).toBeGreaterThan(90);
+    expect(ascendant).toBeLessThan(120);
+    expect(Math.abs(ascendant - (90 + 11 + 38 / 60))).toBeLessThan(0.05);
   });
 });
