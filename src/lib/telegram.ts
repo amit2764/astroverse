@@ -146,15 +146,25 @@ function applyChrome(app: WebApp | null) {
   }
 }
 
+/**
+ * Telegram fires `viewportChanged` while the page scrolls, as its own chrome collapses. Writing a
+ * custom property on every one of those events is a layout write during the scroll, and a write
+ * that changes a value the header is sized from is a scroll the app is fighting. So: only the
+ * stable height is used, and a value is written only when it actually differs.
+ */
 function applyViewport(app: WebApp | null) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  const height = app?.viewportStableHeight ?? app?.viewportHeight;
-  if (height && height > 200) root.style.setProperty("--app-height", `${height}px`);
+  const write = (name: string, value: string) => {
+    if (root.style.getPropertyValue(name) === value) return;
+    root.style.setProperty(name, value);
+  };
+  const height = app?.viewportStableHeight;
+  if (height && height > 200) write("--app-height", `${height}px`);
   const top = app?.contentSafeAreaInset?.top ?? app?.safeAreaInset?.top ?? 0;
   const bottom = app?.contentSafeAreaInset?.bottom ?? app?.safeAreaInset?.bottom ?? 0;
-  if (top) root.style.setProperty("--safe-top", `${top}px`);
-  if (bottom) root.style.setProperty("--safe-bottom", `${bottom}px`);
+  if (top) write("--safe-top", `${top}px`);
+  if (bottom) write("--safe-bottom", `${bottom}px`);
 }
 
 async function authenticate(app: WebApp) {
