@@ -22,7 +22,7 @@ function toPayload(profile: BirthProfile): BirthPayload | null {
   };
 }
 
-export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: () => void }) {
+export function Match({ birth }: { birth: BirthPayload | null }) {
   const [partner, setPartner] = useState<BirthPayload | null>(null);
   const [data, setData] = useState<MatchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,9 +62,6 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
   if (!partner || !data) {
     return (
       <div className="screen px-6">
-        <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
-          ← Back
-        </button>
         <header className="mb-3">
           <h1 className="serif t-headline leading-[1.12]">Match the other chart</h1>
         </header>
@@ -92,10 +89,6 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
 
   return (
     <div className="screen px-6">
-      <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
-        ← Back
-      </button>
-
       <header className="mb-4">
         <p className="eyebrow">Gun milan · Ashtakoota</p>
         <h1 className="serif mt-2 t-headline leading-none">
@@ -157,9 +150,6 @@ export function Match({ birth, onBack }: { birth: BirthPayload | null; onBack: (
           }}
         >
           Change their details
-        </button>
-        <button type="button" className="btn btn-primary" onClick={onBack}>
-          Back
         </button>
       </div>
     </div>

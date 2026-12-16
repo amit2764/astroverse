@@ -86,14 +86,15 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex gap-2">
+    <div className="seg" role="group">
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           onClick={() => onChange(option.value)}
           aria-pressed={value === option.value}
-          className={`chip flex-1 justify-center ${value === option.value ? "chip-active" : ""}`}
+          className="seg-item"
+          data-on={value === option.value}
         >
           {option.label}
         </button>

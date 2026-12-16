@@ -5,6 +5,8 @@ import { Spinner } from "@/components/ui";
 import type { Kundli } from "@/lib/astrology/kundli";
 import type { BirthPayload } from "./Today";
 import { NorthChart } from "@/components/NorthChart";
+import { PlanetGlyph } from "@/components/PlanetGlyph";
+import { cap } from "@/lib/text";
 
 /** A locale-aware count with a plain fallback: a WebView without the locale
  *  data must not be able to throw mid-render. */
@@ -18,10 +20,10 @@ function fmtCount(n: number) {
 
 export function KundliScreen({
   birth,
-  onBack,
+  onSetup,
 }: {
   birth: BirthPayload | null;
-  onBack: () => void;
+  onSetup: () => void;
 }) {
   const [data, setData] = useState<Kundli | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,33 +74,44 @@ export function KundliScreen({
 
   return (
     <div className="screen px-6">
-      <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
-        ← Back
-      </button>
-
       <header className="mb-3">
         <h1 className="serif t-headline leading-[1.12]">
           {data.ascendant ? `${data.ascendant.sign} lagna` : "No lagna cast"}
         </h1>
       </header>
 
+      {data.ascendant ? null : (
+        <div className="cta-banner mb-4">
+          <p className="cta-banner-text">
+            Birth time unknown. Add it to unlock your ascendant and the twelve houses.
+          </p>
+          <button type="button" className="cta-banner-button" onClick={onSetup}>
+            Add birth time
+          </button>
+        </div>
+      )}
+
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-3">The nine planets</p>
         <div className="space-y-2">
           {data.planets.map((p) => (
-            <div key={p.planet} className="border-b border-[var(--border)] pb-2 last:border-0 last:pb-0">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="t-body font-semibold">
-                  {p.planet}
-                  {p.retrograde ? <span className="ml-1.5 t-meta font-normal text-[var(--muted)]">retrograde</span> : null}
-                </span>
-                <span className="t-secondary text-[var(--muted)]">
-                  {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
-                </span>
+            <div key={p.planet} className="flex gap-3 border-b border-[var(--border)] pb-3 last:border-0 last:pb-0">
+              <PlanetGlyph planet={p.planet} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="t-body font-semibold">{p.planet}</span>
+                  <span className="t-secondary text-[var(--muted)]">
+                    {p.sign} {p.degree}°{p.house ? ` · ${p.house}H` : ""}
+                  </span>
+                </div>
+                <p className="mt-0.5 t-secondary leading-[1.5] text-[var(--text-soft)]">
+                  {p.nakshatra} pada {p.pada} · navamsa {p.navamsa}
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {p.retrograde ? <span className="pill">Retrograde</span> : null}
+                  {p.dignity && p.dignity.toLowerCase() !== "neutral" ? <span className="pill pill-soft">{p.dignity}</span> : null}
+                </div>
               </div>
-              <p className="mt-0.5 t-secondary leading-[1.5] text-[var(--text-soft)]">
-                {p.nakshatra} pada {p.pada} · {p.dignity} · navamsa {p.navamsa}
-              </p>
             </div>
           ))}
         </div>
@@ -267,7 +280,7 @@ export function KundliScreen({
                   <span className="shrink-0 t-secondary text-[var(--muted)]">{r.day}</span>
                 </div>
                 {r.why.map((w) => (
-                  <p key={w} className="mt-1 t-secondary leading-[1.5] text-[var(--text-soft)]">· {w}</p>
+                  <p key={w} className="mt-1 t-secondary leading-[1.5] text-[var(--text-soft)]">· {cap(w)}</p>
                 ))}
                 <p className="mt-1.5 t-secondary text-[var(--text)]">{r.mantra}</p>
                 <p className="t-secondary leading-[1.5] text-[var(--muted)]">

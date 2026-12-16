@@ -2,12 +2,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Decision } from "@/lib/astrology/decisions";
+import { cap } from "@/lib/text";
 
-const TONE: Record<string, string> = {
-  Yes: "text-[var(--accent)]",
-  Hold: "text-[var(--muted)]",
-  No: "text-[var(--text)]",
-};
+
 
 const ADVANCE_MS = 5200;
 
@@ -153,13 +150,15 @@ export function QuestionCard({
         }}
       >
         <span className="qcard-question">{decision.question}</span>
-        <span className={`qcard-verdict ${TONE[decision.verdict]}`}>{decision.verdict}</span>
-        <span className="qcard-reason">{first}</span>
+        <span className="qcard-badge" data-verdict={decision.verdict}>
+          {decision.verdict}
+        </span>
+        <span className="qcard-reason">{cap(first)}</span>
       </button>
       {open && rest.length ? (
         <ul className="qcard-more">
           {rest.map((clause) => (
-            <li key={clause}>{clause}</li>
+            <li key={clause}>{cap(clause)}</li>
           ))}
         </ul>
       ) : null}
@@ -217,6 +216,7 @@ export function TopicCard({
       <span className="tcard-text">
         <span className="tcard-name">{topic.label}</span>
         <span className="tcard-blurb">{topic.blurb}</span>
+        <span className="tcard-cta">Explore reading →</span>
       </span>
     </button>
   );
