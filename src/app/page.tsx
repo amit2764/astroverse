@@ -65,13 +65,15 @@ const Result = dynamic(() => import("@/components/screens/Result").then((m) => m
 const ChartScreen = dynamic(() => import("@/components/screens/ChartScreen").then((m) => m.ChartScreen));
 const Learn = dynamic(() => import("@/components/screens/Learn").then((m) => m.Learn));
 const Today = dynamic(() => import("@/components/screens/Today").then((m) => m.Today));
+const Welcome = dynamic(() => import("@/components/screens/Welcome").then((m) => m.Welcome));
 const KundliScreen = dynamic(() => import("@/components/screens/KundliScreen").then((m) => m.KundliScreen));
 const DeepDive = dynamic(() => import("@/components/screens/DeepDive").then((m) => m.DeepDive));
 const Match = dynamic(() => import("@/components/screens/Match").then((m) => m.Match));
+import AppHeader from "@/components/AppHeader";
 import { Banner, Spinner } from "@/components/ui";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
-type Step = "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
+type Step = "welcome" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
 /** The shell that ships in the HTML. It is deliberately empty: the app opens
  *  onto the screen it is going to show, on the paper background, with no text,
@@ -98,6 +100,9 @@ export default function Page() {
   const [formDirty, setFormDirty] = useState(false);
   const [learnSystem, setLearnSystem] = useState<SystemId | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  // Set when he takes the sky without a chart. It keeps the shell from sending
+  // him back to the landing screen on every render.
+  const [skyFirst, setSkyFirst] = useState(false);
 
   useEffect(() => {
     const look = new URLSearchParams(window.location.search).get("look");
@@ -155,8 +160,9 @@ export default function Page() {
   // else, because nothing on the landing page is real without them. It never
   // writes a profile by itself: the person has to submit the form.
   useEffect(() => {
-    if (app.hydrated && !app.profile && step === "today") setStep("birth");
-  }, [app.hydrated, app.profile, step]);
+    if (!app.hydrated) return;
+    if (!app.profile && step === "today" && !skyFirst) setStep("welcome");
+  }, [app.hydrated, app.profile, step, skyFirst]);
 
   useEffect(() => {
     if (view === "splash" || view === "landing") hideBackButton();
@@ -344,7 +350,17 @@ export default function Page() {
     <div className="relative">
       <UniverseBackground />
       <div className="app-shell relative z-10">
-        <div className="px-6 pt-[calc(var(--safe-top)+8px)]" aria-hidden />
+        {view === "welcome" ? <div className="h-[calc(var(--safe-top)+8px)]" aria-hidden /> : <AppHeader theme={theme} onTheme={chooseTheme} />}
+
+        {view === "welcome" ? (
+          <Welcome
+            onCast={() => setStep("birth")}
+            onExplore={() => {
+              setSkyFirst(true);
+              setStep("today");
+            }}
+          />
+        ) : null}
 
         {view === "landing" ? <Landing onPick={pickTopic} /> : null}
 
@@ -414,7 +430,12 @@ export default function Page() {
         {view === "chart" ? <ChartScreen onSetup={() => setStep("birth")} /> : null}
 
         {view === "today" ? (
-          <Today birth={birthPayload} period={todayPeriod} onKundli={() => setStep("kundli")} />
+          <Today
+            birth={birthPayload}
+            period={todayPeriod}
+            onKundli={() => setStep("kundli")}
+            onCast={() => setStep("birth")}
+          />
         ) : null}
 
         {view === "deepdive" && topic ? (
@@ -433,7 +454,7 @@ export default function Page() {
       </div>
 
       <ServiceWorker />
-      {view === "birth" && !app.profile ? null : (
+      {view === "welcome" || (view === "birth" && !app.profile) ? null : (
       <nav className="nav" aria-label="Sections">
         <div className="nav-row">
           {[
@@ -499,7 +520,7 @@ export default function Page() {
             className="absolute inset-0 bg-black/35"
             onClick={() => setSheetOpen(false)}
           />
-          <div className="relative w-full max-w-[460px] rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-6 pb-[calc(var(--safe-bottom)+18px)] pt-3">
+          <div className="relative w-full max-w-[480px] rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-6 pb-[calc(var(--safe-bottom)+18px)] pt-3">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border)]" />
             <div className="mb-3 flex items-center justify-between">
               <h2 className="serif t-title">Your details</h2>

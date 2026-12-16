@@ -160,14 +160,133 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
   );
 }
 
+/** Today's sky with no birth chart. Everything here is true without one: the
+ *  phase, the nakshatra, the windows and the hours all come from the day's own
+ *  panchang. The parts that need his chart are named as missing and left open,
+ *  never filled with a generic reading. */
+function SkyOnly({ onCast }: { onCast: () => void }) {
+  const [day, setDay] = useState<Panchang | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const key = new Date().toLocaleDateString("en-CA");
+        const res = await fetch(`/day/${key}.json`);
+        if (!res.ok) return;
+        const json = (await res.json()) as { panchang: Panchang };
+        if (live) setDay(json.panchang);
+      } catch {
+        // The chart prompt below still stands without the day's numbers.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const horaNow = day?.hora.find((h) => h.start <= hhmm && hhmm < h.end) ?? null;
+
+  return (
+    <div className="screen px-6">
+      <header className="today-hero">
+        <div className="today-hero-top">
+          <span className="today-date">{day?.weekday ?? "Today"}</span>
+          {day?.moonPhase ? <span className="moon-badge">{cap(day.moonPhase)}</span> : null}
+        </div>
+        <h1 className="today-headline">{day ? `Moon in ${day.nakshatra.name}` : "Today's sky"}</h1>
+        <p className="today-summary">
+          The sky as it is today, read from the ephemeris alone. Nothing here needs a chart.
+        </p>
+      </header>
+
+      {day ? (
+        <div className="mt-5 space-y-2">
+          <div className="list-card">
+            <p className="list-card-title">The day</p>
+            <ul>
+              <li>
+                <span>{cap(`${day.tithi.paksha} ${day.tithi.name}, ${day.tithi.percent}% through`)}</span>
+              </li>
+              <li>
+                <span>{cap(`Nakshatra ${day.nakshatra.name}, pada ${day.nakshatra.pada}`)}</span>
+              </li>
+              <li>
+                <span>{cap(`Yoga ${day.yoga.name}, karana ${day.karana.name}`)}</span>
+              </li>
+              <li>
+                <span>{cap(`Sunrise ${day.sunrise ?? "unknown"} to sunset ${day.sunset ?? "unknown"}`)}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="list-card">
+            <p className="list-card-title">Windows worth knowing</p>
+            <ul>
+              {[day.rahuKaal, day.gulikaKaal, day.abhijit].filter(Boolean).map((w) => (
+                <li key={w!.name}>
+                  <span>{cap(`${w!.name} from ${w!.start} to ${w!.end}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-5 t-secondary text-[var(--muted)]">Reading today&apos;s panchang.</p>
+      )}
+
+      {day?.choghadiya.length ? (
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
+          <p className="eyebrow mb-2">Choghadiya, the eight parts of the day</p>
+          <div className="flex flex-wrap gap-1.5">
+            {day.choghadiya.map((c) => (
+              <span
+                key={`${c.name}-${c.start}`}
+                className="chip"
+                style={c.good ? { borderColor: "var(--success)", color: "var(--success)" } : undefined}
+              >
+                {c.name} {c.start}
+              </span>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {horaNow ? (
+        <section className="mt-7 border-t border-[var(--border)] pt-6">
+          <p className="eyebrow mb-2">Hora</p>
+          <p className="t-secondary leading-[1.55] text-[var(--text-soft)]">
+            {cap(`Now the ${horaNow.lord} hora, until ${horaNow.end}`)}.
+          </p>
+        </section>
+      ) : null}
+
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-2">What needs your chart</p>
+        <p className="t-secondary leading-[1.6] text-[var(--text-soft)]">
+          Your transit readings, the wear and colour for the day, and what it is good for are all read against your
+          chart, so none of them are shown here. Cast your chart and this same screen fills in.
+        </p>
+        <button type="button" className="welcome-cta mt-4" onClick={onCast}>
+          Cast My Chart
+        </button>
+      </section>
+    </div>
+  );
+}
+
 export function Today({
   birth,
   period: initialPeriod = "Daily",
   onKundli,
+  onCast,
 }: {
   birth: BirthPayload | null;
   period?: Period;
   onKundli: () => void;
+  onCast?: () => void;
 }) {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -219,13 +338,7 @@ export function Today({
   const frame = "screen px-6";
 
   if (!birth) {
-    return (
-      <div className={frame}>
-        <p className="t-body text-[var(--muted)]">
-          Add your birth details first, then today&apos;s sky can be read against your chart.
-        </p>
-      </div>
-    );
+    return <SkyOnly onCast={onCast ?? (() => {})} />;
   }
 
   if (error) {

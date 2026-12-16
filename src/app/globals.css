@@ -117,11 +117,14 @@ body {
 .app-shell {
   min-height: var(--app-height);
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   position: relative;
+  /* On a desktop browser the app is a phone-sized frame on the page rather
+     than a layout stretched across the window. */
+  box-shadow: 0 0 40px rgba(44, 34, 30, 0.06);
   /* A carousel that bleeds to the edge must never let the shell itself scroll
      sideways, which would leave the next screen sitting a gutter off-centre. */
   overflow-x: clip;
@@ -132,7 +135,9 @@ body {
   /* There is no fixed bar at the bottom of the shell, so the old 92px reserved
      for one was an empty band under every screen. The page now ends where the
      content ends. */
-  padding-bottom: calc(var(--safe-bottom) + 16px);
+  /* The tab bar is fixed, so every screen keeps 96px of clearance under its
+     last card and nothing ends up behind the bar. */
+  padding-bottom: calc(var(--safe-bottom) + 96px);
   flex: 1;
   min-height: 0;
 }
@@ -336,7 +341,7 @@ input[type="datetime-local"] {
   z-index: 30;
   margin: 0 auto;
   width: 100%;
-  max-width: min(460px, 100%);
+  max-width: min(480px, 100%);
   padding: 8px 0 calc(var(--safe-bottom) + 8px);
   background: var(--bg);
   border-top: 1px solid var(--border);
@@ -2027,3 +2032,258 @@ h3,
   min-height: 44px;
 }
 
+
+/* ---------------------------------------------------------------------------
+   The brand bar. Sticky, 52 tall, the mark and the wordmark on the left and one
+   theme control on the right. Nothing else lives up here.
+--------------------------------------------------------------------------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 0 var(--gutter);
+  /* Opaque, not translucent: content scrolling under a see-through bar reads
+     as a rendering fault rather than a layer. */
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wordmark {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wordmark .wm-a {
+  color: #2c221e;
+}
+
+.wordmark .wm-v {
+  color: #7a4e24;
+}
+
+:root[data-theme="dark"] .wordmark .wm-a {
+  color: #e7d7c3;
+}
+
+:root[data-theme="dark"] .wordmark .wm-v {
+  color: #d9a56c;
+}
+
+.theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.theme-pill > span {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.theme-pill > span[data-on="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---------------------------------------------------------------------------
+   The landing screen. One hero, three compact cards, one privacy line. It
+   scrolls, because the three cards are worth reading and the page is short.
+--------------------------------------------------------------------------- */
+.welcome-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: var(--s5);
+}
+
+.welcome-wordmark {
+  font-size: 26px;
+  letter-spacing: -0.025em;
+  margin-top: var(--s3);
+}
+
+.welcome-eyebrow {
+  margin-top: var(--s3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.welcome-headline {
+  margin-top: var(--s4);
+  /* His own sentence, kept exactly as written. The heading rule Title-Cases
+     every h1, which turns "a personal almanac" into "A Personal Almanac". */
+  text-transform: none;
+  font-size: 30px;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.welcome-sub {
+  margin-top: var(--s3);
+  font-size: var(--type-secondary);
+  line-height: 1.62;
+  color: var(--text-soft);
+  max-width: 34ch;
+}
+
+.welcome-cta {
+  margin-top: var(--s6);
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #7a4e24;
+  color: #fffaf1;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 24px -14px rgba(60, 40, 20, 0.9);
+}
+
+.welcome-cta:active {
+  transform: translateY(1px);
+}
+
+.welcome-ghost {
+  margin-top: var(--s3);
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  font-family: var(--font-sans);
+  font-size: var(--type-secondary);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.welcome-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-top: var(--s6);
+}
+
+.welcome-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  padding: var(--s4);
+}
+
+.welcome-card .welcome-card-title {
+  margin-top: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.welcome-card-body {
+  margin-top: 6px;
+  font-size: var(--type-secondary);
+  line-height: 1.58;
+  color: var(--text-soft);
+}
+
+.welcome-note {
+  margin-top: var(--s5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  padding: var(--s3) var(--s4);
+  font-size: var(--type-meta);
+  line-height: 1.55;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+   The kundli's calculation notes: the first note always visible, the rest
+   behind a chevron so the screen stays light.
+--------------------------------------------------------------------------- */
+.notes-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  padding: var(--s3) var(--s4);
+}
+
+.notes-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.notes-chev {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.notes-chev[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.notes-lead {
+  margin-top: var(--s2);
+  font-size: var(--type-secondary);
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.notes-list {
+  margin-top: var(--s2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notes-list > li {
+  font-size: var(--type-secondary);
+  line-height: 1.6;
+  color: var(--text-soft);
+}
