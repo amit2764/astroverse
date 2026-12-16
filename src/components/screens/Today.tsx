@@ -30,6 +30,8 @@ interface Payload {
   moonSigns: MoonSignDay[];
   week: AheadDay[];
   month: AheadDay[];
+  /** planet -> days for each period window, counted from today. */
+  scopes?: { week: Record<string, Record<string, number>>; month: Record<string, Record<string, number>>; year: Record<string, Record<string, number>> };
   varshaphal?: { yearLord: { planet: string; rule: string } | null };
   decisions?: Decision[];
   /** Present only when the Moon is void of course right now. */
@@ -556,6 +558,7 @@ export function Today({
     holdOff: today.holdOff,
     week,
     month,
+    scopes: data.scopes,
     yearLord: data.varshaphal?.yearLord ?? null,
   });
   const moonSign = moonSignOf(today.moonNakshatra, today.moonPada);
