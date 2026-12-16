@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SYSTEMS, type SystemId, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import { Spinner } from "@/components/ui";
 import { ExplainedText } from "./Result";
@@ -103,6 +103,28 @@ export function Systems({
 
   const current = readings[selected];
   const label = methods.find((m) => m.id === selected)?.label ?? "";
+  const strip = useRef<HTMLDivElement>(null);
+
+  // A topic reopened with the method he read last can have that pill parked off to the right,
+  // leaving the reading under a strip that shows the wrong end of the list. Bring the chosen
+  // pill into view when the topic opens and when he taps another one; the strip is left alone
+  // while he scrolls it himself.
+  useEffect(() => {
+    const track = strip.current;
+    if (!track) return;
+    const pill = track.querySelector<HTMLButtonElement>('[data-on="true"]');
+    if (!pill) return;
+    const frame = requestAnimationFrame(() => {
+      const trackBox = track.getBoundingClientRect();
+      const pillBox = pill.getBoundingClientRect();
+      const offLeft = pillBox.left - trackBox.left;
+      const offRight = pillBox.right - trackBox.right;
+      if (offLeft >= 0 && offRight <= 0) return;
+      const centre = offLeft - (trackBox.width - pillBox.width) / 2;
+      track.scrollTo({ left: Math.max(0, track.scrollLeft + centre), behavior: "auto" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [topic.id, selected]);
 
   return (
     <div className="screen readings-screen px-0">
@@ -115,7 +137,7 @@ export function Systems({
         <p className="eyebrow">{topic.question}</p>
         <h1 className="serif t-headline leading-[1.12]">{topic.label}</h1>
         <p className="mt-1 t-secondary leading-[1.5] text-[var(--muted)]">{topic.blurb}</p>
-        <div className="method-strip" role="tablist" aria-label={`Methods for ${topic.label}`}>
+        <div className="method-strip" role="tablist" aria-label={`Methods for ${topic.label}`} ref={strip}>
           {methods.map((m) => (
             <button
               key={m.id}
