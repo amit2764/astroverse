@@ -1,7 +1,36 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Compass, Heart, Moon, Settings, Sun, X } from "lucide-react";
+/** The six icons the tab bar and the sheet use, drawn inline so the first
+ *  screen does not carry an icon library to render them. */
+type IconProps = { className?: string; strokeWidth?: number };
+const stroke = (props: IconProps) => ({
+  className: props.className,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: props.strokeWidth ?? 1.6,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+});
+const Sun = (p: IconProps) => (
+  <svg {...stroke(p)} aria-hidden><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+);
+const Compass = (p: IconProps) => (
+  <svg {...stroke(p)} aria-hidden><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>
+);
+const Moon = (p: IconProps) => (
+  <svg {...stroke(p)} aria-hidden><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+);
+const Heart = (p: IconProps) => (
+  <svg {...stroke(p)} aria-hidden><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z" /></svg>
+);
+const Settings = (p: IconProps) => (
+  <svg {...stroke(p)} aria-hidden><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z" /></svg>
+);
+const X = (p: IconProps) => (
+  <svg {...stroke(p)} aria-hidden><path d="M18 6 6 18M6 6l12 12" /></svg>
+);
 import { useApp, useTelegramState } from "@/lib/hooks";
 import {
   calculateChart,
@@ -22,7 +51,7 @@ import {
 import { formatOffset } from "@/lib/astrology/geo";
 import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import dynamic from "next/dynamic";
-import { UniverseBackground } from "@/components/UniverseBackground";
+const UniverseBackground = dynamic(() => import("@/components/UniverseBackground").then((m) => m.UniverseBackground), { ssr: false });
 import { BirthForm } from "@/components/BirthForm";
 
 import { Front } from "@/components/screens/Front";
