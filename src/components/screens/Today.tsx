@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Spinner } from "@/components/ui";
+import { fetchInsight, prefetchToday } from "@/lib/insight-cache";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
 import { Horoscope } from "@/components/screens/Horoscope";
@@ -46,14 +46,8 @@ export function Today({
     let live = true;
     (async () => {
       try {
-        const res = await fetch("/api/insight", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, kind: "today" }),
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "Could not build today's sky.");
-        if (live) setData(json as Payload);
+        const json = await fetchInsight<Payload>(birth, "today");
+        if (live) setData(json);
       } catch (err) {
         if (live) setError(err instanceof Error ? err.message : "Something went wrong.");
       }
@@ -68,13 +62,8 @@ export function Today({
     let live = true;
     (async () => {
       try {
-        const res = await fetch("/api/insight", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, kind: "panchang" }),
-        });
-        const json = await res.json();
-        if (res.ok && live) setPanchang(json.panchang as Panchang);
+        const json = await fetchInsight<{ panchang: Panchang }>(birth, "panchang");
+        if (live) setPanchang(json.panchang);
       } catch {
         // The day's own reading still stands without the panchang card.
       }
@@ -103,9 +92,17 @@ export function Today({
   }
 
   if (!data) {
+    // The screen is drawn first and the reading lands inside it: the period
+    // boxes and the shape of the page are there from the first paint, and no
+    // full screen loader ever covers the app.
     return (
-      <div className="screen flex items-center justify-center px-6">
-        <Spinner label="Reading today's sky" />
+      <div className="screen px-6">
+        <header className="mb-4">
+          <div className="skeleton h-[26px] w-3/4 rounded-[6px]" aria-hidden />
+          <div className="skeleton mt-3 h-[14px] w-full rounded-[4px]" aria-hidden />
+          <div className="skeleton mt-2 h-[14px] w-5/6 rounded-[4px]" aria-hidden />
+        </header>
+        <p className="t-secondary text-[var(--muted)]">Reading today&apos;s sky for you.</p>
       </div>
     );
   }

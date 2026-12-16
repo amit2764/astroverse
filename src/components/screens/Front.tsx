@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { DaySnapshot } from "@/lib/astrology/daily";
 import type { Decision } from "@/lib/astrology/decisions";
+import { fetchInsight, prefetchToday } from "@/lib/insight-cache";
 import { todayBox } from "@/lib/astrology/todaybox";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
 import type { BirthPayload } from "@/components/screens/Today";
@@ -41,14 +42,11 @@ export function Front({
     let live = true;
     (async () => {
       try {
-        const res = await fetch("/api/insight", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, kind: "today" }),
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "no day");
-        if (live) setData(json as Payload);
+        const json = await fetchInsight<Payload>(birth, "today");
+        if (live) setData(json);
+        // Warm what the Today screen will ask for, so tapping Today is not a
+        // second round trip.
+        prefetchToday(birth);
       } catch {
         if (live) setFailed(true);
       }

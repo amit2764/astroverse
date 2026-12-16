@@ -26,6 +26,16 @@ const Body = z.object({
   kind: z.enum(["today", "kundli", "match", "panchang", "muhurta"]),
 });
 
+/** The day's reading for one profile does not change between two opens, so a
+ *  repeat request inside the window is answered from memory instead of
+ *  recomputing the sky. */
+const dayCache = new Map<string, { at: number; body: unknown }>();
+const DAY_TTL = 10 * 60 * 1000;
+
+function cacheKey(kind: string, birth: unknown): string {
+  return `${kind}|${new Date().toISOString().slice(0, 10)}|${JSON.stringify(birth)}`;
+}
+
 export async function POST(req: NextRequest) {
   const limit = rateLimit(clientKey(req, "insight"), 40, 60_000);
   if (!limit.ok) {
@@ -93,10 +103,15 @@ export async function POST(req: NextRequest) {
     }
 
     if (kind === "today") {
+      const key = cacheKey("today", parsed.birth);
+      const hit = dayCache.get(key);
+      if (hit && Date.now() - hit.at < DAY_TTL) {
+        return NextResponse.json(hit.body, { headers: { "x-cache": "hit" } });
+      }
       const ayanamsa = sidereal.ayanamsaDegrees ?? 0;
       const snapshot = daySnapshot(sidereal, now, sidereal.houses.length === 12, ayanamsa);
       const panchangToday = panchangFor(now, birth.latitude, birth.longitude, offsetMinutes);
-      return NextResponse.json({
+      const body = {
         today: snapshot,
         moonSigns: moonSignDays(now, ayanamsa),
         week: ahead(sidereal, now, 7, ayanamsa),
@@ -108,7 +123,10 @@ export async function POST(req: NextRequest) {
           yearLord: varshaphalFor(sidereal, birthUtc, now, offsetMinutes, "your birth place").yearLord,
         },
         resolved: { birthTimeKnown: !birth.birthTimeUnknown, birthUtc: birthUtc.toISOString() },
-      });
+      };
+      dayCache.set(key, { at: Date.now(), body });
+      if (dayCache.size > 200) dayCache.delete(dayCache.keys().next().value as string);
+      return NextResponse.json(body);
     }
 
     if (kind === "match") {
