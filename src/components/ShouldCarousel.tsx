@@ -78,7 +78,14 @@ export function AutoCarousel<T>({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setActive((current) => {
-        goTo((current + 1) % count);
+        const next = (current + 1) % count;
+        // A slow phone must not advance onto a card whose artwork is still
+        // arriving: the card waits for its picture instead of the other way
+        // round, and the next tick picks it up once the picture is there.
+        const slide = trackRef.current?.children[next] as HTMLElement | undefined;
+        const pictures = slide ? Array.from(slide.querySelectorAll("img")) : [];
+        if (pictures.some((img) => !img.complete)) return current;
+        goTo(next);
         return current;
       });
     }, ADVANCE_MS);
