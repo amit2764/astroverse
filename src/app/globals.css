@@ -784,6 +784,23 @@ input[type="datetime-local"] {
   padding: 2px 24px 0;
   background: var(--bg);
   border-bottom: 1px solid transparent;
+  /* Same reason as the brand bar: a second sticky layer that repaints every
+     frame is the other half of the shiver. */
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* The reading fades out as it goes under the topic ribbon instead of being cut
+   at a hard edge. */
+.topic-anchor::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+  pointer-events: none;
 }
 
 .topic-back {
@@ -2207,7 +2224,47 @@ html[data-has-profile] .prerender-frame {
   /* Opaque, not translucent: content scrolling under a see-through bar reads
      as a rendering fault rather than a layer. */
   background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  /* Its own composited layer, and no per-frame paint: on iOS a sticky bar with
+     live text and a border is re-rastered as the page scrolls, which is the
+     shiver he sees. Promoting it means the scroll moves the layer instead of
+     repainting it. The hairline is a pseudo-element, so the separation can fade
+     in without touching the border and forcing a relayout. */
+  transform: translateZ(0);
+  will-change: transform;
+  isolation: isolate;
+  border-bottom: 0;
+}
+
+/* The hairline and the fade under the bar. Both are painted once and then only
+   their opacity changes, so the fade costs nothing per frame. */
+.app-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--border);
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+
+.app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+  pointer-events: none;
+}
+
+/* Away from the top of the page the bar separates itself: the hairline comes up
+   as the content starts passing under it. */
+:root[data-scrolled="true"] .app-header::before {
+  opacity: 1;
 }
 
 .brand-lockup {
