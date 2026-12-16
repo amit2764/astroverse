@@ -313,6 +313,26 @@ export interface AheadDay {
   hits: string[];
 }
 
+/** Which planet lands on which days, for one window: planet -> date -> how many aspects it makes
+ *  that day. One date, one entry, with the count kept so the screen can say "twice" instead of
+ *  printing the day again. */
+export function planetDays(days: AheadDay[]): Record<string, Record<string, number>> {
+  const seen: Record<string, Map<string, number>> = {};
+  for (const day of days) {
+    for (const hit of day.hits) {
+      const planet = hit.split(" ")[0];
+      if (!planet) continue;
+      const byDate = (seen[planet] ??= new Map<string, number>());
+      byDate.set(day.date, (byDate.get(day.date) ?? 0) + 1);
+    }
+  }
+  const out: Record<string, Record<string, number>> = {};
+  for (const [planet, byDate] of Object.entries(seen)) {
+    out[planet] = Object.fromEntries([...byDate.entries()].sort((x, y) => x[0].localeCompare(y[0])));
+  }
+  return out;
+}
+
 /** Day-by-day scan: which days have a real transit hit against this chart. */
 export function ahead(chart: BirthChartResult, from: Date, days: number, ayanamsa = 0): AheadDay[] {
   const natalPoints: Array<{ name: string; longitude: number }> = [];
