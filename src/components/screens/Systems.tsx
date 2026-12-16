@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 import { ExplainedText } from "./Result";
 import type { BirthPayload } from "./Today";
 import ThemePill from "@/components/ThemePill";
+import FixedBarGap from "@/components/FixedBarGap";
 
 const LEAN_LABEL = { supportive: "Leans yes", mixed: "Mixed", challenging: "Leans no" } as const;
 
@@ -163,6 +164,7 @@ export function Systems({
     // when the topic opens.
   }, [topic.id, selected, readings]);
 
+  const anchor = useRef<HTMLDivElement>(null);
   const current = readings[selected];
   const label = methods.find((m) => m.id === selected)?.label ?? "";
   const strip = useRef<HTMLDivElement>(null);
@@ -197,8 +199,10 @@ export function Systems({
   return (
     <div className="screen readings-screen px-0">
       {/* The topic and the method strip travel together: the strip sits inside the anchored
-          block so the topic you chose stays on screen while the reading scrolls under it. */}
-      <div className="topic-anchor">
+          block so the topic you chose stays on screen while the reading scrolls under it. The
+          block is fixed, so the gap holds the height it used to take in the flow. */}
+      <FixedBarGap of={anchor} className="topic-anchor-gap" />
+      <div className="topic-anchor" ref={anchor}>
         {/* Inside Telegram the mini app draws its own back button, and the app hands it the
             same close. In a plain browser there is no such control, so the row stays. */}
         {!nativeBack ? (
