@@ -3184,37 +3184,6 @@ html[data-has-profile] .prerender-frame {
   white-space: nowrap;
 }
 
-.expert-chips {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.expert-chips::-webkit-scrollbar {
-  display: none;
-}
-
-.expert-chip {
-  flex: 0 0 auto;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-soft);
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 6px 11px;
-  white-space: nowrap;
-}
-
-.expert-chip[data-on="true"] {
-  border-color: #7a4e24;
-  background: #7a4e24;
-  color: #fffaf1;
-}
-
 .expert-sheet {
   position: relative;
   width: 100%;
