@@ -1,11 +1,34 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BirthForm } from "@/components/BirthForm";
 import { Spinner } from "@/components/ui";
 import type { BirthProfile } from "@/lib/store";
 import type { MatchResult } from "@/lib/astrology/match";
 import type { BirthPayload } from "./Today";
+
+const MOON_CACHE = "astroverse.moonsign.v1";
+
+/** The Moon sign is kept for the session, keyed by the profile it belongs to,
+ *  so the label survives a tab switch without a second calculation. */
+function readMoonSign(key: string): string | null | undefined {
+  try {
+    const raw = sessionStorage.getItem(MOON_CACHE);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as { key: string; sign: string | null };
+    return parsed.key === key ? parsed.sign : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function rememberMoonSign(key: string, sign: string | null) {
+  try {
+    sessionStorage.setItem(MOON_CACHE, JSON.stringify({ key, sign }));
+  } catch {
+    // A full or blocked session store just means it is asked for again later.
+  }
+}
 
 function toPayload(profile: BirthProfile): BirthPayload | null {
   const coords = profile.place
@@ -35,8 +58,47 @@ export function Match({
   const [data, setData] = useState<MatchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [moonSign, setMoonSign] = useState<string | null>(null);
+  // Which system the match was asked for. Only the Vedic score exists today, so
+  // a Western request has to say so rather than pass the same number off as its
+  // own.
+  const [matchSystem, setMatchSystem] = useState<"western" | "vedic">("vedic");
 
-  async function run(payload: BirthPayload) {
+  // Your own chart's Moon sign, for the label under the date. It is asked for
+  // once per profile and kept for the session, so switching tabs does not
+  // recompute it and the label is there the moment the screen comes back.
+  const moonKey = birth ? JSON.stringify(birth) : "";
+  useEffect(() => {
+    if (!birth || !moonKey) return;
+    const key = moonKey;
+    const cached = readMoonSign(key);
+    if (cached !== undefined) {
+      setMoonSign(cached);
+      return;
+    }
+    let alive = true;
+    setMoonSign(null);
+    void fetch("/api/insight", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ birth, kind: "moon" }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const sign = json?.moon?.certain ? (json.moon.sign as string) : null;
+        rememberMoonSign(key, sign);
+        if (alive) setMoonSign(sign);
+      })
+      .catch(() => {
+        // The label is a nicety; the date alone is enough if this fails.
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moonKey]);
+
+  async function run(payload: BirthPayload, chosen: "western" | "vedic") {
     if (!birth) return;
     setBusy(true);
     setError(null);
@@ -50,6 +112,7 @@ export function Match({
       if (!res.ok) throw new Error(json.error ?? "Could not compute the match.");
       setData(json.match as MatchResult);
       setPartner(payload);
+      setMatchSystem(chosen);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -82,7 +145,7 @@ export function Match({
             <span className="syn-meta">
               {new Date(`${birth.birthDate}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
             </span>
-            <span className="syn-sub">Your saved chart</span>
+            {moonSign ? <span className="syn-sub">Moon in {moonSign}</span> : null}
           </div>
           <span className="syn-link" aria-hidden>
             <svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.2">
@@ -116,7 +179,7 @@ export function Match({
                   setError("That profile has no place. Pick a city or enter coordinates.");
                   return;
                 }
-                void run(payload);
+                void run(payload, profile.system);
               }}
             />
           </div>
@@ -129,6 +192,11 @@ export function Match({
     <div className="screen px-6">
       <header className="mb-4">
         <p className="eyebrow">Gun milan · Ashtakoota</p>
+        {matchSystem === "western" ? (
+          <p className="mt-3 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary leading-[1.5] text-[var(--text-soft)]">
+            Western synastry is not computed yet. The score below is the Vedic Ashtakoota.
+          </p>
+        ) : null}
         <h1 className="serif mt-2 t-headline leading-none">
           {data.total}
           <span className="t-body text-[var(--muted)]"> / {data.outOf}</span>

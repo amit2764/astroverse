@@ -24,7 +24,7 @@ const BirthSchema = z.object({
 const Body = z.object({
   birth: BirthSchema,
   partner: BirthSchema.optional(),
-  kind: z.enum(["today", "kundli", "match", "panchang", "muhurta"]),
+  kind: z.enum(["today", "kundli", "match", "panchang", "muhurta", "moon"]),
 });
 
 /** The day's reading for one profile does not change between two opens, so a
@@ -82,6 +82,24 @@ export async function POST(req: NextRequest) {
   const now = new Date();
   try {
     const sidereal = calculateBirthChart(input, "vedic");
+
+    if (kind === "moon") {
+      // The Match screen labels your own chart with its Moon sign before a
+      // partner is entered, so this answers with that alone instead of building
+      // both full charts.
+      const natalMoon = sidereal.planets.find((p) => p.planet === "Moon");
+      const degInSign = natalMoon ? ((natalMoon.longitude % 30) + 30) % 30 : 0;
+      return NextResponse.json({
+        moon: {
+          sign: sidereal.moonSign,
+          // Without a birth time the chart is cast for noon, so the sign is only
+          // reported when the Moon sits far enough from a boundary that the rest
+          // of the day cannot carry it into the next sign.
+          certain: !birth.birthTimeUnknown || (degInSign > 8 && degInSign < 22),
+        },
+      });
+    }
+
     const tropical = calculateBirthChart(input, "western");
     const hasHouses = tropical.houses.length === 12;
 
