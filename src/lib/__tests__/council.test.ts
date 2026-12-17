@@ -28,6 +28,14 @@ describe("the council score", () => {
     expect(council.score).toBe(70);
   });
 
+  it("prints his tally shape and his one summary line", () => {
+    const council = councilOf(["supportive", "supportive", "supportive", "supportive", "mixed"]);
+    expect(council.tally).toBe("4 of 5 Yes \u00b7 1 Mixed");
+    expect(council.summaryLine).toBe("4 of 5 methods lean Yes on this question.");
+    expect(councilOf(["challenging", "challenging"]).tally).toBe("0 of 2 Yes \u00b7 2 No");
+    expect(councilOf(["challenging", "challenging"]).summaryLine).toBe("2 of 2 methods lean No on this question.");
+  });
+
   it("bands the label to the score, so the two can never disagree", () => {
     expect(councilOf(["supportive", "supportive", "mixed"]).label).toBe("Leans Yes");
     expect(councilOf(["supportive", "supportive", "mixed"]).band).toBe("yes");

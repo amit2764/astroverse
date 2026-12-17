@@ -27,6 +27,10 @@ export interface Council {
   line: string;
   /** The ratio the score came from, printed so the number is never unexplained. */
   ratio: string;
+  /** The same counts in his shape: "4 of 5 Yes · 1 Mixed". */
+  tally: string;
+  /** The one line the card keeps: "4 of 5 methods lean Yes on this question." */
+  summaryLine: string;
 }
 
 export function councilOf(leans: Lean[]): Council {
@@ -58,5 +62,17 @@ export function councilOf(leans: Lean[]): Council {
       : `${no} lean${no === 1 ? "s" : ""} no, ${mixed} mixed.`;
   const ratio =
     total === 0 ? "0 of 0 methods" : `${yes} of ${total} lean${total === 1 ? "s" : ""} yes`;
-  return { score, yes, no, mixed, total, verdict, band, label, line, ratio };
+  const tallyParts = [`${yes} of ${total} Yes`];
+  if (mixed > 0) tallyParts.push(`${mixed} Mixed`);
+  if (no > 0) tallyParts.push(`${no} No`);
+  const tally = total === 0 ? "0 of 0" : tallyParts.join(" \u00b7 ");
+  const summaryLine =
+    total === 0
+      ? "No method has answered this question yet."
+      : band === "yes"
+        ? `${yes} of ${total} methods lean Yes on this question.`
+        : band === "no"
+          ? `${no} of ${total} methods lean No on this question.`
+          : `${yes} of ${total} methods lean Yes and ${no} lean No on this question.`;
+  return { score, yes, no, mixed, total, verdict, band, label, line, ratio, tally, summaryLine };
 }

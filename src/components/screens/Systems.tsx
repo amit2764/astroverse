@@ -11,7 +11,6 @@ import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { councilOf } from "@/lib/council";
 import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
-import { LEAN_SUBTITLE } from "@/lib/lean-copy";
 import { awardXp, loadProgress } from "@/lib/progress";
 import FixedBarGap from "@/components/FixedBarGap";
 
@@ -301,27 +300,28 @@ export function Systems({
         <article className="reading-card">
           {council.total > 0 ? (
             <div className="council-card" key={council.total} data-methods={council.total} data-band={council.band}>
+              {/* Three rows, nothing said twice: the label and the score, the badge with the
+                  ratio and the ? beside it, then his one summary line with the compare link.
+                  The explanation of a lean lives behind the ?, not in the card. */}
               <div className="council-head">
                 <span className="council-label">All methods summary</span>
                 <span className="council-score">{council.score}</span>
               </div>
-              {/* The label is the score's own band, and the ratio sits beside it, so the
-                  number can always be rebuilt from what is printed next to it. */}
               <div className="council-band-row">
-                <span className="council-band" data-band={council.band}>{council.label}</span>
-                <span className="council-ratio">{council.ratio}</span>
-                <LeanTrigger open={councilLean.open} toggle={councilLean.toggle} id={councilLean.id} />
+                <span className="council-band" data-band={council.band}>
+                  <span aria-hidden>{council.band === "yes" ? "\u2713" : council.band === "no" ? "\u00d7" : "\u2194"}</span>{" "}
+                  {council.label}
+                </span>
+                <span className="council-ratio">{council.tally}</span>
+                <LeanTrigger className="lean-help-tiny shrink-0" open={councilLean.open} toggle={councilLean.toggle} id={councilLean.id} />
               </div>
-              {/* The meaning of the tally, in his words, before anyone has to tap. */}
-              <p className="lean-subtitle">{LEAN_SUBTITLE}</p>
               <LeanCallout open={councilLean.open} id={councilLean.id} />
-              <p className="council-verdict">{council.verdict}</p>
-              <p className="council-line">
-                {council.line} This is every method on this question, not the one below.
-              </p>
-              <button type="button" className="council-compare" onClick={onDeepDive}>
-                Compare all &rarr;
-              </button>
+              <div className="council-foot">
+                <span className="council-line">{council.summaryLine}</span>
+                <button type="button" className="council-compare" onClick={onDeepDive}>
+                  Compare all &rarr;
+                </button>
+              </div>
             </div>
           ) : null}
           <div className="question-callout" ref={callout}>
@@ -335,8 +335,8 @@ export function Systems({
                 <span className="verdict-pill" data-band={pillBand(current.verdict.pill)}>
                   {current.verdict.pill}
                 </span>
-                <span className="t-meta text-[var(--muted)]">{current.verdict.qualifier}</span>
-                <LeanTrigger open={verdictLean.open} toggle={verdictLean.toggle} id={verdictLean.id} />
+                <span className="min-w-0 flex-1 basis-[120px] t-meta text-[var(--muted)]">{current.verdict.qualifier}</span>
+                <LeanTrigger className="shrink-0" open={verdictLean.open} toggle={verdictLean.toggle} id={verdictLean.id} />
               </div>
               <LeanCallout open={verdictLean.open} id={verdictLean.id} />
               {current.verdict.caution ? (
