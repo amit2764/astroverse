@@ -423,7 +423,7 @@ export function vedicReading(
       (h) => h.target === `${wordOrdinal(primary)} house cusp` && h.tone === "supportive"
     );
     return hit
-      ? windowAround(new Date(hit.when), 10, "a benefic passage over the point that rules this matter.")
+      ? windowAround(new Date(hit.when), 10, "a supportive stretch for this matter.")
       : null;
   })();
   const window = [cycleWindow, beneficWindow]

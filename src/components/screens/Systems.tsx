@@ -167,19 +167,8 @@ export function Systems({
 
   const anchor = useRef<HTMLDivElement>(null);
   const current = readings[selected];
-  const label = methods.find((m) => m.id === selected)?.label ?? "";
-  const strip = useRef<HTMLDivElement>(null);
-  const callout = useRef<HTMLDivElement>(null);
-  /** Which ends of the pill strip have content beyond them, so the edge fade only shows there. */
-  const [fade, setFade] = useState<"none" | "left" | "right" | "both">("none");
-  /** True once the card's own question has scrolled up out of the reading, so the ribbon can
-   *  carry a one-line reminder without the two ever being on screen together. */
-  const [questionStuck, setQuestionStuck] = useState(false);
-
-  // A topic reopened with the method he read last can have that pill parked off to the right,
-  // leaving the reading under a strip that shows the wrong end of the list. Bring the chosen
-  // pill into view when the topic opens and when he taps another one; the strip is left alone
-  // while he scrolls it himself.
+  // The strip opens on its first method; the active pill is only scrolled to when it would
+  // otherwise be off screen, and then only as far as the edge.
   useEffect(() => {
     const track = strip.current;
     if (!track) return;
@@ -191,11 +180,20 @@ export function Systems({
       const offLeft = pillBox.left - trackBox.left;
       const offRight = pillBox.right - trackBox.right;
       if (offLeft >= 0 && offRight <= 0) return;
-      const centre = offLeft - (trackBox.width - pillBox.width) / 2;
-      track.scrollTo({ left: Math.max(0, track.scrollLeft + centre), behavior: "auto" });
+      const target = offRight > 0 ? track.scrollLeft + offRight + 56 : track.scrollLeft + offLeft - 16;
+      track.scrollTo({ left: Math.max(0, target), behavior: "auto" });
+      updateFade();
     });
     return () => cancelAnimationFrame(frame);
   }, [topic.id, selected]);
+  const label = methods.find((m) => m.id === selected)?.label ?? "";
+  const strip = useRef<HTMLDivElement>(null);
+  const callout = useRef<HTMLDivElement>(null);
+  /** Which ends of the pill strip have content beyond them, so the edge fade only shows there. */
+  const [fade, setFade] = useState<"none" | "left" | "right" | "both">("none");
+  /** True once the card's own question has scrolled up out of the reading, so the ribbon can
+   *  carry a one-line reminder without the two ever being on screen together. */
+  const [questionStuck, setQuestionStuck] = useState(false);
 
   return (
     <div className="screen readings-screen px-0">
@@ -214,6 +212,7 @@ export function Systems({
         <div className="topic-head">
           <div className="topic-head-text">
             <h1 className="topic-title serif">{topic.label}</h1>
+            <p className="app-header-sub">{topic.blurb}</p>
           </div>
           <ThemePill theme={theme} onTheme={onTheme} />
         </div>
@@ -282,6 +281,9 @@ export function Systems({
                 </span>
                 <span className="t-meta text-[var(--muted)]">{current.verdict.qualifier}</span>
               </div>
+              {current.verdict.caution ? (
+                <p className="verdict-caution">{current.verdict.caution}</p>
+              ) : null}
               <h2 className="serif mt-3 t-title leading-[1.22]">{current.verdict.headline}</h2>
               <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
               <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
