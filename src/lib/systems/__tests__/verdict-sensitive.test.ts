@@ -54,6 +54,31 @@ describe("health and money verdicts", () => {
     }
   }
 
+  it("turns a method's ACT NOW into ACT WITH CARE on health and money, and nowhere else", () => {
+    const decision = { pill: "ACT NOW", qualifier: "the judgment favours moving" };
+    for (const topicId of ["health", "money"] as const) {
+      const verdict = composeVerdict({
+        topicId,
+        lean: "supportive",
+        window: WINDOW,
+        confidence: "moderate",
+        decision,
+      } as Parameters<typeof composeVerdict>[0]);
+      expect(verdict.pill).toBe("ACT WITH CARE");
+      expect(verdict.qualifier).toBe("the judgment favours moving");
+    }
+    for (const topicId of ["career", "business", "marriage"] as const) {
+      const verdict = composeVerdict({
+        topicId,
+        lean: "supportive",
+        window: WINDOW,
+        confidence: "moderate",
+        decision,
+      } as Parameters<typeof composeVerdict>[0]);
+      expect(verdict.pill).toBe("ACT NOW");
+    }
+  });
+
   it("keeps the caution off the topics that do not need it", () => {
     for (const topicId of ["marriage", "business", "career", "study", "relationships", "family"] as const) {
       const topic = TOPICS.find((t) => t.id === topicId)!;
