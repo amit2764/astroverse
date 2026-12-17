@@ -118,6 +118,27 @@ describe("every method answers in its own words", () => {
     expect(bare, bare.join("\n")).toEqual([]);
   });
 
+  it("never lets the paragraph repeat the headline", () => {
+    // A body that says its own title again is the defect he caught by eye: the paragraph
+    // has to start where the headline stops. Any six-word run shared between the two is
+    // an echo, so the build fails on one.
+    const grams = (text: string) => {
+      const words = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+      const out = new Set<string>();
+      for (let i = 0; i + 6 <= words.length; i += 1) out.add(words.slice(i, i + 6).join(" "));
+      return out;
+    };
+    const echoes: string[] = [];
+    for (const topic of TOPICS) {
+      for (const [name, verdict] of verdictsFor(topic.id, "amit")) {
+        const head = grams(verdict.headline);
+        const shared = [...grams(verdict.takeaway)].filter((g) => head.has(g));
+        if (shared.length) echoes.push(`${topic.id}/${name}: "${shared[0]}"`);
+      }
+    }
+    expect(echoes, echoes.join("\n")).toEqual([]);
+  });
+
   it("gives a different headline for a different chart", () => {
     // The drawn methods are excluded: their headline comes from the cards, and this test
     // draws the same cards for both charts on purpose so the draw cannot be the difference.

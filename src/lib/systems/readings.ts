@@ -521,8 +521,8 @@ export function vedicReading(
   const vedicTakeaway = [
     `The ${dasha.lord} mahadasha is running with ${sub.lord} as its sub-period${slowHit ? `, and ${slowHit.planet} is ${aspectWord(slowHit.aspect)} your ${slowHit.target}` : ""}.`,
     window
-      ? `That puts the opening at ${plainRange(window.from, window.to)}, and the caution is about the decision rather than the date.`
-      : `No passage inside the next two years opens it, so the period itself is the only timing this chart gives.`,
+      ? `What decides it is whether the decision itself is made before that stretch, because the period carries the matter rather than settling it.`
+      : `Nothing inside the next two years opens it, so the period itself is the only timing this chart gives and the decision is the thing to work on.`,
   ].join(" ");
   const verdict = composeVerdict({
     topicId: topic.id,

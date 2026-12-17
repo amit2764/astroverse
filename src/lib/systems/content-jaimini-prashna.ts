@@ -197,7 +197,7 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic, now: Date 
       // The face rows are written from the same computed house band and the same carrier
       // karaka as the panel, so the plain layer and the reasoning can never disagree.
       watch: jaiminiWatch,
-      takeaway: `The chart puts this matter in ${karakamsa}, a sign that ${SIGN_TONE[karakamsa]}, and its ruler sits ${strongHouse ? "well placed" : weakHouse ? "in one of the difficult houses" : "neither helped nor harmed"}. ${strongHouse ? "The ground is there to act on, and it still needs the other person's answer rather than your certainty." : weakHouse ? "What decides it is the part nobody has said yet, so say it before you plan around it." : "Nothing here blocks it and nothing here carries it, so the decision is yours to make rather than the moment's."}`,
+      takeaway: `${strongHouse ? "Its ruler is well placed, so the ground is there to act on." : weakHouse ? "Its ruler sits in one of the difficult houses, so what decides it is the part nobody has said yet." : "Its ruler is neither helped nor harmed, so the decision is yours to make rather than the moment's."} ${strongHouse ? "Put the question to the person this is about and let the answer be the answer." : "Say the thing you have only said to yourself before you plan anything around it."}`,
       step: `Say it out loud to ${KARAKA_OBJECT[carrier.karaka] ?? "the person this is about"}, and put a date on the answer.`,
       basis: period
         ? `Timed by the ${period.sign} chara dasha period, which carries the ${carrier.karaka} in ${carrier.sign}.`
