@@ -103,6 +103,16 @@ export default function Page() {
   const [reading, setReading] = useState<SystemReading | null>(null);
   const [readingError, setReadingError] = useState<string | null>(null);
   const [readingFor, setReadingFor] = useState<SystemId | null>(null);
+  /** The reading screen's own title and one plain-English line: the bar carries them so the
+   *  reading starts a row below the top. Houses and planets stay in the collapsed basis. */
+  const shownTopic = topic ?? (reading ? getTopic(reading.topic) : null);
+  const readingTitle = shownTopic?.label;
+  const readingSubtitle = shownTopic?.blurb;
+  /** The method strip a reading offers, the same list the topic screen builds. */
+  const methodsForReadings = React.useMemo(
+    () => SYSTEMS.filter((system) => !system.requiresName || Boolean(app.profile?.name)),
+    [app.profile?.name]
+  );
   const [sheetOpen, setSheetOpen] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
   const [learnSystem, setLearnSystem] = useState<SystemId | null>(null);
@@ -467,7 +477,7 @@ export default function Page() {
       <div className="app-shell relative z-10">
         {view === "welcome" ? (
           <div className="h-[calc(var(--safe-top)+8px)]" aria-hidden />
-        ) : view === "systems" ? (
+        ) : view === "systems" || view === "result" ? (
           // The reading detail carries its own compact header, with the theme switch in it:
           // inside Telegram the mini app already draws a title bar and a native back button.
           <div className="h-[var(--safe-top)]" aria-hidden />
@@ -527,6 +537,10 @@ export default function Page() {
             {reading ? (
               <Result
                 reading={reading}
+                methods={methodsForReadings}
+                onSelect={(system) => void openSystem(system as SystemId)}
+                theme={theme}
+                onTheme={chooseTheme}
                 onRedraw={() => void openSystem(reading.system)}
                 onBack={() => setStep("systems")}
                 onChangeTopic={() => setStep("landing")}

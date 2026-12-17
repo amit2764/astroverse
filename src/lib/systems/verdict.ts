@@ -54,6 +54,9 @@ export interface ReadingVerdict {
   confidence: Confidence;
   /** What this method could not compute for this answer, in plain words. */
   honesty: string | null;
+  /** On a health or money question: what this reading is, said at the verdict itself,
+   *  because the caveat cannot live in an accordion under a green badge. */
+  caution: string | null;
 }
 
 // --- Topic wording -----------------------------------------------------------
@@ -72,6 +75,9 @@ interface TopicCopy {
   /** What the decision is about, used where a sentence needs the subject. */
   stake: string;
   watch: string;
+  /** Health and money only: the line the verdict itself carries, because a green badge in
+   *  front of someone's treatment or their savings cannot leave the caveat in an accordion. */
+  caution?: string;
   supportive: LeanCopy;
   mixed: LeanCopy;
   challenging: LeanCopy;
@@ -190,6 +196,8 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
   },
   health: {
     stake: "your health",
+    caution:
+      "A reading of your chart, not medical advice. It cannot clear you, and it does not stand in for a check-up or for treatment you have been given.",
     watch: "Watch for tiredness you keep calling normal.",
     supportive: {
       headline: "The routine you keep postponing is the thing to start.",
@@ -198,10 +206,10 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
       step: "Book the check you have been putting off, and start one habit.",
     },
     mixed: {
-      headline: "Nothing here is alarming, but the routine is the thing to fix.",
+      headline: "The strain sits in the everyday pattern, and the pattern is worth naming.",
       takeaway:
-        "The strain is in the everyday pattern rather than in one event. Fix sleep or food first, because everything else follows from those two.",
-      step: "Fix one daily habit for two weeks before adding anything else.",
+        "The pressure is in how the days are built rather than in one event. Fix sleep or food first, and get anything that keeps recurring looked at rather than managed.",
+      step: "Fix one daily habit for two weeks, and book the check for anything that keeps recurring.",
     },
     challenging: {
       headline: "This stretch asks you to get the symptoms looked at, not managed.",
@@ -212,12 +220,14 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
   },
   money: {
     stake: "your money",
+    caution:
+      "A reading of your chart, not financial advice. Nothing here is a recommendation to invest, borrow or commit money, and it does not replace a qualified adviser.",
     watch: "Watch for an offer that needs an answer today.",
     supportive: {
-      headline: "Money put into the thing you have chosen is money that works.",
+      headline: "The chart reads the money question as a yes, with the timing named below.",
       takeaway:
-        "The conditions favour putting money to work rather than holding it still, and a decision you have been delaying can be made. Choose one thing and fund it properly instead of splitting the amount.",
-      step: "Decide the amount and the date, and move it once.",
+        "The period favours a decision over more waiting, and one you have been circling can be put in writing. What you do with it is yours to decide, and the amount is worth settling before anything moves.",
+      step: "Write down the amount, the date and what would have to be true before you commit.",
     },
     mixed: {
       headline: "Money improves only where you have already fixed the leak.",
@@ -256,9 +266,11 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
   },
 };
 
+/* The pill is a badge, not a sentence: one or two words, so the note beside it always
+   fits on the same row. The full phrasing belongs to the headline under it. */
 const PILL: Record<Lean, { pill: string; qualifier: string }> = {
-  supportive: { pill: "LEAN YES", qualifier: "the conditions are with you" },
-  mixed: { pill: "PROCEED WITH CAUTION", qualifier: "the conditions are mixed" },
+  supportive: { pill: "YES", qualifier: "the conditions are with you" },
+  mixed: { pill: "CAUTION", qualifier: "the conditions are mixed" },
   challenging: { pill: "NOT YET", qualifier: "the conditions are against it for now" },
 };
 
@@ -353,7 +365,7 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   // rather than leave the reader to find the date two lines down. The pill carries the
   // wait; the timing bullet carries the date, so the two never repeat each other.
   const delayed = input.lean === "supportive" && opensLater;
-  const pillText = input.decision?.pill ?? (delayed ? "LEAN YES, BUT NOT YET" : pill.pill);
+  const pillText = input.decision?.pill ?? (delayed ? "HOLD" : pill.pill);
   const qualifier =
     input.decision?.qualifier ??
     (delayed ? "the conditions are with you, but not in the near term" : pill.qualifier);
@@ -377,6 +389,7 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   return {
     lean: input.lean,
     pill: pillText,
+    caution: copy.caution ?? null,
     qualifier: input.decision?.qualifier ?? qualifier,
     headline: lean.headline,
     takeaway,

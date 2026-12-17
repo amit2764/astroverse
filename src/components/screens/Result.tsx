@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { SystemReading } from "@/lib/systems/catalog";
 import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary";
 import { TarotSpread } from "@/components/TarotCard";
+import ThemePill from "@/components/ThemePill";
 import { TOPICS } from "@/lib/systems/catalog";
 
 /**
@@ -102,18 +103,51 @@ const BASIS_LABEL: Record<string, string> = {
   chaldean: "See the arithmetic and the basis",
 };
 
+const ORDINAL = [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "seventh",
+  "eighth",
+  "ninth",
+  "tenth",
+  "eleventh",
+  "twelfth",
+];
+
+/** What a topic reads, in the words the surface no longer uses: the houses and planets a
+ *  reading of this topic actually looks at, kept where the working is. */
+export function topicBasis(topic: { label: string; houses: number[]; planets: string[] }): string {
+  const houses = topic.houses.map((house) => ORDINAL[house - 1] ?? `${house}th`);
+  const joined =
+    houses.length > 1 ? `${houses.slice(0, -1).join(", ")} and ${houses[houses.length - 1]}` : houses[0];
+  return `${topic.label} reads the ${joined} house${houses.length > 1 ? "s" : ""}, with ${topic.planets.join(" and ")}.`;
+}
+
 export function basisLabel(system: string): string {
   return BASIS_LABEL[system] ?? "See the basis";
 }
 
 export function Result({
   reading,
+  methods,
+  onSelect,
+  theme,
+  onTheme,
   onBack,
   onChangeTopic,
   onLearn,
   onRedraw,
 }: {
   reading: SystemReading;
+  /** Every method this topic offers, so the strip can move the reading without going back. */
+  methods: { id: string; label: string }[];
+  onSelect: (system: string) => void;
+  theme: "light" | "dark";
+  onTheme: (next: "light" | "dark") => void;
   onBack: () => void;
   onChangeTopic: () => void;
   onLearn: () => void;
@@ -134,8 +168,47 @@ export function Result({
   const [flash, setFlash] = useState<number | null>(null);
   const verdict = reading.verdict;
   const topicMeta = TOPICS.find((t) => t.id === reading.topic);
-  const subtitle = topicMeta?.blurb ?? reading.topicLabel;
   const question = reading.question ?? topicMeta?.question ?? reading.topicLabel;
+  // The method strip starts at the left edge and stays there: the active pill is marked,
+  // not scrolled to, so the row always reads from its first method.
+  const strip = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState<"none" | "left" | "right" | "both">("none");
+  const updateFade = () => {
+    const track = strip.current;
+    if (!track) return;
+    const max = track.scrollWidth - track.clientWidth;
+    const left = track.scrollLeft > 4;
+    const right = max > 4 && track.scrollLeft < max - 4;
+    const next = left && right ? "both" : left ? "left" : right ? "right" : "none";
+    setFade((cur) => (cur === next ? cur : next));
+  };
+  useEffect(() => {
+    updateFade();
+    const onResize = () => updateFade();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [reading.system, methods.length]);
+
+  // The row starts at its first method. The active pill is only brought into view when it
+  // would otherwise be off screen, and then just far enough to sit at the edge: a strip that
+  // opens on the middle of the list looks like no method is chosen.
+  useEffect(() => {
+    const track = strip.current;
+    if (!track) return;
+    const pill = track.querySelector<HTMLButtonElement>('[data-on="true"]');
+    if (!pill) return;
+    const frame = requestAnimationFrame(() => {
+      const trackBox = track.getBoundingClientRect();
+      const pillBox = pill.getBoundingClientRect();
+      const offLeft = pillBox.left - trackBox.left;
+      const offRight = pillBox.right - trackBox.right;
+      if (offLeft >= 0 && offRight <= 0) return;
+      const target = offRight > 0 ? track.scrollLeft + offRight + 56 : track.scrollLeft + offLeft - 16;
+      track.scrollTo({ left: Math.max(0, target), behavior: "auto" });
+      updateFade();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [reading.system, methods.length]);
 
   /** The section that reads one drawn card: the draw order is the section order. */
   const sectionForCard = (index: number) => {
@@ -214,14 +287,44 @@ export function Result({
 
   return (
     <div className="screen px-6">
-      {/* The header stays one compact row so the reading starts high on the screen. */}
+      {/* One row: the topic, its plain-English line under it, and the theme control. The
+          houses and planets are in the collapsed basis, not here. */}
       <header className="reading-head">
         <div className="min-w-0 flex-1">
-          <h1 className="serif t-body leading-[1.2] text-[var(--text)]">{reading.topicLabel}</h1>
-          <p className="t-meta leading-[1.35] text-[var(--muted)]">{subtitle}</p>
+          <h1 className="app-header-title serif">{reading.topicLabel}</h1>
+          <p className="app-header-sub">{topicMeta?.blurb ?? reading.systemLabel}</p>
         </div>
-        <span className="chip chip-active shrink-0">{reading.systemLabel}</span>
+        <ThemePill theme={theme} onTheme={onTheme} />
       </header>
+
+      {/* The methods, left aligned from the first one, the active pill filled. */}
+      <div className="-mx-6 px-4">
+        <div className="method-strip-wrap" data-fade={fade}>
+          <div
+            className="method-strip"
+            role="tablist"
+            aria-label={`Methods for ${reading.topicLabel}`}
+            ref={strip}
+            onScroll={updateFade}
+          >
+            {methods.map((method) => (
+              <button
+                key={method.id}
+                type="button"
+                role="tab"
+                aria-selected={method.id === reading.system}
+                className="method-pill"
+                data-on={method.id === reading.system}
+                onClick={() => onSelect(method.id)}
+              >
+                {method.label}
+              </button>
+            ))}
+          </div>
+          <span className="strip-fade strip-fade-left" aria-hidden />
+          <span className="strip-fade strip-fade-right" aria-hidden />
+        </div>
+      </div>
 
       {/* The question appears once, here, and nowhere else on the screen. */}
       <section className="question-callout">
@@ -243,6 +346,7 @@ export function Result({
               {verdict.qualifier}
             </span>
           </div>
+          {verdict.caution ? <p className="verdict-caution">{verdict.caution}</p> : null}
           <h1 className="serif mt-3 t-title leading-[1.16]">{verdict.headline}</h1>
           <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{verdict.takeaway}</p>
 
@@ -280,6 +384,9 @@ export function Result({
         <div className="mt-3">
           {verdict?.honesty ? (
             <p className="mb-2 t-meta leading-[1.5] text-[var(--muted)]">{verdict.honesty}</p>
+          ) : null}
+          {topicMeta ? (
+            <p className="mb-2 t-meta leading-[1.5] text-[var(--muted)]">{topicBasis(topicMeta)}</p>
           ) : null}
           <p className="t-secondary leading-[1.55] text-[var(--muted)]">
             {reading.headline}. {reading.summary}

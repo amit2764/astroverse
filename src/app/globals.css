@@ -38,6 +38,11 @@
   --badge-neutral-bg: #efebe4;
   --badge-neutral-text: #554b41;
   --badge-neutral-border: #ddd4c7;
+  /* A reversed card is blocked or delayed, not wrong: it wears clay, never the
+     error red that would tell the reader the draw went badly. */
+  --badge-terra-bg: #f3e2d2;
+  --badge-terra-text: #8a5a30;
+  --badge-terra-border: #dfc3a4;
   /* Bronze card used by the method carousel. */
   --bronze-1: #8d5f2f;
   --bronze-2: #65401f;
@@ -102,6 +107,9 @@
   --badge-neutral-bg: #2a2622;
   --badge-neutral-text: #c8bdb3;
   --badge-neutral-border: #453e38;
+  --badge-terra-bg: #35251a;
+  --badge-terra-text: #d8a878;
+  --badge-terra-border: #5b4128;
 }
 
 * {
@@ -337,6 +345,19 @@ input[type="datetime-local"] {
    and the heaviest weight on the card. A supportive answer fills, a mixed one is
    outlined in the accent, and a holding answer steps back to the plain surface so
    it never reads as a green light. */
+/* Health and money carry the caveat at the verdict itself: a boxed line under the badge, so
+   it reads with the answer rather than as small print under it. */
+.verdict-caution {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border-left: 2px solid var(--badge-hold-border);
+  background: var(--surface-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
 .verdict-pill {
   display: inline-flex;
   align-items: center;
@@ -1019,6 +1040,8 @@ input[type="datetime-local"] {
 
 .method-strip {
   display: flex;
+  /* The row sits on the page: only the pills carry a fill, never the track. */
+  background: transparent;
   gap: 8px;
   margin-top: 2px;
   overflow-x: auto;
@@ -1027,9 +1050,10 @@ input[type="datetime-local"] {
   -webkit-overflow-scrolling: touch;
   padding: 8px 2px 10px;
   scroll-padding-left: 2px;
-  /* The pills never clip mid-word at the right edge. */
-  mask-image: linear-gradient(to right, black 92%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black 92%, transparent 100%);
+  /* The pills never clip mid-word at the right edge: the last 48px dissolve, which is wide
+     enough to take a pill out entirely rather than leave half of one legible. */
+  mask-image: linear-gradient(to right, black calc(100% - 48px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 48px), transparent 100%);
 }
 
 .method-strip::-webkit-scrollbar {
@@ -1125,13 +1149,18 @@ input[type="datetime-local"] {
    a pill that is fully visible is never dimmed and the last one reads in full at the end. */
 .method-strip-wrap {
   position: relative;
+  background: transparent;
 }
 
+/* The track's own mask dissolves the pills at the right edge, so the flat overlay blocks are
+   retired: they painted a band of --bg over a page that is not that colour, with a hard edge
+   where the band ended. */
 .strip-fade {
+  display: none;
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 24px;
+  width: 48px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 140ms linear;
@@ -1145,6 +1174,18 @@ input[type="datetime-local"] {
 .strip-fade-right {
   right: 0;
   background: linear-gradient(to left, var(--bg), transparent);
+}
+
+/* Scrolled away from its start, the track fades its left edge the same way, so the pill
+   passing under it dissolves instead of being cut mid-word. */
+.method-strip-wrap[data-fade="left"] .method-strip {
+  mask-image: linear-gradient(to right, transparent 0, black 48px, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 48px, black 100%);
+}
+
+.method-strip-wrap[data-fade="both"] .method-strip {
+  mask-image: linear-gradient(to right, transparent 0, black 48px, black calc(100% - 48px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 48px, black calc(100% - 48px), transparent 100%);
 }
 
 .method-strip-wrap[data-fade="left"] .strip-fade-left,
@@ -2652,9 +2693,9 @@ html[data-has-profile] .prerender-frame {
 }
 
 .tarot-badge[data-orientation="reversed"] {
-  background: var(--badge-no-bg);
-  border-color: var(--badge-no-border);
-  color: var(--badge-no-text);
+  background: var(--badge-terra-bg);
+  border-color: var(--badge-terra-border);
+  color: var(--badge-terra-text);
 }
 
 @keyframes tarot-deal {
@@ -2910,6 +2951,35 @@ html[data-has-profile] .prerender-frame {
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+
+/* On a reading the bar carries the topic in the brand's slot: title and theme control on one
+   row, the plain-English line under the title, and nothing else above the reading. */
+.app-header-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.app-header-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-header-sub {
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--muted);
+  /* The plain-English line under a topic's title: it wraps rather than losing its last
+     words, because half a sentence is worse than two short lines. */
+  white-space: normal;
 }
 
 .wordmark {

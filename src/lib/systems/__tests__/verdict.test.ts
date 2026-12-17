@@ -145,7 +145,7 @@ describe("the verdict layer", () => {
     expect(far.actions[0].text.startsWith("Not before 22 Jan 2029")).toBe(true);
     expect(far.actions[0].text).not.toContain("22 Jan 2029 – ");
     // A supportive lean with a far window carries the wait in the pill, not the date.
-    expect(far.pill).toBe("LEAN YES, BUT NOT YET");
+    expect(far.pill).toBe("HOLD");
     expect(far.qualifier).not.toMatch(/\d{4}/);
 
     const mixedFar = composeVerdict({
@@ -236,7 +236,7 @@ describe("the verdict layer", () => {
       lean: "supportive",
       window: { from: "2034-11-16", to: "2036-02-10", label: "a stretch the running cycle favours for this matter." },
     });
-    expect(far.pill).toBe("LEAN YES, BUT NOT YET");
+    expect(far.pill).toBe("HOLD");
     // The pill carries the wait and the timing bullet carries the date, so the card never
     // prints the same date twice.
     expect(far.qualifier).not.toMatch(/\d{4}/);
@@ -246,7 +246,7 @@ describe("the verdict layer", () => {
       lean: "supportive",
       window: { from: new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10), to: new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10), label: "a stretch." },
     });
-    expect(near.pill).toBe("LEAN YES");
+    expect(near.pill).toBe("YES");
   });
 
   it("never shows a lean yes whose only window is more than a year away, on any method or question", () => {
@@ -258,10 +258,10 @@ describe("the verdict layer", () => {
         const startsLater = verdict.window
           ? new Date(`${verdict.window.from}T00:00:00Z`).getTime() - now.getTime() > year
           : false;
-        if (verdict.lean === "supportive" && startsLater && verdict.pill === "LEAN YES") {
+        if (verdict.lean === "supportive" && startsLater && verdict.pill === "YES") {
           offenders.push(`${reading.system}/${topic.id}`);
         }
-        if (verdict.lean === "supportive" && startsLater && verdict.pill !== "LEAN YES, BUT NOT YET") {
+        if (verdict.lean === "supportive" && startsLater && verdict.pill !== "HOLD") {
           offenders.push(`${reading.system}/${topic.id} pill ${verdict.pill}`);
         }
       }
@@ -284,7 +284,7 @@ describe("the verdict layer", () => {
 
   it("composes a verdict from a lean without a date when a method has none", () => {
     const verdict = composeVerdict({ topicId: "money", lean: "mixed", confidence: "low" });
-    expect(verdict.pill).toBe("PROCEED WITH CAUTION");
+    expect(verdict.pill).toBe("CAUTION");
     expect(verdict.window).toBeNull();
     expect(verdict.actions).toHaveLength(3);
   });
