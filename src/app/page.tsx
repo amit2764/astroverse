@@ -71,6 +71,7 @@ const KundliScreen = dynamic(() => import("@/components/screens/KundliScreen").t
 const DeepDive = dynamic(() => import("@/components/screens/DeepDive").then((m) => m.DeepDive));
 const Match = dynamic(() => import("@/components/screens/Match").then((m) => m.Match));
 import AppHeader from "@/components/AppHeader";
+import { clearDraw, drawKindOf, drawSeed } from "@/lib/draws";
 import { Banner, Spinner } from "@/components/ui";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
@@ -388,6 +389,7 @@ export default function Page() {
     setReadingError(null);
     setReading(null);
     setStep("result");
+    const drawKind = drawKindOf(system);
     try {
       const res = await fetch("/api/systems/reading", {
         method: "POST",
@@ -404,6 +406,7 @@ export default function Page() {
           },
           topic: topic.id,
           system,
+          drawSeed: drawKind ? drawSeed(topic.id, drawKind) : undefined,
         }),
       });
       const data = (await res.json()) as { reading?: SystemReading; error?: string };
@@ -477,7 +480,7 @@ export default function Page() {
 
   return (
     <div className="relative">
-      <UniverseBackground />
+      <UniverseBackground meteor={view === "today" || view === "landing" || view === "welcome"} />
       <div className="app-shell relative z-10">
         {view === "welcome" ? (
           <div className="h-[calc(var(--safe-top)+8px)]" aria-hidden />
@@ -549,7 +552,12 @@ export default function Page() {
                 onSelect={(system) => void openSystem(system as SystemId)}
                 theme={theme}
                 onTheme={chooseTheme}
-                onRedraw={() => void openSystem(reading.system)}
+                onRedraw={() => {
+                  // A deliberate redraw is the one thing that throws the stored draw away.
+                  const kind = drawKindOf(reading.system);
+                  if (kind) clearDraw(topic?.id ?? reading.topic, kind);
+                  void openSystem(reading.system);
+                }}
                 onBack={() => setStep("systems")}
                 onChangeTopic={() => setStep("landing")}
                 onLearn={() => {

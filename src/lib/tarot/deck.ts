@@ -32,7 +32,10 @@ const BASE_MAJORS: TarotCard[] = [
  * Cryptographically random card draw, strictly separated from AI interpretation.
  */
 export function drawTarotCards(
-  spreadType: "daily" | "one_card" | "three_card"
+  spreadType: "daily" | "one_card" | "three_card",
+  /** Where the randomness comes from. A stored draw passes a seeded generator so the same
+   *  state reproduces the same cards; anything else gets the cryptographic one. */
+  rng: () => number = () => crypto.randomInt(0, 2 ** 30) / 2 ** 30
 ): DrawnTarotCard[] {
   const count = spreadType === "three_card" ? 3 : 1;
   const positions: DrawnTarotCard["position"][] =
@@ -42,9 +45,9 @@ export function drawTarotCards(
   const drawn: DrawnTarotCard[] = [];
 
   for (let i = 0; i < count; i++) {
-    const idx = crypto.randomInt(0, pool.length);
+    const idx = Math.floor(rng() * pool.length) % pool.length;
     const [card] = pool.splice(idx, 1);
-    const reversed = crypto.randomInt(0, 2) === 1;
+    const reversed = rng() < 0.5;
     drawn.push({
       ...card,
       reversed,
@@ -137,10 +140,13 @@ export function cardViews(cards: DrawnTarotCard[]): DrawnCardView[] {
   }));
 }
 
-export function drawSpread(positions: string[]): DrawnTarotCard[] {
+export function drawSpread(
+  positions: string[],
+  rng: () => number = () => crypto.randomInt(0, 2 ** 30) / 2 ** 30
+): DrawnTarotCard[] {
   const pool = [...TAROT_DECK];
   return positions.map((position) => {
-    const [card] = pool.splice(crypto.randomInt(0, pool.length), 1);
-    return { ...card, reversed: crypto.randomInt(0, 2) === 1, position };
+    const [card] = pool.splice(Math.floor(rng() * pool.length) % pool.length, 1);
+    return { ...card, reversed: rng() < 0.5, position };
   });
 }

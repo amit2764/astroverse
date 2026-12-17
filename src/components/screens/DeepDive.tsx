@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { pillBand } from "@/lib/systems/verdict";
+import { drawKindOf, drawSeed } from "@/lib/draws";
 import { Spinner } from "@/components/ui";
 import { SYSTEMS, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import type { BirthPayload } from "./Today";
@@ -34,11 +35,12 @@ export function DeepDive({
     (async () => {
       const results = await Promise.all(
         SYSTEMS.filter((s) => !s.requiresName || Boolean(birth?.name)).map(async (s) => {
+          const kind = drawKindOf(s.id);
           try {
             const res = await fetch("/api/systems/reading", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ birth, topic: topic.id, system: s.id }),
+              body: JSON.stringify({ birth, topic: topic.id, system: s.id, drawSeed: kind ? drawSeed(topic.id, kind) : undefined }),
             });
             const json = await res.json();
             return res.ok ? (json.reading as SystemReading) : s.label;

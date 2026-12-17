@@ -323,12 +323,16 @@ const RUNES: Array<{ name: string; glyph: string; theme: string; reversible: boo
 
 export interface RuneDraw { index: number; reversed: boolean }
 
-export function drawRunes(count = 3): RuneDraw[] {
+export function drawRunes(
+  count = 3,
+  /** A stored draw passes a seeded generator, so the same state gives the same runes. */
+  rng: () => number = () => crypto.randomInt(0, 2 ** 30) / 2 ** 30
+): RuneDraw[] {
   const pool = Array.from({ length: 24 }, (_, i) => i);
   const out: RuneDraw[] = [];
   for (let n = 0; n < count; n += 1) {
-    const pick = pool.splice(crypto.randomInt(0, pool.length), 1)[0];
-    out.push({ index: pick, reversed: RUNES[pick].reversible && crypto.randomInt(0, 2) === 1 });
+    const pick = pool.splice(Math.floor(rng() * pool.length) % pool.length, 1)[0];
+    out.push({ index: pick, reversed: RUNES[pick].reversible && rng() < 0.5 });
   }
   return out;
 }

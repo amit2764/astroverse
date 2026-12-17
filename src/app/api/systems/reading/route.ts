@@ -10,12 +10,14 @@ import {
   westernReading,
 } from "@/lib/systems/readings";
 import { chineseReading, kpReading } from "@/lib/systems/content-chinese-kp";
-import { castYarrowHexagram, ichingReading, runesReading } from "@/lib/systems/content-oracles";
+import { castYarrowHexagram, drawRunes, ichingReading, runesReading } from "@/lib/systems/content-oracles";
 import { chaldeanReading } from "@/lib/systems/content-chaldean";
 import { progressionsReading, solarReturnReading, transitCalendarReading } from "@/lib/systems/content-timing";
-import { celticCrossReading, yesNoReading } from "@/lib/systems/content-spreads";
+import { CELTIC_POSITIONS, celticCrossReading, yesNoReading } from "@/lib/systems/content-spreads";
+import { drawSpread, drawTarotCards } from "@/lib/tarot/deck";
 import { jaiminiReading, prashnaReading } from "@/lib/systems/content-jaimini-prashna";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { seededRandom } from "@/lib/draws";
 import { DISCLAIMER } from "@/lib/systems/readings";
 
 const BirthSchema = z.object({
@@ -29,6 +31,8 @@ const BirthSchema = z.object({
 });
 
 const Body = z.object({
+  /** The seed the stored draw was made with, so the same state reproduces the same cards. */
+  drawSeed: z.number().int().min(0).max(4294967295).optional(),
   birth: BirthSchema,
   topic: z.string().min(2).max(40),
   system: z.enum(["western", "vedic", "tarot", "numerology", "chinese", "kp", "jaimini", "prashna", "iching", "runes", "celtic", "yesno", "progressions", "solarReturn", "transits", "chaldean"]),
@@ -47,7 +51,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "That request was incomplete." }, { status: 400 });
   }
 
-  const { birth, topic: topicId, system } = parsed;
+  const { birth, topic: topicId, system, drawSeed } = parsed;
+  // One generator per request: seeded when the client sent the stored draw's seed, so a
+  // reading redrawn from the same state gives the same cards, and cryptographic otherwise.
+  const rand = drawSeed === undefined ? Math.random : seededRandom(drawSeed);
   if (!isValidTimeZone(birth.timeZone)) {
     return NextResponse.json({ error: `Unknown timezone: ${birth.timeZone}` }, { status: 400 });
   }
@@ -101,7 +108,10 @@ export async function POST(req: NextRequest) {
             : transitCalendarReading(chart, topic, now, offsetMinutes);
     } else if (system === "celtic" || system === "yesno") {
       const chart = calculateBirthChart(input, "western");
-      const built = system === "celtic" ? celticCrossReading(chart, topic) : yesNoReading(topic);
+      const built =
+        system === "celtic"
+          ? celticCrossReading(chart, topic, drawSpread(CELTIC_POSITIONS, rand))
+          : yesNoReading(topic, drawSpread(["The answer"], rand));
       reading = {
         system,
         systemLabel: system === "celtic" ? "Celtic cross" : "Yes or no",
@@ -119,7 +129,10 @@ export async function POST(req: NextRequest) {
         source: "computed",
       };
     } else if (system === "iching" || system === "runes") {
-      const built = system === "iching" ? ichingReading(topic, castYarrowHexagram()) : runesReading(topic);
+      const built =
+        system === "iching"
+          ? ichingReading(topic, castYarrowHexagram(rand))
+          : runesReading(topic, drawRunes(3, rand));
       reading = {
         system,
         systemLabel: system === "iching" ? "I Ching" : "Runes",
@@ -226,7 +239,7 @@ export async function POST(req: NextRequest) {
       };
     } else if (system === "tarot") {
       const chart = calculateBirthChart(input, "western");
-      reading = tarotReading(chart, topic);
+      reading = tarotReading(chart, topic, drawTarotCards("three_card", rand));
     } else {
       reading = numerologyReading(birth.birthDate, topic, now, birth.name);
     }

@@ -55,7 +55,11 @@ const METEOR_CYCLE = 8; // one streak every 8 seconds
  * page colour, so it stays a light app while the sky still reads.
  * Under prefers-reduced-motion it paints one still frame of the same sky.
  */
-export function UniverseBackground() {
+export function UniverseBackground({ meteor = false }: {
+  /** The decorative shooting star. Off by default: it is sky dressing, and on a screen
+   *  of body copy it crosses the text it is supposed to sit behind. */
+  meteor?: boolean;
+} = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -294,7 +298,7 @@ export function UniverseBackground() {
   return (
     <div aria-hidden className="sky-layer">
       <canvas ref={canvasRef} className="sky-canvas" />
-      <span className="sky-meteor" />
+      {meteor ? <span className="sky-meteor" /> : null}
     </div>
   );
 }

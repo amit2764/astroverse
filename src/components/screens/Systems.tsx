@@ -8,6 +8,7 @@ import type { BirthPayload } from "./Today";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
+import { drawKindOf, drawSeed } from "@/lib/draws";
 import FixedBarGap from "@/components/FixedBarGap";
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
@@ -90,6 +91,13 @@ export function Systems({
     setBasisOpen(false);
   }, [selected]);
 
+  /** The stored seed for this question's draw, so a card reading does not redraw on every
+   *  open. Systems that draw nothing send none and are not affected. */
+  const seedFor = (system: SystemId): number | undefined => {
+    const kind = drawKindOf(system);
+    return kind ? drawSeed(topic.id, kind) : undefined;
+  };
+
   useEffect(() => {
     if (!birth) return;
     if (readings[selected] !== undefined) return;
@@ -99,7 +107,7 @@ export function Systems({
         const res = await fetch("/api/systems/reading", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, topic: topic.id, system: selected }),
+          body: JSON.stringify({ birth, topic: topic.id, system: selected, drawSeed: seedFor(selected) }),
         });
         const json = await res.json();
         if (!live) return;
