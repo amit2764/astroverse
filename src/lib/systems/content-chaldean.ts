@@ -152,7 +152,7 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
       lean: numbers.includes(topic.number) ? "supportive" : "mixed",
       confidence: "low",
       window: null,
-      headline: `The name reduces to ${full.reduced}, the personality to ${personality.reduced}.`,
+      headline: `The name reduces to ${full.reduced}, the personality to ${personality.reduced}: the number sets the manner, and the question sets the matter.`,
       watch: `The personality number is ${personality.reduced}, which is how this matter meets other people.`,
       step: `Read the name as it is spelled on the birth certificate before acting on this number.`,
       takeaway: `The soul urge is ${soul.reduced}. This question's own number is ${topic.number}, and the name ${numbers.includes(topic.number) ? "already carries it" : "does not carry it"}.`,

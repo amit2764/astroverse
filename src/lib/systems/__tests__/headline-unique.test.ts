@@ -99,6 +99,25 @@ describe("every method answers in its own words", () => {
     expect(clashes, clashes.join("\n")).toEqual([]);
   });
 
+  it("puts the meaning on the face, not only the name of the value", () => {
+    // His 22:13 brief, in his own example: "Your Pisces Karakamsa puts Jupiter in the
+    // 5th house - love grows through joy and shared values". The named value comes first
+    // and a plain clause says what it means. A headline that is only a label fails here.
+    const bare: string[] = [];
+    for (const topic of TOPICS) {
+      for (const [name, verdict] of verdictsFor(topic.id, "amit")) {
+        const headline = verdict.headline.trim();
+        const words = headline.split(/\s+/).filter(Boolean).length;
+        const clause = headline.split(/\s+[\u2014-]\s+|:\s+/).slice(1).join(" ").trim();
+        const meaningWords = clause.split(/\s+/).filter(Boolean).length;
+        // A label is short and says nothing a reader can use. A sentence that already
+        // carries its own meaning in prose passes on length alone.
+        if (words < 8 && meaningWords < 5) bare.push(`${topic.id}/${name}: "${headline}"`);
+      }
+    }
+    expect(bare, bare.join("\n")).toEqual([]);
+  });
+
   it("gives a different headline for a different chart", () => {
     // The drawn methods are excluded: their headline comes from the cards, and this test
     // draws the same cards for both charts on purpose so the draw cannot be the difference.

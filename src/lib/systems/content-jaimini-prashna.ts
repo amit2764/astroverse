@@ -193,7 +193,7 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic, now: Date 
       lean: leanFromScore(jaiminiScore),
       confidence: karakamsaLordHouse ? "moderate" : "low",
       window,
-      headline: `Karakamsa ${karakamsa}, ruled by ${karakamsaLord}.`,
+      headline: `Karakamsa ${karakamsa}, ruled by ${karakamsaLord}: a sign that ${SIGN_TONE[karakamsa].replace(/^it /, "")}.`,
       // The face rows are written from the same computed house band and the same carrier
       // karaka as the panel, so the plain layer and the reasoning can never disagree.
       watch: jaiminiWatch,
