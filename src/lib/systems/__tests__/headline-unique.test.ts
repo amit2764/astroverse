@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import { calculateBirthChart } from "@/lib/astrology/engine";
+import { TOPICS, getTopic, numerologyReading, tarotReading, vedicReading, westernReading } from "../readings";
+import { chineseReading, kpReading } from "../content-chinese-kp";
+import { jaiminiReading, prashnaReading } from "../content-jaimini-prashna";
+import { castHexagram, ichingReading, runesReading, drawRunes } from "../content-oracles";
+import { celticCrossReading, yesNoReading } from "../content-spreads";
+import { progressionsReading, solarReturnReading, transitCalendarReading } from "../content-timing";
+import { chaldeanReading } from "../content-chaldean";
+import type { ReadingVerdict } from "../verdict";
+
+/**
+ * The face of a reading is the pill, the headline and the takeaway. Two methods that
+ * print the same headline for the same question are telling the reader that the choice
+ * of method does not matter, which is the one thing the app exists to deny. This test
+ * holds every method on every question to its own sentence, and it is deliberately
+ * strict: a method that has nothing of its own to say fails the build rather than
+ * falling back to the question's shared copy.
+ */
+
+const amit = {
+  birthDate: "1994-12-19",
+  birthTime: "08:42",
+  birthTimeUnknown: false,
+  latitude: 25.44478,
+  longitude: 81.84322,
+  timezoneOffsetMinutes: 330,
+};
+const other = {
+  birthDate: "1988-03-04",
+  birthTime: "16:20",
+  birthTimeUnknown: false,
+  latitude: 19.076,
+  longitude: 72.8777,
+  timezoneOffsetMinutes: 330,
+};
+
+const tropical = calculateBirthChart(amit, "western");
+const sidereal = calculateBirthChart(amit, "vedic");
+const tropicalOther = calculateBirthChart(other, "western");
+const siderealOther = calculateBirthChart(other, "vedic");
+const birthUtc = new Date("1994-12-19T03:12:00Z");
+const birthUtcOther = new Date("1988-03-04T10:50:00Z");
+const now = new Date("2026-12-15T06:00:00Z");
+
+const verdictOf = (reading: { verdict?: ReadingVerdict }) => reading.verdict as ReadingVerdict;
+
+function verdictsFor(topicId: string, chartSet: "amit" | "other"): Array<[string, ReadingVerdict]> {
+  const topic = getTopic(topicId);
+  const vedic = chartSet === "amit" ? sidereal : siderealOther;
+  const western = chartSet === "amit" ? tropical : tropicalOther;
+  const utc = chartSet === "amit" ? birthUtc : birthUtcOther;
+  return [
+    ["western", verdictOf(westernReading(western, topic, now))],
+    ["vedic", verdictOf(vedicReading(vedic, utc, topic, now))],
+    ["kp", verdictOf(kpReading(vedic, topic, now))],
+    ["jaimini", verdictOf(jaiminiReading(vedic, topic, now))],
+    ["prashna", verdictOf(prashnaReading(vedic, topic, now, "25.44, 81.84"))],
+    ["tarot", verdictOf(tarotReading(western, topic))],
+    ["numerology", verdictOf(numerologyReading(amit.birthDate, topic, now, "Amit Kaushal"))],
+    ["chinese", verdictOf(chineseReading(amit.birthDate, utc, 8, 267, topic, now))],
+    ["progressions", verdictOf(progressionsReading(western, utc, topic, now, 330))],
+    ["solar return", verdictOf(solarReturnReading(western, topic, now, 330, amit.latitude, amit.longitude))],
+    ["transits", verdictOf(transitCalendarReading(western, topic, now, 330))],
+    ["chaldean", verdictOf(chaldeanReading("Amit Kaushal", amit.birthDate, topic))],
+    ["iching", verdictOf(ichingReading(topic, castHexagram(() => 1)))],
+    ["runes", verdictOf(runesReading(topic, drawRunes()))],
+    ["celtic", verdictOf(celticCrossReading(western, topic))],
+    ["yes no", verdictOf(yesNoReading(topic))],
+  ];
+}
+
+describe("every method answers in its own words", () => {
+  it("gives no two methods the same headline on the same question", () => {
+    const clashes: string[] = [];
+    for (const topic of TOPICS) {
+      const seen = new Map<string, string>();
+      for (const [name, verdict] of verdictsFor(topic.id, "amit")) {
+        const headline = verdict.headline.trim();
+        const owner = seen.get(headline);
+        if (owner) clashes.push(`${topic.id}: ${owner} and ${name} both say "${headline}"`);
+        else seen.set(headline, name);
+      }
+    }
+    expect(clashes, clashes.join("\n")).toEqual([]);
+  });
+
+  it("gives no two methods the same takeaway on the same question", () => {
+    const clashes: string[] = [];
+    for (const topic of TOPICS) {
+      const seen = new Map<string, string>();
+      for (const [name, verdict] of verdictsFor(topic.id, "amit")) {
+        const takeaway = verdict.takeaway.trim();
+        const owner = seen.get(takeaway);
+        if (owner) clashes.push(`${topic.id}: ${owner} and ${name} share a takeaway`);
+        else seen.set(takeaway, name);
+      }
+    }
+    expect(clashes, clashes.join("\n")).toEqual([]);
+  });
+
+  it("gives a different headline for a different chart", () => {
+    const same: string[] = [];
+    for (const topic of TOPICS) {
+      const a = new Map(verdictsFor(topic.id, "amit"));
+      const b = new Map(verdictsFor(topic.id, "other"));
+      for (const [name, first] of a) {
+        const second = b.get(name);
+        if (second && first.headline === second.headline) same.push(`${topic.id}: ${name} prints the same headline for two charts`);
+      }
+    }
+    expect(same, same.join("\n")).toEqual([]);
+  });
+});
