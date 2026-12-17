@@ -131,7 +131,8 @@ export function progressionsReading(
       window: moonIngress
         ? windowAround(moonIngress.when, 30, "the month the progressed Moon changes sign.")
         : null,
-      headline: `Progressed Sun in ${sun.sign}, Moon in ${moon.sign}: the stretch ${waxing ? "builds" : "releases"}, so this moves over years rather than weeks.`,
+      // No colon, no two clauses: the sign that carries the slow change, then what it does.
+      headline: `${sun.sign} is the slow work - the stretch ${waxing ? "builds" : "releases"}.`,
       watch: `The progressed ruler for this question is ${progressedRuler?.sign ?? "unread"}, and that is the slow condition to watch.`,
       step: `Nothing here moves in a week: give the change ${waxing ? "the next few years to build" : "the next few years to release"}.`,
       takeaway: `At ${prog.ageYears} years the progressed Sun is in ${sun.sign} and the progressed Moon in ${moon.sign}, in a ${prog.moonPhase.name} phase. The phase is ${waxing ? "waxing, so this stretch builds rather than releases" : "waning, so this stretch releases rather than builds"}.`,

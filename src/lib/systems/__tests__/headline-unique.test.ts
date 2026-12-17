@@ -145,7 +145,7 @@ describe("every method answers in its own words", () => {
     // His 00:26 brief: the h2 is a plain sentence of 8 to 10 words, no colon, no double
     // clause, no untranslated term. These three are converted; each method joins this list
     // as its copy is rewritten, so the rule cannot drift back.
-    const converted = new Set(["kp", "iching", "numerology"]);
+    const converted = new Set(["kp", "iching", "numerology", "jaimini", "progressions", "chinese"]);
     const bad: string[] = [];
     for (const topic of TOPICS) {
       for (const [name, verdict] of verdictsFor(topic.id, "amit")) {

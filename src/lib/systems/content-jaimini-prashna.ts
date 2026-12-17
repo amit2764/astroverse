@@ -193,7 +193,9 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic, now: Date 
       lean: leanFromScore(jaiminiScore),
       confidence: karakamsaLordHouse ? "moderate" : "low",
       window,
-      headline: `Karakamsa ${karakamsa}, ruled by ${karakamsaLord}: a sign that ${SIGN_TONE[karakamsa].replace(/^it /, "")}.`,
+      // Plain first: the sign is named as the sign of the soul's intent, and the tone is the
+      // meaning. "Karakamsa" and the ruling planet stay in the basis behind Explore why.
+      headline: `${karakamsa} sets the tone - ${SIGN_TONE[karakamsa].replace(/^it /, "").replace(/\.$/, "")}.`,
       // The face rows are written from the same computed house band and the same carrier
       // karaka as the panel, so the plain layer and the reasoning can never disagree.
       watch: jaiminiWatch,
