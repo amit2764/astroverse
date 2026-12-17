@@ -139,6 +139,25 @@ describe("every method answers in its own words", () => {
     expect(echoes, echoes.join("\n")).toEqual([]);
   });
 
+  it("keeps the converted headlines short, plain and free of the colon shape", () => {
+    // His 00:26 brief: the h2 is a plain sentence of 8 to 10 words, no colon, no double
+    // clause, no untranslated term. These three are converted; each method joins this list
+    // as its copy is rewritten, so the rule cannot drift back.
+    const converted = new Set(["kp", "iching", "numerology"]);
+    const bad: string[] = [];
+    for (const topic of TOPICS) {
+      for (const [name, verdict] of verdictsFor(topic.id, "amit")) {
+        if (!converted.has(name)) continue;
+        const headline = verdict.headline.trim();
+        const words = headline.split(/\s+/).filter(Boolean).length;
+        if (words > 11) bad.push(`${topic.id}/${name}: ${words} words: "${headline}"`);
+        if (headline.includes(":")) bad.push(`${topic.id}/${name}: colon: "${headline}"`);
+        if (headline.split(/\s+-\s+/).length > 2) bad.push(`${topic.id}/${name}: more than one dash clause: "${headline}"`);
+      }
+    }
+    expect(bad, bad.join("\n")).toEqual([]);
+  });
+
   it("gives a different headline for a different chart", () => {
     // The drawn methods are excluded: their headline comes from the cards, and this test
     // draws the same cards for both charts on purpose so the draw cannot be the difference.

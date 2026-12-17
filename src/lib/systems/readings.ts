@@ -633,6 +633,22 @@ export function tarotReading(
 // Numerology: life path, personal year, topic number
 // ---------------------------------------------------------------------------
 
+/** What each personal-year number means, in the plain words the card's headline uses. */
+const PERSONAL_YEAR_PLAIN: Record<number, string> = {
+  1: "beginnings",
+  2: "patience",
+  3: "expression",
+  4: "groundwork",
+  5: "movement",
+  6: "home",
+  7: "reflection",
+  8: "effort",
+  9: "endings",
+  11: "intuition",
+  22: "building",
+  33: "care",
+};
+
 export function numerologyReading(birthDate: string, topic: Topic, now: Date, name?: string | null): SystemReading {
   const path = lifePath(birthDate);
   const year = personalYear(birthDate, now.getUTCFullYear());
@@ -651,7 +667,9 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date, na
       lean: personalYearLean(topic.id, year),
       confidence: "low",
       window: month ? { from: month.from, to: month.to, label: month.label } : null,
-      headline: `Life path ${path}, personal year ${year}: this question is read against the year number ${topicNumber}.`,
+      // The numbers stay, the jargon goes: a "personal year" is the year you are in, and
+      // the plain phrase says what that year is for before the arithmetic is named.
+      headline: `A year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"} - ${topic.label.toLowerCase()} adds up to ${topicNumber}.`,
       watch: `A personal year of ${year} sets the tone, and this question's own number is ${topicNumber}.`,
       step: `Work the ${topicNumber} into the decision: it is the note the year carries.`,
       takeaway: `Your birth date reduces to a life path of ${path}, and ${now.getUTCFullYear()} is a personal year of ${year}. Combined with this question's own number, the matter reads as ${topicNumber}.`,

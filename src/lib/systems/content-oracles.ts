@@ -147,6 +147,13 @@ const CALL_LEAN: Record<"act" | "wait" | "adapt", Lean> = {
   adapt: "mixed",
 };
 
+/** What each judgment call asks of the reader, in the words the card uses. */
+const CALL_PLAIN: Record<"act" | "wait" | "adapt", string> = {
+  act: "act while the opening is fresh",
+  wait: "hold until the moment turns",
+  adapt: "bend with it rather than push",
+};
+
 const CALL_PILL: Record<"act" | "wait" | "adapt", { pill: string; qualifier: string }> = {
   act: { pill: "ACT NOW", qualifier: "the judgment favours moving" },
   wait: { pill: "WAIT", qualifier: "the judgment says hold" },
@@ -274,7 +281,9 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
         : `Nothing changes yet, so watch whether the situation moves at all.`,
       step: `Follow the course the hexagram names: ${call}.`,
       takeaway: `${lower} under ${upper}, with ${cast.changing.length ? `line${cast.changing.length > 1 ? "s" : ""} ${cast.changing.join(" and ")} turning` : "nothing turning"}. ${meaning.charAt(0).toUpperCase()}${meaning.slice(1).replace(/\.$/, "")}.${rel && cast.relating ? ` It turns into ${rel[0]}: ${rel[1]}.` : ""}`,
-      headline: `Hexagram ${cast.primary}, ${name}, ${cast.changing.length ? `${cast.changing.length} line${cast.changing.length > 1 ? "s" : ""} changing` : "no line changing"}: ${cast.changing.length ? "the moving lines say where the matter is already shifting" : "with nothing moving, the answer is the hexagram's own judgement"}.`,
+      // The hexagram's English name is already plain, so it leads; the number, the moving
+      // lines and the trigrams stay in the summary and the sections. No colon, one clause.
+      headline: `${name} leads - ${CALL_PLAIN[call]}.`,
       decision: CALL_PILL[call],
       honesty: "The I Ching answers with a course of action, not a date. Nothing here says when.",
     }),

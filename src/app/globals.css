@@ -4476,6 +4476,24 @@ html[data-has-profile] .prerender-frame {
   color: var(--muted);
 }
 
+/* Reading cards: paragraphs of two or three sentences, 15 to 16px, 1.55 line height, and
+   10 to 12px between them, which is his 00:26 readability rule. The verdict block is the
+   one that matters, because that is where the reading is read. */
+.verdict-inline p,
+.reading-card .verdict-card p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* The spacing between those paragraphs is the rule too, and the utilities on the markup
+   set their own top margin, so this one has to win. */
+.verdict-inline h2 + p,
+.verdict-inline p + p,
+.reading-card .verdict-card h1 + p,
+.reading-card .verdict-card p + p {
+  margin-top: 11px !important;
+}
+
 .deepdive-note {
   margin-top: 14px;
   font-size: 13px;

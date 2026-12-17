@@ -497,10 +497,20 @@ export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
     lean: kpLean,
     confidence: cuspSub ? "moderate" : "low",
     window: kpWindow,
-    headline: `Sub lord ${decisive} on the ${ordinal(primary)} cusp: that sub lord decides whether the matter is promised, not the house it sits in.`,
+    // Plain first: the planet that decides, and what it says, in one breath. "Sub lord" and
+    // "cusp" move into the basis behind Explore why, where the reader has asked for them.
+    headline:
+      kpLean === "supportive"
+        ? `${cap(decisive)} decides this - and it promises the matter.`
+        : kpLean === "challenging"
+          ? `${cap(decisive)} decides this - and it refuses the matter.`
+          : `${cap(decisive)} decides this - and it points both ways.`,
     watch: `The Moon's sub lord is ${moonSub.subLord}, which KP reads as what the mind keeps returning to.`,
     step: `Watch ${decisive}: the matter delivers in its period, not before it.`,
-    takeaway: `The sub lord of the ${ordinal(primary)} cusp is ${decisive}, and the planets that signify this matter are ${Array.from(significators).join(", ")}. ${forMatter.length && !againstMatter.length ? "They fall on the houses of gain for the question and on none of the houses that deny it" : againstMatter.length && !forMatter.length ? "They fall on the houses that deny the question and on none of the houses of gain" : "They fall on both the houses of gain and the houses that deny it"}.`,
+    // The paragraph says the same thing as the headline in everyday words: the deciding
+    // planet, the ones read with it, and which side of the chart they fall on. The house
+    // numbers and the sub-lord method stay in the basis and the sections.
+    takeaway: `The planet that decides this question is ${decisive}${Array.from(significators).filter((p) => p !== decisive).length ? `, and it is read alongside ${Array.from(significators).filter((p) => p !== decisive).join(", ")}` : ", and nothing else is read with it"}. ${forMatter.length && !againstMatter.length ? "All of them fall in the parts of the chart that answer yes, and in none that answer no" : againstMatter.length && !forMatter.length ? "All of them fall in the parts of the chart that answer no, and in none that answer yes" : "They fall in the parts of the chart that answer yes and in the parts that answer no"}.`,
     basis: cuspSub
       ? `The ${ordinal(primary)} cusp's sub lord is ${decisive}, and the planets signifying this matter are ${Array.from(significators).join(", ")}${againstMatter.length ? `, with the ${Array.from(new Set(againstMatter)).map((h) => wordOrdinal(h)).join(" and ")} house denying it` : ""}.`
       : null,
