@@ -72,6 +72,7 @@ const DeepDive = dynamic(() => import("@/components/screens/DeepDive").then((m) 
 const Match = dynamic(() => import("@/components/screens/Match").then((m) => m.Match));
 import AppHeader from "@/components/AppHeader";
 import { clearDraw, drawKindOf, drawSeed } from "@/lib/draws";
+import { alignmentOf, loadProgress, rankOf } from "@/lib/progress";
 import { Banner, Spinner } from "@/components/ui";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
@@ -115,6 +116,12 @@ export default function Page() {
     [app.profile?.name]
   );
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The device-stored loop, read when the sheet opens so the rank it shows is current.
+  const [progress, setProgress] = useState(() => loadProgress());
+  const rank = rankOf(progress.xp);
+  useEffect(() => {
+    if (sheetOpen) setProgress(loadProgress());
+  }, [sheetOpen]);
   const [formDirty, setFormDirty] = useState(false);
   const [learnSystem, setLearnSystem] = useState<SystemId | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -693,6 +700,17 @@ export default function Page() {
               <button type="button" aria-label="Close" onClick={() => setSheetOpen(false)}>
                 <X className="h-5 w-5 text-[var(--muted)]" />
               </button>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+              <span className="t-meta font-semibold text-[var(--text)]">Seeker rank</span>
+              <span className="t-meta text-[var(--muted)]">
+                {rank.rank.name} · {progress.xp} XP
+                {rank.next ? ` · next at ${rank.next.at}` : ""}
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
+              <span className="block h-full rounded-full bg-[var(--badge-yes-text)]" style={{ width: `${Math.round(rank.progress * 100)}%` }} />
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">

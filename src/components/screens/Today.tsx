@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { EMPTY, alignmentOf, claimDay, claimedToday, loadProgress, type ProgressState } from "@/lib/progress";
+import { EMPTY, alignmentOf, claimDay, claimedToday, loadProgress, rankOf, type ProgressState } from "@/lib/progress";
 import { fetchInsight } from "@/lib/insight-cache";
 import { haptic } from "@/lib/telegram";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
@@ -212,6 +212,7 @@ function SkyOnly({ onCast }: { onCast: () => void }) {
   // No profile yet, so nothing has been claimed: the loop shows at zero rather than absent.
   const progress = EMPTY;
   const alignment = alignmentOf(progress, new Date());
+  const rank = rankOf(progress.xp);
 
   useEffect(() => {
     let live = true;
@@ -256,6 +257,9 @@ function SkyOnly({ onCast }: { onCast: () => void }) {
           <span className="alignment-inline">
             Alignment <strong>{alignment}</strong>
           </span>
+          <span className="rank-pill">
+            {rank.rank.name} <strong>{progress.xp} XP</strong>
+          </span>
         </div>
         <h1 className="today-headline">{day ? `Moon in ${day.nakshatra.name}` : "Today's sky"}</h1>
         <p className="today-summary">
@@ -264,7 +268,10 @@ function SkyOnly({ onCast }: { onCast: () => void }) {
         <div className="alignment" aria-label={`Alignment ${alignment} out of 100`}>
           <div className="alignment-head">
             <span className="alignment-label">Alignment</span>
-            <span className="alignment-value">{alignment}</span>
+            <span className="alignment-side">
+              <span className="rank-pill">{rank.rank.name} · {progress.xp} XP</span>
+              <span className="alignment-value">{alignment}</span>
+            </span>
           </div>
           <div className="alignment-track">
             <span className="alignment-fill" style={{ width: `${alignment}%` }} />
@@ -572,6 +579,7 @@ export function Today({
     haptic("success");
   };
   const alignment = alignmentOf(progress, new Date());
+  const rank = rankOf(progress.xp);
   const claimed = claimedToday(progress, new Date());
 
   useEffect(() => {
@@ -691,7 +699,10 @@ export function Today({
         <div className="alignment" aria-label={`Alignment ${alignment} out of 100`}>
           <div className="alignment-head">
             <span className="alignment-label">Alignment</span>
-            <span className="alignment-value">{alignment}</span>
+            <span className="alignment-side">
+              <span className="rank-pill">{rank.rank.name} · {progress.xp} XP</span>
+              <span className="alignment-value">{alignment}</span>
+            </span>
           </div>
           <div className="alignment-track">
             <span className="alignment-fill" style={{ width: `${alignment}%` }} />

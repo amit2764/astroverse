@@ -10,6 +10,7 @@ import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/metho
 import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { councilOf } from "@/lib/council";
+import { awardXp, loadProgress } from "@/lib/progress";
 import FixedBarGap from "@/components/FixedBarGap";
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
@@ -193,6 +194,11 @@ export function Systems({
     .map((entry) => entry.verdict?.lean)
     .filter((lean): lean is "supportive" | "mixed" | "challenging" => Boolean(lean));
   const council = councilOf(spoken);
+  // Three methods on one question is one of his four earning rules, and it pays once a day.
+  useEffect(() => {
+    if (spoken.length < 3) return;
+    awardXp(loadProgress(), "threeMethods", new Date());
+  }, [spoken.length]);
   // The strip opens on its first method; the active pill is only scrolled to when it would
   // otherwise be off screen, and then only as far as the edge.
   useEffect(() => {
