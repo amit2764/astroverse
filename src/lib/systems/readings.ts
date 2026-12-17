@@ -261,7 +261,9 @@ export function westernReading(
     summary,
     verdict,
     stance: lordStance(ruler, planetLine(chart, ruler)?.house ?? null, planetLine(chart, ruler)?.sign ?? null) ?? undefined,
-    answer: `For ${topic.label.toLowerCase()}, your chart puts the matter in the ${ordinal(primary)} house in ${primarySign}, ruled by ${ruler} in ${signOf(chart, ruler)}. ${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}, and the deciding planet is ${ruler}, so the question moves when ${ruler}'s condition is met rather than when you push harder.`,
+    // Meaning first: what it means for the question, then what decides it. The house number,
+    // the sign and the ruling planet stay in the basis behind Explore why.
+    answer: `${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}. ${ruler} is what decides this for you, so the matter moves when ${ruler}'s condition is met rather than when you push harder.`,
     timeline: hit
       ? [{ date: dateText2(hit.when), what: `Transiting ${hit.planet} ${aspectWord(hit.aspect)} your ${hit.target}` }]
       : [],
@@ -548,7 +550,9 @@ export function vedicReading(
     summary: `Sidereal reading: lagna ${lagna}, the ${ordinal(primary)} house in ${primarySign}, Moon in ${nakshatra}, and a ${dasha.lord} mahadasha running now.`,
     verdict,
     stance: lordStance(houseLordName, houseLordHouse, houseLordPos?.sign ?? null) ?? undefined,
-    answer: `For ${topic.label.toLowerCase()} your sidereal chart gives a ${lagna} lagna with the ${ordinal(primary)} house in ${primarySign}, carried by ${houseLordName}. The running period is ${dasha.lord} until ${plainDate(dasha.endsAt)}, so the matter moves with the dasha rather than with effort alone.`,
+    // The period is named by what it does, not by the word for it: it runs until a date, and
+    // it moves the matter on its own schedule. The lagna and house numbers sit in the basis.
+    answer: `${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}. The slow cycle you are in runs until ${plainDate(dasha.endsAt)}, so this moves on its own schedule rather than with effort alone.`,
     timeline: dashaSequence(moon.longitude, birthUtc, now, 2).map((p) => ({
       date: new Date(p.startsAt).toISOString().slice(0, 10),
       what: `${p.lord} mahadasha ${new Date(p.startsAt) <= now ? "began" : "begins"}`,
@@ -575,6 +579,11 @@ const SUIT_PLANET: Record<Topic["tarot"], string> = {
   major: "Sun",
 };
 
+/** A card that landed upside down, said the way a person would say it. */
+function wayUp(reversed: boolean): string {
+  return reversed ? "upside down" : "the right way up";
+}
+
 export function tarotReading(
   chart: BirthChartResult,
   topic: Topic,
@@ -597,22 +606,22 @@ export function tarotReading(
     systemLabel: "Tarot",
     topic: topic.id,
     topicLabel: topic.label,
-    headline: cards[1] ? `${cards[1].name}${cards[1].reversed ? " reversed" : ""} at the centre` : "A three-card draw",
+    headline: cards[1] ? `${cards[1].name} at the centre, ${wayUp(cards[1].reversed)}` : "A three-card draw",
     summary,
     stance: { lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging", why: `${uprightCount} of 3 cards upright (a weak signal: tarot is not a scoring system)` },
-    answer: `Three cards drawn for ${topic.label.toLowerCase()}: ${cards.map((c) => `${c.name}${c.reversed ? " reversed" : ""}`).join(", ")}. ${uprightCount} of 3 landed upright, and the guidance card is ${cards[2]?.name ?? "not drawn"}.`,
+    answer: `Three cards drawn for ${topic.label.toLowerCase()}: ${cards.map((c) => `${c.name}, ${wayUp(c.reversed)}`).join("; ")}. ${uprightCount === 3 ? "All three landed the right way up" : uprightCount === 0 ? "All three landed upside down" : `${uprightCount} of the three landed the right way up`}, and the guidance card is ${cards[2]?.name ?? "not drawn"}.`,
     verdict: composeVerdict({
       topicId: topic.id,
       lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging",
       confidence: "low",
       window: null,
-      headline: `${cards[1]?.name ?? "The draw"} in the present position, ${uprightCount === 0 ? "none of the three upright" : uprightCount === 3 ? "all three upright" : `${uprightCount} of the three upright`}: the draw is read as a prompt for thinking, not as a forecast.`,
-      takeaway: `${cards[0] ? `Behind it sits ${cards[0].name}${cards[0].reversed ? " reversed" : ""}` : "The past position is empty"}${cards[2] ? `, and the guidance position holds ${cards[2].name}${cards[2].reversed ? " reversed" : ""}` : ""}. ${cards[1] ? `Read as what is actually on the table, it means ${(cards[1].reversed ? cards[1].reversedMeaning : cards[1].uprightMeaning).toLowerCase().replace(/\.$/, "")}` : "Nothing sits in the present position"}.`,
+      headline: `${cards[1]?.name ?? "The draw"} is on the table - ${uprightCount === 3 ? "all three cards landed the right way up" : uprightCount === 0 ? "all three landed upside down" : `${uprightCount} of the three landed the right way up`}.`,
+      takeaway: `${cards[0] ? `Behind it sits ${cards[0].name}, ${wayUp(cards[0].reversed)}` : "The past position is empty"}${cards[2] ? `, and the guidance card is ${cards[2].name}, ${wayUp(cards[2].reversed)}` : ""}. ${cards[1] ? `Read as what is actually on the table, it means ${(cards[1].reversed ? cards[1].reversedMeaning : cards[1].uprightMeaning).toLowerCase().replace(/\.$/, "")}` : "Nothing sits in the present position"}.`,
       step: cards[0]
         ? `${cards[0].name} is the pattern already in motion; name it out loud before you act on the guidance card.`
         : null,
       watch: cards[2]
-        ? `The guidance card is ${cards[2].name}${cards[2].reversed ? " reversed" : ""}: ${(cards[2].reversed ? cards[2].reversedMeaning : cards[2].uprightMeaning).toLowerCase()}`
+        ? `The guidance card is ${cards[2].name}, ${wayUp(cards[2].reversed)}: ${(cards[2].reversed ? cards[2].reversedMeaning : cards[2].uprightMeaning).toLowerCase()}`
         : null,
       honesty:
         "A tarot draw gives no date, and one draw cannot be checked against another: ask again and the cards change. Read this as a prompt for thinking about the question.",

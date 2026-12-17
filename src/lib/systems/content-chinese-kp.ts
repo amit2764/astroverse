@@ -146,13 +146,16 @@ export function chineseReading(
       window: chineseWindow,
       // The day master leads in plain words, and the animal says how the question is met.
       headline: `${Art(dayElement)} ${dayElement.toLowerCase()} day master - the question is met ${animal.toLowerCase()}-style.`,
-      watch: `The day master is ${dayElement.toLowerCase()}, so this is met that way before it is met any other.`,
+      watch: `Watch for the first small sign of movement rather than a big gesture: a ${animal.toLowerCase()}'s way is to take its time and then commit.`,
       step: `Move with the ${element.toLowerCase()} of the year rather than against it.`,
-      takeaway: `The year gives a ${element} ${animal} and the day stem makes ${art(dayElement)} ${dayElement.toLowerCase()} day master. This question is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
+      // The headline already says how it is met, so the paragraph says it once more only as
+      // what it looks like in practice.
+      takeaway: `The year gives a ${element} ${animal} and the day stem makes ${art(dayElement)} ${dayElement.toLowerCase()} day master. In practice: ${element === "Water" ? "the matter moves by going around the obstacle rather than through it" : element === "Wood" ? "it grows into itself slowly and visibly, so early signs matter more than early promises" : element === "Fire" ? "it moves fastest once it is out in the open, so saying it aloud is part of the work" : element === "Earth" ? "nothing settles until the ground does, so patience is the active ingredient" : "it is decided by cutting a clean line and holding it"}.`,
     }),
     headline: `${element} ${animal} · ${dayP.stem} day master`,
     summary: `Four pillars for this moment: ${pillars.map((p) => `${p.stem} ${p.branch}`).join(", ")}. The year gives the ${element} ${animal}, and the day stem ${dayP.stem} is the self the chart is read around.`,
-    answer: `In Chinese terms this is a ${element} ${animal} with ${art(dayElement)} ${dayElement.toLowerCase()} day master, so ${topic.label.toLowerCase()} is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
+    // The headline already says how it is met, so this says what that looks like in practice.
+    answer: `In practice that means ${element === "Water" ? "the matter moves by going around the obstacle rather than through it" : element === "Wood" ? "it grows into itself slowly and visibly, so early signs matter more than early promises" : element === "Fire" ? "it moves fastest once it is out in the open, so saying it aloud is part of the work" : element === "Earth" ? "nothing settles until the ground does, so patience is the active ingredient" : "it is decided by cutting a clean line and holding it"}.`,
     evidence: [
       ...pillars.map((p) => `${p.label}: ${p.stem} ${p.branch} (${p.element}, ${p.polarity})`),
       `Next year turns at Lichun, around ${nextYear.toISOString().slice(0, 10)}`,
