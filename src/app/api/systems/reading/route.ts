@@ -172,7 +172,7 @@ export async function POST(req: NextRequest) {
       };
     } else if (system === "jaimini") {
       const chart = calculateBirthChart(input, "vedic");
-      const built = jaiminiReading(chart, topic);
+      const built = jaiminiReading(chart, topic, now);
       reading = {
         system: "jaimini",
         systemLabel: "Jaimini",

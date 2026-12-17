@@ -30,10 +30,11 @@ export interface VoidOfCourse {
  * The planets are carried from the start and the ingress and interpolated, so a
  * planet that moves during the window is not treated as frozen.
  */
-export function moonVoidOfCourse(now: Date): VoidOfCourse {
-  const signAt = (d: Date) => SIGNS[Math.floor(norm(moonLongitudeAt(d)) / 30) % 12];
-  const sign = signAt(now);
+const signAt = (d: Date) => SIGNS[Math.floor(norm(moonLongitudeAt(d)) / 30) % 12];
 
+/** When the Moon leaves the sign it is in, to the minute. */
+export function moonIngressMs(now: Date): number | null {
+  const sign = signAt(now);
   let t = now.getTime();
   let ingressMs: number | null = null;
   for (let i = 0; i < 940; i += 1) {
@@ -43,22 +44,74 @@ export function moonVoidOfCourse(now: Date): VoidOfCourse {
       break;
     }
   }
-  if (ingressMs === null) return { void: false, ingressMs: null, moonSign: sign };
+  if (ingressMs === null) return null;
 
   // The walk lands on the first ten minute step that is already in the next sign,
   // so the bracket it found is up to ten minutes late. A warning that says "start
   // nothing before this time" must not err late, so the bracket is bisected to the
   // minute and the time it reports is the same whichever moment it is asked at.
-  {
-    let lo = ingressMs - STEP;
-    let hi = ingressMs;
-    while (hi - lo > 60 * 1000) {
-      const mid = lo + Math.floor((hi - lo) / 2);
-      if (signAt(new Date(mid)) === sign) lo = mid;
-      else hi = mid;
-    }
-    ingressMs = hi;
+  let lo = ingressMs - STEP;
+  let hi = ingressMs;
+  while (hi - lo > 60 * 1000) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (signAt(new Date(mid)) === sign) lo = mid;
+    else hi = mid;
   }
+  return hi;
+}
+
+export interface AspectCrossing {
+  /** When the aspect perfects, in epoch milliseconds. */
+  at: number;
+  /** The aspect angle that perfects. */
+  angle: number;
+}
+
+/**
+ * When the Moon's next applying aspect to one planet perfects, before it leaves
+ * the sign it is in. Horary reads that perfection as the moment the question
+ * resolves, so this is the only clock a prashna chart has. The planet is carried
+ * from now to the ingress and interpolated, so a planet that moves over the
+ * window is not treated as frozen.
+ */
+export function moonNextAspectTo(now: Date, planet: string): AspectCrossing | null {
+  const start = getTransitPositions(now).find((p) => p.planet === planet);
+  if (!start) return null;
+  const ingressMs = moonIngressMs(now) ?? now.getTime() + 3 * 24 * 60 * 60 * 1000;
+  const end = getTransitPositions(new Date(ingressMs)).find((p) => p.planet === planet);
+  const delta = end ? shortest(end.longitude - start.longitude) : 0;
+  const span = ingressMs - now.getTime();
+  const separationAt = (ms: number) => {
+    const frac = span ? Math.min(1, Math.max(0, ms / span)) : 0;
+    return Math.abs(shortest(moonLongitudeAt(new Date(now.getTime() + ms)) - (start.longitude + delta * frac)));
+  };
+
+  let previous = separationAt(0);
+  for (let ms = STEP; ms <= span; ms += STEP) {
+    const separation = separationAt(ms);
+    for (const angle of ASPECTS) {
+      if ((previous - angle) * (separation - angle) < 0) {
+        const closing = previous > angle;
+        let lo = ms - STEP;
+        let hi = ms;
+        while (hi - lo > 60 * 1000) {
+          const mid = lo + Math.floor((hi - lo) / 2);
+          const at = separationAt(mid);
+          if (closing ? at > angle : at < angle) lo = mid;
+          else hi = mid;
+        }
+        return { at: now.getTime() + hi, angle };
+      }
+    }
+    previous = separation;
+  }
+  return null;
+}
+
+export function moonVoidOfCourse(now: Date): VoidOfCourse {
+  const sign = signAt(now);
+  const ingressMs = moonIngressMs(now);
+  if (ingressMs === null) return { void: false, ingressMs: null, moonSign: sign };
 
   const span = ingressMs - now.getTime();
   const atStart = getTransitPositions(now);

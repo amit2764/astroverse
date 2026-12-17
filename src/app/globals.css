@@ -1050,10 +1050,11 @@ input[type="datetime-local"] {
   -webkit-overflow-scrolling: touch;
   padding: 8px 2px 10px;
   scroll-padding-left: 2px;
-  /* The pills never clip mid-word at the right edge: the last 48px dissolve, which is wide
-     enough to take a pill out entirely rather than leave half of one legible. */
-  mask-image: linear-gradient(to right, black calc(100% - 48px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 48px), transparent 100%);
+  /* Nothing is hard-sliced at either edge. The left edge starts on a pill boundary (see
+     lib/method-strip.ts), and the right edge dissolves over the last 28px so the row reads
+     as continuing past the screen instead of ending in a gap or a cut. */
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
 }
 
 .method-strip::-webkit-scrollbar {
@@ -1178,16 +1179,6 @@ input[type="datetime-local"] {
 
 /* Scrolled away from its start, the track fades its left edge the same way, so the pill
    passing under it dissolves instead of being cut mid-word. */
-.method-strip-wrap[data-fade="left"] .method-strip {
-  mask-image: linear-gradient(to right, transparent 0, black 48px, black 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0, black 48px, black 100%);
-}
-
-.method-strip-wrap[data-fade="both"] .method-strip {
-  mask-image: linear-gradient(to right, transparent 0, black 48px, black calc(100% - 48px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0, black 48px, black calc(100% - 48px), transparent 100%);
-}
-
 .method-strip-wrap[data-fade="left"] .strip-fade-left,
 .method-strip-wrap[data-fade="both"] .strip-fade-left,
 .method-strip-wrap[data-fade="right"] .strip-fade-right,

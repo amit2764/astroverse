@@ -78,6 +78,8 @@ describe("the answer to a marriage question", () => {
       ["progressions", verdictOf(progressionsReading(tropical, birthUtc, marriage, now, 330))],
       ["solar return", verdictOf(solarReturnReading(tropical, marriage, now, 330, amit.latitude, amit.longitude))],
       ["transit calendar", verdictOf(transitCalendarReading(tropical, marriage, now, 330))],
+      ["jaimini", verdictOf(jaiminiReading(sidereal, marriage, now))],
+      ["prashna", verdictOf(prashnaReading(sidereal, marriage, now, "25.44, 81.84"))],
     ];
     for (const [name, verdict] of chartMethods) {
       expect(verdict.window, `${name} window`).not.toBeNull();
@@ -94,8 +96,6 @@ describe("the answer to a marriage question", () => {
       ["celtic", verdictOf(celticCrossReading(tropical, marriage))],
       ["yes no", verdictOf(yesNoReading(marriage))],
       ["chaldean", verdictOf(chaldeanReading("Amit Kaushal", amit.birthDate, marriage))],
-      ["jaimini", verdictOf(jaiminiReading(sidereal, marriage))],
-      ["prashna", verdictOf(prashnaReading(sidereal, marriage, now, "25.44, 81.84"))],
     ];
     const lines = cannotDate.map(([name, v]) => {
       expect(v.window, name).toBeNull();
@@ -127,7 +127,7 @@ describe("the answer to a marriage question", () => {
         ["chaldean", verdictOf(chaldeanReading("Amit Kaushal", amit.birthDate, topic))],
         ["chinese", verdictOf(chineseReading(amit.birthDate, birthUtc, 8, 267, topic, now))],
         ["kp", verdictOf(kpReading(sidereal, topic, now))],
-        ["jaimini", verdictOf(jaiminiReading(sidereal, topic))],
+        ["jaimini", verdictOf(jaiminiReading(sidereal, topic, now))],
         ["prashna", verdictOf(prashnaReading(sidereal, topic, now, "25.44, 81.84"))],
         ["iching", verdictOf(ichingReading(topic, castHexagram(() => 1)))],
         ["runes", verdictOf(runesReading(topic, drawRunes()))],

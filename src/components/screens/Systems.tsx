@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 import { ExplainedText, basisLabel } from "./Result";
 import type { BirthPayload } from "./Today";
 import ThemePill from "@/components/ThemePill";
+import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
 import FixedBarGap from "@/components/FixedBarGap";
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
@@ -111,6 +112,8 @@ export function Systems({
     };
   }, [birth, selected, topic.id, readings]);
 
+  /** The row's edges are geometry: the mask hides only the pill that would be cut, and a
+   *  settled scroll is pulled back to a pill boundary so nothing is sliced at the left. */
   function updateFade() {
     const track = strip.current;
     if (!track) return;
@@ -119,13 +122,18 @@ export function Systems({
     const right = max > 4 && track.scrollLeft < max - 4;
     const next = left && right ? "both" : left ? "left" : right ? "right" : "none";
     setFade((cur) => (cur === next ? cur : next));
+    if (settle.current) window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => snapMethodStrip(track), 140);
   }
 
   useEffect(() => {
     updateFade();
     const onResize = () => updateFade();
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (settle.current) window.clearTimeout(settle.current);
+    };
     // The strip's width changes with the topic and the methods it offers.
   }, [topic.id, methods.length]);
 
@@ -174,20 +182,12 @@ export function Systems({
     if (!track) return;
     const pill = track.querySelector<HTMLButtonElement>('[data-on="true"]');
     if (!pill) return;
-    const frame = requestAnimationFrame(() => {
-      const trackBox = track.getBoundingClientRect();
-      const pillBox = pill.getBoundingClientRect();
-      const offLeft = pillBox.left - trackBox.left;
-      const offRight = pillBox.right - trackBox.right;
-      if (offLeft >= 0 && offRight <= 0) return;
-      const target = offRight > 0 ? track.scrollLeft + offRight + 56 : track.scrollLeft + offLeft - 16;
-      track.scrollTo({ left: Math.max(0, target), behavior: "auto" });
-      updateFade();
-    });
+    const frame = requestAnimationFrame(() => alignSelectedPill(track));
     return () => cancelAnimationFrame(frame);
   }, [topic.id, selected]);
   const label = methods.find((m) => m.id === selected)?.label ?? "";
   const strip = useRef<HTMLDivElement>(null);
+  const settle = useRef<number | null>(null);
   const callout = useRef<HTMLDivElement>(null);
   /** Which ends of the pill strip have content beyond them, so the edge fade only shows there. */
   const [fade, setFade] = useState<"none" | "left" | "right" | "both">("none");
@@ -232,12 +232,13 @@ export function Systems({
               aria-selected={m.id === selected}
               className="method-pill"
               data-on={m.id === selected}
+              data-method-pill
               onClick={() => setSelected(m.id)}
             >
               {m.label}
             </button>
           ))}
-          <button type="button" className="method-pill method-pill-compare" onClick={onDeepDive}>
+          <button type="button" className="method-pill method-pill-compare" data-method-pill onClick={onDeepDive}>
             Compare all
           </button>
         </div>

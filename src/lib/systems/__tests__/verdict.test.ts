@@ -48,7 +48,7 @@ function allReadings(topicId: string): SystemReading[] {
   ];
   const chinese = chineseReading(input.birthDate, birthUtc, 8, 267, topic, now);
   const kp = kpReading(sidereal, topic, now);
-  const jaimini = jaiminiReading(sidereal, topic);
+  const jaimini = jaiminiReading(sidereal, topic, now);
   const prashna = prashnaReading(sidereal, topic, now, "25.44, 81.84");
   const iching = ichingReading(topic, castHexagram(() => 1));
   const runes = runesReading(topic, drawRunes());

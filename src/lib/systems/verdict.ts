@@ -425,7 +425,7 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   const timing = !window
     ? (input.honesty ?? NO_DATE)
     : farOff
-      ? `Not before ${plainDate(window.from)}, and that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Nothing inside the next three years favours it.`
+      ? `Not before ${plainDate(window.from)}: ${window.label} That stretch runs to ${plainDate(window.to)}, and nothing inside the next three years favours it.`
       : opensLater
         ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Put the decision inside it.`
         : `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`;

@@ -5,6 +5,7 @@ import type { SystemReading } from "@/lib/systems/catalog";
 import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary";
 import { TarotSpread } from "@/components/TarotCard";
 import ThemePill from "@/components/ThemePill";
+import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
 import { TOPICS } from "@/lib/systems/catalog";
 
 /**
@@ -173,6 +174,10 @@ export function Result({
   // not scrolled to, so the row always reads from its first method.
   const strip = useRef<HTMLDivElement>(null);
   const [fade, setFade] = useState<"none" | "left" | "right" | "both">("none");
+  // The row's edges are geometry: the mask hides only the pill that would be cut, and
+  // once a scroll settles the row is pulled back to a pill boundary so nothing is
+  // sliced at the left either.
+  const settle = useRef<number | null>(null);
   const updateFade = () => {
     const track = strip.current;
     if (!track) return;
@@ -181,12 +186,17 @@ export function Result({
     const right = max > 4 && track.scrollLeft < max - 4;
     const next = left && right ? "both" : left ? "left" : right ? "right" : "none";
     setFade((cur) => (cur === next ? cur : next));
+    if (settle.current) window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => snapMethodStrip(track), 140);
   };
   useEffect(() => {
     updateFade();
     const onResize = () => updateFade();
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (settle.current) window.clearTimeout(settle.current);
+    };
   }, [reading.system, methods.length]);
 
   // The row starts at its first method. The active pill is only brought into view when it
@@ -198,14 +208,9 @@ export function Result({
     const pill = track.querySelector<HTMLButtonElement>('[data-on="true"]');
     if (!pill) return;
     const frame = requestAnimationFrame(() => {
-      const trackBox = track.getBoundingClientRect();
-      const pillBox = pill.getBoundingClientRect();
-      const offLeft = pillBox.left - trackBox.left;
-      const offRight = pillBox.right - trackBox.right;
-      if (offLeft >= 0 && offRight <= 0) return;
-      const target = offRight > 0 ? track.scrollLeft + offRight + 56 : track.scrollLeft + offLeft - 16;
-      track.scrollTo({ left: Math.max(0, target), behavior: "auto" });
-      updateFade();
+      // The chosen method becomes the first whole pill in the row rather than a pill
+      // parked against an edge with a sliced neighbour beside it.
+      alignSelectedPill(track);
     });
     return () => cancelAnimationFrame(frame);
   }, [reading.system, methods.length]);
@@ -315,6 +320,7 @@ export function Result({
                 aria-selected={method.id === reading.system}
                 className="method-pill"
                 data-on={method.id === reading.system}
+                data-method-pill
                 onClick={() => onSelect(method.id)}
               >
                 {method.label}
