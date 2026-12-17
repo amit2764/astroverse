@@ -4591,6 +4591,13 @@ html[data-has-profile] .prerender-frame {
   color: var(--muted);
 }
 
+.deadend-line {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
 .deepdive-note {
   margin-top: 14px;
   font-size: 13px;

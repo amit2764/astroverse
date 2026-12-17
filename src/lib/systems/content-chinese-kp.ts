@@ -520,7 +520,7 @@ export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
     // The paragraph says the same thing as the headline in everyday words: the deciding
     // planet, the ones read with it, and which side of the chart they fall on. The house
     // numbers and the sub-lord method stay in the basis and the sections.
-    takeaway: `The planet that decides this question is ${decisive}${Array.from(significators).filter((p) => p !== decisive).length ? `, and it is read alongside ${Array.from(significators).filter((p) => p !== decisive).join(", ")}` : ", and nothing else is read with it"}. ${forMatter.length && !againstMatter.length ? "All of them fall in the parts of the chart that answer yes, and in none that answer no" : againstMatter.length && !forMatter.length ? "All of them fall in the parts of the chart that answer no, and in none that answer yes" : "They fall in the parts of the chart that answer yes and in the parts that answer no"}.`,
+    takeaway: `${decisive} decides this question. ${forMatter.length && !againstMatter.length ? "Everything that carries it points to yes, and nothing points the other way." : againstMatter.length && !forMatter.length ? "Everything that carries it points to no, and nothing points the other way." : "It is pulled in both directions: part of the chart says yes and part says no, which is why the answer is a wait rather than a yes or a no."}`,
     basis: cuspSub
       ? `The ${ordinal(primary)} cusp's sub lord is ${decisive}, and the planets signifying this matter are ${Array.from(significators).join(", ")}${againstMatter.length ? `, with the ${Array.from(new Set(againstMatter)).map((h) => wordOrdinal(h)).join(" and ")} house denying it` : ""}.`
       : null,

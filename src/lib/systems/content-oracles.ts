@@ -404,7 +404,18 @@ export function runesReading(topic: Topic, draw: RuneDraw[] = drawRunes()) {
       // The name alone here: the clause after it already says how the draw landed, and the
       // card's own face carries the orientation. "Algiz (merkstave) at the centre, 1 of 3
       // merkstave" said the same word twice inside one sentence, so the parenthetical goes.
-      headline: `${RUNES[draw[1].index].glyph} ${RUNES[draw[1].index].name} at the centre, ${draw.filter((d) => d.reversed).length} of 3 merkstave: ${draw.filter((d) => d.reversed).length === 0 ? "nothing is turned against the question" : "the merkstave runes are the part working against it"}.`,
+      // Plain words instead of the merkstave count: a merkstave rune is one that landed
+      // upside down, and what a reader needs is whether any of them works against them.
+      headline: `${RUNES[draw[1].index].name} sits at the centre - ${(() => {
+        const turned = draw.filter((d) => d.reversed).length;
+        return turned === 0
+          ? "nothing is working against you"
+          : turned === 1
+            ? "one rune is working against you"
+            : turned === 2
+              ? "two runes are working against you"
+              : "all three are working against you";
+      })()}.`,
       watch: `${label(draw[2])} is the rune ahead, and its theme is ${RUNES[draw[2].index].theme}.`,
       step: `Act on the centre rune first: ${RUNES[draw[1].index].theme}.`,
       takeaway: `Behind it sits ${label(draw[0])}, and ahead of it ${label(draw[2])}. The centre rune makes this about ${RUNES[draw[1].index].theme}.`,

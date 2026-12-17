@@ -6,7 +6,6 @@ import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary"
 import { RevealRow, TarotSpread } from "@/components/TarotCard";
 import { shareStoryCard } from "@/lib/story-card";
 import ThemePill from "@/components/ThemePill";
-import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
 import { spreadHint, verdictHeld } from "@/lib/reveal";
@@ -184,7 +183,6 @@ export function Result({
   const turn = (index: number) => setTurned((current) => (current.includes(index) ? current : [...current, index]));
   const [flash, setFlash] = useState<number | null>(null);
   const verdict = reading.verdict;
-  const lean = useLeanExplainer();
   // The card shows a council score only when this screen actually holds one. It does not:
   // the council is computed where the methods are compared, and a number derived from the
   // single verdict here would be an invented score on something he can post.
@@ -415,9 +413,7 @@ export function Result({
             <span className="min-w-0 flex-1 basis-[150px] text-[12px] leading-[1.3] text-[var(--muted)]">
               {verdict.qualifier}
             </span>
-            <LeanTrigger open={lean.open} toggle={lean.toggle} id={lean.id} />
           </div>
-          <LeanCallout open={lean.open} id={lean.id} />
           {verdict.caution ? <p className="verdict-caution">{verdict.caution}</p> : null}
           <h1 className="serif mt-3 t-title leading-[1.16]">{verdict.headline}</h1>
           <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{verdict.takeaway}</p>

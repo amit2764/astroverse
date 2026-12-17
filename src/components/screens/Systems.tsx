@@ -9,7 +9,6 @@ import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
-import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
 import { awardXp, loadProgress } from "@/lib/progress";
 import FixedBarGap from "@/components/FixedBarGap";
 
@@ -193,9 +192,6 @@ export function Systems({
     .filter((entry): entry is SystemReading => typeof entry !== "string")
     .map((entry) => entry.verdict?.lean)
     .filter((lean): lean is "supportive" | "mixed" | "challenging" => Boolean(lean));
-  // One explainer, on the method's own badge. The summary card is gone from this screen: his
-  // 01:37 brief, because a count above a single reading read as a contradiction of it.
-  const verdictLean = useLeanExplainer();
   // Three methods on one question is one of his four earning rules, and it pays once a day.
   useEffect(() => {
     if (spoken.length < 3) return;
@@ -212,6 +208,8 @@ export function Systems({
     return () => cancelAnimationFrame(frame);
   }, [topic.id, selected]);
   const label = methods.find((m) => m.id === selected)?.label ?? "";
+  // The method to offer when this one cannot run: the first one that is not this one.
+  const nextMethod = methods.find((m) => m.id !== selected) ?? null;
   const strip = useRef<HTMLDivElement>(null);
   const settle = useRef<number | null>(null);
   const callout = useRef<HTMLDivElement>(null);
@@ -288,10 +286,15 @@ export function Systems({
           <Spinner label={`Reading ${label} for ${topic.label.toLowerCase()}`} />
         </div>
       ) : current === "error" ? (
+        // A dead end is a thing to get out of, not a red wall: one plain sentence saying what
+        // this method needs, and one tap to a method that works with what the chart has.
         <div className="px-6">
-          <div className="banner banner-error mt-3">
-            {label} could not be run for this topic. Try another method, or open the full reading.
-          </div>
+          <p className="deadend-line">{label} needs a detail your chart does not have, so it cannot answer this one.</p>
+          {nextMethod ? (
+            <button type="button" className="btn btn-quiet btn-inline mt-2" onClick={() => setSelected(nextMethod.id)}>
+              Try {nextMethod.label} instead
+            </button>
+          ) : null}
         </div>
       ) : (
         <article className="reading-card">
@@ -307,9 +310,7 @@ export function Systems({
                   {current.verdict.pill}
                 </span>
                 <span className="min-w-0 flex-1 basis-[120px] t-meta text-[var(--muted)]">{current.verdict.qualifier}</span>
-                <LeanTrigger className="shrink-0" open={verdictLean.open} toggle={verdictLean.toggle} id={verdictLean.id} />
               </div>
-              <LeanCallout open={verdictLean.open} id={verdictLean.id} />
               {current.verdict.caution ? (
                 <p className="verdict-caution">{current.verdict.caution}</p>
               ) : null}

@@ -393,10 +393,16 @@ export function transitCalendarReading(
       window: firstGood
         ? windowAround(firstGood.when, 7, `the fortnight around the exact hit on your ${firstGood.target.toLowerCase()}.`)
         : null,
-      headline: `${hits.length} exact transits, the first on ${firstGood ? fmtDate(firstGood.when, offsetMinutes) : "no date"}: ${net >= 2 ? "the supportive angles outnumber the testing ones" : net <= -2 ? "the testing angles outnumber the supportive ones" : "support and friction arrive in equal measure"}.`,
-      watch: `The first hit is ${firstGood ? `${firstGood.planet} ${firstGood.aspect}` : "none yet"}, and its tone is ${firstGood?.tone ?? "unread"}.`,
+      // Plain and dated: when the help starts, and whether it outweighs the friction. The
+      // count of exact hits and the angles stay in Explore why.
+      headline: firstGood
+        ? `${net >= 2 ? "Help arrives" : net <= -2 ? "Friction arrives" : "Mixed weather arrives"} from ${fmtDate(firstGood.when, offsetMinutes)} - ${net >= 2 ? "more support than resistance" : net <= -2 ? "more resistance than support" : "as much support as resistance"}.`
+        : "Nothing exact lands on this question in the next year.",
+      watch: firstGood
+        ? `Watch how the weeks around ${fmtDate(firstGood.when, offsetMinutes)} feel: that is when the first real push comes.`
+        : "Watch for the subject to move at all: nothing in the sky is pushing it this year.",
       step: `Put the decision in the fortnight around ${firstGood ? fmtDate(firstGood.when, offsetMinutes) : "no date this year"}.`,
-      takeaway: `${firstGood ? `${firstGood.planet} ${firstGood.aspect} your ${firstGood.target} on ${fmtDate(firstGood.when, offsetMinutes)}` : "No planet reaches the points that rule this question"}. ${net > 0 ? "Put the ask or the move inside the fortnight around that date, because the ground helps more often than it resists" : net < 0 ? "Expect the friction to land first, so keep anything reversible until the later hits have passed" : "Take the date as a checkpoint rather than a green light, since the chart gives as much as it takes"}.`,
+      takeaway: `${firstGood ? `The first real opening is the fortnight around ${fmtDate(firstGood.when, offsetMinutes)}` : "Nothing in the next twelve months reaches the part of your chart that rules this question"}. ${net > 0 ? "Make the ask or the move inside that window, because the sky helps more often than it resists." : net < 0 ? "Expect the friction first, so keep anything you cannot undo until the later dates have passed." : "Treat that date as a checkpoint rather than a green light, because the chart gives as much as it takes."}`,
       honesty: firstGood
         ? null
         : "No exact hit from Jupiter, Saturn or Mars reaches the points that rule this question in the next twelve months, so no window can be given.",

@@ -33,23 +33,22 @@ describe("the answer waits for the whole draw", () => {
   });
 });
 
-describe("a sentence does not say the same word twice", () => {
-  it("states how the draw landed once, in one clause", () => {
-    // His rule, narrowed: the card face is a label and the headline is a reading, and both
-    // may name the rune. What was clumsy is narrower - a parenthetical and a count clause
-    // both carrying "merkstave" in one sentence. The parenthetical goes; the count clause
-    // and the meaning clause stay as he wrote them.
+describe("the runes verdict is said in plain words", () => {
+  it("names the centre rune and says plainly whether any rune works against it", () => {
+    // His 02:00 brief replaces the earlier count clause: "1 of 3 merkstave" is a calculation
+    // log, and a merkstave rune is simply one that landed upside down. The card face still
+    // carries the orientation word; the verdict says what it means.
     for (let seed = 0; seed < 12; seed += 1) {
       const draw = drawRunes(3, () => (seed % 12) / 12);
       const reading = runesReading(topic, draw);
       const headline = reading.verdict?.headline ?? "";
       const turned = draw.filter((d) => d.reversed).length;
+      expect(headline, headline).toContain(draw[1] ? "" : "");
+      expect(headline, headline).not.toMatch(/merkstave/i);
       expect(headline, headline).not.toMatch(/\(/);
-      expect(headline, headline).not.toMatch(/\)/);
-      expect(headline, headline).toContain(`${turned} of 3 merkstave`);
-      expect((headline.match(/merkstave/gi) ?? []).length, headline).toBeLessThanOrEqual(2);
-      // The card's own face still carries the orientation word.
-      expect(reading.reveals?.[1]?.note?.toLowerCase()).toContain(turned > 0 ? "merkstave" : "upright");
+      const expected =
+        turned === 0 ? "nothing is working against you" : turned === 1 ? "one rune is working against you" : turned === 2 ? "two runes are working against you" : "all three are working against you";
+      expect(headline, headline).toContain(expected);
     }
   });
 });

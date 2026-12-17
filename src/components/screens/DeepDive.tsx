@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import { pillBand, verdictKind } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { Spinner } from "@/components/ui";
-import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
-import { LEAN_SUBTITLE } from "@/lib/lean-copy";
 import { SYSTEMS, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import type { BirthPayload } from "./Today";
 
@@ -29,8 +27,6 @@ export function DeepDive({
   onBack: () => void;
 }) {
   const [readings, setReadings] = useState<SystemReading[] | null>(null);
-  const lean = useLeanExplainer();
-  const plainLean = useLeanExplainer();
   const [failed, setFailed] = useState<string[]>([]);
 
   useEffect(() => {
@@ -99,12 +95,6 @@ export function DeepDive({
       <header className="mb-3">
         <h1 className="serif t-headline leading-[1.12]">Every method, one question</h1>
         <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary font-semibold leading-[1.5]">{summary}</p>
-        {/* His one-line subtitle sits directly under the tally, with the ? beside it. */}
-        <p className="lean-subtitle">{LEAN_SUBTITLE}</p>
-        <div className="lean-subtitle-row">
-          <LeanTrigger open={lean.open} toggle={lean.toggle} id={lean.id} />
-        </div>
-        <LeanCallout open={lean.open} id={lean.id} />
       </header>
 
       <section className="mt-6">
@@ -129,12 +119,7 @@ export function DeepDive({
 
       {without.length ? (
         <section className="mt-7 border-t border-[var(--border)] pt-6">
-          {/* The word lean appears in this heading too, so the explanation is reachable here. */}
-          <div className="lean-subtitle-row">
-            <p className="eyebrow">Descriptive only, no lean</p>
-            <LeanTrigger open={plainLean.open} toggle={plainLean.toggle} id={plainLean.id} />
-          </div>
-          <LeanCallout open={plainLean.open} id={plainLean.id} />
+          <p className="eyebrow mb-2">Descriptive only, no lean</p>
           <ul className="space-y-2">
             {without.map((r) => (
               <li key={r.system} className="t-secondary leading-[1.62] text-[var(--text-soft)]">
@@ -158,7 +143,7 @@ export function DeepDive({
       <section className="banner mt-3">
         <p className="eyebrow mb-1">What this comparison cannot do</p>
         <p className="t-secondary leading-[1.62]">
-          A lean is one classical rule per method, not a forecast. Agreement between methods is not proof, because several of them read the same sky. Tarot is a random draw and is weighted as a weak signal in the wording, not in the count.
+          Each method answers from one classical rule, not from a forecast. When several agree it is a useful check rather than proof, because some of them are reading the same sky. Tarot is a random draw, so it is worded as a weak signal instead of being counted heavily.
         </p>
       </section>
     </div>
