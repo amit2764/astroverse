@@ -9,7 +9,6 @@ import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
-import { councilOf } from "@/lib/council";
 import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
 import { awardXp, loadProgress } from "@/lib/progress";
 import FixedBarGap from "@/components/FixedBarGap";
@@ -194,10 +193,8 @@ export function Systems({
     .filter((entry): entry is SystemReading => typeof entry !== "string")
     .map((entry) => entry.verdict?.lean)
     .filter((lean): lean is "supportive" | "mixed" | "challenging" => Boolean(lean));
-  const council = councilOf(spoken);
-  // Two explainers: one on the summary card, one on the method's own badge, because the word
-  // lean appears in both places and a reader may meet either first.
-  const councilLean = useLeanExplainer();
+  // One explainer, on the method's own badge. The summary card is gone from this screen: his
+  // 01:37 brief, because a count above a single reading read as a contradiction of it.
   const verdictLean = useLeanExplainer();
   // Three methods on one question is one of his four earning rules, and it pays once a day.
   useEffect(() => {
@@ -298,32 +295,6 @@ export function Systems({
         </div>
       ) : (
         <article className="reading-card">
-          {council.total > 0 ? (
-            <div className="council-card" key={council.total} data-methods={council.total} data-band={council.band}>
-              {/* Three rows, nothing said twice: the label and the score, the badge with the
-                  ratio and the ? beside it, then his one summary line with the compare link.
-                  The explanation of a lean lives behind the ?, not in the card. */}
-              <div className="council-head">
-                <span className="council-label">All methods summary</span>
-                <span className="council-score">{council.score}</span>
-              </div>
-              <div className="council-band-row">
-                <span className="council-band" data-band={council.band}>
-                  <span aria-hidden>{council.band === "yes" ? "\u2713" : council.band === "no" ? "\u00d7" : "\u2194"}</span>{" "}
-                  {council.label}
-                </span>
-                <span className="council-ratio">{council.tally}</span>
-                <LeanTrigger className="lean-help-tiny shrink-0" open={councilLean.open} toggle={councilLean.toggle} id={councilLean.id} />
-              </div>
-              <LeanCallout open={councilLean.open} id={councilLean.id} />
-              <div className="council-foot">
-                <span className="council-line">{council.summaryLine}</span>
-                <button type="button" className="council-compare" onClick={onDeepDive}>
-                  Compare all &rarr;
-                </button>
-              </div>
-            </div>
-          ) : null}
           <div className="question-callout" ref={callout}>
             <p className="question-label">The question</p>
             <p className="question-text">{topic.question}</p>

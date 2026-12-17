@@ -43,6 +43,24 @@ const posOf = (chart: BirthChartResult, planet: string) => chart.planets.find((p
 
 // --- Secondary progressions --------------------------------------------------
 
+/**
+ * How far away a slow marker is, said the way a person would say it.
+ *
+ * The computed value is in years with two decimals, and printed raw it produced "about 0.01
+ * years from now", which is a calculation artefact, not an answer. Anything under a month is
+ * said as under a month rather than as a fraction.
+ */
+function plainDistance(years: number): string {
+  if (!Number.isFinite(years) || years <= 0) return "within the next month";
+  if (years < 0.08) return "in under a month";
+  if (years < 1) {
+    const months = Math.max(1, Math.round(years * 12));
+    return `in about ${months} month${months === 1 ? "" : "s"}`;
+  }
+  const whole = Math.round(years);
+  return `in about ${whole} year${whole === 1 ? "" : "s"}`;
+}
+
 export function progressionsReading(
   chart: BirthChartResult,
   birthUtc: Date,
@@ -75,12 +93,12 @@ export function progressionsReading(
         sunMoved
           ? `That is a change from your natal ${natalSun ? signOfLongitude(natalSun.longitude) : "sign"}: the progressed Sun changes sign roughly every thirty years, and you are past that line. In this reading the shift is read as the layer of life you have grown into, not as a new personality.`
           : `That is still your natal sign, so you have not yet crossed the sign line in this chart. The change of progressed Sun sign, roughly every thirty years, is one of the few slow markers this method gives.`
-      }${sunIngress ? `\n\nThe progressed Sun reaches ${sunIngress.sign} around ${fmtDate(sunIngress.when, offsetMinutes)}, about ${sunIngress.yearsAway} years from now.` : ""}`,
+      }${sunIngress ? `\n\nThe progressed Sun reaches ${sunIngress.sign} around ${fmtDate(sunIngress.when, offsetMinutes)}, ${plainDistance(sunIngress.yearsAway)}.` : ""}`,
       cites: [`Progressed Sun: ${sun.sign} ${sun.degreeInSign}°`, `Natal Sun: ${natalSun ? `${signOfLongitude(natalSun.longitude)} ${degreeInSign(natalSun.longitude)}°` : "unknown"}`],
     },
     {
       title: "Your progressed Moon",
-      body: `The progressed Moon is in ${moon.sign} at ${moon.degreeInSign}°, and the angle from the progressed Sun is ${prog.moonPhase.angle}°, which makes this a [[progressed-moon|${prog.moonPhase.name}]] in the progressed cycle. That cycle runs about twenty-nine and a half years and is the fastest thing in this chart, so it is the part that actually changes while you watch.${moonIngress ? `\n\nIt reaches ${moonIngress.sign} around ${fmtDate(moonIngress.when, offsetMinutes)}, in about ${moonIngress.yearsAway} years.` : ""}`,
+      body: `The progressed Moon is in ${moon.sign} at ${moon.degreeInSign}°, and the angle from the progressed Sun is ${prog.moonPhase.angle}°, which makes this a [[progressed-moon|${prog.moonPhase.name}]] in the progressed cycle. That cycle runs about twenty-nine and a half years and is the fastest thing in this chart, so it is the part that actually changes while you watch.${moonIngress ? `\n\nIt reaches ${moonIngress.sign} around ${fmtDate(moonIngress.when, offsetMinutes)}, ${plainDistance(moonIngress.yearsAway)}.` : ""}`,
       cites: [`Progressed Moon: ${moon.sign} ${moon.degreeInSign}°`, `Phase angle: ${prog.moonPhase.angle}°`, `Phase: ${prog.moonPhase.name}`],
     },
     {

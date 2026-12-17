@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { pillBand } from "@/lib/systems/verdict";
+import { pillBand, verdictKind } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { Spinner } from "@/components/ui";
 import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
@@ -67,17 +67,29 @@ export function DeepDive({
 
   const withStance = readings.filter((r) => leanOf(r) !== null);
   const without = readings.filter((r) => leanOf(r) === null);
-  const count = (lean: string) => withStance.filter((r) => leanOf(r) === lean).length;
-  const yes = count("supportive");
-  const no = count("challenging");
-  const mixed = count("mixed");
-  const n = withStance.length;
-  let summary: string;
-  if (n === 0) summary = "The methods that ran give no lean on this question, so there is nothing to compare yet.";
-  else if (yes === n) summary = `All ${n} methods that give a lean agree: supportive.`;
-  else if (no === n) summary = `All ${n} methods that give a lean agree: challenging.`;
-  else if (yes > 0 && no > 0) summary = `The methods conflict: ${yes} lean yes, ${no} lean no${mixed ? `, ${mixed} mixed` : ""}. Where they disagree, the reasons below say why.`;
-  else summary = `${yes} lean yes, ${no} lean no, ${mixed} mixed. No direct conflict, but no strong agreement either.`;
+  // The tally counts what each method's badge says, not its lean: a HOLD is counted as a hold
+  // even where the method's rule tilts yes, which is what stops a summary reading "yes" over a
+  // card that says HOLD.
+  const kindOf = (r: SystemReading) => (r.verdict ? verdictKind(r.verdict.pill) : "none");
+  const yes = readings.filter((r) => kindOf(r) === "yes").length;
+  const hold = readings.filter((r) => kindOf(r) === "hold").length;
+  const mixed = readings.filter((r) => kindOf(r) === "mixed").length;
+  const no = readings.filter((r) => kindOf(r) === "no").length;
+  const n = yes + hold + mixed + no;
+  const parts: string[] = [];
+  if (yes) parts.push(`${yes} Yes`);
+  if (hold) parts.push(`${hold} Hold`);
+  if (mixed) parts.push(`${mixed} Mixed`);
+  if (no) parts.push(`${no} No`);
+  const tally = n === 0 ? "No method answered yet." : `${parts.join(" · ")} of ${n} methods.`;
+  const summary =
+    n === 0
+      ? "The methods that ran give no answer on this question yet."
+      : yes === n
+        ? `Every one of the ${n} methods answers Yes.`
+        : no === n
+          ? `Every one of the ${n} methods answers No.`
+          : tally;
 
   return (
     <div className="screen px-6">

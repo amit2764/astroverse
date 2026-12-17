@@ -478,6 +478,22 @@ export function pillBand(pill: string): "yes" | "hold" | "no" {
   return "no";
 }
 
+/**
+ * What a method's own badge says, in the four words a reader sees on it.
+ *
+ * This is deliberately not the lean. A lean is the summary's word for how a method tilts; the
+ * badge is the method's own answer, and a HOLD is not a yes however supportive the lean behind
+ * it was. Anything that counts methods counts these, so a tally can never say yes where the
+ * badge says HOLD.
+ */
+export function verdictKind(pill: string): "yes" | "hold" | "mixed" | "no" {
+  const word = pill.trim().toUpperCase();
+  if (word === "YES" || word === "GO" || word === "ACT NOW") return "yes";
+  if (word === "HOLD" || word === "CAUTION" || word === "ACT WITH CARE" || word === "WAIT" || word === "NOT YET") return "hold";
+  if (word === "MIXED" || word === "SPLIT") return "mixed";
+  return "no";
+}
+
 /** The plain-language copy for a topic and lean, for callers that need a piece of it. */
 export function topicCopy(topicId: TopicId, lean: Lean): LeanCopy & { watch: string } {
   const copy = TOPIC_COPY[topicId];
