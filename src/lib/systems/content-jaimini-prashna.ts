@@ -177,11 +177,12 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic, now: Date 
       : null;
   const strongHouse = karakamsaLordHouse !== null && [1, 2, 4, 5, 7, 9, 10, 11].includes(karakamsaLordHouse);
   const weakHouse = karakamsaLordHouse !== null && [6, 8, 12].includes(karakamsaLordHouse);
+  // Said as what to notice in yourself, not as where a ruler sits.
   const jaiminiWatch = strongHouse
-    ? "Watch for treating this as already decided: the support here is real, and it still does not answer for the other person."
+    ? "Watch for treating this as already settled: what supports it is real, and it still does not answer for the other person."
     : weakHouse
-      ? "Watch for the part you keep quiet about, because that is the part deciding this."
-      : "Watch for waiting on certainty before you say anything: nothing here supplies it, and the saying is what moves it.";
+      ? "Watch for the part you keep quiet about: that is the part deciding this."
+      : "Watch for waiting on certainty before you say anything: nothing here supplies it, and saying it is what moves it.";
   const jaiminiScore = houseScore(
     karakamsaLordHouse,
     karakamsaLordPos ? dignityOf(karakamsaLord, karakamsaLordPos.sign) : "neutral"
@@ -199,7 +200,9 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic, now: Date 
       // The face rows are written from the same computed house band and the same carrier
       // karaka as the panel, so the plain layer and the reasoning can never disagree.
       watch: jaiminiWatch,
-      takeaway: `${strongHouse ? "Its ruler is well placed, so the ground is there to act on." : weakHouse ? "Its ruler sits in one of the difficult houses, so what decides it is the part nobody has said yet." : "Its ruler is neither helped nor harmed, so the decision is yours to make rather than the moment's."} ${strongHouse ? "Put the question to the person this is about and let the answer be the answer." : "Say the thing you have only said to yourself before you plan anything around it."}`,
+      // No rulers or houses in the paragraph: the same three computed bands, in the words a
+      // reader can use. The chart reasoning stays in the basis.
+      takeaway: `${strongHouse ? "The ground here is solid enough to act on." : weakHouse ? "What decides this is something that has not been said out loud yet." : "Nothing here pushes it either way, so the decision is yours to make rather than the moment's."} ${strongHouse ? "Put the question to the person this is about and let the answer be the answer." : "Say the thing you have only said to yourself before you plan anything around it."}`,
       step: `Say it out loud to ${KARAKA_OBJECT[carrier.karaka] ?? "the person this is about"}, and put a date on the answer.`,
       basis: period
         ? `Timed by the ${period.sign} chara dasha period, which carries the ${carrier.karaka} in ${carrier.sign}.`
