@@ -527,6 +527,7 @@ export default function Page() {
             {reading ? (
               <Result
                 reading={reading}
+                onRedraw={() => void openSystem(reading.system)}
                 onBack={() => setStep("systems")}
                 onChangeTopic={() => setStep("landing")}
                 onLearn={() => {

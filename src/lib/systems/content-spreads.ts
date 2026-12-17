@@ -1,6 +1,6 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
 import type { DrawnTarotCard } from "@/lib/tarot/deck";
-import { drawSpread } from "@/lib/tarot/deck";
+import { cardViews, drawSpread } from "@/lib/tarot/deck";
 import type { Topic } from "./readings";
 import type { ReadingSection } from "./lore";
 import { composeVerdict } from "./verdict";
@@ -80,7 +80,7 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
     answer: `The matter sits in ${name(cards[0])}, crossed by ${name(cards[1])}. If nothing changes it lands at ${name(outcome)}: ${meaning(outcome).toLowerCase()}`,
     evidence: cards.map((c) => `${c.position}: ${name(c)}`).concat(`${chart.sunSign} Sun, for reference only`),
     sections,
-    cards,
+    cards: cardViews(cards),
   };
 }
 
@@ -103,6 +103,7 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
     },
   ];
   return {
+    cards: cardViews(cards),
     headline: `${call}, ${strength}: ${name(card)}`,
     summary: `One card for ${topic.label.toLowerCase()}: ${name(card)}, which is a ${call.toLowerCase()} by the upright and reversed rule.`,
     answer: `${call}. The card is ${name(card)}, ${meaning(card).toLowerCase()}`,

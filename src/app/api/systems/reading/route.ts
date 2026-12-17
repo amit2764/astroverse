@@ -112,6 +112,7 @@ export async function POST(req: NextRequest) {
         answer: built.answer,
         verdict: built.verdict,
         sections: built.sections,
+        cards: built.cards,
         evidence: built.evidence,
         disclaimer: DISCLAIMER,
         source: "computed",
