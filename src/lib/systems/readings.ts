@@ -242,7 +242,8 @@ export function westernReading(
     headline: windowHeadline(hitWindow, stakeOf(topic.id)),
     takeaway: westernTakeaway,
     partner: PARTNER_TOPICS.includes(topic.id) ? westernPartner(chart) : null,
-    watch: `The matter moves through the ${ordinal(rulerHouse ?? 1)} house, where ${ruler} sits, before it moves anywhere else. Follow that ground first, and the calendar second.`,
+    // The house is in the basis; this says where to look in the world, not which house it is.
+    watch: `Watch the part of life ${ruler} is sitting in for you: that is where this moves first, before any date arrives.`,
     step: hitWindow
       ? `Settle whatever is still unresolved before ${plainDate(hitWindow.from)}, so that stretch is not spent on it.`
       : null,
@@ -534,7 +535,7 @@ export function vedicReading(
     headline: windowHeadline(window, stakeOf(topic.id)),
     takeaway: vedicTakeaway,
     partner,
-    watch: `The matter moves through the ${wordOrdinal(houseLordHouse ?? 1)} house, where ${houseLordName} sits, before it moves anywhere else. Watch that ground rather than the calendar.`,
+    watch: `Watch the part of life ${houseLordName} is sitting in for you: that is where this moves first, before any date arrives.`,
     step: window
       ? `Settle whatever is still unresolved before ${plainDate(window.from)}, so that stretch is not spent on it.`
       : null,
@@ -682,7 +683,7 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date, na
       // "Personal year" is a term of the method, not a word a reader knows: the number is
       // always given with what that year is for.
       watch: `This is a year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"}, and this question's own number is ${topicNumber}.`,
-      step: `Work the ${topicNumber} into the decision: it is the note the year carries.`,
+      step: `Decide with this year's pace rather than against it: ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"} is the note to move in.`,
       takeaway: `Your birth date reduces to a life path of ${path}, the through-line of how you work. ${now.getUTCFullYear()} is a personal year of ${year}, which means a year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"}. With this question's own number, the matter reads as ${topicNumber}.`,
     }),
     answer: `Your life path is ${path} and ${now.getUTCFullYear()} is a personal year of ${year} for you, so ${topic.label.toLowerCase()} combines to ${topicNumber} this year. That is the number to read: it is the note the matter carries until the year turns.`,
