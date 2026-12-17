@@ -36,7 +36,7 @@ export function TarotCard({
   const label = `${card.position}: ${card.name}${card.reversed ? ", reversed" : ""}`;
   return (
     <div className="tarot-item" data-size={size}>
-      <p className="tarot-pos">{card.position}</p>
+      {size === "single" ? null : <p className="tarot-pos">{card.position}</p>}
       <button
         type="button"
         className="tarot-card"
@@ -47,11 +47,23 @@ export function TarotCard({
       >
         <CardFace card={card} />
       </button>
-      <p className="tarot-numeral">{card.numeral || "\u00a0"}</p>
-      <p className="tarot-name">{card.name}</p>
-      <span className="tarot-badge" data-orientation={card.reversed ? "reversed" : "upright"}>
-        {card.reversed ? "Reversed" : "Upright"}
-      </span>
+      {size === "single" ? (
+        // One card: its name and the way it landed sit on one centred row under it.
+        <div className="tarot-single-meta">
+          <p className="tarot-name">{card.name}</p>
+          <span className="tarot-badge" data-orientation={card.reversed ? "reversed" : "upright"}>
+            {card.reversed ? "Reversed" : "Upright"}
+          </span>
+        </div>
+      ) : (
+        <>
+          <p className="tarot-numeral">{card.numeral || "\u00a0"}</p>
+          <p className="tarot-name">{card.name}</p>
+          <span className="tarot-badge" data-orientation={card.reversed ? "reversed" : "upright"}>
+            {card.reversed ? "Reversed" : "Upright"}
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -79,7 +91,7 @@ export function TarotSpread({
       {onRedraw ? (
         <div className="tarot-redraw">
           <button type="button" className="chip" onClick={onRedraw}>
-            Draw again
+            Draw Again
           </button>
         </div>
       ) : null}

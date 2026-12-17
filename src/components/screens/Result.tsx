@@ -332,7 +332,13 @@ export function Result({
         <p className="question-text">{question}</p>
       </section>
 
-      {reading.cards?.length ? <TarotSpread cards={reading.cards} onPick={pickCard} onRedraw={onRedraw} /> : null}
+      {reading.cards?.length ? (
+        <TarotSpread
+          cards={reading.cards}
+          onPick={pickCard}
+          onRedraw={reading.cards.length > 1 ? onRedraw : undefined}
+        />
+      ) : null}
 
       {/* The verdict: the answer first, in plain words, with what to do about it.
           Nothing above this line except the two chips that say what it is. */}
@@ -349,6 +355,13 @@ export function Result({
           {verdict.caution ? <p className="verdict-caution">{verdict.caution}</p> : null}
           <h1 className="serif mt-3 t-title leading-[1.16]">{verdict.headline}</h1>
           <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{verdict.takeaway}</p>
+          {reading.cards?.length === 1 && onRedraw ? (
+            <div className="draw-again-row">
+              <button type="button" className="btn-draw-again" onClick={onRedraw}>
+                <span aria-hidden>&#8634;</span> Draw Again
+              </button>
+            </div>
+          ) : null}
 
           <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
             {verdict.actions.map((action) => (

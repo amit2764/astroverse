@@ -2562,8 +2562,66 @@ html[data-has-profile] .prerender-frame {
 }
 
 .tarot-single {
-  width: 140px;
-  margin: 0 auto;
+  width: 118px;
+  margin: 0 auto 14px;
+}
+
+/* One card on its own: name and the way it landed on a single centred row, tight
+   under the card, with nothing left-aligned below a centred card. */
+.tarot-item[data-size="single"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tarot-single-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  /* The row may be wider than the card: a long card name and its badge belong on
+     one line, not stacked because the card is narrow. */
+  width: max-content;
+  max-width: 100%;
+}
+
+.tarot-single-meta .tarot-name {
+  min-height: 0;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.tarot-single-meta .tarot-badge {
+  margin-top: 0;
+}
+
+/* The redraw is the action on a one-card reading, so it is a solid control rather
+   than an outline that reads as disabled. */
+.draw-again-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.btn-draw-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 9999px;
+  background: #2c221e;
+  color: #ffffff;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(44, 34, 30, 0.14);
+}
+
+:root[data-theme="dark"] .btn-draw-again {
+  background: #e8d5bc;
+  color: #1f1915;
 }
 
 .tarot-strip {
@@ -2860,7 +2918,8 @@ html[data-has-profile] .prerender-frame {
    canvas stroke: a thin gradient line that travels and fades. */
 .sky-meteor {
   position: absolute;
-  top: 8%;
+  /* Low enough that the streak never crosses the topic title or its subtitle. */
+  top: 30%;
   left: 62%;
   width: 120px;
   height: 1.6px;

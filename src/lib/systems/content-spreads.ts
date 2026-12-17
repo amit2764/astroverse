@@ -150,7 +150,7 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
       lean: card.reversed ? "challenging" : "supportive",
       confidence: "low",
       window: null,
-      headline: `${name(card)} landed ${card.reversed ? "reversed" : "upright"}: ${call.toLowerCase()}.`,
+      headline: `${card.name} landed ${card.reversed ? "reversed" : "upright"}: ${call.toLowerCase()}.`,
       watch: `The card is ${card.arcana.toLowerCase()} arcana, so the answer carries ${strength.toLowerCase()} weight.`,
       step: `Treat the ${call.toLowerCase()} as this week's answer, not a permanent one.`,
       takeaway: `${meaning(card)}`,
