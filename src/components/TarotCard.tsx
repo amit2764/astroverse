@@ -49,8 +49,8 @@ export function TarotCard({
   index?: number;
   active?: boolean;
   onPick?: (index: number) => void;
-  /** Told when this card is turned, so the screen can hold the answer back until then. */
-  onReveal?: () => void;
+  /** Told which card was turned, so the screen can hold the answer until they all are. */
+  onReveal?: (index: number) => void;
 }) {
   const label = `${card.position}: ${card.name}${card.reversed ? ", reversed" : ""}`;
   // A card is dealt face down and turned by the person reading it: the flip is the moment
@@ -60,7 +60,7 @@ export function TarotCard({
     if (!revealed) {
       setRevealed(true);
       haptic("selectionChanged");
-      onReveal?.();
+      onReveal?.(index);
     }
     onPick?.(index);
   };
@@ -116,7 +116,7 @@ export function TarotSpread({
   cards: DrawnCardView[];
   onPick?: (index: number) => void;
   onRedraw?: () => void;
-  onReveal?: () => void;
+  onReveal?: (index: number) => void;
   /** The caller sets the block's own spacing when it needs to. */
   className?: string;
 }) {
@@ -158,7 +158,7 @@ export function RevealRow({
   className,
 }: {
   cards: RevealCard[];
-  onReveal?: () => void;
+  onReveal?: (index: number) => void;
   className?: string;
 }) {
   return (
@@ -172,13 +172,13 @@ export function RevealRow({
   );
 }
 
-function RevealCard({ card, index, onReveal }: { card: RevealCard; index: number; onReveal?: () => void }) {
+function RevealCard({ card, index, onReveal }: { card: RevealCard; index: number; onReveal?: (index: number) => void }) {
   const [revealed, setRevealed] = useState(false);
   const turn = () => {
     if (revealed) return;
     setRevealed(true);
     haptic("selectionChanged");
-    onReveal?.();
+    onReveal?.(index);
   };
   return (
     <div className="tarot-item" data-size={index >= 0 ? "spread" : "spread"} data-revealed={revealed ? "true" : "false"}>
@@ -197,13 +197,11 @@ function RevealCard({ card, index, onReveal }: { card: RevealCard; index: number
             <span className="tarot-frame reveal-face">
               <span className="reveal-glyph" aria-hidden>{card.glyph}</span>
               <span className="reveal-name">{card.name}</span>
+              <span className="reveal-note">{card.note}</span>
             </span>
           </span>
         </span>
       </button>
-      <p className="tarot-numeral">&nbsp;</p>
-      <p className="tarot-name">{card.name}</p>
-      <span className="tarot-badge">{card.note}</span>
     </div>
   );
 }

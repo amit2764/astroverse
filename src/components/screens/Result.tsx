@@ -7,6 +7,7 @@ import { RevealRow, TarotSpread } from "@/components/TarotCard";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
+import { spreadHint, verdictHeld } from "@/lib/reveal";
 import { TOPICS } from "@/lib/systems/catalog";
 
 /**
@@ -171,8 +172,14 @@ export function Result({
   const [saved, setSaved] = useState(false);
   // Which drawn card the reader has tapped, so its own interpretation opens below.
   const [activeCard, setActiveCard] = useState<number | null>(null);
-  // True once any card in the spread has been turned. Until then the answer is not rendered.
-  const [revealedAny, setRevealedAny] = useState(false);
+  // Which cards in the draw have been turned. The answer is not in the page until all of
+  // them are: the verdict names the past, present and guidance cards, so one turned card
+  // would leak the other two.
+  const [turned, setTurned] = useState<number[]>([]);
+  const drawTotal = (reading.cards?.length ?? 0) + (reading.reveals?.length ?? 0);
+  const held = verdictHeld(drawTotal, turned.length);
+  const hint = spreadHint(drawTotal, turned.length);
+  const turn = (index: number) => setTurned((current) => (current.includes(index) ? current : [...current, index]));
   const [flash, setFlash] = useState<number | null>(null);
   const verdict = reading.verdict;
   const topicMeta = TOPICS.find((t) => t.id === reading.topic);
@@ -351,7 +358,7 @@ export function Result({
           className="tarot-block"
           cards={reading.cards}
           onPick={pickCard}
-          onReveal={() => setRevealedAny(true)}
+          onReveal={(index: number) => turn(index)}
           onRedraw={reading.cards.length > 1 ? onRedraw : undefined}
         />
       ) : null}
@@ -361,16 +368,14 @@ export function Result({
           turned. Masking a card name would still say a card is named and how long the word is,
           which reads as a redaction rather than a reading. One plain line says what to do. */}
       {reading.reveals?.length ? (
-        <RevealRow className="tarot-block" cards={reading.reveals} onReveal={() => setRevealedAny(true)} />
+        <RevealRow className="tarot-block" cards={reading.reveals} onReveal={(index: number) => turn(index)} />
       ) : null}
 
-      {(reading.cards?.length || reading.reveals?.length) && !revealedAny ? (
-        <p className="spread-hint">Tap a card to turn it.</p>
-      ) : null}
+      {hint ? <p className="spread-hint">{hint}</p> : null}
 
       {/* The verdict: the answer first, in plain words, with what to do about it.
           Nothing above this line except the two chips that say what it is. */}
-      {(reading.cards?.length || reading.reveals?.length) && !revealedAny ? null : verdict ? (
+      {held ? null : verdict ? (
         <section className="verdict-card">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="verdict-pill shrink-0" data-band={pillBand(verdict.pill)}>
@@ -412,7 +417,7 @@ export function Result({
 
       {/* The mechanics, folded away, and only once a card has been turned: the reasoning
           names the cards as surely as the headline does. */}
-      {(reading.cards?.length || reading.reveals?.length) && !revealedAny ? null : (
+      {held ? null : (
       <>
       <button
         type="button"

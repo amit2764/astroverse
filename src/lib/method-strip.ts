@@ -72,7 +72,15 @@ export function alignSelectedPill(track: HTMLElement): void {
  */
 export function fadeMethodStrip(track: HTMLElement): void {
   const pills = Array.from(track.querySelectorAll<HTMLElement>(PILL));
-  const { right } = geometry(track);
+  const { left, right } = geometry(track);
+  // The left edge snaps to a pill boundary when a scroll settles, but a scroll in flight
+  // can leave a sliver there, so the pill it cuts is ghosted the same way as the right one.
+  const leftCut = pills.find((pill) => {
+    const box = pill.getBoundingClientRect();
+    return box.left < left - 1 && box.right > left + 1;
+  });
+  for (const pill of pills) pill.removeAttribute("data-edge-left");
+  if (leftCut) leftCut.setAttribute("data-edge-left", "true");
   const sliced = pills.find((pill) => {
     const box = pill.getBoundingClientRect();
     return box.left < right - 1 && box.right > right + 1;
