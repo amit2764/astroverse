@@ -70,7 +70,9 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
     })),
     {
       title: "The pattern across all ten",
-      body: `${upright} of 10 cards are [[upright]] and ${10 - upright} [[reversed]]. ${majors} are [[major-arcana|major arcana]], ${majors >= 4 ? "which is a lot: the matter carries weight beyond the everyday" : majors === 0 ? "so this is ordinary circumstance rather than a turning point" : "a normal share for a ten-card spread"}. By [[suits]]: ${suitCounts.map(([s, n]) => `${n} ${s.toLowerCase()}`).join(", ")}.\n\nThe suit that leads says what kind of question this has turned out to be.`,
+      // Said the way a person would: how many came up the right way, and how many are
+      // major cards, which is what "upright" and "major arcana" were standing in for.
+      body: `${upright} of the ten cards came up the right way and ${10 - upright} came up upside down. ${majors === 0 ? "None of them is a major card, so this is ordinary circumstance rather than a turning point" : majors >= 4 ? `${majors} of them are major cards, which is a lot: the matter carries weight beyond the everyday` : `${majors} of them are major cards, a normal share for a ten-card spread`}. By suit: ${suitCounts.map(([s, n]) => `${n} ${s.toLowerCase()}`).join(", ")}.\n\nThe suit that leads says what kind of question this has turned out to be.`,
       cites: [`Upright: ${upright} of 10`, `Major arcana: ${majors}`, ...suitCounts.map(([s, n]) => `${s}: ${n}`)],
     },
     {
