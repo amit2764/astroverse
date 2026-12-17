@@ -4401,3 +4401,65 @@ html[data-has-profile] .prerender-frame {
   background: var(--surface-2);
   color: var(--muted);
 }
+
+/* The Council Score: one number for every method that has spoken on this question, and
+   a fade-and-scale reveal each time another one does. The animation is keyed on the
+   count, so it replays only when the council has actually changed. */
+.council-card {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  animation: council-reveal 320ms ease-out both;
+}
+
+@keyframes council-reveal {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .council-card { animation: none; }
+}
+
+.council-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.council-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.council-score {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.council-verdict {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.council-line {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.council-compare {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--badge-yes-text);
+}

@@ -9,6 +9,7 @@ import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
+import { councilOf } from "@/lib/council";
 import FixedBarGap from "@/components/FixedBarGap";
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
@@ -184,6 +185,13 @@ export function Systems({
 
   const anchor = useRef<HTMLDivElement>(null);
   const current = readings[selected];
+  // The council is every method that has spoken on this question so far, and it is
+  // recomputed each time another one opens, which is what drives the reveal.
+  const spoken = Object.values(readings)
+    .filter((entry): entry is SystemReading => typeof entry !== "string")
+    .map((entry) => entry.verdict?.lean)
+    .filter((lean): lean is "supportive" | "mixed" | "challenging" => Boolean(lean));
+  const council = councilOf(spoken);
   // The strip opens on its first method; the active pill is only scrolled to when it would
   // otherwise be off screen, and then only as far as the edge.
   useEffect(() => {
@@ -278,6 +286,19 @@ export function Systems({
         </div>
       ) : (
         <article className="reading-card">
+          {council.total > 0 ? (
+            <div className="council-card" key={council.total} data-methods={council.total}>
+              <div className="council-head">
+                <span className="council-label">Council score</span>
+                <span className="council-score">{council.score}</span>
+              </div>
+              <p className="council-verdict">{council.verdict}</p>
+              <p className="council-line">{council.line}</p>
+              <button type="button" className="council-compare" onClick={onDeepDive}>
+                Compare the council &rarr;
+              </button>
+            </div>
+          ) : null}
           <div className="question-callout" ref={callout}>
             <p className="question-label">The question</p>
             <p className="question-text">{topic.question}</p>
