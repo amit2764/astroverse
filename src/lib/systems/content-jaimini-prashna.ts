@@ -291,7 +291,12 @@ export function prashnaReading(
     lean,
     confidence: favourable === 3 ? "moderate" : "low",
     window,
-    headline: `${favourable} of 3 classical tests favourable on the ${primary} house.`,
+    // Plain: how many of the old tests come out in the reader's favour, without the house.
+    headline: favourable === 3
+      ? "All three old tests come out in your favour."
+      : favourable === 0
+        ? "None of the three old tests comes out in your favour."
+        : `${favourable === 1 ? "One" : "Two"} of the three old tests come${favourable === 1 ? "s" : ""} out in your favour.`,
     watch: perfectsAt
       ? `Watch what changes by ${plainDate(new Date(perfectsAt).toISOString())}: that is the day this stops being an open question.`
       : `Watch for the same question coming back, because nothing in this chart closes it.`,

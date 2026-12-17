@@ -548,7 +548,8 @@ export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
         : kpLean === "challenging"
           ? `${cap(decisive)} decides this - and it refuses the matter.`
           : `${cap(decisive)} decides this - and it points both ways.`,
-    watch: `The Moon's sub lord is ${moonSub.subLord}, which KP reads as what the mind keeps returning to.`,
+    // No sub lords: what the reader would actually notice in themselves.
+    watch: `Notice what your mind keeps returning to about this: that pull, more than the facts, is what decides it.`,
     step: `Watch ${decisive}: the matter delivers in its period, not before it.`,
     // The paragraph says the same thing as the headline in everyday words: the deciding
     // planet, the ones read with it, and which side of the chart they fall on. The house
