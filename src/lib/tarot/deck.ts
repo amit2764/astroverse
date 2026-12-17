@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { DrawnCardView } from "@/lib/systems/catalog";
 
 export interface TarotCard {
   id: string;
@@ -106,6 +107,35 @@ const MINORS: TarotCard[] = Object.entries(SUITS).flatMap(([suit, info]) =>
 );
 
 export const TAROT_DECK: TarotCard[] = [...BASE_MAJORS, ...MORE_MAJORS, ...MINORS];
+
+const ROMAN = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"];
+
+const RANK_ORDER = ["ace", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "page", "knight", "queen", "king"];
+
+/** The numeral a card carries on its face: the major's own number, and for a minor
+ *  the rank counted from the ace. The court cards carry no numeral in tarot, and
+ *  printing one would put another card's number on the card (XIV is Temperance, not
+ *  the King of Wands), so they answer with an empty string. */
+export function numeralOf(card: TarotCard): string {
+  if (card.arcana === "Major") return ROMAN[Number(card.id)] ?? "";
+  const rank = card.id.split("-")[0];
+  const index = RANK_ORDER.indexOf(rank);
+  if (index < 0 || index >= 10) return "";
+  return ROMAN[index + 1];
+}
+
+/** The drawn cards in the shape the screen renders. */
+export function cardViews(cards: DrawnTarotCard[]): DrawnCardView[] {
+  return cards.map((card) => ({
+    id: card.id,
+    name: card.name,
+    numeral: numeralOf(card),
+    arcana: card.arcana,
+    reversed: card.reversed,
+    position: card.position,
+    keywords: card.keywords,
+  }));
+}
 
 export function drawSpread(positions: string[]): DrawnTarotCard[] {
   const pool = [...TAROT_DECK];

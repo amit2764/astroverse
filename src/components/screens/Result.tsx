@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import type { SystemReading } from "@/lib/systems/catalog";
 import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary";
+import { TarotSpread } from "@/components/TarotCard";
+import { TOPICS } from "@/lib/systems/catalog";
 
 /**
  * Renders reading text where every [[term]] is a tappable word. Tapping opens
@@ -45,9 +47,6 @@ export function ExplainedText({
               className="term"
             >
               {label}
-              <span className="term-mark" aria-hidden>
-                ?
-              </span>
             </button>
           );
         }
@@ -112,11 +111,14 @@ export function Result({
   onBack,
   onChangeTopic,
   onLearn,
+  onRedraw,
 }: {
   reading: SystemReading;
   onBack: () => void;
   onChangeTopic: () => void;
   onLearn: () => void;
+  /** Draws the spread again, which is a new draw and not a replay of this one. */
+  onRedraw?: () => void;
 }) {
   // Sections that only said what the reading cannot answer are gone from every screen.
   const sections = reading.sections.filter((sec) => !/cannot answer/i.test(sec.title));
@@ -127,7 +129,30 @@ export function Result({
   const [basisOpen, setBasisOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
   const [saved, setSaved] = useState(false);
+  // Which drawn card the reader has tapped, so its own interpretation opens below.
+  const [activeCard, setActiveCard] = useState<number | null>(null);
+  const [flash, setFlash] = useState<number | null>(null);
   const verdict = reading.verdict;
+
+  /** The section that reads one drawn card: the draw order is the section order. */
+  const sectionForCard = (index: number) => {
+    const card = reading.cards?.[index];
+    if (!card) return -1;
+    return sections.findIndex((sec) => sec.title.toLowerCase().includes(card.name.toLowerCase()));
+  };
+
+  const pickCard = (index: number) => {
+    setActiveCard(index);
+    const target = sectionForCard(index);
+    setBasisOpen(true);
+    if (target < 0) return;
+    setCollapsed((current) => ({ ...current, [target]: false }));
+    setFlash(target);
+    window.setTimeout(() => {
+      document.getElementById(`card-section-${target}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 140);
+    window.setTimeout(() => setFlash(null), 1800);
+  };
 
   // The same words the screen shows, for the share sheet: a bare link flattened to its
   // in-sentence form, an explicit label kept as written.
@@ -192,6 +217,20 @@ export function Result({
           <span className="chip">{reading.topicLabel}</span>
         </div>
       </header>
+
+      {/* A draw answers a question, so the question is on the screen and the cards sit
+          directly under it, before the words. */}
+      {reading.cards?.length ? (
+        <>
+          <section className="mb-4">
+            <p className="eyebrow">The question</p>
+            <p className="serif mt-1 t-body leading-[1.4] text-[var(--text)]">
+              {TOPICS.find((t) => t.id === reading.topic)?.question ?? reading.topicLabel}
+            </p>
+          </section>
+          <TarotSpread cards={reading.cards} onPick={pickCard} onRedraw={onRedraw} />
+        </>
+      ) : null}
 
       {/* The verdict: the answer first, in plain words, with what to do about it.
           Nothing above this line except the two chips that say what it is. */}
@@ -266,10 +305,14 @@ export function Result({
             {sections.map((section, index) => (
               <section
                 key={`${section.title}-${index}`}
+                id={`card-section-${index}`}
+                style={{ scrollMarginTop: 88 }}
                 className={
-                  section.limit
+                  (section.limit
                     ? "border-t border-[var(--border)] py-4 text-[var(--muted)]"
-                    : "border-t border-[var(--border)] py-4"
+                    : "border-t border-[var(--border)] py-4") +
+                  (flash === index ? " card-section-flash" : "") +
+                  (activeCard !== null && sectionForCard(activeCard) === index ? " card-section-active" : "")
                 }
               >
                 <button

@@ -548,7 +548,7 @@ input[type="datetime-local"] {
   color: inherit;
   text-decoration: underline;
   text-decoration-style: dotted;
-  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 62%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -2402,6 +2402,197 @@ html[data-has-profile] .prerender-frame {
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
   border-color: color-mix(in srgb, var(--accent) 24%, transparent);
   color: var(--accent);
+}
+
+.card-section-active {
+  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  padding-left: 10px;
+  margin-left: -12px;
+}
+
+.card-section-flash {
+  animation: card-section-glow 1.8s ease-out;
+}
+
+@keyframes card-section-glow {
+  from {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-section-flash {
+    animation: none;
+  }
+}
+
+/* Tarot: the drawn cards, printed as cards. Parchment stock, a double hairline
+   frame, and the 1910 engraving tinted towards the app's bronze. */
+.tarot-spread {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tarot-single {
+  width: 140px;
+  margin: 0 auto;
+}
+
+.tarot-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.tarot-strip .tarot-item {
+  flex: 0 0 88px;
+  scroll-snap-align: start;
+}
+
+.tarot-item {
+  min-width: 0;
+}
+
+.tarot-pos {
+  margin-bottom: 4px;
+  line-height: 1.3;
+  min-height: 2.6em;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tarot-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  animation: tarot-deal 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.tarot-card[data-active="true"] .tarot-frame {
+  box-shadow: 0 0 0 2px var(--accent), 0 10px 20px -12px rgba(60, 40, 20, 0.55);
+}
+
+.tarot-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1.6;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid rgba(122, 78, 36, 0.45);
+  background: #f9f4ec;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.14), 0 8px 18px -12px rgba(60, 40, 20, 0.5);
+  transition: box-shadow 160ms ease;
+}
+
+/* The second line of the double frame. */
+.tarot-frame::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(122, 78, 36, 0.26);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.tarot-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.tarot-frame[data-reversed="true"] img {
+  transform: rotate(180deg);
+}
+
+:root[data-theme="dark"] .tarot-frame {
+  background: #efe6d4;
+  border-color: rgba(181, 130, 74, 0.55);
+}
+
+:root[data-theme="dark"] .tarot-frame img {
+  filter: brightness(0.97);
+}
+
+.tarot-numeral {
+  margin-top: 6px;
+  min-height: 1.2em;
+  font-family: var(--font-serif, serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.tarot-name {
+  margin-top: 1px;
+  min-height: 2.6em;
+  font-family: var(--font-serif, serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.tarot-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tarot-badge[data-orientation="upright"] {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
+  color: var(--success);
+}
+
+.tarot-badge[data-orientation="reversed"] {
+  background: color-mix(in srgb, #b9382c 12%, var(--surface));
+  border-color: color-mix(in srgb, #b9382c 30%, transparent);
+  color: #9b2f25;
+}
+
+:root[data-theme="dark"] .tarot-badge[data-orientation="reversed"] {
+  color: #e08d8d;
+}
+
+@keyframes tarot-deal {
+  from {
+    opacity: 0;
+    transform: rotateY(80deg) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: rotateY(0deg) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-card {
+    animation: none;
+  }
 }
 
 /* A dated window's badge: green for go, amber for hold, grey for steady. */

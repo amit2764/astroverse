@@ -461,7 +461,7 @@ export function vedicReading(
 // Tarot: a real draw, interpreted against the chart
 // ---------------------------------------------------------------------------
 
-import { drawTarotCards } from "@/lib/tarot/deck";
+import { cardViews, drawTarotCards } from "@/lib/tarot/deck";
 import type { DrawnTarotCard } from "@/lib/tarot/deck";
 
 const SUIT_PLANET: Record<Topic["tarot"], string> = {
@@ -507,6 +507,7 @@ export function tarotReading(
         "A tarot draw gives no date, and one draw cannot be checked against another: ask again and the cards change. Read this as a prompt for thinking about the question.",
     }),
     sections,
+    cards: cardViews(cards),
     evidence: [
       ...cards.map((c) => `${c.position}: ${c.name}${c.reversed ? " (reversed)" : ""}`),
       `${guide}: ${guidePos ? `${guidePos.sign} ${guidePos.degreeInSign}° in the ${wordOrdinal(guidePos.house ?? 1)} house` : "not placed"}`,

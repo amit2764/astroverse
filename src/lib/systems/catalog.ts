@@ -268,6 +268,21 @@ export interface SystemReading {
   timeline?: Array<{ date: string; what: string }>;
   /** Which way this method leans, only where it has a rule that gives one. */
   stance?: Stance;
+  /** The cards a draw actually produced, in spread order, so the screen can show
+   *  the draw rather than describe it. Only the divination methods carry these. */
+  cards?: DrawnCardView[];
+}
+
+/** One drawn card, as the screen needs it: what it is, which way up it landed and
+ *  which position in the spread it fills. */
+export interface DrawnCardView {
+  id: string;
+  name: string;
+  numeral: string;
+  arcana: "Major" | "Minor";
+  reversed: boolean;
+  position: string;
+  keywords: string[];
 }
 
 export type { ReadingSection };

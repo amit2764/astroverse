@@ -2,7 +2,6 @@ import type { BirthChartResult } from "@/lib/astrology/types";
 import type { DrawnTarotCard } from "@/lib/tarot/deck";
 import type { Topic } from "./readings";
 import {
-  PLANET_FUNCTION,
   SIGN_READING,
   ordinal,
   wordOrdinal,
@@ -23,6 +22,19 @@ const SUIT_MEANING: Record<string, { element: string; domain: string; pace: stri
   swords: { element: "air", domain: "thought, speech and conflict", pace: "weeks" },
   pentacles: { element: "earth", domain: "money, body, work and the tangible", pace: "seasons" },
   major: { element: "the major arcana", domain: "a turning point rather than an everyday matter", pace: "the whole arc, not a single date" },
+};
+
+/** What this question is actually about, so a card's basis is framed by the matter and
+ *  not by a planet's generic function. */
+const TOPIC_FRAME: Record<Topic["id"], string> = {
+  marriage: "the promise being made and the daily shape of it",
+  business: "what you commit and what it returns",
+  career: "the work and the standing it brings",
+  study: "what is being learned and whether it holds",
+  relationships: "how the two of you actually treat each other",
+  health: "the body and what it needs",
+  money: "what comes in, what goes out and what it buys",
+  family: "the people you did not choose and the ground you share",
 };
 
 function suitOf(card: DrawnTarotCard): string {
@@ -63,12 +75,30 @@ export function tarotSections(
         : stage === "Present"
           ? `Read as the present in a [[spread]], this is what is actually on the table: ${meaning.toLowerCase()}`
           : `Read as guidance, this is the move that fits: ${meaning.toLowerCase()}`;
+    // Each card's basis is its own: its suit, its own keywords, the position it fills
+    // and the way up it landed. Two cards in one spread never share a sentence.
+    const suit = suitOf(card);
+    const suitLine =
+      suit === "major"
+        ? "A [[major-arcana|major arcana]] card is read as a turning point rather than as the texture of a week."
+        : `The suit is ${suit}, which is ${SUIT_MEANING[suit].domain}.`;
+    const frame = TOPIC_FRAME[topic.id];
+    // A keyword can be a pair ("Mastery, inward"), so only its head goes into the
+    // possessive; the rest gets its own clause. Splicing both into "this card's X"
+    // produced "this card's mastery, inward is read", which reads as a typo.
+    const [keyHead, ...keyRest] = (card.keywords[0] ?? card.name)
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const key = (keyHead ?? card.name).toLowerCase();
+    const keyTail = keyRest.length ? `, and the second note on it is ${keyRest.join(" and ").toLowerCase()}` : "";
     sections.push({
       title: `${stage}: ${card.name}${card.reversed ? " reversed" : ""}`,
-      body: `${tie}\n\nThe card is read against ${guide} in ${guidePos ? `${guidePos.sign} ${guidePos.degreeInSign}°` : "your chart"}, which governs ${PLANET_FUNCTION[guide]} in this question. Keywords for this card: ${card.keywords.join(", ")}.${card.reversed ? " Reversed, the same theme is present but blocked or turned inward, so read it as the thing that is not moving rather than as its opposite." : ""}`,
+      body: `${tie}\n\n${suitLine} In a ${topic.label.toLowerCase()} question the cards are answering ${frame}, so this card's ${key} is read against that rather than on its own${keyTail}.${card.reversed ? " Reversed, the theme is present but blocked or turned inward: read it as the thing that is not moving rather than as its opposite." : " Upright, the theme is available to you now rather than later."}`,
       cites: [
         `${stage}: ${card.name}${card.reversed ? " reversed" : ""}`,
-        `${guide}: ${guidePos ? `${guidePos.sign} ${guidePos.degreeInSign}°` : "not placed"}`,
+        `Suit: ${suit}${suit === "major" ? "" : ` (${SUIT_MEANING[suit].element})`}`,
+        `Keywords: ${card.keywords.join(", ")}`,
       ],
     });
   });
@@ -104,7 +134,7 @@ export function tarotSections(
 
   sections.push({
     title: `The chart anchor: ${guide}`,
-    body: `The cards are read against your chart rather than on their own. ${guide} is the planet this question is read through, and in your chart it sits ${guidePos ? `in ${guidePos.sign} ${guidePos.degreeInSign}°${guidePos.house ? ` in the ${ordinal(guidePos.house)} house` : ""}${guidePos.retrograde ? ", retrograde" : ""}` : "outside the computed chart"}.\n\nThat placement decides how the cards are read: ${SIGN_READING[guidePos?.sign ?? "Aries"].inMatter}. Without the anchor the same three cards would read as generic card meanings.`,
+    body: `The cards are read against your chart rather than on their own. ${guide} is the planet this question is read through, and in your chart it sits ${guidePos ? `in ${guidePos.sign} ${guidePos.degreeInSign}°${guidePos.house ? ` in the ${ordinal(guidePos.house)} house` : ""}${guidePos.retrograde ? ", retrograde" : ""}` : "outside the computed chart"}.\n\nThat placement decides how the cards are read: ${SIGN_READING[guidePos?.sign ?? "Aries"].inMatter}. For a ${topic.label.toLowerCase()} question the whole spread is answering ${TOPIC_FRAME[topic.id]}, and the anchor is what keeps it from reading as generic card meanings.`,
     cites: [
       `${guide}: ${guidePos ? `${guidePos.sign} ${guidePos.degreeInSign}°` : "not placed"}`,
       guidePos?.house ? `${guide} house: ${ordinal(guidePos.house)}` : "No house placement",
