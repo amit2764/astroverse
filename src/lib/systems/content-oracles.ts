@@ -154,10 +154,10 @@ const CALL_PLAIN: Record<"act" | "wait" | "adapt", string> = {
   adapt: "bend with it rather than push",
 };
 
-const CALL_PILL: Record<"act" | "wait" | "adapt", { pill: string; qualifier: string }> = {
-  act: { pill: "ACT NOW", qualifier: "the judgment favours moving" },
-  wait: { pill: "WAIT", qualifier: "the judgment says hold" },
-  adapt: { pill: "ADAPT", qualifier: "the judgment says change the approach" },
+const CALL_PILL: Record<"act" | "wait" | "adapt", { pill: string }> = {
+  act: { pill: "ACT NOW" },
+  wait: { pill: "WAIT" },
+  adapt: { pill: "ADAPT" },
 };
 
 function hexNumber(bits: number[]): number {

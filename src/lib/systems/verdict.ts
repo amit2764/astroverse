@@ -275,10 +275,22 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
 
 /* The pill is a badge, not a sentence: one or two words, so the note beside it always
    fits on the same row. The full phrasing belongs to the headline under it. */
-const PILL: Record<Lean, { pill: string; qualifier: string }> = {
-  supportive: { pill: "YES", qualifier: "the conditions are with you" },
-  mixed: { pill: "CAUTION", qualifier: "the conditions are mixed" },
-  challenging: { pill: "NOT YET", qualifier: "the conditions are against it for now" },
+const PILL: Record<Lean, { pill: string }> = {
+  supportive: { pill: "YES" },
+  mixed: { pill: "CAUTION" },
+  challenging: { pill: "NOT YET" },
+};
+
+/**
+ * The words beside the badge say how much weight to give the reading, which is the one thing
+ * the badge itself cannot say. They never restate the badge, and under a HOLD they never say
+ * the conditions favour the matter: his 01:42 brief, after "the conditions are with you, but
+ * not in the near term" sat beside a HOLD badge.
+ */
+const WEIGHT: Record<Confidence, string> = {
+  high: "a firm reading",
+  moderate: "a fair reading",
+  low: "a soft reading, one rule",
 };
 
 // --- Dates -------------------------------------------------------------------
@@ -374,7 +386,7 @@ export interface VerdictInput {
    * A method's own words for the decision, where the tradition gives one that is
    * not yes or no. The I Ching answers with a course of action, so it says so.
    */
-  decision?: { pill: string; qualifier: string };
+  decision?: { pill: string; qualifier?: string };
 }
 
 /** A window label is written mid-sentence, so it starts lowercase; this is for where it follows a full stop. */
@@ -415,9 +427,9 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   // question no badge tells anyone to move money or treat anything today. The note under
   // the badge is left exactly as the method wrote it.
   const pillText = CAREFUL_TOPICS.includes(input.topicId) && rawPill === "ACT NOW" ? "ACT WITH CARE" : rawPill;
-  const qualifier =
-    input.decision?.qualifier ??
-    (delayed ? "the conditions are with you, but not in the near term" : pill.qualifier);
+  const qualifier = delayed
+    ? "not before the date below"
+    : (input.decision?.qualifier ?? WEIGHT[input.confidence ?? "moderate"]);
   // When a method cannot date the matter, the timing bullet carries that method's own
   // account of why, not a sentence shared by every method in the app. A reader moving
   // between methods should learn something different each time, and a Chaldean name
