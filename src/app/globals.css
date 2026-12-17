@@ -3576,12 +3576,19 @@ html[data-has-profile] .prerender-frame {
 
 .expert-card {
   display: flex;
-  align-items: center;
-  gap: var(--s3);
+  flex-direction: column;
+  align-items: stretch;
   border: 1px solid #dfd2be;
   border-radius: 16px;
   background: #efe6d8;
   padding: 10px 10px 10px 12px;
+}
+
+.expert-main {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
 }
 
 .expert-badge {
@@ -3616,6 +3623,52 @@ html[data-has-profile] .prerender-frame {
   font-size: 11.5px;
   line-height: 1.35;
   color: #5c4e42;
+}
+
+/* The quick actions are the card's own, so they run the full inner width under a hairline
+   instead of floating in the gap between two cards. Three equal columns, centred: the row is
+   the same shape in both themes and can never wrap. */
+.expert-chips {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #dfd2be;
+}
+
+.expert-chip {
+  border: 1px solid #dfd2be;
+  border-radius: 999px;
+  background: #fcf9f4;
+  color: #5c4e42;
+  font-family: var(--font-sans);
+  /* Three equal columns on a 390 screen leave about 100px each, so the type steps down
+     until "Financial decision" fits whole: it never wraps and the label is never shortened. */
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 8px 3px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.expert-chip:active {
+  background: #efe6d8;
+}
+
+:root[data-theme="dark"] .expert-chips {
+  border-top-color: #4a3a29;
+}
+
+:root[data-theme="dark"] .expert-chip {
+  border-color: #4a3a29;
+  background: #241b14;
+  color: #c3b09a;
 }
 
 .expert-cta {
@@ -3693,6 +3746,12 @@ html[data-has-profile] .prerender-frame {
 
 :root[data-theme="dark"] .seg-item {
   color: #c3b09a;
+}
+
+/* The dark rule above outbids the active state on specificity, which left the chosen tab
+   in muted grey on the amber pill. The chosen tab keeps its own ink in both themes. */
+:root[data-theme="dark"] .seg-item[data-on="true"] {
+  color: var(--on-accent);
 }
 
 /* ---------------------------------------------------------------------------
