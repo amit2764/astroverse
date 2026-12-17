@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import type { SystemReading } from "@/lib/systems/catalog";
 import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary";
 import { RevealRow, TarotSpread } from "@/components/TarotCard";
+import { shareStoryCard } from "@/lib/story-card";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
@@ -182,6 +183,10 @@ export function Result({
   const turn = (index: number) => setTurned((current) => (current.includes(index) ? current : [...current, index]));
   const [flash, setFlash] = useState<number | null>(null);
   const verdict = reading.verdict;
+  // The card shows a council score only when this screen actually holds one. It does not:
+  // the council is computed where the methods are compared, and a number derived from the
+  // single verdict here would be an invented score on something he can post.
+  const councilScore: number | null = null;
   const topicMeta = TOPICS.find((t) => t.id === reading.topic);
   const question = reading.question ?? topicMeta?.question ?? reading.topicLabel;
   // The method strip starts at the left edge and stays there: the active pill is marked,
@@ -268,7 +273,31 @@ export function Result({
       .filter(Boolean)
       .join("\n\n");
 
-  const shareReading = () => {
+  const shareReading = async () => {
+    // The story card is the share: a 1080x1920 PNG drawn from the tokens, shared as a
+    // file where the client can take one and downloaded where it cannot. The text share
+    // stays as the fallback if drawing fails.
+    if (verdict) {
+      try {
+        await shareStoryCard({
+          question,
+          pill: verdict.pill,
+          qualifier: verdict.qualifier ?? null,
+          band: pillBand(verdict.pill),
+          headline: verdict.headline,
+          council: councilScore,
+          spread: (reading.reveals ?? []).map((c) => ({ glyph: c.glyph, name: c.name, note: c.note })),
+          caution: verdict.caution ?? null,
+          takeaway: verdict.takeaway ?? null,
+          nextStep: verdict.actions.find((action) => /next step/i.test(action.label))?.text ?? null,
+          method: reading.systemLabel,
+          date: new Date(),
+        });
+        return;
+      } catch {
+        // Fall through to the text share.
+      }
+    }
     const text = readingText();
     try {
       const wa = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
