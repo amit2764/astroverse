@@ -4306,3 +4306,98 @@ html[data-has-profile] .prerender-frame {
   font-size: var(--type-body);
   color: var(--muted);
 }
+
+/* The daily loop on Today: the streak, the alignment meter and the one-tap claim.
+   Alignment is a plain bar of the number the meter reports, so the two can never differ. */
+.today-loop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--badge-hold-border);
+  background: var(--badge-hold-bg);
+  color: var(--badge-hold-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.streak-pill[data-on="false"] {
+  border-color: var(--badge-neutral-border);
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-text);
+}
+
+.alignment-inline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.alignment-inline strong {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.alignment {
+  margin-top: 12px;
+}
+
+.alignment-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.alignment-value {
+  color: var(--text);
+}
+
+.alignment-track {
+  margin-top: 5px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.alignment-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--badge-yes-text);
+}
+
+.claim-today {
+  margin-top: 10px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--badge-yes-border);
+  background: var(--badge-yes-bg);
+  color: var(--badge-yes-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.claim-today[data-claimed="true"] {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+}

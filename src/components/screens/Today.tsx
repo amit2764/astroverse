@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { EMPTY, alignmentOf, claimDay, claimedToday, loadProgress, type ProgressState } from "@/lib/progress";
 import { fetchInsight } from "@/lib/insight-cache";
+import { haptic } from "@/lib/telegram";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
 import { todayBox, type TodayLine } from "@/lib/astrology/todaybox";
@@ -70,8 +72,19 @@ function Mark({ tone }: { tone: "good" | "hold" }) {
   );
 }
 
-/** Wear and colour, side by side, with the colour itself as a dot. */
-function WearColour({ lines, lord }: { lines: TodayLine[]; lord: string }) {
+/** Wear and colour, side by side, with the colour itself as a dot, and the one-tap claim
+ *  for the day that feeds the streak and the alignment meter. */
+function WearColour({
+  lines,
+  lord,
+  claimed,
+  onClaim,
+}: {
+  lines: TodayLine[];
+  lord: string;
+  claimed: boolean;
+  onClaim: () => void;
+}) {
   const wear = lines.find((l) => l.key === "wear");
   const colour = lines.find((l) => l.key === "colour");
   const [open, setOpen] = useState(false);
@@ -118,6 +131,9 @@ function WearColour({ lines, lord }: { lines: TodayLine[]; lord: string }) {
           </span>
         </button>
       </div>
+      <button type="button" className="claim-today" data-claimed={claimed} onClick={onClaim} disabled={claimed}>
+        {claimed ? "Claimed for today" : "Claim today  +10"}
+      </button>
       <button type="button" className="dcard-explore" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
         {open ? "Hide the reasoning" : "Explore why \u2192"}
       </button>
@@ -193,6 +209,9 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
  *  never filled with a generic reading. */
 function SkyOnly({ onCast }: { onCast: () => void }) {
   const [day, setDay] = useState<Panchang | null>(null);
+  // No profile yet, so nothing has been claimed: the loop shows at zero rather than absent.
+  const progress = EMPTY;
+  const alignment = alignmentOf(progress, new Date());
 
   useEffect(() => {
     let live = true;
@@ -221,12 +240,36 @@ function SkyOnly({ onCast }: { onCast: () => void }) {
       <header className="today-hero">
         <div className="today-hero-top">
           <span className="today-date">{day?.weekday ?? "Today"}</span>
-          {day?.moonPhase ? <span className="moon-badge">{cap(day.moonPhase)}</span> : null}
+          <span className="today-badges">
+            {progress.streak > 0 ? (
+              <span className="streak-pill" title="Consecutive days claimed">
+                {progress.streak}-day streak
+              </span>
+            ) : null}
+            {day?.moonPhase ? <span className="moon-badge">{cap(day.moonPhase)}</span> : null}
+          </span>
+        </div>
+        <div className="today-loop">
+          <span className="streak-pill" data-on={progress.streak > 0}>
+            {progress.streak > 0 ? `${progress.streak}-day streak` : "No streak yet"}
+          </span>
+          <span className="alignment-inline">
+            Alignment <strong>{alignment}</strong>
+          </span>
         </div>
         <h1 className="today-headline">{day ? `Moon in ${day.nakshatra.name}` : "Today's sky"}</h1>
         <p className="today-summary">
           The sky as it is today, read from the ephemeris alone. Nothing here needs a chart.
         </p>
+        <div className="alignment" aria-label={`Alignment ${alignment} out of 100`}>
+          <div className="alignment-head">
+            <span className="alignment-label">Alignment</span>
+            <span className="alignment-value">{alignment}</span>
+          </div>
+          <div className="alignment-track">
+            <span className="alignment-fill" style={{ width: `${alignment}%` }} />
+          </div>
+        </div>
       </header>
 
       {day ? (
@@ -514,6 +557,22 @@ export function Today({
   // Declared here with the other hooks: the day card's control is state, and the component
   // returns early before the card exists when there is no birth record or no data yet.
   const [dayOpen, setDayOpen] = useState(false);
+  // The daily loop: streak, XP and alignment live on the device, and the day is claimed
+  // once. Haptics fire through the Telegram bridge when the app is running inside it.
+  const [progress, setProgress] = useState<ProgressState>(EMPTY);
+  const [claimGain, setClaimGain] = useState<number | null>(null);
+  useEffect(() => {
+    setProgress(loadProgress());
+  }, []);
+  const claim = () => {
+    const result = claimDay(loadProgress(), new Date());
+    if (result.gained === 0) return;
+    setProgress(result.state);
+    setClaimGain(result.gained);
+    haptic("success");
+  };
+  const alignment = alignmentOf(progress, new Date());
+  const claimed = claimedToday(progress, new Date());
 
   useEffect(() => {
     if (!birth) return;
@@ -624,9 +683,20 @@ export function Today({
       <section className="day-card">
         <div className="day-card-top">
           <h1 className="today-headline">{today.weekday}</h1>
-
+          <span className="streak-pill" data-on={progress.streak > 0}>
+            {progress.streak > 0 ? `${progress.streak}-day streak` : "No streak yet"}
+          </span>
         </div>
         <p className="day-card-plain">{dayPlain}</p>
+        <div className="alignment" aria-label={`Alignment ${alignment} out of 100`}>
+          <div className="alignment-head">
+            <span className="alignment-label">Alignment</span>
+            <span className="alignment-value">{alignment}</span>
+          </div>
+          <div className="alignment-track">
+            <span className="alignment-fill" style={{ width: `${alignment}%` }} />
+          </div>
+        </div>
         <button
           type="button"
           className="dcard-explore"
@@ -670,7 +740,7 @@ export function Today({
 
       {hasRemedy ? (
         <div className="mt-5">
-          <WearColour lines={lines} lord={today.weekdayLord} />
+          <WearColour lines={lines} lord={today.weekdayLord} claimed={claimed} onClaim={claim} />
         </div>
       ) : null}
 
