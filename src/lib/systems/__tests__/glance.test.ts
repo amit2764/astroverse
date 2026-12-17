@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculateBirthChart } from "@/lib/astrology/engine";
 import { fullKundli } from "@/lib/astrology/kundli";
-import { gunMilan } from "@/lib/astrology/match";
+import { gunMilan, matchVerdict } from "@/lib/astrology/match";
 import { dashaSequence } from "../lore";
 import { kundliGlance, matchGlance } from "../glance";
 
@@ -59,5 +59,30 @@ describe("the At a Glance layer", () => {
 
   it("reads the cross-chart contacts with their orbs", () => {
     expect(match.synastry.facts.join(" ")).toMatch(/orb|No aspect/);
+  });
+
+  it("keeps every verdict band plain, and tells him what to do", () => {
+    const bands = [34, 26, 20, 10].map((total) => matchVerdict(total));
+    for (const line of bands) {
+      expect(line).not.toMatch(NAME);
+      expect(line).not.toMatch(/koota|nakshatra|dasha|dosha|ashtakoota/i);
+      expect(line.length).toBeGreaterThan(40);
+    }
+    expect(new Set(bands).size).toBe(4);
+  });
+
+  it("never has a body restate its own title, or reuse a closer", () => {
+    const cards = [...glance.strengths, glance.phase, ...glance.challenges, ...match.strengths, ...match.watches, match.synastry];
+    for (const card of cards) {
+      const title = card.title.toLowerCase().replace(/[^a-z ]/g, "").trim();
+      const body = card.plain.toLowerCase();
+      // The title is the label; the body has to add something to it.
+      expect(body.startsWith(title)).toBe(false);
+    }
+    const bodies = cards.map((c) => c.plain);
+    expect(new Set(bodies).size).toBe(bodies.length);
+    for (const body of bodies) {
+      expect(body).not.toMatch(/It is one of the parts that (holds|takes work)|It is the part of the chart you can lean on/);
+    }
   });
 });

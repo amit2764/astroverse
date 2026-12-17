@@ -125,6 +125,17 @@ function relation(a: string, b: string): "friend" | "neutral" | "enemy" {
  * Moons. Where a classical table is too large to be honest about, the rule this
  * app uses is stated in the koota's own text.
  */
+/** The four bands, in words that say what to do. The number above them carries the
+ *  arithmetic, so none of these mentions how the score was built. */
+export function matchVerdict(total: number): string {
+  if (total >= 33) return "This one holds on its own. Build on it rather than keep testing it.";
+  if (total >= 25) return "Good enough to move forward on. Watch the one or two things below, not the whole picture.";
+  if (total >= 18) {
+    return "Workable, if you both go in knowing where you pull apart. Those parts need saying out loud, not hoping away.";
+  }
+  return "The parts that fit are outnumbered by the parts that will need work. Go in slowly, or not at all.";
+}
+
 export function gunMilan(groom: BirthChartResult, bride: BirthChartResult): MatchResult {
   const g = moonOf(groom);
   const b = moonOf(bride);
@@ -241,11 +252,9 @@ export function gunMilan(groom: BirthChartResult, bride: BirthChartResult): Matc
   });
 
   const total = Number(kootas.reduce((sum, k) => sum + k.score, 0).toFixed(1));
-  const verdict =
-    total >= 33 ? "Very strong on the classical scale." :
-    total >= 25 ? "Strong enough for the classical scale to call it favourable." :
-    total >= 18 ? "Average: the classical scale accepts it, with the weak kootas to watch." :
-    "Below the usual threshold, which is a caution rather than a verdict.";
+  // Four bands, and each one says what to do rather than how the score was built:
+  // the number above it already carries the arithmetic.
+  const verdict = matchVerdict(total);
 
   const mangalOf = (chart: BirthChartResult) => {
     const mars = chart.planets.find((p) => p.planet === "Mars");

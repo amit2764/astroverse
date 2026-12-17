@@ -27,26 +27,74 @@ export interface MatchGlance {
   synastry: GlanceCard;
 }
 
-/** The four word heading for each strength, kept short enough to sit on a card. */
-const TRAIT_TITLE: Record<string, string> = {
-  Sun: "You take charge",
-  Moon: "You read the room",
-  Mars: "You push through",
-  Mercury: "You find the words",
-  Jupiter: "You see the bigger picture",
-  Venus: "You draw people in",
-  Saturn: "You build to last",
+/** What a strong planet gives him, and where it shows in ordinary life. The title
+ *  is the label; the body has to say something the label has not already said. */
+const TRAIT: Record<string, { title: string; body: string }> = {
+  Sun: {
+    title: "You take charge",
+    body: "Decisions come to you by default, and people wait for your read before they move. The cost is that a room will follow you somewhere you did not mean to lead it.",
+  },
+  Moon: {
+    title: "You read the room",
+    body: "You notice what a room is feeling before anyone names it, so people bring you the things they cannot say out loud. It also means a bad mood lands on you before it lands on anyone else.",
+  },
+  Mars: {
+    title: "You push through",
+    body: "Where other people stall, you keep going, and the hard conversation costs you less than it costs the person across from you.",
+  },
+  Mercury: {
+    title: "You find the words",
+    body: "You can explain a complicated thing so that it lands, which is why you end up writing the summary everyone else signs.",
+  },
+  Jupiter: {
+    title: "You see the bigger picture",
+    body: "You see the version of a situation that is two steps ahead, which is a gift until the present moment needs you in it.",
+  },
+  Venus: {
+    title: "You draw people in",
+    body: "People warm to you quickly, and that warmth opens doors an argument would not. It also makes it easy to mistake being liked for being agreed with.",
+  },
+  Saturn: {
+    title: "You build to last",
+    body: "You finish things slowly and they stay finished, which is rarer than it sounds and worth more than it looks.",
+  },
 };
 
-/** What a strong planet actually gives a person, in plain words. */
-const TRAIT: Record<string, string> = {
-  Sun: "You take charge without needing permission",
-  Moon: "You read a room before anyone speaks",
-  Mars: "You push through where other people stall",
-  Mercury: "You find the words and the plan at the same time",
-  Jupiter: "You see the bigger version of a situation",
-  Venus: "You make people want to be on your side",
-  Saturn: "You build things that outlast the mood you built them in",
+/** What each flagged pattern actually does in a life, in plain words. The name
+ *  itself never appears on the face. */
+const PATTERN: Record<string, { title: string; body: string }> = {
+  "Mangal dosha (manglik)": {
+    title: "Friction arrives fast",
+    body: "Arguments start before either side has decided to have one, and the people closest to you feel it first. Saying the thing a day later usually costs less than saying it now.",
+  },
+  "Kaal sarp dosha": {
+    title: "One thing at a time",
+    body: "You tend to run one long, consuming thing at a time and only see its shape once it is over. Naming the obsession while you are inside it is the way through.",
+  },
+  "Sade sati": {
+    title: "A long carry",
+    body: "A stretch that asks you to carry more than your share, and it is about endurance rather than loss. What you build here is slow and it stays.",
+  },
+  "Grahan dosha": {
+    title: "You can lose the thread",
+    body: "A stronger presence in the room can pull you off what you actually wanted. Decide before you walk in, not while you are there.",
+  },
+  "Guru chandala dosha": {
+    title: "You promise big",
+    body: "You talk yourself into a larger promise than you meant to make, and then live inside it. Give yourself a night before you agree to anything that sounds exciting.",
+  },
+  "Angarak dosha": {
+    title: "Nerve and impatience together",
+    body: "The thing you force is often the thing that needed another week. The energy is real; the timing is what to watch.",
+  },
+  "Shrapit dosha": {
+    title: "Old business returns",
+    body: "Unfinished business keeps coming back in new clothes, usually through the same kind of person. Finishing it once is cheaper than meeting it again.",
+  },
+  "Kemadruma dosha": {
+    title: "You carry it alone",
+    body: "The support you need is not always there when you need it, so you learned to do without asking. Asking earlier is the correction.",
+  },
 };
 
 /** What a chapter under each planet is about, in plain words. */
@@ -63,16 +111,93 @@ const CHAPTER: Record<string, string> = {
 };
 
 /** What a weak koota actually means between two people, in plain words. */
-const KOOTA_PLAIN: Record<string, { good: string; caution: string }> = {
-  Varna: { good: "You want the same kind of life", caution: "You want different kinds of life" },
-  Vashya: { good: "You give way to each other easily", caution: "You both want to lead" },
-  Tara: { good: "Your timing suits each other", caution: "Your timing runs against each other" },
-  Yoni: { good: "You are physically at ease together", caution: "Your instincts do not match" },
-  "Graha Maitri": { good: "You think the same way", caution: "You think past each other" },
-  Gana: { good: "Your temperaments sit well together", caution: "Your temperaments pull apart" },
-  Bhakoot: { good: "You want the same things from a home", caution: "You want different things from a home" },
-  Nadi: { good: "Your health and habits agree", caution: "Your habits wear on each other" },
+const KOOTA_PLAIN: Record<string, { good: KootaFace; caution: KootaFace }> = {
+  Varna: {
+    good: {
+      title: "You want the same kind of life",
+      body: "You are aiming at the same sort of life: the same pace, the same idea of what a good year looks like.",
+    },
+    caution: {
+      title: "You want different lives",
+      body: "One of you wants a quiet, rooted setup and the other wants movement, and the argument about where to live is really this one.",
+    },
+  },
+  Vashya: {
+    good: {
+      title: "You give way to each other easily",
+      body: "Neither of you needs to win the small decisions, so the day to day runs without a scoreboard.",
+    },
+    caution: {
+      title: "You both want to lead",
+      body: "The small decisions turn into a test of who decides, and the cost shows up in things that should be trivial.",
+    },
+  },
+  Tara: {
+    good: {
+      title: "Your timing suits each other",
+      body: "When one of you is ready to move, the other usually is too, so plans get made instead of negotiated.",
+    },
+    caution: {
+      title: "Your timing runs against each other",
+      body: "One of you is ready to move while the other is still deciding, and the gap reads as being held back.",
+    },
+  },
+  Yoni: {
+    good: {
+      title: "You are physically at ease together",
+      body: "The physical side of this is easy rather than effortful, which carries more of a relationship than people admit.",
+    },
+    caution: {
+      title: "Your instincts do not match",
+      body: "Your instincts about touch and pace differ, so the physical side needs saying out loud rather than assuming.",
+    },
+  },
+  "Graha Maitri": {
+    good: {
+      title: "You think the same way",
+      body: "You reach the same conclusion by similar routes, so you rarely have to translate yourself.",
+    },
+    caution: {
+      title: "You think past each other",
+      body: "You start from the same facts and land somewhere else, so explain the reasoning rather than only the answer.",
+    },
+  },
+  Gana: {
+    good: {
+      title: "Your temperaments sit well together",
+      body: "You handle a bad day in similar ways, so neither of you has to guess what the other needs.",
+    },
+    caution: {
+      title: "Your temperaments pull apart",
+      body: "One of you talks a bad day out and the other goes quiet, and the mismatch reads as coldness on both sides.",
+    },
+  },
+  Bhakoot: {
+    good: {
+      title: "You want the same things from a home",
+      body: "You picture the same kind of household, which is why the practical decisions stop being arguments.",
+    },
+    caution: {
+      title: "You want different things from a home",
+      body: "One of you is building for a family and the other for freedom, and it shows in where you live and how you spend.",
+    },
+  },
+  Nadi: {
+    good: {
+      title: "Your health and habits agree",
+      body: "You sleep, eat and recover on similar rhythms, so living together is unlikely to grind either of you down.",
+    },
+    caution: {
+      title: "Your habits wear on each other",
+      body: "Your routines pull against each other, so decide the household rhythms out loud instead of letting them settle by default.",
+    },
+  },
 };
+
+interface KootaFace {
+  title: string;
+  body: string;
+}
 
 const clean = (planet: KundliPlanet) =>
   `${planet.planet} in ${planet.sign} ${planet.degree.toFixed(2)}°, ${planet.dignity}, ${planet.house ? `house ${planet.house}` : "house unknown"}, ${planet.nakshatra} pada ${planet.pada}${planet.retrograde ? ", retrograde" : ""}`;
@@ -86,11 +211,26 @@ export function kundliGlance(
   const strong = kundli.strength.slice(0, 3);
   const strengths: GlanceCard[] = strong.slice(0, 2).map((s) => {
     const planet = kundli.planets.find((p) => p.planet === s.planet);
+    const trait = TRAIT[s.planet];
+    // Where the planet sits changes how it reads, so the sign of it is added to
+    // the plain line rather than left in the panel.
+    const where = planet
+      ? [
+          /exalt/i.test(planet.dignity) ? "It is exalted here, which is as strong as this gets." : "",
+          /own/i.test(planet.dignity) ? "It is in its own sign, so nothing is diluting it." : "",
+          planet.house === 1 ? "It is the first thing people meet in you." : "",
+          planet.house === 4 ? "It shows most at home." : "",
+          planet.house === 7 ? "It shows most in your close relationships." : "",
+          planet.house === 10 ? "It shows most in your work." : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : "";
     return {
-      title: TRAIT_TITLE[s.planet] ?? "A strength to lean on",
+      title: trait?.title ?? "A strength to lean on",
       pill: "Strength",
       tone: "good" as const,
-      plain: `${TRAIT[s.planet] ?? `${s.planet} is strong in your chart`}. It is the part of the chart you can lean on.`,
+      plain: `${trait?.body ?? "This is one of the stronger parts of the chart."}${where ? ` ${where}` : ""}`,
       facts: [
         ...(planet ? [clean(planet)] : []),
         `Strength ${s.total} of ${s.max}: natural ${s.naisargika}, exaltation ${s.uchcha}, directional ${s.dig ?? "not placed"}. Three of the six shadbala components are computed, so this is a partial strength, not shadbala.`,
@@ -118,14 +258,17 @@ export function kundliGlance(
   const challenges: GlanceCard[] = kundli.doshas
     .filter((d) => d.present)
     .slice(0, 2)
-    .map((d) => ({
-      // The pattern's own name is jargon, so it lives in the panel with its rule.
-      title: "One pattern to work with",
-      pill: "Watch",
-      tone: "caution" as const,
-      plain: "One pattern in the chart works against you. It is something to work with rather than a verdict.",
-      facts: [`${d.name} is present.`, d.rule, d.detail],
-    }));
+    .map((d) => {
+      // The pattern's own name is jargon, so it stays in the panel with its rule.
+      const plain = PATTERN[d.name] ?? "This one adds a cost to something you do often, and knowing which moment it shows up in is most of the work.";
+      return {
+        title: plain.title,
+        pill: "Watch",
+        tone: "caution" as const,
+        plain: plain.body,
+        facts: [`${d.name} is present in the chart.`, d.rule, d.detail],
+      };
+    });
   if (kundli.sadeSati.active) {
     const active = kundli.sadeSati.active;
     challenges.push({
@@ -191,20 +334,25 @@ export function matchGlance(result: MatchResult, mine: BirthChartResult, theirs:
     .map((k) => ({ ...k, ratio: k.max ? k.score / k.max : 0 }))
     .sort((x, y) => y.ratio - x.ratio || y.score - x.score);
   const face = (k: (typeof ranked)[number], good: boolean): GlanceCard => {
-    const plain = KOOTA_PLAIN[k.name] ?? { good: "This one agrees", caution: "This one does not agree" };
+    const plain =
+      KOOTA_PLAIN[k.name]?.[good ? "good" : "caution"] ?? {
+        title: "One of the parts that fit",
+        body: "This part of the match scored where it needed to, so it is not the thing to spend your attention on.",
+      };
     return {
-      title: plain[good ? "good" : "caution"],
+      title: plain.title,
       pill: good ? "Strength" : "Watch",
       tone: good ? "good" : "caution",
-      plain: `${plain[good ? "good" : "caution"]}. ${good ? "It is one of the parts that holds." : "It is one of the parts that takes work."}`,
+      plain: plain.body,
       facts: [`${k.name} scored ${k.score} of ${k.max}. ${k.rule} ${k.detail}`],
     };
   };
   const strengths = ranked.filter((k) => k.score > 0).slice(0, 2).map((k) => face(k, true));
+  const strengthsKeys = new Set(ranked.filter((k) => k.score > 0).slice(0, 2).map((k) => k.name));
   const watches = ranked
     .slice()
     .reverse()
-    .filter((k) => k.ratio < 1 && !strengths.some((s) => s.title === (KOOTA_PLAIN[k.name]?.good ?? "")))
+    .filter((k) => k.ratio < 1 && !strengthsKeys.has(k.name))
     .slice(0, 2)
     .map((k) => face(k, false));
   const orbs = synastry(mine, theirs);
