@@ -3965,6 +3965,13 @@ html[data-has-profile] .prerender-frame {
   border-color: #c08a4e;
 }
 
+/* A card whose engine is not built yet keeps its own border and type, so it
+   reads as a real card waiting rather than a broken tile. Only the tap is
+   declined. */
+.system-card[data-pending="true"] {
+  cursor: default;
+}
+
 .system-check {
   position: absolute;
   top: 8px;
