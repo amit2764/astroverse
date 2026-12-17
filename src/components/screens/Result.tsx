@@ -225,7 +225,7 @@ export function Result({
           <section className="mb-4">
             <p className="eyebrow">The question</p>
             <p className="serif mt-1 t-body leading-[1.4] text-[var(--text)]">
-              {TOPICS.find((t) => t.id === reading.topic)?.question ?? reading.topicLabel}
+              {reading.question ?? TOPICS.find((t) => t.id === reading.topic)?.question ?? reading.topicLabel}
             </p>
           </section>
           <TarotSpread cards={reading.cards} onPick={pickCard} onRedraw={onRedraw} />

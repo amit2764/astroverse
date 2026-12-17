@@ -83,18 +83,10 @@ export function tarotSections(
         ? "A [[major-arcana|major arcana]] card is read as a turning point rather than as the texture of a week."
         : `The suit is ${suit}, which is ${SUIT_MEANING[suit].domain}.`;
     const frame = TOPIC_FRAME[topic.id];
-    // A keyword can be a pair ("Mastery, inward"), so only its head goes into the
-    // possessive; the rest gets its own clause. Splicing both into "this card's X"
-    // produced "this card's mastery, inward is read", which reads as a typo.
-    const [keyHead, ...keyRest] = (card.keywords[0] ?? card.name)
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean);
-    const key = (keyHead ?? card.name).toLowerCase();
-    const keyTail = keyRest.length ? `, and the second note on it is ${keyRest.join(" and ").toLowerCase()}` : "";
+
     sections.push({
       title: `${stage}: ${card.name}${card.reversed ? " reversed" : ""}`,
-      body: `${tie}\n\n${suitLine} In a ${topic.label.toLowerCase()} question the cards are answering ${frame}, so this card's ${key} is read against that rather than on its own${keyTail}.${card.reversed ? " Reversed, the theme is present but blocked or turned inward: read it as the thing that is not moving rather than as its opposite." : " Upright, the theme is available to you now rather than later."}`,
+      body: `${tie}\n\n${suitLine} In a ${topic.label.toLowerCase()} question the cards are answering ${frame}, and this card is read against that rather than on its own.${card.reversed ? " Reversed, the theme is present but blocked or turned inward: read it as the thing that is not moving rather than as its opposite." : " Upright, the theme is available to you now rather than later."}`,
       cites: [
         `${stage}: ${card.name}${card.reversed ? " reversed" : ""}`,
         `Suit: ${suit}${suit === "major" ? "" : ` (${SUIT_MEANING[suit].element})`}`,
