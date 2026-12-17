@@ -76,12 +76,6 @@ export function TarotSpread({
           <TarotCard key={`${card.position}-${card.id}`} card={card} size={size} index={index} onPick={onPick} />
         ))}
       </div>
-      <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">
-        {cards.length === 1
-          ? "One card from the 78-card deck, shown as it landed."
-          : `${cards.length} cards from the 78-card deck, shown as they landed.`}
-        {onPick ? " Tap a card to open its reading." : ""}
-      </p>
       {onRedraw ? (
         <button type="button" className="chip mt-3" onClick={onRedraw}>
           Draw again

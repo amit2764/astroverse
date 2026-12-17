@@ -133,6 +133,9 @@ export function Result({
   const [activeCard, setActiveCard] = useState<number | null>(null);
   const [flash, setFlash] = useState<number | null>(null);
   const verdict = reading.verdict;
+  const topicMeta = TOPICS.find((t) => t.id === reading.topic);
+  const subtitle = topicMeta?.blurb ?? reading.topicLabel;
+  const question = reading.question ?? topicMeta?.question ?? reading.topicLabel;
 
   /** The section that reads one drawn card: the draw order is the section order. */
   const sectionForCard = (index: number) => {
@@ -211,52 +214,47 @@ export function Result({
 
   return (
     <div className="screen px-6">
-      <header className="mb-4">
-        <div className="flex items-center gap-2">
-          <span className="chip chip-active">{reading.systemLabel}</span>
-          <span className="chip">{reading.topicLabel}</span>
+      {/* The header stays one compact row so the reading starts high on the screen. */}
+      <header className="reading-head">
+        <div className="min-w-0 flex-1">
+          <h1 className="serif t-body leading-[1.2] text-[var(--text)]">{reading.topicLabel}</h1>
+          <p className="t-meta leading-[1.35] text-[var(--muted)]">{subtitle}</p>
         </div>
+        <span className="chip chip-active shrink-0">{reading.systemLabel}</span>
       </header>
 
-      {/* A draw answers a question, so the question is on the screen and the cards sit
-          directly under it, before the words. */}
-      {reading.cards?.length ? (
-        <>
-          <section className="mb-4">
-            <p className="eyebrow">The question</p>
-            <p className="serif mt-1 t-body leading-[1.4] text-[var(--text)]">
-              {reading.question ?? TOPICS.find((t) => t.id === reading.topic)?.question ?? reading.topicLabel}
-            </p>
-          </section>
-          <TarotSpread cards={reading.cards} onPick={pickCard} onRedraw={onRedraw} />
-        </>
-      ) : null}
+      {/* The question appears once, here, and nowhere else on the screen. */}
+      <section className="question-callout">
+        <p className="question-label">The question</p>
+        <p className="question-text">{question}</p>
+      </section>
+
+      {reading.cards?.length ? <TarotSpread cards={reading.cards} onPick={pickCard} onRedraw={onRedraw} /> : null}
 
       {/* The verdict: the answer first, in plain words, with what to do about it.
           Nothing above this line except the two chips that say what it is. */}
       {verdict ? (
         <section className="verdict-card">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="verdict-pill" data-lean={verdict.lean}>
+            <span className="verdict-pill shrink-0" data-lean={verdict.lean}>
               {verdict.pill}
             </span>
-            <span className="t-meta text-[var(--muted)]">{verdict.qualifier}</span>
+            <span className="min-w-0 flex-1 basis-[150px] text-[12px] leading-[1.3] text-[var(--muted)]">
+              {verdict.qualifier}
+            </span>
           </div>
           <h1 className="serif mt-3 t-title leading-[1.16]">{verdict.headline}</h1>
           <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{verdict.takeaway}</p>
 
           <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
             {verdict.actions.map((action) => (
-              <li key={action.kind}>
+              <li key={action.kind} className="action-bullet">
                 <p className="eyebrow">{action.label}</p>
                 <p className="mt-1 t-secondary leading-[1.55] text-[var(--text)]">{action.text}</p>
               </li>
             ))}
           </ul>
 
-          {verdict.honesty ? (
-            <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">{verdict.honesty}</p>
-          ) : null}
         </section>
       ) : (
         <header>
@@ -280,6 +278,9 @@ export function Result({
 
       {basisOpen ? (
         <div className="mt-3">
+          {verdict?.honesty ? (
+            <p className="mb-2 t-meta leading-[1.5] text-[var(--muted)]">{verdict.honesty}</p>
+          ) : null}
           <p className="t-secondary leading-[1.55] text-[var(--muted)]">
             {reading.headline}. {reading.summary}
           </p>
