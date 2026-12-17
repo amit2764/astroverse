@@ -26,6 +26,14 @@ const POSITION_MEANING: Record<string, string> = {
 const name = (c: DrawnTarotCard) => `${c.name}${c.reversed ? " reversed" : ""}`;
 const meaning = (c: DrawnTarotCard) => (c.reversed ? c.reversedMeaning : c.uprightMeaning);
 
+/** What each suit is the ground of, for the sentence that places a card in the matter. */
+const SUIT_GROUND: Record<string, string> = {
+  Cups: "feeling and relationship",
+  Wands: "drive and action",
+  Swords: "thought and speech",
+  Pentacles: "money, body and work",
+};
+
 function suitOf(c: DrawnTarotCard): string {
   const m = c.name.match(/of (Cups|Wands|Swords|Pentacles)$/);
   return m ? m[1] : "Major";
@@ -47,7 +55,17 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
     },
     ...cards.map((c): ReadingSection => ({
       title: `${c.position}: ${name(c)}`,
-      body: `In the position of ${c.position.toLowerCase()}, which stands for ${POSITION_MEANING[c.position]}, you drew ${name(c)}: ${meaning(c).toLowerCase()}\n\nFor ${topic.label.toLowerCase()} that reads as ${c.keywords.join(", ").toLowerCase()} in the part of the matter this position covers.`,
+      body: (() => {
+        // The card's own meaning carries its keyword; this second paragraph says where
+        // the card sits in the matter. An earlier version spliced the keyword list into
+        // a clause ("that reads as test, pentacles in the part of the matter"), which
+        // had no subject and no verb.
+        const ground = SUIT_GROUND[suitOf(c)];
+        const placement = ground
+          ? `the suit is ${suitOf(c).toLowerCase()}, so the card sits in the ${ground} part of the matter`
+          : "it is a major arcana card, so it is read as a turning point rather than as the texture of a week";
+        return `In the position of ${c.position.toLowerCase()}, which stands for ${POSITION_MEANING[c.position]}, you drew ${name(c)}: ${meaning(c).toLowerCase()}\n\nIn a ${topic.label.toLowerCase()} question, ${placement}.`;
+      })(),
       cites: [`${c.position}: ${name(c)}`, `Keywords: ${c.keywords.join(", ")}`],
     })),
     {
@@ -81,8 +99,23 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
     evidence: cards.map((c) => `${c.position}: ${name(c)}`).concat(`${chart.sunSign} Sun, for reference only`),
     sections,
     cards: cardViews(cards),
+    // The cross is read against the topic's own open question, so it carries none.
+    question: undefined,
   };
 }
+
+/** A yes-or-no method needs a question one card can answer, so each topic has its own
+ *  rather than borrowing the open question the tarot spread asks. */
+export const YES_NO_QUESTION: Record<Topic["id"], string> = {
+  marriage: "Will I marry someone I already know?",
+  business: "Will this business be worth the money and effort I am putting into it?",
+  career: "Will this job give me the recognition I am working for?",
+  study: "Will this course of study take me where I want to go?",
+  relationships: "Will this relationship still be standing a year from now?",
+  health: "Will my health hold up through the next few months?",
+  money: "Will the money I am owed arrive?",
+  family: "Will the disagreement in my family settle this year?",
+};
 
 export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(["The answer"])) {
   const card = cards[0];
@@ -104,6 +137,7 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
   ];
   return {
     cards: cardViews(cards),
+    question: YES_NO_QUESTION[topic.id],
     headline: `${call}, ${strength}: ${name(card)}`,
     summary: `One card for ${topic.label.toLowerCase()}: ${name(card)}, which is a ${call.toLowerCase()} by the upright and reversed rule.`,
     answer: `${call}. The card is ${name(card)}, ${meaning(card).toLowerCase()}`,

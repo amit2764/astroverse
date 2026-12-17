@@ -268,6 +268,9 @@ export interface SystemReading {
   timeline?: Array<{ date: string; what: string }>;
   /** Which way this method leans, only where it has a rule that gives one. */
   stance?: Stance;
+  /** The question this reading was cast to answer, where the method needs its own
+   *  wording rather than the topic's open question. */
+  question?: string;
   /** The cards a draw actually produced, in spread order, so the screen can show
    *  the draw rather than describe it. Only the divination methods carry these. */
   cards?: DrawnCardView[];
