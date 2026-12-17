@@ -2,6 +2,7 @@ import type { BirthChartResult } from "@/lib/astrology/types";
 import type { Kundli, KundliPlanet } from "@/lib/astrology/kundli";
 import type { MatchResult } from "@/lib/astrology/match";
 import type { DashaPeriod } from "@/lib/systems/lore";
+import { FACE_COPY } from "@/lib/face-copy";
 
 /** The At a Glance layer: three plain cards for the kundli and the two faces of a
  *  match, each derived from the numbers the panel behind it prints. Nothing here
@@ -228,7 +229,7 @@ export function kundliGlance(
       : "";
     return {
       title: trait?.title ?? "A strength to lean on",
-      pill: "Strength",
+      pill: FACE_COPY.kundliStrengthPill,
       tone: "good" as const,
       plain: `${trait?.body ?? "This is one of the stronger parts of the chart."}${where ? ` ${where}` : ""}`,
       facts: [
@@ -241,18 +242,18 @@ export function kundliGlance(
   const at = now.toISOString().slice(0, 10);
   const current = dasha.find((d) => d.startsAt <= at && d.endsAt >= at) ?? dasha[0];
   const phase: GlanceCard = {
-    title: "The chapter you are in",
+    title: FACE_COPY.kundliPhaseTitle,
     pill: current ? "Now" : "Unknown",
     tone: "steady",
     plain: current
       ? `This is a chapter about ${CHAPTER[current.lord] ?? "a change of ground"}, and it runs to ${current.endsAt.slice(0, 4)}.`
-      : "The chapter cannot be read without a birth time.",
+      : FACE_COPY.kundliPhaseUnknown,
     facts: current
       ? [
           `${current.lord} mahadasha, ${current.startsAt} to ${current.endsAt}, ${current.years} years long with ${current.elapsedYears.toFixed(1)} elapsed.`,
           `Counted from the Moon at ${kundli.planets.find((p) => p.planet === "Moon")?.nakshatra ?? "an unknown nakshatra"}, which is where the dasha sequence starts.`,
         ]
-      : ["No dasha sequence could be built from the chart as entered."],
+      : [FACE_COPY.kundliPhaseNoDasha],
   };
 
   const challenges: GlanceCard[] = kundli.doshas
@@ -260,10 +261,10 @@ export function kundliGlance(
     .slice(0, 2)
     .map((d) => {
       // The pattern's own name is jargon, so it stays in the panel with its rule.
-      const plain = PATTERN[d.name] ?? "This one adds a cost to something you do often, and knowing which moment it shows up in is most of the work.";
+      const plain = PATTERN[d.name] ?? { title: FACE_COPY.kundliPatternTitle, body: FACE_COPY.kundliPatternFallback };
       return {
         title: plain.title,
-        pill: "Watch",
+        pill: FACE_COPY.kundliWatchPill,
         tone: "caution" as const,
         plain: plain.body,
         facts: [`${d.name} is present in the chart.`, d.rule, d.detail],
@@ -272,10 +273,10 @@ export function kundliGlance(
   if (kundli.sadeSati.active) {
     const active = kundli.sadeSati.active;
     challenges.push({
-      title: "A slow stretch",
-      pill: "Watch",
+      title: FACE_COPY.kundliSlowStretchTitle,
+      pill: FACE_COPY.kundliWatchPill,
       tone: "caution",
-      plain: "A long, slow stretch is running, and it is about carrying weight rather than about losing things.",
+      plain: FACE_COPY.kundliSlowStretchPlain,
       facts: [
         `Sade sati is active from ${String(active.start).slice(0, 10)} to ${String(active.end).slice(0, 10)}, with the Moon transiting ${kundli.sadeSati.signs.join(", ")}.`,
       ],
@@ -283,10 +284,10 @@ export function kundliGlance(
   }
   if (!challenges.length) {
     challenges.push({
-      title: "Nothing is flagged",
-      pill: "Clear",
+      title: FACE_COPY.kundliClearTitle,
+      pill: FACE_COPY.kundliClearPill,
       tone: "steady",
-      plain: "None of the patterns the chart is checked for is active in your chart right now.",
+      plain: FACE_COPY.kundliClearPlain,
       facts: [
         `Checked: ${kundli.doshas.map((d) => d.name).join(", ")}. None present, and no sade sati period is running.`,
       ],
@@ -360,13 +361,13 @@ export function matchGlance(result: MatchResult, mine: BirthChartResult, theirs:
     strengths,
     watches,
     synastry: {
-      title: "How the two charts meet",
+      title: FACE_COPY.matchSynastryTitle,
       pill: "Orbs",
       tone: "steady",
       plain: orbs.length
-        ? "The two charts make real contact, so the pull between you is not only on paper."
-        : "The two charts make no tight contact, so what holds this is what you both decide to do.",
-      facts: orbs.length ? orbs : ["No aspect between the two charts falls inside the orb allowed for it."],
+        ? FACE_COPY.matchSynastryPlain
+        : FACE_COPY.matchSynastryNone,
+      facts: orbs.length ? orbs : [FACE_COPY.matchNoAspect],
     },
   };
 }

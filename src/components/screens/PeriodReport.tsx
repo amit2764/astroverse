@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { DatedLine, LifeArea, PeriodReport, PeriodRow } from "@/lib/systems/periods";
+import { FACE_COPY } from "@/lib/face-copy";
 
 const PILL: Record<string, string> = {
   good: "pill pill-good",
@@ -22,7 +23,7 @@ function Why({ facts }: { facts: string[] }) {
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
       >
-        {open ? "Hide the reasoning" : "Explore why \u2192"}
+        {open ? FACE_COPY.whyClose : FACE_COPY.whyOpen}
       </button>
       <div className="dcard-why" hidden={!open}>
         {facts.map((fact) => (
@@ -123,7 +124,7 @@ function Weekly({ report }: { report: PeriodReport }) {
   return (
     <>
       <p className="eyebrow">{report.rangeLabel}</p>
-      <div className="week-strip" role="list" aria-label="The next seven days">
+      <div className="week-strip" role="list" aria-label={FACE_COPY.weeklyStripLabel}>
         {week.strip.map((day) => (
           <div key={day.date} className="week-cell" data-tone={day.tone} role="listitem">
             <span className="week-dow">{day.weekday}</span>
@@ -133,18 +134,18 @@ function Weekly({ report }: { report: PeriodReport }) {
         ))}
       </div>
       <div className="mt-3">
-        <Card title="The steadiest day" pill="Best" tone="good" plain={week.bestPlain} facts={week.best.facts} />
-        <Card title="The day to watch" pill="Watch" tone="caution" plain={week.watchPlain} facts={week.watch.facts} />
+        <Card title={FACE_COPY.weeklyBestTitle} pill="Best" tone="good" plain={week.bestPlain} facts={week.best.facts} />
+        <Card title={FACE_COPY.weeklyWatchTitle} pill="Watch" tone="caution" plain={week.watchPlain} facts={week.watch.facts} />
         <LinesCard
           title={countTitle(week.actions.length, "do")}
           lines={week.actions}
-          empty="Nothing in these dates favours one thing over another."
+          empty={FACE_COPY.weeklyNothingGood}
           tone="good"
         />
         <LinesCard
           title={countTitle(week.cautions.length, "hold off")}
           lines={week.cautions}
-          empty="Nothing exact is working against you in these dates."
+          empty={FACE_COPY.weeklyNothingToHold}
           tone="caution"
         />
       </div>
@@ -159,19 +160,19 @@ function Monthly({ report }: { report: PeriodReport }) {
   return (
     <>
       <p className="eyebrow">{report.rangeLabel}</p>
-      <p className="eyebrow mt-5">The month&apos;s turning points</p>
+      <p className="eyebrow mt-5">{FACE_COPY.monthlyThemes}</p>
       <div className="mt-2">
         {report.rows.slice(0, 4).map((row) => (
           <RowCard key={`${row.start}-${row.title}`} row={row} />
         ))}
       </div>
-      <p className="eyebrow mt-5">Work, money and people</p>
+      <p className="eyebrow mt-5">{FACE_COPY.monthlyAreas}</p>
       <div className="mt-2">
         {month.areas.map((area) => (
           <AreaCard key={area.area} area={area} />
         ))}
       </div>
-      <p className="eyebrow mt-5">The moon&apos;s two turns</p>
+      <p className="eyebrow mt-5">{FACE_COPY.monthlyTurns}</p>
       <div className="mt-2">
         {month.turns.length ? (
           month.turns.map((turn) => (
@@ -186,8 +187,8 @@ function Monthly({ report }: { report: PeriodReport }) {
           ))
         ) : (
           <Card
-            title="No moon turn lands this month"
-            plain="The month runs between one new moon and the next without a full moon inside it."
+            title={FACE_COPY.monthlyNoTurnTitle}
+            plain={FACE_COPY.monthlyNoTurnPlain}
             facts={[]}
           />
         )}
@@ -215,7 +216,7 @@ function Yearly({ report }: { report: PeriodReport }) {
           />
         ))}
         <Card
-          title="The best window"
+          title={FACE_COPY.yearlyBestTitle}
           pill={year.best.dates}
           tone="good"
           plain={year.best.text}
@@ -237,7 +238,7 @@ export function PeriodReportView({ report }: { report: PeriodReport }) {
       {report.verification.length ? (
         <div className="mt-5 border-t border-[var(--border)] pt-4">
           <p className="t-secondary leading-[1.5] text-[var(--muted)]">
-            Every date here is computed from the ephemeris for this window.
+            {FACE_COPY.ephemerisFooter}
           </p>
           <Why facts={report.verification} />
         </div>

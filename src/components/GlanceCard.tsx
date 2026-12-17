@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { GlanceCard } from "@/lib/systems/glance";
+import { FACE_COPY } from "@/lib/face-copy";
 
 const PILL: Record<string, string> = {
   good: "pill pill-good",
@@ -31,7 +32,7 @@ export function GlanceCardView({ card }: { card: GlanceCard }) {
             aria-expanded={open}
             onClick={() => setOpen((was) => !was)}
           >
-            {open ? "Hide the reasoning" : "Explore why \u2192"}
+            {open ? FACE_COPY.whyClose : FACE_COPY.whyOpen}
           </button>
           <div className="dcard-why" hidden={!open}>
             {card.facts.map((fact) => (

@@ -7,6 +7,7 @@ import type { BirthProfile } from "@/lib/store";
 import type { MatchResult } from "@/lib/astrology/match";
 import { GlanceCardView } from "@/components/GlanceCard";
 import type { MatchGlance } from "@/lib/systems/glance";
+import { FACE_COPY } from "@/lib/face-copy";
 import type { BirthPayload } from "./Today";
 
 const MOON_CACHE = "astroverse.moonsign.v1";
@@ -149,7 +150,7 @@ export function Match({
             <span className="syn-meta">
               {new Date(`${birth.birthDate}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
             </span>
-            <span className="syn-sub">{moonSign ? `Moon in ${moonSign}` : "Your saved chart"}</span>
+            <span className="syn-sub">Your saved chart</span>
           </div>
           <span className="syn-link" aria-hidden>
             <svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.2">
@@ -169,7 +170,7 @@ export function Match({
         {error ? <div className="banner banner-error mb-3">{error}</div> : null}
         {busy ? (
           <div className="flex justify-center py-6">
-            <Spinner label="Scoring the eight kootas" />
+            <Spinner label="Scoring the match" />
           </div>
         ) : (
           <div className="match-form-card">
@@ -195,10 +196,10 @@ export function Match({
   return (
     <div className="screen px-6">
       <header className="mb-4">
-        <p className="eyebrow">Compatibility</p>
+        <p className="eyebrow">{FACE_COPY.matchEyebrow}</p>
         {matchSystem === "western" ? (
           <p className="mt-3 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary leading-[1.5] text-[var(--text-soft)]">
-            Western synastry is not computed yet. The score below is the Vedic Ashtakoota.
+            The other system is not computed yet, so this score is the classical one.
           </p>
         ) : null}
         <h1 className="serif mt-2 t-headline leading-none">
@@ -206,10 +207,7 @@ export function Match({
           <span className="t-body text-[var(--muted)]"> / {data.outOf}</span>
         </h1>
         <p className="mt-1 t-body leading-[1.62] text-[var(--text-soft)]">{data.verdict}</p>
-        <p className="mt-2 t-secondary leading-[1.5] text-[var(--muted)]">
-          The score is the eight kootas out of thirty-six. What it is read from is under Explore why on
-          each card below.
-        </p>
+        <p className="mt-2 t-secondary leading-[1.5] text-[var(--muted)]">{FACE_COPY.matchScoreLine}</p>
       </header>
 
       {glance ? (
@@ -236,42 +234,16 @@ export function Match({
         </section>
       ) : null}
 
-      <section className="mt-7 border-t border-[var(--border)] pt-6">
-        <p className="eyebrow mb-3">The eight kootas, in full</p>
-        <ul className="space-y-5">
-          {data.kootas.map((koota) => (
-            <li key={koota.name} className="border-t border-[var(--border)] pt-4 first:border-0 first:pt-0">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="t-body font-semibold">{koota.name}</span>
-                <span
-                  className="t-secondary font-semibold"
-                  style={{ color: koota.score === 0 ? "var(--danger)" : "var(--text)" }}
-                >
-                  {koota.score} / {koota.max}
-                </span>
-              </div>
-              <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${Math.round((koota.score / koota.max) * 100)}%`,
-                    background: koota.score === 0 ? "var(--danger)" : "var(--accent)",
-                  }}
-                />
-              </div>
-              <p className="mt-1.5 t-secondary leading-[1.62] text-[var(--text-soft)]">{koota.detail}</p>
-              <p className="mt-1 t-secondary leading-[1.62] text-[var(--muted)]">Rule: {koota.rule}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
-        <p className="eyebrow mb-3">Mangal dosha across the two charts</p>
+        <p className="eyebrow mb-3">Friction across the two charts</p>
         <p className="t-secondary leading-[1.62] text-[var(--text-soft)]">
-          Yours: {data.mangal.groom ? "present" : "not present"}. Theirs:{" "}
-          {data.mangal.bride ? "present" : "not present"}. {data.mangal.note}
+          {data.mangal.groom || data.mangal.bride
+            ? `The pattern the classical reading checks for is present in ${data.mangal.groom && data.mangal.bride ? "both charts" : data.mangal.groom ? "yours" : "theirs"}, which is what the note below explains.`
+            : "The pattern the classical reading checks for is present in neither chart, so this adds nothing to watch."}
         </p>
+        <p className="mt-1 t-secondary leading-[1.5] text-[var(--muted)]">{data.mangal.note}</p>
       </section>
 
       <div className="mt-4 space-y-2">
