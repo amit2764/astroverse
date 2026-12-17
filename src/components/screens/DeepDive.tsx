@@ -30,6 +30,7 @@ export function DeepDive({
 }) {
   const [readings, setReadings] = useState<SystemReading[] | null>(null);
   const lean = useLeanExplainer();
+  const plainLean = useLeanExplainer();
   const [failed, setFailed] = useState<string[]>([]);
 
   useEffect(() => {
@@ -116,7 +117,12 @@ export function DeepDive({
 
       {without.length ? (
         <section className="mt-7 border-t border-[var(--border)] pt-6">
-          <p className="eyebrow mb-2">Descriptive only, no lean</p>
+          {/* The word lean appears in this heading too, so the explanation is reachable here. */}
+          <div className="lean-subtitle-row">
+            <p className="eyebrow">Descriptive only, no lean</p>
+            <LeanTrigger open={plainLean.open} toggle={plainLean.toggle} id={plainLean.id} />
+          </div>
+          <LeanCallout open={plainLean.open} id={plainLean.id} />
           <ul className="space-y-2">
             {without.map((r) => (
               <li key={r.system} className="t-secondary leading-[1.62] text-[var(--text-soft)]">
