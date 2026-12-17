@@ -10,6 +10,8 @@ import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/metho
 import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { councilOf } from "@/lib/council";
+import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
+import { LEAN_SUBTITLE } from "@/lib/lean-copy";
 import { awardXp, loadProgress } from "@/lib/progress";
 import FixedBarGap from "@/components/FixedBarGap";
 
@@ -194,6 +196,10 @@ export function Systems({
     .map((entry) => entry.verdict?.lean)
     .filter((lean): lean is "supportive" | "mixed" | "challenging" => Boolean(lean));
   const council = councilOf(spoken);
+  // Two explainers: one on the summary card, one on the method's own badge, because the word
+  // lean appears in both places and a reader may meet either first.
+  const councilLean = useLeanExplainer();
+  const verdictLean = useLeanExplainer();
   // Three methods on one question is one of his four earning rules, and it pays once a day.
   useEffect(() => {
     if (spoken.length < 3) return;
@@ -304,7 +310,11 @@ export function Systems({
               <div className="council-band-row">
                 <span className="council-band" data-band={council.band}>{council.label}</span>
                 <span className="council-ratio">{council.ratio}</span>
+                <LeanTrigger open={councilLean.open} toggle={councilLean.toggle} id={councilLean.id} />
               </div>
+              {/* The meaning of the tally, in his words, before anyone has to tap. */}
+              <p className="lean-subtitle">{LEAN_SUBTITLE}</p>
+              <LeanCallout open={councilLean.open} id={councilLean.id} />
               <p className="council-verdict">{council.verdict}</p>
               <p className="council-line">
                 {council.line} This is every method on this question, not the one below.
@@ -326,7 +336,9 @@ export function Systems({
                   {current.verdict.pill}
                 </span>
                 <span className="t-meta text-[var(--muted)]">{current.verdict.qualifier}</span>
+                <LeanTrigger open={verdictLean.open} toggle={verdictLean.toggle} id={verdictLean.id} />
               </div>
+              <LeanCallout open={verdictLean.open} id={verdictLean.id} />
               {current.verdict.caution ? (
                 <p className="verdict-caution">{current.verdict.caution}</p>
               ) : null}

@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { Spinner } from "@/components/ui";
+import { LeanCallout, LeanTrigger, useLeanExplainer } from "@/components/LeanHelp";
+import { LEAN_SUBTITLE } from "@/lib/lean-copy";
 import { SYSTEMS, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import type { BirthPayload } from "./Today";
 
@@ -27,6 +29,7 @@ export function DeepDive({
   onBack: () => void;
 }) {
   const [readings, setReadings] = useState<SystemReading[] | null>(null);
+  const lean = useLeanExplainer();
   const [failed, setFailed] = useState<string[]>([]);
 
   useEffect(() => {
@@ -83,6 +86,12 @@ export function DeepDive({
       <header className="mb-3">
         <h1 className="serif t-headline leading-[1.12]">Every method, one question</h1>
         <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary font-semibold leading-[1.5]">{summary}</p>
+        {/* His one-line subtitle sits directly under the tally, with the ? beside it. */}
+        <p className="lean-subtitle">{LEAN_SUBTITLE}</p>
+        <div className="lean-subtitle-row">
+          <LeanTrigger open={lean.open} toggle={lean.toggle} id={lean.id} />
+        </div>
+        <LeanCallout open={lean.open} id={lean.id} />
       </header>
 
       <section className="mt-6">
