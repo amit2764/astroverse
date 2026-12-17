@@ -280,7 +280,13 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
         ? `It turns into ${rel[0]}, and that is where the answer is heading.`
         : `Nothing changes yet, so watch whether the situation moves at all.`,
       step: `Follow the course the hexagram names: ${call}.`,
-      takeaway: `${lower} under ${upper}, with ${cast.changing.length ? `line${cast.changing.length > 1 ? "s" : ""} ${cast.changing.join(" and ")} turning` : "nothing turning"}. ${meaning.charAt(0).toUpperCase()}${meaning.slice(1).replace(/\.$/, "")}.${rel && cast.relating ? ` It turns into ${rel[0]}: ${rel[1]}.` : ""}`,
+      // Plain meaning first: the two halves are named as what they are, the moving lines are
+      // said as the parts already shifting, and the hexagram it becomes is said in words.
+      takeaway: `${upper} above, ${lower} below - that pairing is what this reading is made of. ${
+        cast.changing.length
+          ? `Line${cast.changing.length > 1 ? "s" : ""} ${cast.changing.join(" and ")} ${cast.changing.length > 1 ? "are" : "is"} the part already in motion.`
+          : "Nothing in it is moving yet, so it is read as it stands."
+      } ${meaning.charAt(0).toUpperCase()}${meaning.slice(1).replace(/\.$/, "")}.${rel && cast.relating ? ` Once those lines turn, the reading becomes ${rel[0]}, which means ${rel[1]}.` : ""}`,
       // The hexagram's English name is already plain, so it leads; the number, the moving
       // lines and the trigrams stay in the summary and the sections. No colon, one clause.
       headline: `${name} leads - ${CALL_PLAIN[call]}.`,

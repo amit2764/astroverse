@@ -64,7 +64,9 @@ function verdictsFor(topicId: string, chartSet: "amit" | "other"): Array<[string
     ["transits", verdictOf(transitCalendarReading(western, topic, now, 330))],
     ["chaldean", verdictOf(chaldeanReading(chartSet === "amit" ? "Amit Kaushal" : "Other Person", chartSet === "amit" ? amit.birthDate : other.birthDate, topic))],
     ["iching", verdictOf(ichingReading(topic, castHexagram(() => 1)))],
-    ["runes", verdictOf(runesReading(topic, drawRunes()))],
+    // A seeded draw: the runes headline depends on the cast, so an unseeded draw made this
+    // test fail once in a fresh clone when two random casts happened to read the same.
+    ["runes", verdictOf(runesReading(topic, drawRunes(3, () => 0.37)))],
     ["celtic", verdictOf(celticCrossReading(western, topic))],
     ["yes no", verdictOf(yesNoReading(topic))],
   ];
@@ -163,7 +165,9 @@ describe("every method answers in its own words", () => {
     // draws the same cards for both charts on purpose so the draw cannot be the difference.
     // Prashna is excluded for the same kind of reason: a horary chart is cast for the
     // moment of asking, so the birth chart is not its input at all.
-    const drawn = new Set(["tarot", "iching", "runes", "celtic", "prashna"]);
+    // "yes no" belongs here too: its headline comes from a random card, so two charts can
+    // legitimately print the same sentence and the test was failing at random on it.
+    const drawn = new Set(["tarot", "iching", "runes", "celtic", "prashna", "yes no"]);
     const same: string[] = [];
     for (const topic of TOPICS) {
       const a = new Map(verdictsFor(topic.id, "amit"));

@@ -670,9 +670,11 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date, na
       // The numbers stay, the jargon goes: a "personal year" is the year you are in, and
       // the plain phrase says what that year is for before the arithmetic is named.
       headline: `A year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"} - ${topic.label.toLowerCase()} adds up to ${topicNumber}.`,
-      watch: `A personal year of ${year} sets the tone, and this question's own number is ${topicNumber}.`,
+      // "Personal year" is a term of the method, not a word a reader knows: the number is
+      // always given with what that year is for.
+      watch: `This is a year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"}, and this question's own number is ${topicNumber}.`,
       step: `Work the ${topicNumber} into the decision: it is the note the year carries.`,
-      takeaway: `Your birth date reduces to a life path of ${path}, and ${now.getUTCFullYear()} is a personal year of ${year}. Combined with this question's own number, the matter reads as ${topicNumber}.`,
+      takeaway: `Your birth date reduces to a life path of ${path}, the through-line of how you work. ${now.getUTCFullYear()} is a personal year of ${year}, which means a year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"}. With this question's own number, the matter reads as ${topicNumber}.`,
     }),
     answer: `Your life path is ${path} and ${now.getUTCFullYear()} is a personal year of ${year} for you, so ${topic.label.toLowerCase()} combines to ${topicNumber} this year. That is the number to read: it is the note the matter carries until the year turns.`,
     sections: numerologySections(birthDate, topic, now, name),
