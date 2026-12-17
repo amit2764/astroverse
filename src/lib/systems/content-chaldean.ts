@@ -70,6 +70,11 @@ function arithmetic(letters: Array<{ letter: string; value: number }>): string {
   return letters.map((l) => `${l.letter} ${l.value}`).join(" + ");
 }
 
+/** A sentence that starts a card: first letter up. */
+function cap(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
   const full = nameNumber(name);
   const soul = nameNumber(name, "vowels");
@@ -152,7 +157,9 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
       lean: numbers.includes(topic.number) ? "supportive" : "mixed",
       confidence: "low",
       window: null,
-      headline: `The name reduces to ${full.reduced}, the personality to ${personality.reduced}: the number sets the manner, and the question sets the matter.`,
+      // Plain first: what the name says about the person, then the question. The two numbers
+      // stay in the basis and in the sections.
+      headline: `${cap(meaningOf(full.reduced).core.replace(/\.$/, ""))} - and this question asks something else of you.`,
       watch: `The personality number is ${personality.reduced}, which is how this matter meets other people.`,
       step: `Read the name as it is spelled on the birth certificate before acting on this number.`,
       takeaway: `The soul urge is ${soul.reduced}. This question's own number is ${topic.number}, and the name ${numbers.includes(topic.number) ? "already carries it" : "does not carry it"}.`,
