@@ -13,13 +13,36 @@ describe("the council score", () => {
   it("counts each side and says so in a sentence", () => {
     const council = councilOf(["supportive", "supportive", "challenging", "mixed", "mixed"]);
     expect([council.yes, council.no, council.mixed, council.total]).toEqual([2, 1, 2, 5]);
-    expect(council.line).toBe("2 say yes, 1 says no, 2 mixed.");
+    expect(council.line).toBe("1 leans no, 2 mixed.");
   });
 
   it("reads the room in one plain sentence", () => {
-    expect(councilOf(["supportive", "supportive", "supportive"]).verdict).toBe("The council leans yes.");
-    expect(councilOf(["challenging", "challenging"]).verdict).toBe("The council leans no.");
-    expect(councilOf(["supportive", "challenging", "mixed"]).verdict).toBe("The council is split.");
+    expect(councilOf(["supportive", "supportive", "supportive"]).verdict).toBe("Most of the methods read this as workable.");
+    expect(councilOf(["challenging", "challenging"]).verdict).toBe("Most of the methods read this as not yet workable.");
+    expect(councilOf(["supportive", "challenging", "mixed"]).verdict).toBe("The methods disagree, so the score sits in the middle.");
+  });
+
+  it("prints the ratio the score came from, so the number is never unexplained", () => {
+    const council = councilOf(["supportive", "supportive", "supportive", "mixed", "challenging"]);
+    expect(council.ratio).toBe("3 of 5 lean yes");
+    expect(council.score).toBe(70);
+  });
+
+  it("bands the label to the score, so the two can never disagree", () => {
+    expect(councilOf(["supportive", "supportive", "mixed"]).label).toBe("Leans Yes");
+    expect(councilOf(["supportive", "supportive", "mixed"]).band).toBe("yes");
+    expect(councilOf(["challenging", "challenging", "mixed"]).label).toBe("Leans No");
+    expect(councilOf(["challenging", "challenging", "mixed"]).band).toBe("no");
+    expect(councilOf(["supportive", "challenging"]).label).toBe("Split / Mixed");
+    expect(councilOf(["supportive", "challenging"]).band).toBe("mixed");
+    for (let yes = 0; yes <= 10; yes += 1) {
+      for (let mixed = 0; mixed + yes <= 10; mixed += 1) {
+        const leans = [...Array(yes).fill("supportive"), ...Array(mixed).fill("mixed"), ...Array(10 - yes - mixed).fill("challenging")];
+        const c = councilOf(leans);
+        const expected = c.score >= 65 ? "Leans Yes" : c.score <= 35 ? "Leans No" : "Split / Mixed";
+        expect(c.label, `${yes} yes, ${mixed} mixed, score ${c.score}`).toBe(expected);
+      }
+    }
   });
 
   it("says nothing rather than zero when no method has spoken", () => {

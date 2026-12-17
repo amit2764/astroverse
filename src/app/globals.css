@@ -4447,6 +4447,42 @@ html[data-has-profile] .prerender-frame {
   color: var(--text);
 }
 
+.council-band-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+/* The band carries the score's own colour: sage for yes, terracotta for no, amber for
+   split. The tokens are the badge tokens, so Paper and Night stay in step. */
+.council-band {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--badge-hold-bg);
+  color: var(--badge-hold-text);
+}
+
+.council-band[data-band="yes"] { background: var(--badge-yes-bg); color: var(--badge-yes-text); }
+.council-band[data-band="no"] { background: var(--badge-no-bg); color: var(--badge-no-text); }
+.council-band[data-band="mixed"] { background: var(--badge-hold-bg); color: var(--badge-hold-text); }
+
+.council-ratio {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.deepdive-note {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
 .council-verdict {
   margin-top: 4px;
   font-size: 14px;

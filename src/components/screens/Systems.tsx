@@ -294,15 +294,23 @@ export function Systems({
       ) : (
         <article className="reading-card">
           {council.total > 0 ? (
-            <div className="council-card" key={council.total} data-methods={council.total}>
+            <div className="council-card" key={council.total} data-methods={council.total} data-band={council.band}>
               <div className="council-head">
-                <span className="council-label">Council score</span>
+                <span className="council-label">All methods summary</span>
                 <span className="council-score">{council.score}</span>
               </div>
+              {/* The label is the score's own band, and the ratio sits beside it, so the
+                  number can always be rebuilt from what is printed next to it. */}
+              <div className="council-band-row">
+                <span className="council-band" data-band={council.band}>{council.label}</span>
+                <span className="council-ratio">{council.ratio}</span>
+              </div>
               <p className="council-verdict">{council.verdict}</p>
-              <p className="council-line">{council.line}</p>
+              <p className="council-line">
+                {council.line} This is every method on this question, not the one below.
+              </p>
               <button type="button" className="council-compare" onClick={onDeepDive}>
-                Compare the council &rarr;
+                Compare all &rarr;
               </button>
             </div>
           ) : null}

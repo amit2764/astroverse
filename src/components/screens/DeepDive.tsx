@@ -69,7 +69,7 @@ export function DeepDive({
   const mixed = count("mixed");
   const n = withStance.length;
   let summary: string;
-  if (n === 0) summary = "None of the methods that ran has a rule that gives a lean, so there is nothing to compare.";
+  if (n === 0) summary = "The methods that ran give no lean on this question, so there is nothing to compare yet.";
   else if (yes === n) summary = `All ${n} methods that give a lean agree: supportive.`;
   else if (no === n) summary = `All ${n} methods that give a lean agree: challenging.`;
   else if (yes > 0 && no > 0) summary = `The methods conflict: ${yes} lean yes, ${no} lean no${mixed ? `, ${mixed} mixed` : ""}. Where they disagree, the reasons below say why.`;
@@ -118,7 +118,15 @@ export function DeepDive({
         </section>
       ) : null}
 
-      {failed.length ? <div className="banner banner-error mt-3">Could not run: {failed.join(", ")}.</div> : null}
+      {/* A method that needs something the reader has not given is a fact, not an error:
+          one line saying what it needs and how many others ran, never a red wall of names. */}
+      {failed.length ? (
+        <p className="deepdive-note">
+          {birth.birthTimeUnknown
+            ? `${failed.length} method${failed.length === 1 ? " needs" : "s need"} an exact birth time; the other ${readings.length} ran.`
+            : `${failed.length} method${failed.length === 1 ? "" : "s"} could not run for this question; the other ${readings.length} ran.`}
+        </p>
+      ) : null}
 
       <section className="banner mt-3">
         <p className="eyebrow mb-1">What this comparison cannot do</p>
