@@ -404,27 +404,14 @@ function westernLine(decision: DecisionType, today: DaySnapshot): string {
 function DecisionCard({
   decision,
   today,
-  panchang,
-  voc,
 }: {
   decision: DecisionType;
   today: DaySnapshot;
-  panchang: Panchang | null;
-  voc: { moonSign: string; until: string; hours: number } | null;
 }) {
-  const rahu = panchang?.rahuKaal ?? null;
   const [open, setOpen] = useState(false);
-  // The face of the card says what the computed verdict means for today, in words with no
-  // planet in them. It is derived from the same verdict the reasoning below prints, so the
-  // two cannot disagree.
-  const plain =
-    decision.verdict === "Yes"
-      ? "The day supports this one. Do it while the ground holds."
-      : decision.verdict === "No"
-        ? "Not today. The day works against this one, so leave it."
-        : decision.verdict === "Hold"
-          ? "Wait on this. Nothing is lost by giving it another day."
-          : "Neutral today. Either way is fine, so decide on the facts.";
+  // The face of the card is the sentence the engine derived from the verdict and the
+  // clear stretch it found, so the face and the panel are the same calculation.
+  const plain = decision.plain;
   return (
     <article className="dcard">
       <div className="dcard-head">
@@ -451,15 +438,10 @@ function DecisionCard({
         </p>
         <p className="dcard-line">
           <strong>Western.</strong> {cap(westernLine(decision, today))}
-          {voc && (decision.id === "travel" || decision.id === "sign" || decision.id === "money")
-            ? ` The Moon is also void of course until ${voc.until}, which is the Western caution against committing before it lands.`
-            : ""}
         </p>
-        {rahu && decision.verdict !== "Yes" ? (
-          <p className="dcard-line">
-            <strong>Window.</strong> {cap(`Rahu Kaal runs ${rahu.start} to ${rahu.end}, so keep anything binding out of it`)}.
-          </p>
-        ) : null}
+        <p className="dcard-line">
+          <strong>Window.</strong> {cap(decision.windowNote)}.
+        </p>
       </div>
     </article>
   );
@@ -617,14 +599,20 @@ export function Today({
   // hand: the illumination gives the shape of the day, and the void-of-course flag gives
   // its plain warning with the time the flag itself carries.
   const lit = today.phase.illumination;
+  // Both numbers come from the phase itself: how much of the Moon is lit, and
+  // whether it is filling or emptying. A bright waxing Moon is still building, so
+  // illumination alone would call it winding down when it is doing the opposite.
+  const filling = today.phase.paksha === "waxing";
   const shape =
     lit < 10
       ? "The day starts from quiet"
-      : lit < 45
-        ? "The day is building"
-        : lit < 60
-          ? "The day is at full stretch"
-          : "The day is winding down";
+      : filling
+        ? lit < 45
+          ? "The day is building"
+          : "The day is at full stretch"
+        : lit > 55
+          ? "The day is winding down"
+          : "The day is running down";
   const dayPlain = `${shape}. ${
     data.voidOfCourse
       ? `Anything you begin before ${data.voidOfCourse.until} will not hold, so start it after that.`
@@ -672,7 +660,7 @@ export function Today({
             label="Today's decisions"
             className="qcarousel"
             renderItem={(decision) => (
-              <DecisionCard decision={decision} today={today} panchang={panchang} voc={data.voidOfCourse ?? null} />
+              <DecisionCard decision={decision} today={today} />
             )}
           />
         </div>

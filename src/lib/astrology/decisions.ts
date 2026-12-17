@@ -14,6 +14,19 @@ export interface Decision {
   lines: string[];
   /** The same three lines in one string, for callers that render a paragraph. */
   reason: string;
+  /** The clear stretch of daylight this matter can actually be done in, with Rahu
+   *  Kaal and the void of course cut out of it. Null when the day leaves none. */
+  window: DecisionWindow | null;
+  /** The one plain sentence for the face of the card, derived from the verdict and
+   *  the window rather than written per card. */
+  plain: string;
+  /** What was cut out of the window, in words the panel prints under it. */
+  windowNote: string;
+}
+
+export interface DecisionWindow {
+  start: string;
+  end: string;
 }
 
 const SIGNS = [
@@ -22,6 +35,37 @@ const SIGNS = [
 ];
 
 const norm360 = (deg: number) => ((deg % 360) + 360) % 360;
+
+/** A clock time as minutes past midnight, and back. Every window is compared in
+ *  minutes so a stretch can be trimmed without string surgery. */
+const toMin = (hhmm: string): number => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+const toClock = (min: number): string =>
+  `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+
+/** The shortest clear stretch a card will offer as its window. Under this there is
+ *  no time to do the thing, so offering it would be a lie. */
+const MIN_WINDOW_MINUTES = 20;
+
+/** One span with the blocked stretches taken out of it. */
+function cutOut(span: [number, number], cuts: [number, number][]): [number, number][] {
+  let open: [number, number][] = [span];
+  for (const cut of cuts) {
+    const next: [number, number][] = [];
+    for (const [s, e] of open) {
+      if (cut[1] <= s || cut[0] >= e) {
+        next.push([s, e]);
+        continue;
+      }
+      if (cut[0] > s) next.push([s, Math.min(cut[0], e)]);
+      if (cut[1] < e) next.push([Math.max(cut[1], s), e]);
+    }
+    open = next;
+  }
+  return open;
+}
 
 /** The sign a planet owns, and the sign that exalts or debilitates it. This is
  *  the classical table, not a guess: a planet in its own or exaltation sign
@@ -210,7 +254,14 @@ export function decisionsFor(
   natal: BirthChartResult,
   _day: unknown,
   panchang: Panchang,
-  now: Date
+  /** The real instant, used for the sky itself. Never a shifted clock: the Moon
+   *  has to be read where it is, not where it will be in a few hours. */
+  now: Date,
+  /** The local wall clock at that instant, as "HH:MM", which is what the day's
+   *  windows are measured in. */
+  nowWall: string | null,
+  /** The wall-clock time the Moon stops being void of course, when it is void. */
+  vocUntil: string | null = null
 ): Decision[] {
   const ayanamsa = natal.ayanamsaDegrees ?? 0;
   const positions = getTransitPositions(now).map((p) => ({
@@ -328,19 +379,45 @@ export function decisionsFor(
     return { line: `${name} is a ${klass} tithi, which says nothing about ${q.matter}`, weight: 0 };
   }
 
-  /** The planetary hour running now. Its lord's nature either suits the matter
-   *  or works against it, and it changes every hour. */
-  function horaVote(q: Question, nowLocal: Date, panchang: Panchang): Vote {
-    const hhmm = `${String(nowLocal.getHours()).padStart(2, "0")}:${String(nowLocal.getMinutes()).padStart(2, "0")}`;
-    const at = panchang.hora.find((h) => h.start <= hhmm && hhmm < h.end);
-    if (!at) return { line: "No hora is running yet, the day has not begun", weight: 0 };
-    if (q.horaPlus.includes(at.lord)) {
-      return { line: `The ${at.lord} hora is running, which suits ${q.matter}`, weight: 1 };
+  /** The planetary hour's own reading of the matter. Its lord's nature either
+   *  suits the matter or works against it, and it is read for the stretch the card
+   *  offers, not for the hour the screen happened to be opened in. */
+  function horaWeight(q: Question, lord: string): { weight: -1 | 0 | 1; phrase: string } {
+    if (q.horaPlus.includes(lord)) return { weight: 1, phrase: `suits ${q.matter}` };
+    if (q.horaMinus.includes(lord)) return { weight: -1, phrase: `works against ${q.matter}` };
+    return { weight: 0, phrase: `says nothing about ${q.matter}` };
+  }
+
+  /** Everything the day itself blocks, in minutes past midnight: Rahu Kaal, and
+   *  the void stretch when the Moon is void, which runs until it reaches the next
+   *  sign. Both are read from the panchang and the flag, never assumed. */
+  const blocked: [number, number][] = [];
+  if (panchang.rahuKaal) {
+    blocked.push([toMin(panchang.rahuKaal.start), toMin(panchang.rahuKaal.end)]);
+  }
+  if (vocUntil) blocked.push([0, toMin(vocUntil)]);
+  const sunrise = panchang.sunrise ? toMin(panchang.sunrise) : null;
+  const sunset = panchang.sunset ? toMin(panchang.sunset) : null;
+  const nowMin = nowWall ? toMin(nowWall) : 0;
+
+  /** The clear stretches of the day, each carrying the hour that rules it. A card
+   *  never invents a time: its window is one of these, and the evening list exists
+   *  only so a card with no daylight left can still say when the next clear stretch
+   *  is rather than leaving him with nothing. */
+  const stretches: { start: number; end: number; lord: string; night: boolean }[] = [];
+  if (sunrise !== null && sunset !== null) {
+    for (const h of panchang.hora) {
+      const s = Math.max(toMin(h.start), h.night ? sunset : sunrise);
+      const e = h.night ? toMin(h.end) : Math.min(toMin(h.end), sunset);
+      // The grid runs past midnight, so a night hour that ends before it starts
+      // belongs to tomorrow and is not part of today's answer.
+      if (e <= s) continue;
+      for (const [cs, ce] of cutOut([s, e], blocked)) {
+        if (ce - cs >= MIN_WINDOW_MINUTES) {
+          stretches.push({ start: cs, end: ce, lord: h.lord, night: h.night });
+        }
+      }
     }
-    if (q.horaMinus.includes(at.lord)) {
-      return { line: `The ${at.lord} hora is running, which works against ${q.matter}`, weight: -1 };
-    }
-    return { line: `The ${at.lord} hora is running, which says nothing about ${q.matter}`, weight: 0 };
   }
 
   return QUESTIONS.map((q) => {
@@ -348,20 +425,77 @@ export function decisionsFor(
     const condition = karakaVote(q.conditionKaraka);
     const lord = lordVote(q);
     const tithi = tithiVote(q, panchang);
-    const hora = horaVote(q, now, panchang);
+
+    // The hour vote belongs to the stretch the card offers, so it is taken for the
+    // best clear daylight stretch still ahead, not for the moment the screen was
+    // opened. That is what stops a card changing verdict because he looked at
+    // 11:55 instead of 12:00.
+    const rated = stretches.map((s) => ({ ...s, ...horaWeight(q, s.lord) }));
+    const byQuality = (a: { weight: number; start: number }, b: { weight: number; start: number }) =>
+      b.weight - a.weight || a.start - b.start;
+    const best = rated.filter((s) => !s.night && s.end > nowMin).sort(byQuality)[0] ?? null;
+    const evening = rated.filter((s) => s.night && s.end > nowMin).sort(byQuality)[0] ?? null;
+    const passed = rated.filter((s) => !s.night && s.end <= nowMin).sort(byQuality)[0] ?? null;
+    const window = best ? { start: toClock(best.start), end: toClock(best.end) } : null;
+
+    const windowVote: Vote = best
+      ? {
+          line: `The ${best.lord} hora, ${toClock(best.start)} to ${toClock(best.end)}, ${best.phrase}`,
+          weight: best.weight,
+        }
+      : {
+          line: "No clear daylight stretch is left for this today",
+          weight: 0,
+        };
+
     // The three votes about the chart itself carry double weight: what the
     // significators are doing is the reading, and the hour and the tithi are
     // the day's weather on top of it.
     const score =
-      2 * (moon.weight + condition.weight + lord.weight) + tithi.weight + hora.weight;
-    const verdict: Verdict =
+      2 * (moon.weight + condition.weight + lord.weight) + tithi.weight + windowVote.weight;
+    const scored: Verdict =
       score >= 2 ? "Yes" : score >= 0 ? "Neutral" : score >= -2 ? "Hold" : "No";
 
+    // A go with nowhere to put it is not a go. When the chart favours the matter
+    // but the daylight has no clear stretch left, the card says hold off and names
+    // the stretch that is left, in the same derived words as everything else.
+    let verdict: Verdict = scored;
+    let plain: string;
+    if (scored === "Yes" && !window) {
+      verdict = "Hold";
+      plain = evening
+        ? `The day supports this one, but the only clear stretch is ${toClock(evening.start)} to ${toClock(evening.end)}, after dark.`
+        : passed
+          ? `The day supported this one, but the clear stretch has gone. It was ${toClock(passed.start)} to ${toClock(passed.end)}.`
+          : "The day supports this one, but no stretch today is clear. Leave it for another day.";
+    } else if (scored === "Yes" && window) {
+      plain = `The day supports this one. The clear stretch is ${window.start} to ${window.end}.`;
+    } else if (scored === "Neutral" && !window) {
+      plain = "Nothing today is clear, so there is no good moment for this. Leave it.";
+    } else if (scored === "Neutral") {
+      plain = "Neutral today. Either way is fine, so decide on the facts.";
+    } else if (scored === "Hold") {
+      plain = "Wait on this. Nothing is lost by giving it another day.";
+    } else {
+      plain = "Not today. The day works against this one, so leave it.";
+    }
+
+    const cuts: string[] = [];
+    if (panchang.rahuKaal) {
+      cuts.push(`Rahu Kaal ${panchang.rahuKaal.start} to ${panchang.rahuKaal.end}`);
+    }
+    if (vocUntil) cuts.push(`the void stretch running to ${vocUntil}`);
+    const windowNote = window
+      ? `The clear stretch is ${window.start} to ${window.end}${cuts.length ? `, with ${cuts.join(" and ")} kept out of it` : ""}`
+      : `No daylight stretch today is clear${cuts.length ? `, with ${cuts.join(" and ")} taken out of the day` : ""}`;
+
     // The line that carries the verdict comes first, so the card's one reason
-    // is the one that actually decided it.
-    const votes = [moon, condition, lord, tithi, hora];
-    const lead =
-      verdict === "Yes"
+    // is the one that actually decided it. When the day has no clear stretch at
+    // all, that is what decided it, whatever the chart says, so it leads.
+    const votes = [moon, condition, lord, tithi, windowVote];
+    const lead = !window
+      ? windowVote
+      : verdict === "Yes"
         ? votes.find((v) => v.weight === 1) ?? votes[0]
         : verdict === "Hold" || verdict === "No"
           ? votes.find((v) => v.weight === -1) ?? votes[0]
@@ -375,6 +509,9 @@ export function decisionsFor(
       verdict,
       lines: ordered.map((v) => v.line),
       reason: ordered.map((v) => v.line).join("; "),
+      window,
+      plain,
+      windowNote,
     };
   });
 }

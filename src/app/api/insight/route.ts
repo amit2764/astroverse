@@ -132,18 +132,27 @@ export async function POST(req: NextRequest) {
       const snapshot = daySnapshot(sidereal, now, sidereal.houses.length === 12, ayanamsa);
       const panchangToday = panchangFor(now, birth.latitude, birth.longitude, offsetMinutes);
       const localNow = new Date(now.getTime() + offsetMinutes * 60000);
-      const voc = moonVoidOfCourse(localNow);
+      // The sky is read at the real instant. Only the clock times printed on the
+      // card are local, and they are formatted from the offset.
+      const voc = moonVoidOfCourse(now);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const wall = `${pad(localNow.getUTCHours())}:${pad(localNow.getUTCMinutes())}`;
+      const vocUntil =
+        voc.void && voc.ingressMs !== null
+          ? new Date(voc.ingressMs + offsetMinutes * 60000).toISOString().slice(11, 16)
+          : null;
       const body = {
         today: snapshot,
         // The Moon's void stretch, which is the Western caution the brief asks
         // for on travel and money. Null when it is not void.
-        voidOfCourse: voc.void && voc.ingressMs !== null
-          ? {
-              moonSign: voc.moonSign,
-              until: new Date(voc.ingressMs + offsetMinutes * 60000).toISOString().slice(11, 16),
-              hours: Number(((voc.ingressMs - localNow.getTime()) / 3600000).toFixed(1)),
-            }
-          : null,
+        voidOfCourse:
+          voc.void && voc.ingressMs !== null && vocUntil
+            ? {
+                moonSign: voc.moonSign,
+                until: vocUntil,
+                hours: Number(((voc.ingressMs - now.getTime()) / 3600000).toFixed(1)),
+              }
+            : null,
         moonSigns: moonSignDays(now, ayanamsa),
         week: ahead(sidereal, now, 7, ayanamsa),
         month: ahead(sidereal, now, 30, ayanamsa),
@@ -157,7 +166,7 @@ export async function POST(req: NextRequest) {
           offsetMinutes,
           moonLongitude: sidereal.planets.find((p) => p.planet === "Moon")?.longitude ?? 0,
         }),
-        decisions: decisionsFor(sidereal, snapshot, panchangToday, new Date(now.getTime() + offsetMinutes * 60000)),
+        decisions: decisionsFor(sidereal, snapshot, panchangToday, now, wall, vocUntil),
         // The year lord comes from the solar return chart, which is the honest
         // source for a yearly reading; the thirty-day list cannot stretch to it.
         varshaphal: {

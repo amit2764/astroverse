@@ -45,6 +45,21 @@ export function moonVoidOfCourse(now: Date): VoidOfCourse {
   }
   if (ingressMs === null) return { void: false, ingressMs: null, moonSign: sign };
 
+  // The walk lands on the first ten minute step that is already in the next sign,
+  // so the bracket it found is up to ten minutes late. A warning that says "start
+  // nothing before this time" must not err late, so the bracket is bisected to the
+  // minute and the time it reports is the same whichever moment it is asked at.
+  {
+    let lo = ingressMs - STEP;
+    let hi = ingressMs;
+    while (hi - lo > 60 * 1000) {
+      const mid = lo + Math.floor((hi - lo) / 2);
+      if (signAt(new Date(mid)) === sign) lo = mid;
+      else hi = mid;
+    }
+    ingressMs = hi;
+  }
+
   const span = ingressMs - now.getTime();
   const atStart = getTransitPositions(now);
   const atEnd = getTransitPositions(new Date(ingressMs));
@@ -53,15 +68,28 @@ export function moonVoidOfCourse(now: Date): VoidOfCourse {
     delta: shortest(atEnd[i].longitude - p.longitude),
   }));
 
+  // An aspect counts as perfecting only where the separation actually crosses the
+  // aspect angle. Asking whether the Moon is merely near an aspect within a few
+  // tenths of a degree declares the Moon not void for the hour after the last
+  // aspect has already perfected, which is exactly the stretch the warning is
+  // supposed to cover.
+  let previous: number[] | null = null;
   for (let ms = 0; ms <= span; ms += STEP) {
     const moon = moonLongitudeAt(new Date(now.getTime() + ms));
     const frac = span ? ms / span : 0;
-    for (const body of bodies) {
-      const separation = Math.abs(shortest(moon - (body.lon + body.delta * frac)));
-      if (ASPECTS.some((angle) => Math.abs(separation - angle) <= 0.6)) {
-        return { void: false, ingressMs, moonSign: sign };
+    const separations = bodies.map((body) =>
+      Math.abs(shortest(moon - (body.lon + body.delta * frac)))
+    );
+    if (previous) {
+      for (let i = 0; i < separations.length; i += 1) {
+        for (const angle of ASPECTS) {
+          if ((previous[i] - angle) * (separations[i] - angle) < 0) {
+            return { void: false, ingressMs, moonSign: sign };
+          }
+        }
       }
     }
+    previous = separations;
   }
   return { void: true, ingressMs, moonSign: sign };
 }
