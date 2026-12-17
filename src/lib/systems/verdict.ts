@@ -342,6 +342,9 @@ function cap(text: string): string {
 
 const NO_DATE = "This method reads the pattern, not the calendar, so it gives no date. Do not treat the answer as a deadline.";
 
+/** Topics where the surface may not shout an instruction to act: care and money. */
+const CAREFUL_TOPICS: TopicId[] = ["health", "money"];
+
 /**
  * Build the verdict block from what a method actually computed.
  *
@@ -365,7 +368,11 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   // rather than leave the reader to find the date two lines down. The pill carries the
   // wait; the timing bullet carries the date, so the two never repeat each other.
   const delayed = input.lean === "supportive" && opensLater;
-  const pillText = input.decision?.pill ?? (delayed ? "HOLD" : pill.pill);
+  const rawPill = input.decision?.pill ?? (delayed ? "HOLD" : pill.pill);
+  // A method's own words are held to the same rule as the topics': on a health or money
+  // question no badge tells anyone to move money or treat anything today. The note under
+  // the badge is left exactly as the method wrote it.
+  const pillText = CAREFUL_TOPICS.includes(input.topicId) && rawPill === "ACT NOW" ? "ACT WITH CARE" : rawPill;
   const qualifier =
     input.decision?.qualifier ??
     (delayed ? "the conditions are with you, but not in the near term" : pill.qualifier);
