@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { pillBand } from "@/lib/systems/verdict";
 import { Spinner } from "@/components/ui";
 import { SYSTEMS, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import type { BirthPayload } from "./Today";
@@ -12,7 +13,18 @@ function leanOf(r: SystemReading): "supportive" | "mixed" | "challenging" | null
   return r.verdict?.lean ?? r.stance?.lean ?? null;
 }
 
-export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthPayload | null; onBack: () => void }) {
+export function DeepDive({
+  topic,
+  birth,
+  nativeBack = false,
+  onBack,
+}: {
+  topic: Topic;
+  birth: BirthPayload | null;
+  /** Inside Telegram the native header carries the back arrow. */
+  nativeBack?: boolean;
+  onBack: () => void;
+}) {
   const [readings, setReadings] = useState<SystemReading[] | null>(null);
   const [failed, setFailed] = useState<string[]>([]);
 
@@ -63,7 +75,9 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
 
   return (
     <div className="screen px-6">
-      <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>← Back</button>
+      {nativeBack ? null : (
+        <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>← Back</button>
+      )}
       <header className="mb-3">
         <h1 className="serif t-headline leading-[1.12]">Every method, one question</h1>
         <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary font-semibold leading-[1.5]">{summary}</p>
@@ -74,7 +88,12 @@ export function DeepDive({ topic, birth, onBack }: { topic: Topic; birth: BirthP
           <div key={r.system} className="border-t border-[var(--border)] py-4 first:border-0 first:pt-0">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="serif t-body">{r.systemLabel}</h2>
-              <span className="chip">{r.verdict?.pill ?? LEAN_LABEL[leanOf(r)!]}</span>
+              {/* The badge carries the method's own word, coloured by what that word means: a
+                HOLD is amber even where the method leans yes, because the reader is being
+                told to wait. */}
+              <span className="verdict-pill shrink-0" data-band={pillBand(r.verdict?.pill ?? LEAN_LABEL[leanOf(r)!])}>
+                {r.verdict?.pill ?? LEAN_LABEL[leanOf(r)!]}
+              </span>
             </div>
             <p className="mt-1 t-secondary leading-[1.62] text-[var(--text-soft)]">
               {r.verdict?.headline ?? r.stance?.why ?? ""}

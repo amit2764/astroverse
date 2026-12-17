@@ -7,6 +7,7 @@ import { ExplainedText, basisLabel } from "./Result";
 import type { BirthPayload } from "./Today";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
+import { pillBand } from "@/lib/systems/verdict";
 import FixedBarGap from "@/components/FixedBarGap";
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
@@ -214,7 +215,7 @@ export function Systems({
             <h1 className="topic-title serif">{topic.label}</h1>
             <p className="app-header-sub">{topic.blurb}</p>
           </div>
-          <ThemePill theme={theme} onTheme={onTheme} />
+          {nativeBack ? null : <ThemePill theme={theme} onTheme={onTheme} />}
         </div>
         <div className="method-strip-wrap" data-fade={fade}>
         <div
@@ -277,7 +278,7 @@ export function Systems({
           {current.verdict ? (
             <div className="verdict-inline mt-3">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="verdict-pill" data-lean={current.verdict.lean}>
+                <span className="verdict-pill" data-band={pillBand(current.verdict.pill)}>
                   {current.verdict.pill}
                 </span>
                 <span className="t-meta text-[var(--muted)]">{current.verdict.qualifier}</span>

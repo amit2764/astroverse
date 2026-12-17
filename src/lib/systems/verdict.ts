@@ -461,6 +461,18 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   };
 }
 
+/**
+ * What a badge means, which is not the same as how the method leans: a method can lean
+ * yes and still say HOLD because its opening is years out. Colour follows the word the
+ * reader sees, so a HOLD is never painted like a YES.
+ */
+export function pillBand(pill: string): "yes" | "hold" | "no" {
+  const word = pill.trim().toUpperCase();
+  if (word === "YES" || word === "GO" || word === "ACT NOW") return "yes";
+  if (word === "HOLD" || word === "CAUTION" || word === "ACT WITH CARE") return "hold";
+  return "no";
+}
+
 /** The plain-language copy for a topic and lean, for callers that need a piece of it. */
 export function topicCopy(topicId: TopicId, lean: Lean): LeanCopy & { watch: string } {
   const copy = TOPIC_COPY[topicId];

@@ -233,11 +233,13 @@ export default function Page() {
         setStep(app.profile ? "systems" : "landing");
       });
     } else if (view === "result") {
+      setNativeBack(isTelegramClient());
       showBackButton(() => {
         haptic("light");
         setStep("systems");
       });
     } else if (view === "chart") {
+      setNativeBack(isTelegramClient());
       showBackButton(() => {
         haptic("light");
         setStep("systems");
@@ -248,11 +250,13 @@ export default function Page() {
       // back link sits at the top and the Telegram header shows no arrow.
       hideBackButton();
     } else if (view === "deepdive") {
+      setNativeBack(isTelegramClient());
       showBackButton(() => {
         haptic("light");
         setStep("systems");
       });
     } else if (view === "learn") {
+      setNativeBack(isTelegramClient());
       showBackButton(() => {
         haptic("light");
         setStep(topic ? "systems" : "landing");
@@ -477,9 +481,13 @@ export default function Page() {
       <div className="app-shell relative z-10">
         {view === "welcome" ? (
           <div className="h-[calc(var(--safe-top)+8px)]" aria-hidden />
-        ) : view === "systems" || view === "result" ? (
-          // The reading detail carries its own compact header, with the theme switch in it:
-          // inside Telegram the mini app already draws a title bar and a native back button.
+        ) : view === "systems" ||
+          view === "result" ||
+          (nativeBack && (view === "deepdive" || view === "learn" || view === "chart")) ? (
+          // A sub-view inside Telegram sits under the mini app's own title bar and native back
+          // button, so the brand row and its theme switch come out and the page title moves up
+          // under the native header. In a plain browser the row stays, because there is nothing
+          // above it and the theme switch has to be reachable.
           <div className="h-[var(--safe-top)]" aria-hidden />
         ) : (
           <AppHeader theme={theme} onTheme={chooseTheme} />
@@ -589,7 +597,7 @@ export default function Page() {
         ) : null}
 
         {view === "deepdive" && topic ? (
-          <DeepDive topic={topic} birth={birthPayload} onBack={() => setStep("systems")} />
+          <DeepDive topic={topic} birth={birthPayload} nativeBack={nativeBack} onBack={() => setStep("systems")} />
         ) : null}
 
         {view === "match" ? <Match birth={birthPayload} system={app.profile?.system} /> : null}
@@ -599,7 +607,7 @@ export default function Page() {
         ) : null}
 
         {view === "learn" && learnSystem ? (
-          <Learn system={learnSystem} onBack={() => setStep(topic ? "systems" : "landing")} />
+          <Learn system={learnSystem} nativeBack={nativeBack} onBack={() => setStep(topic ? "systems" : "landing")} />
         ) : null}
       </div>
 

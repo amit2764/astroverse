@@ -4,14 +4,25 @@ import React from "react";
 import type { SystemId } from "@/lib/systems/catalog";
 import { LEARN } from "@/lib/systems/learn";
 
-export function Learn({ system, onBack }: { system: SystemId; onBack: () => void }) {
+export function Learn({
+  system,
+  nativeBack = false,
+  onBack,
+}: {
+  system: SystemId;
+  /** Inside Telegram the native header carries the back arrow. */
+  nativeBack?: boolean;
+  onBack: () => void;
+}) {
   const screen = LEARN[system];
 
   return (
     <div className="screen px-6">
-      <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
-        ← Back
-      </button>
+      {nativeBack ? null : (
+        <button type="button" className="btn btn-quiet btn-inline mb-2 -ml-2 px-2" onClick={onBack}>
+          ← Back
+        </button>
+      )}
 
       <header className="mb-3">
         <h1 className="serif t-headline leading-[1.12]">{screen.label}</h1>

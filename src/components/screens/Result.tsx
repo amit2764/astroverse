@@ -6,6 +6,7 @@ import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary"
 import { TarotSpread } from "@/components/TarotCard";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
+import { pillBand } from "@/lib/systems/verdict";
 import { TOPICS } from "@/lib/systems/catalog";
 
 /**
@@ -139,6 +140,7 @@ export function Result({
   theme,
   onTheme,
   onBack,
+  nativeBack = false,
   onChangeTopic,
   onLearn,
   onRedraw,
@@ -150,6 +152,9 @@ export function Result({
   theme: "light" | "dark";
   onTheme: (next: "light" | "dark") => void;
   onBack: () => void;
+  /** Inside Telegram the app draws its own header and back button, so the custom row and
+   *  the theme control step out of the way and the title moves up under it. */
+  nativeBack?: boolean;
   onChangeTopic: () => void;
   onLearn: () => void;
   /** Draws the spread again, which is a new draw and not a replay of this one. */
@@ -299,7 +304,7 @@ export function Result({
           <h1 className="app-header-title serif">{reading.topicLabel}</h1>
           <p className="app-header-sub">{topicMeta?.blurb ?? reading.systemLabel}</p>
         </div>
-        <ThemePill theme={theme} onTheme={onTheme} />
+        {nativeBack ? null : <ThemePill theme={theme} onTheme={onTheme} />}
       </header>
 
       {/* The methods, left aligned from the first one, the active pill filled. */}
@@ -352,7 +357,7 @@ export function Result({
       {verdict ? (
         <section className="verdict-card">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="verdict-pill shrink-0" data-lean={verdict.lean}>
+            <span className="verdict-pill shrink-0" data-band={pillBand(verdict.pill)}>
               {verdict.pill}
             </span>
             <span className="min-w-0 flex-1 basis-[150px] text-[12px] leading-[1.3] text-[var(--muted)]">
