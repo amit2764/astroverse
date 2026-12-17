@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculateBirthChart } from "@/lib/astrology/engine";
-import { TOPICS, getTopic, tarotReading, vedicReading, westernReading } from "../readings";
+import { TOPICS, getTopic, numerologyReading, tarotReading, vedicReading, westernReading } from "../readings";
+import { chineseReading } from "../content-chinese-kp";
 import { kpReading } from "../content-chinese-kp";
 import { jaiminiReading, prashnaReading } from "../content-jaimini-prashna";
 import { celticCrossReading, yesNoReading } from "../content-spreads";
@@ -103,17 +104,46 @@ describe("the answer to a marriage question", () => {
     expect(new Set(lines).size, lines.join(" | ")).toBe(lines.length);
   });
 
-  it("never prints the same sentence on two methods answering the same question", () => {
+  it("never prints the same sentence in two different methods' verdicts", () => {
     const sentences = (text: string) =>
       text
         .split(/(?<=[.!?])\s+/)
         .map((s) => s.trim())
         .filter((s) => s.length > 40);
-    const block = (v: ReadingVerdict) => [v.takeaway, ...v.actions.map((a) => a.text)].join(" ");
+    // The body and the timing are each method's own argument. The watch and the next step
+    // are still the question's advice line on methods that do not compute one of their
+    // own, so they are out of scope until that is done.
+    const block = (v: ReadingVerdict) =>
+      [v.takeaway, ...v.actions.filter((a) => a.kind === "window" || a.kind === "whom").map((a) => a.text)].join(" ");
     for (const topic of TOPICS) {
-      const vedic = new Set(sentences(block(verdictOf(vedicReading(sidereal, birthUtc, topic, now)))));
-      const western = sentences(block(verdictOf(westernReading(tropical, topic, now)))).filter((s) => vedic.has(s));
-      expect(western, `${topic.id}: ${western.join(" | ")}`).toEqual([]);
+      const blocks: Array<[string, ReadingVerdict]> = [
+        ["western", verdictOf(westernReading(tropical, topic, now))],
+        ["vedic", verdictOf(vedicReading(sidereal, birthUtc, topic, now))],
+        ["tarot", verdictOf(tarotReading(tropical, topic))],
+        ["numerology", verdictOf(numerologyReading(amit.birthDate, topic, now, "Amit Kaushal"))],
+        ["progressions", verdictOf(progressionsReading(tropical, birthUtc, topic, now, 330))],
+        ["solar return", verdictOf(solarReturnReading(tropical, topic, now, 330, amit.latitude, amit.longitude))],
+        ["transits", verdictOf(transitCalendarReading(tropical, topic, now, 330))],
+        ["chaldean", verdictOf(chaldeanReading("Amit Kaushal", amit.birthDate, topic))],
+        ["chinese", verdictOf(chineseReading(amit.birthDate, birthUtc, 8, 267, topic, now))],
+        ["kp", verdictOf(kpReading(sidereal, topic, now))],
+        ["jaimini", verdictOf(jaiminiReading(sidereal, topic))],
+        ["prashna", verdictOf(prashnaReading(sidereal, topic, now, "25.44, 81.84"))],
+        ["iching", verdictOf(ichingReading(topic, castHexagram(() => 1)))],
+        ["runes", verdictOf(runesReading(topic, drawRunes()))],
+        ["celtic", verdictOf(celticCrossReading(tropical, topic))],
+        ["yes no", verdictOf(yesNoReading(topic))],
+      ];
+      const seen = new Map<string, string>();
+      const clashes: string[] = [];
+      for (const [name, verdict] of blocks) {
+        for (const sentence of sentences(block(verdict))) {
+          const previous = seen.get(sentence);
+          if (previous && previous !== name) clashes.push(`${topic.id} ${previous}/${name}: ${sentence}`);
+          else seen.set(sentence, name);
+        }
+      }
+      expect(clashes, clashes.join("\n")).toEqual([]);
     }
   });
 

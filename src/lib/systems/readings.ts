@@ -606,6 +606,7 @@ export function tarotReading(
       lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging",
       confidence: "low",
       window: null,
+      takeaway: `The draw is ${cards.map((c) => `${c.name}${c.reversed ? " reversed" : ""}`).join(", ")}. ${uprightCount} of the three landed upright, and the card on the table now is ${cards[1] ? `${cards[1].name}${cards[1].reversed ? " reversed" : ""}, which is ${(cards[1].reversed ? cards[1].reversedMeaning : cards[1].uprightMeaning).toLowerCase()}` : "not drawn"}.`,
       watch: cards[2]
         ? `The guidance card is ${cards[2].name}${cards[2].reversed ? " reversed" : ""}: ${(cards[2].reversed ? cards[2].reversedMeaning : cards[2].uprightMeaning).toLowerCase()}`
         : null,
@@ -646,6 +647,7 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date, na
       lean: personalYearLean(topic.id, year),
       confidence: "low",
       window: month ? { from: month.from, to: month.to, label: month.label } : null,
+      takeaway: `Your birth date reduces to a life path of ${path}, and ${now.getUTCFullYear()} is a personal year of ${year}. Combined with this question's own number, the matter reads as ${topicNumber}.`,
     }),
     answer: `Your life path is ${path} and ${now.getUTCFullYear()} is a personal year of ${year} for you, so ${topic.label.toLowerCase()} combines to ${topicNumber} this year. That is the number to read: it is the note the matter carries until the year turns.`,
     sections: numerologySections(birthDate, topic, now, name),

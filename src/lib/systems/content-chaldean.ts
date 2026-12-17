@@ -152,6 +152,7 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
       lean: numbers.includes(topic.number) ? "supportive" : "mixed",
       confidence: "low",
       window: null,
+      takeaway: `The name reduces to ${full.reduced}, the soul urge to ${soul.reduced} and the personality to ${personality.reduced}. ${numbers.includes(topic.number) ? `This question's own number is ${topic.number}, and the name already carries it.` : `This question's own number is ${topic.number}, and the name does not carry it.`}`,
       honesty:
         "Chaldean numerology has no timing rules at all, so it cannot say when. It reads one input, the spelling of a name.",
     }),

@@ -113,6 +113,7 @@ export function progressionsReading(
       window: moonIngress
         ? windowAround(moonIngress.when, 30, "the month the progressed Moon changes sign.")
         : null,
+      takeaway: `At ${prog.ageYears} years the progressed Sun is in ${sun.sign} and the progressed Moon in ${moon.sign}, in a ${prog.moonPhase.name} phase. The phase is ${waxing ? "waxing, so this stretch builds rather than releases" : "waning, so this stretch releases rather than builds"}.`,
     }),
     system: "progressions" as const,
     systemLabel: "Progressions",
@@ -235,6 +236,7 @@ export function solarReturnReading(
       lean: leanFromScore(returnScore),
       confidence: "low",
       window: windowBetween(when, returnEnd, now, "the twelve months this chart covers, from the return itself."),
+      takeaway: `This year's return puts the ${topic.houses[0]} house in ${topicSign}, ruled by ${RULER_OF[topicSign]}${topicRuler ? `, which sits in ${signOfLongitude(topicRuler.lon)} for the year` : ""}. The chart runs from ${fmtDate(when, offsetMinutes)} until the Sun comes back to the same degree.`,
     }),
     system: "solarReturn" as const,
     systemLabel: "Solar return",
@@ -366,6 +368,7 @@ export function transitCalendarReading(
       window: firstGood
         ? windowAround(firstGood.when, 7, `the fortnight around the exact hit on your ${firstGood.target.toLowerCase()}.`)
         : null,
+      takeaway: `${firstGood ? `${firstGood.planet} ${firstGood.aspect} your ${firstGood.target} on ${fmtDate(firstGood.when, offsetMinutes)}` : "No planet reaches the points that rule this question"}. ${net > 0 ? "Supportive angles outnumber the squares among the hits this question gets" : net < 0 ? "Squares and oppositions outnumber the supportive angles among the hits this question gets" : "Supportive angles and squares are evenly matched among the hits this question gets"}.`,
       honesty: firstGood
         ? null
         : "No exact hit from Jupiter, Saturn or Mars reaches the points that rule this question in the next twelve months, so no window can be given.",
