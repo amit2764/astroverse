@@ -4122,3 +4122,52 @@ html[data-has-profile] .prerender-frame {
 .day-card-why[hidden] {
   display: none;
 }
+
+/* The seven day strip on Weekly: one cell per day, the label is the day's own
+   reading, and the tone is the same tone its card would carry. */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.week-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 7px 2px 8px;
+}
+
+.week-cell[data-tone="good"] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.week-cell[data-tone="caution"] {
+  border-style: dashed;
+}
+
+.week-dow {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.week-num {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.week-label {
+  font-size: 9px;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--text-soft);
+}

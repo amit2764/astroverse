@@ -3,6 +3,7 @@ import type { BirthChartResult } from "@/lib/astrology/types";
 import { degreeInSign, longitudeOf, signOfLongitude, solarReturnMoment, transitHits } from "@/lib/astrology/timing";
 import { getLahiriAyanamsa } from "@/lib/astrology/engine";
 import { meanNode } from "@/lib/astrology/kundli";
+import { moonVoidOfCourse } from "@/lib/astrology/moonvoc";
 import { antardashaSeries, dashaSequence, type DashaPeriod } from "./lore";
 
 /** The three spans on the Today screen that are longer than a day. Everything a
@@ -53,10 +54,80 @@ export interface QuarterRow {
   decision: string;
   tone: Tone;
   facts: string[];
+  /** The two plain lines the card prints, with no planet or sign in them: what
+   *  the quarter does, and what to do about it. */
+  plain1: string;
+  plain2: string;
+  /** What kind of event drives the quarter, which is what its pill is read from. */
+  driverKind: string | null;
+}
+
+export interface WeekDay {
+  date: string;
+  weekday: string;
+  dayNum: string;
+  tone: Tone;
+  /** Two or three plain words for the strip cell. */
+  label: string;
+  score: number;
+  facts: string[];
+}
+
+export interface WeekJob {
+  strip: WeekDay[];
+  best: WeekDay;
+  watch: WeekDay;
+  bestPlain: string;
+  watchPlain: string;
+  actions: DatedLine[];
+  cautions: DatedLine[];
+}
+
+export interface LifeArea {
+  area: string;
+  headline: string;
+  text: string;
+  dates: string;
+  tone: Tone;
+  facts: string[];
+}
+
+export interface MoonTurn {
+  kind: string;
+  dates: string;
+  headline: string;
+  text: string;
+  facts: string[];
+}
+
+export interface MonthJob {
+  areas: LifeArea[];
+  turns: MoonTurn[];
+}
+
+export interface YearQuarter {
+  title: string;
+  range: string;
+  pill: string;
+  tone: Tone;
+  line1: string;
+  line2: string;
+  facts: string[];
+}
+
+export interface YearJob {
+  quarters: YearQuarter[];
+  best: { dates: string; headline: string; text: string; facts: string[] };
 }
 
 export interface PeriodReport {
   period: PeriodName;
+  /** Weekly: the seven days, the steadiest and the one to watch. */
+  week?: WeekJob;
+  /** Monthly: three life areas and the two lunations that turn the month. */
+  month?: MonthJob;
+  /** Yearly: four quarters on the face, and the best stretch of the year. */
+  year?: YearJob;
   start: string;
   end: string;
   /** "Next 7 Days • Dec 16 – Dec 23" */
@@ -728,6 +799,20 @@ function clustersOf(
   return out;
 }
 
+/** A planet or sign name belongs behind Explore why, never on the face of a card. */
+const NAMES = /\b(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces|Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)\b/;
+
+/** The event's own words when they are plain, and the plain voice for its planet
+ *  when they are not. */
+function plainVoice(event: SkyEvent | null, tone: Tone): { title: string; meaning: string } {
+  if (!event) return { title: "A stretch to note", meaning: "The contacts in these dates pull in both directions." };
+  const voice = VOICE[event.planet]?.[tone === "caution" ? "caution" : "good"];
+  return {
+    title: NAMES.test(event.title) ? voice?.title ?? "A stretch to note" : event.title,
+    meaning: NAMES.test(event.meaning) ? voice?.meaning ?? event.meaning : event.meaning,
+  };
+}
+
 function rowFromCluster(cluster: Cluster, used: Set<string>, off: number, all: SkyEvent[]): PeriodRow {
   const inDates = all.filter((ev) => {
     const iso = isoLocal(ev.when, off);
@@ -738,8 +823,7 @@ function rowFromCluster(cluster: Cluster, used: Set<string>, off: number, all: S
   const lead = sorted.find((ev) => !used.has(ev.title)) ?? sorted[0];
   if (lead) used.add(lead.title);
   const tone: Tone = cluster.tone;
-  const title = lead ? lead.title : "A stretch to note";
-  const meaning = lead ? lead.meaning : "The contacts in these dates pull in both directions.";
+  const { title, meaning } = plainVoice(lead ?? null, tone);
   return {
     start: cluster.start,
     end: cluster.end,
@@ -765,6 +849,323 @@ function actionLines(rows: PeriodRow[], limit: number): DatedLine[] {
     out.push({ text: row.action, dates: row.dates, tone: row.tone, facts: row.facts.slice(0, 1) });
   }
   return out;
+}
+
+// --- The three jobs, one per tab --------------------------------------------
+
+const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const TITHI_CLASSES = ["Nanda", "Bhadra", "Jaya", "Rikta", "Purna"];
+/** The Moon counted from the natal Moon: the classical transit reading, where
+ *  1, 3, 6, 7, 10 and 11 support a person and 4, 8 and 12 work against them. */
+const MOON_FROM_GOOD = [1, 3, 6, 7, 10, 11];
+const MOON_FROM_BAD = [4, 8, 12];
+
+interface DayFactor {
+  weight: number;
+  plain: string;
+  fact: string;
+  /** Set on the void stretch, which caps the day however good the rest of it is. */
+  voided?: boolean;
+}
+
+/** Everything that decides one day, as weighted factors: the Moon's place from
+ *  the natal Moon, the tithi's class, and the contacts the day carries. Each
+ *  factor carries its own plain sentence, so the face of the card is the strongest
+ *  factor rather than a line written for the card. */
+function dayFactors(ctx: PeriodContext, events: SkyEvent[], iso: string, off: number, ay: number): DayFactor[] {
+  const factors: DayFactor[] = [];
+  const noon = new Date(new Date(`${iso}T12:00:00Z`).getTime() - off * 60000);
+  const moon = norm(longitudeOf(Astronomy.Body.Moon, noon) - ay);
+  const natalMoon = ctx.chart.planets.find((p) => p.planet === "Moon");
+  if (natalMoon) {
+    const from = ((Math.floor(moon / 30) - Math.floor(norm(natalMoon.longitude) / 30) + 12) % 12) + 1;
+    const sign = signOfLongitude(moon);
+    if (MOON_FROM_GOOD.includes(from)) {
+      factors.push({
+        weight: 1,
+        plain: "The current of the day runs with you.",
+        fact: `The Moon is in ${sign}, the ${from}th sign from your natal Moon, which the classical transit reading counts as supportive.`,
+      });
+    } else if (MOON_FROM_BAD.includes(from)) {
+      factors.push({
+        weight: -1,
+        plain: "The current of the day runs against you.",
+        fact: `The Moon is in ${sign}, the ${from}th sign from your natal Moon, which the classical transit reading counts against.`,
+      });
+    } else {
+      factors.push({
+        weight: 0,
+        plain: "The current of the day neither helps nor hinders.",
+        fact: `The Moon is in ${sign}, the ${from}th sign from your natal Moon, which neither supports nor works against you.`,
+      });
+    }
+  }
+
+  const sun = norm(longitudeOf(Astronomy.Body.Sun, noon) - ay);
+  const tithiNumber = Math.floor(norm(moon - sun) / 12) + 1;
+  const klass = TITHI_CLASSES[(tithiNumber - 1) % 5];
+  const half = tithiNumber <= 15 ? "waxing" : "waning";
+  if (klass === "Rikta") {
+    factors.push({
+      weight: -1,
+      plain: "The day is built to empty, not to fill.",
+      fact: `Tithi ${tithiNumber} of the ${half} half is a Rikta tithi, which the texts hold empties what is begun under it.`,
+    });
+  } else if (klass === "Jaya" || klass === "Purna") {
+    factors.push({
+      weight: 1,
+      plain: "The day's own character favours what you begin.",
+      fact: `Tithi ${tithiNumber} of the ${half} half is a ${klass} tithi, one of the classes the texts hold favourable for beginnings.`,
+    });
+  } else {
+    factors.push({
+      weight: 0,
+      plain: "The day's own character is ordinary.",
+      fact: `Tithi ${tithiNumber} of the ${half} half is a ${klass} tithi, which says nothing either way.`,
+    });
+  }
+
+  // A void stretch empties what is begun in it, so a day that spends its daylight
+  // void cannot be called workable while the card above it says the same thing.
+  const voidNow = moonVoidOfCourse(noon);
+  if (voidNow.void && voidNow.ingressMs !== null) {
+    const until = new Date(voidNow.ingressMs + off * 60000).toISOString().slice(11, 16);
+    factors.push({
+      weight: -1,
+      voided: true,
+      plain: "Nothing you begin in the daylight holds today.",
+      fact: `The Moon is void of course through the daylight: it reaches the next sign at ${until}, and the classical rule holds that nothing begun before that lasts.`,
+    });
+  }
+
+  for (const ev of events) {
+    if (isoLocal(ev.when, off) !== iso) continue;
+    if (ev.kind === "dasha" || ev.kind === "return") continue;
+    const weight = (ev.tone === "good" ? 1 : ev.tone === "caution" ? -1 : 0) * (ev.planet === "Moon" ? 0.25 : 1);
+    if (!weight) continue;
+    factors.push({ weight, plain: ev.meaning, fact: ev.fact });
+  }
+  return factors;
+}
+
+function weekJobOf(ctx: PeriodContext, report: PeriodReport, events: SkyEvent[], off: number, ay: number): WeekJob {
+  const strip: WeekDay[] = [];
+  for (let i = 0; i < 7; i += 1) {
+    const iso = isoAt(report.start, i, off);
+    const factors = dayFactors(ctx, events, iso, off, ay);
+    const score = Number(factors.reduce((sum, f) => sum + f.weight, 0).toFixed(2));
+    // A day whose daylight is void cannot be called workable, whatever else the
+    // day carries: the rule the card above it states is the rule here too.
+    const voided = factors.some((f) => f.voided);
+    const tone: Tone = score >= 1.5 && !voided ? "good" : score <= -1.5 || voided ? "caution" : "steady";
+    const label = voided
+      ? "Keep small"
+      : score >= 2
+        ? "Steadiest"
+        : score >= 1
+          ? "Workable"
+          : score > -1
+            ? "Mixed"
+            : score > -1.9
+              ? "Keep small"
+              : "Leave alone";
+    const day = new Date(`${iso}T00:00:00Z`);
+    strip.push({
+      date: iso,
+      weekday: WEEKDAY_SHORT[day.getUTCDay()],
+      dayNum: String(day.getUTCDate()),
+      tone,
+      label,
+      score,
+      facts: factors
+        .slice()
+        .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))
+        .map((f) => f.fact)
+        .slice(0, 4),
+    });
+  }
+  const byScore = strip.slice().sort((a, b) => b.score - a.score || a.date.localeCompare(b.date));
+  const best = byScore[0];
+  const watch = byScore[byScore.length - 1];
+  const topPlain = (day: WeekDay, sign: 1 | -1) => {
+    const factors = dayFactors(ctx, events, day.date, off, ay)
+      .filter((f) => Math.sign(f.weight) === sign)
+      .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
+    return factors[0]?.plain ?? (sign === 1 ? "Nothing in the day works against it." : "Nothing in the day stands out either way.");
+  };
+  return {
+    strip,
+    best,
+    watch,
+    bestPlain: `${best.weekday} ${best.dayNum} is the steadiest day of the week. ${topPlain(best, 1)}`,
+    watchPlain: `${watch.weekday} ${watch.dayNum} is the day to watch. ${topPlain(watch, -1)}`,
+    actions: report.good.slice(0, 2),
+    cautions: report.hold.slice(0, 2),
+  };
+}
+
+/** How each planet's presence reads in plain words, without naming it on the face. */
+const PLAIN_PRESENCE: Record<string, { good: string; caution: string }> = {
+  Jupiter: { good: "This is where things open up", caution: "The yes comes too easily here" },
+  Saturn: { good: "Slow work here holds", caution: "Nothing here moves fast" },
+  Mars: { good: "There is nerve here for the hard thing", caution: "Pressure arrives before judgement" },
+  Venus: { good: "Money and goodwill move here", caution: "A warm tone here is not a promise" },
+  Mercury: { good: "Words and paperwork move here", caution: "Words here go sideways" },
+  Sun: { good: "Attention lands here", caution: "Visibility cuts against you here" },
+};
+
+const AREAS: { area: string; houses: number[] }[] = [
+  { area: "Work", houses: [10, 6] },
+  { area: "Money", houses: [2, 11] },
+  { area: "People", houses: [7, 5] },
+];
+
+/** The month read by three areas rather than by event: which house the slow
+ *  planets are standing in, and for which dates. */
+function monthJobOf(ctx: PeriodContext, report: PeriodReport, events: SkyEvent[], off: number, ay: number): MonthJob {
+  const asc = ctx.chart.houses.length === 12 ? Math.floor(norm(ctx.chart.houses[0]) / 30) % 12 : null;
+  const houseOf = (lon: number) => (asc === null ? null : ((Math.floor(norm(lon) / 30) - asc + 12) % 12) + 1);
+  const areas: LifeArea[] = [];
+  const spoken = new Set<string>();
+  for (const { area, houses } of AREAS) {
+    const runs: { planet: string; start: string; end: string; house: number }[] = [];
+    for (const planet of ["Jupiter", "Saturn", "Mars", "Venus", "Mercury", "Sun"]) {
+      const body = BODY[planet];
+      if (!body) continue;
+      let open: { start: string; end: string; house: number } | null = null;
+      for (let i = 0; i <= 30; i += 1) {
+        const iso = isoAt(report.start, i, off);
+        const noon = new Date(new Date(`${iso}T12:00:00Z`).getTime() - off * 60000);
+        const house = houseOf(norm(longitudeOf(body, noon) - ay));
+        const inside = house !== null && houses.includes(house);
+        if (inside && open) open.end = iso;
+        else if (inside) open = { start: iso, end: iso, house: house! };
+        else if (open) {
+          runs.push({ planet, ...open });
+          open = null;
+        }
+      }
+      if (open) runs.push({ planet, ...open });
+    }
+    const longest = (r: { start: string; end: string }) =>
+      new Date(`${r.end}T00:00:00Z`).getTime() - new Date(`${r.start}T00:00:00Z`).getTime();
+    // One planet speaks for one area: the same sentence under two headings would
+    // read as filler, and each area has its own house to be judged from.
+    const best =
+      runs
+        .filter((r) => !spoken.has(r.planet))
+        .sort((a, b) => longest(b) - longest(a) || a.start.localeCompare(b.start))[0] ??
+      runs.sort((a, b) => longest(b) - longest(a) || a.start.localeCompare(b.start))[0];
+    if (best) spoken.add(best.planet);
+    if (!best) {
+      areas.push({
+        area,
+        headline: "Nothing crosses this one",
+        text: "No planet stands in the places that carry it this month, so it runs on what you set in motion yourself.",
+        dates: "",
+        tone: "steady",
+        facts: [`No transit of Jupiter, Saturn, Mars, Venus, Mercury or the Sun through the ${houses.join("th or ")}th house between ${report.start} and ${report.end}.`],
+      });
+      continue;
+    }
+    const soft = best.planet === "Jupiter" || best.planet === "Venus" || best.planet === "Mercury";
+    const voice = PLAIN_PRESENCE[best.planet];
+    const dates = spanLabel(best.start, best.end);
+    areas.push({
+      area,
+      headline: soft ? voice.good : voice.caution,
+      text: soft
+        ? `${voice.good}. Put the real thing in those dates.`
+        : `${voice.caution}. Keep what you cannot undo out of those dates.`,
+      dates,
+      tone: soft ? "good" : "caution",
+      facts: [
+        `${best.planet} transits your ${best.house}th house from ${dayLabelYear(best.start)} to ${dayLabelYear(best.end)}, which is the house that carries ${area.toLowerCase()}.`,
+      ],
+    });
+  }
+
+  const turns: MoonTurn[] = events
+    .filter((ev) => ev.kind === "lunation")
+    .filter((ev) => {
+      const iso = isoLocal(ev.when, off);
+      return iso >= report.start && iso <= report.end;
+    })
+    .slice(0, 2)
+    .map((ev) => {
+      const iso = isoLocal(ev.when, off);
+      const isNew = ev.title === "New Moon";
+      return {
+        kind: isNew ? "New moon" : "Full moon",
+        dates: dayLabel(iso),
+        headline: `${isNew ? "New moon" : "Full moon"}, ${dayLabel(iso)}`,
+        text: `${ev.meaning} ${isNew ? "What you begin on it sets the month." : "What comes to a head on it is what you finish."}`,
+        facts: [ev.fact],
+      };
+    });
+  return { areas, turns };
+}
+
+const BODY: Record<string, Astronomy.Body> = {
+  Sun: Astronomy.Body.Sun,
+  Moon: Astronomy.Body.Moon,
+  Mercury: Astronomy.Body.Mercury,
+  Venus: Astronomy.Body.Venus,
+  Mars: Astronomy.Body.Mars,
+  Jupiter: Astronomy.Body.Jupiter,
+  Saturn: Astronomy.Body.Saturn,
+};
+
+/** What a quarter asks of you, taken from the kind of event that drives it rather
+ *  than from its tone alone, so four quarters do not all read "Hold steady". */
+function quarterPill(q: QuarterRow): string {
+  switch (q.driverKind) {
+    case "station":
+      return /direct/i.test(q.driver) ? "Resume" : "Review";
+    case "return":
+      return "Begin";
+    case "lunation":
+      return /full/i.test(q.driver) ? "Finish" : "Begin";
+    case "ingress":
+      return q.tone === "good" ? "Open" : q.tone === "caution" ? "Steady" : "Shift";
+    case "dasha":
+      return "Chapter";
+    default:
+      return q.decision;
+  }
+}
+
+function yearJobOf(report: PeriodReport): YearJob {
+  // Two lines, and only two: the first sentence says what the quarter does, the
+  // second what to do about it.
+  const quarters: YearQuarter[] = (report.quarters ?? []).map((q) => ({
+    title: q.title,
+    range: q.range,
+    pill: quarterPill(q),
+    tone: q.tone,
+    line1: q.plain1,
+    line2: q.plain2,
+    facts: q.facts,
+  }));
+  // The best window is the strongest dated stretch the year actually holds, not a
+  // whole quarter: a quarter is a box, and what he needs is the week to put it in.
+  const top = report.good[0] ?? null;
+  return {
+    quarters,
+    best: {
+      dates: top?.dates ?? report.rangeLabel,
+      headline: "The best stretch of the year",
+      text: top
+        ? `${top.dates} is the strongest stretch of the year. ${top.text}.`
+        : "No stretch of this year stands out above the rest, so the year runs on what you set in motion.",
+      facts: top ? [...top.facts, ...(report.good[1]?.facts ?? [])].slice(0, 4) : [],
+    },
+  };
+}
+
+function isoAt(from: string, days: number, off: number): string {
+  const base = new Date(`${from}T00:00:00Z`).getTime() - off * 60000;
+  return isoLocal(new Date(base + days * DAY), off);
 }
 
 // --- The three reports -------------------------------------------------------
@@ -1021,6 +1422,7 @@ export function buildPeriods(ctx: PeriodContext): Record<PeriodName, PeriodRepor
         null;
       const dIso = driver ? isoLocal(driver.when, off) : qStart;
       const tone: Tone = driver ? driver.tone : "steady";
+      const voice = driver ? VOICE[driver.planet]?.[tone === "caution" ? "caution" : "good"] : null;
       list.push({
         title: `Quarter ${q + 1}`,
         range: spanLabel(qStart, qEnd),
@@ -1031,6 +1433,13 @@ export function buildPeriods(ctx: PeriodContext): Record<PeriodName, PeriodRepor
           ? `${driver.meaning} ${quarterAdvice(driver, tone)}`
           : "Nothing exact lands here, so the quarter runs on the general sky and on what you set in motion before it.",
         decision: tone === "good" ? "Lean in" : tone === "caution" ? "Hold steady" : "Mixed",
+        plain1: voice
+          ? `From ${dayLabel(dIso)}, ${voice.meaning[0].toLowerCase()}${voice.meaning.slice(1)}`
+          : "The quarter runs on the general sky rather than on one event.",
+        plain2: driver
+          ? quarterAdvice(driver, tone)
+          : "Nothing exact lands here, so the quarter runs on what you set in motion before it.",
+        driverKind: driver ? driver.kind : null,
         tone,
         facts: unique([
           ...(driver ? [driver.fact] : []),
@@ -1047,8 +1456,8 @@ export function buildPeriods(ctx: PeriodContext): Record<PeriodName, PeriodRepor
       headline: yearLine,
       keyTitle: "The year in four quarters",
       keySummary: yearLine,
-      rows: [],
-      good: [],
+      rows: goodRows,
+      good: actionLines(goodRows, 4),
       hold: [],
       quarters: list,
       verification: verificationFor(
@@ -1063,9 +1472,11 @@ export function buildPeriods(ctx: PeriodContext): Record<PeriodName, PeriodRepor
     };
   };
 
-  return {
-    Weekly: report("Weekly", 7, "flat"),
-    Monthly: report("Monthly", 30, "grouped"),
-    Yearly: report("Yearly", 366, "quarters"),
-  };
+  const weekly = report("Weekly", 7, "flat");
+  weekly.week = weekJobOf(ctx, weekly, events, off, ay);
+  const monthly = report("Monthly", 30, "grouped");
+  monthly.month = monthJobOf(ctx, monthly, events, off, ay);
+  const yearly = report("Yearly", 366, "quarters");
+  yearly.year = yearJobOf(yearly);
+  return { Weekly: weekly, Monthly: monthly, Yearly: yearly };
 }
