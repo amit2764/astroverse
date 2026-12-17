@@ -31,9 +31,24 @@ describe("the council score", () => {
   it("prints his tally shape and his one summary line", () => {
     const council = councilOf(["supportive", "supportive", "supportive", "supportive", "mixed"]);
     expect(council.tally).toBe("4 of 5 Yes \u00b7 1 Mixed");
-    expect(council.summaryLine).toBe("4 of 5 methods lean Yes on this question.");
+    expect(council.summaryLine).toBe("4 of 5 methods lean Yes.");
     expect(councilOf(["challenging", "challenging"]).tally).toBe("0 of 2 Yes \u00b7 2 No");
-    expect(councilOf(["challenging", "challenging"]).summaryLine).toBe("2 of 2 methods lean No on this question.");
+    expect(councilOf(["challenging", "challenging"]).summaryLine).toBe("2 of 2 methods lean No.");
+  });
+
+  it("keeps the summary line short enough to sit beside the compare link at 390", () => {
+    // Measured in the browser: 203px of room at 12px. Every mix of sixteen methods has to
+    // stay inside that, so the row never wraps to a second line.
+    const worst: string[] = [];
+    for (let yes = 0; yes <= 16; yes += 1) {
+      for (let no = 0; yes + no <= 16; no += 1) {
+        const mixed = 16 - yes - no;
+        const leans = [...Array(yes).fill("supportive"), ...Array(mixed).fill("mixed"), ...Array(no).fill("challenging")];
+        const line = councilOf(leans).summaryLine;
+        if (line.length > 34) worst.push(`${line} (${line.length})`);
+      }
+    }
+    expect(worst, worst.slice(0, 5).join("\n")).toEqual([]);
   });
 
   it("bands the label to the score, so the two can never disagree", () => {

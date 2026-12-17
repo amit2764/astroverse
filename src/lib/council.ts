@@ -66,13 +66,15 @@ export function councilOf(leans: Lean[]): Council {
   if (mixed > 0) tallyParts.push(`${mixed} Mixed`);
   if (no > 0) tallyParts.push(`${no} No`);
   const tally = total === 0 ? "0 of 0" : tallyParts.join(" \u00b7 ");
+  // One line beside the compare link at 390: measured 203px of room at 12px, and every one
+  // of these sits inside it with the counts, the word methods and the direction kept.
   const summaryLine =
     total === 0
-      ? "No method has answered this question yet."
+      ? "No method has answered yet."
       : band === "yes"
-        ? `${yes} of ${total} methods lean Yes on this question.`
+        ? `${yes} of ${total} methods lean Yes.`
         : band === "no"
-          ? `${no} of ${total} methods lean No on this question.`
-          : `${yes} of ${total} methods lean Yes and ${no} lean No on this question.`;
+          ? `${no} of ${total} methods lean No.`
+          : `${yes} of ${total} methods lean Yes, ${no} No.`;
   return { score, yes, no, mixed, total, verdict, band, label, line, ratio, tally, summaryLine };
 }
