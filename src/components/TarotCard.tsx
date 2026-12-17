@@ -1,6 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import type { DrawnCardView } from "@/lib/systems/catalog";
+import { haptic } from "@/lib/telegram";
+
+/** The back of a card before it is turned: the deck's own motif, no card information. */
+function CardBack() {
+  return (
+    <span className="tarot-frame tarot-back" aria-hidden>
+      <span className="tarot-back-mark">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3.2 13.9 9l5.9 1.7-5.9 1.7L12 18.2 10.1 12.4 4.2 10.7 10.1 9z" />
+          <circle cx="12" cy="10.7" r="7.6" />
+        </svg>
+      </span>
+    </span>
+  );
+}
 
 /** The card's own art, from the 1910 Rider–Waite–Smith deck: the draw the reading
  *  actually made, upright or reversed as it landed. */
@@ -26,26 +42,46 @@ export function TarotCard({
   index = 0,
   active = false,
   onPick,
+  onReveal,
 }: {
   card: DrawnCardView;
   size?: "spread" | "single" | "strip";
   index?: number;
   active?: boolean;
   onPick?: (index: number) => void;
+  /** Told when this card is turned, so the screen can hold the answer back until then. */
+  onReveal?: () => void;
 }) {
   const label = `${card.position}: ${card.name}${card.reversed ? ", reversed" : ""}`;
+  // A card is dealt face down and turned by the person reading it: the flip is the moment
+  // the draw becomes theirs, so it carries the selection haptic rather than a plain tap.
+  const [revealed, setRevealed] = useState(false);
+  const turn = () => {
+    if (!revealed) {
+      setRevealed(true);
+      haptic("selectionChanged");
+      onReveal?.();
+    }
+    onPick?.(index);
+  };
   return (
-    <div className="tarot-item" data-size={size}>
+    <div className="tarot-item" data-size={size} data-revealed={revealed ? "true" : "false"}>
       {size === "single" ? null : <p className="tarot-pos">{card.position}</p>}
       <button
         type="button"
         className="tarot-card"
         style={{ animationDelay: `${index * 90}ms` }}
         data-active={active ? "true" : "false"}
-        aria-label={`${label}. Tap to read this card.`}
-        onClick={() => onPick?.(index)}
+        data-revealed={revealed ? "true" : "false"}
+        aria-label={revealed ? `${label}. Tap to read this card.` : "A card face down. Tap to turn it."}
+        onClick={turn}
       >
-        <CardFace card={card} />
+        <span className="tarot-flip">
+          <CardBack />
+          <span className="tarot-face">
+            <CardFace card={card} />
+          </span>
+        </span>
       </button>
       {size === "single" ? (
         // One card: its name and the way it landed sit on one centred row under it.
@@ -74,11 +110,13 @@ export function TarotSpread({
   cards,
   onPick,
   onRedraw,
+  onReveal,
   className,
 }: {
   cards: DrawnCardView[];
   onPick?: (index: number) => void;
   onRedraw?: () => void;
+  onReveal?: () => void;
   /** The caller sets the block's own spacing when it needs to. */
   className?: string;
 }) {
@@ -88,7 +126,14 @@ export function TarotSpread({
     <section className={className ?? "mt-4 mb-4"}>
       <div className={size === "strip" ? "tarot-strip" : size === "single" ? "tarot-single" : "tarot-spread"}>
         {cards.map((card, index) => (
-          <TarotCard key={`${card.position}-${card.id}`} card={card} size={size} index={index} onPick={onPick} />
+          <TarotCard
+            key={`${card.position}-${card.id}`}
+            card={card}
+            size={size}
+            index={index}
+            onPick={onPick}
+            onReveal={onReveal}
+          />
         ))}
       </div>
       {onRedraw ? (

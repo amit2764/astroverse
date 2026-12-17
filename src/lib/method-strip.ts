@@ -65,6 +65,31 @@ export function alignSelectedPill(track: HTMLElement): void {
   window.setTimeout(run, 260);
 }
 
+/**
+ * How wide the right-hand dissolve has to be. It is measured from the pill that would be
+ * cut, not fixed: the fade then covers that whole pill, so a word is never left half
+ * legible at the edge, and the row still paints to the edge instead of ending in a gap.
+ */
+export function fadeMethodStrip(track: HTMLElement): void {
+  const pills = Array.from(track.querySelectorAll<HTMLElement>(PILL));
+  const { right } = geometry(track);
+  const sliced = pills.find((pill) => {
+    const box = pill.getBoundingClientRect();
+    return box.left < right - 1 && box.right > right + 1;
+  });
+  // A gradient over text still leaves the letters legible, so the pill that would be cut
+  // is also ghosted: it reads as "there is more to the right", which is what it is, rather
+  // than as a tab that broke. Every other pill is left at full strength.
+  for (const pill of pills) pill.removeAttribute("data-edge");
+  if (!sliced) {
+    track.style.setProperty("--strip-fade", "20px");
+    return;
+  }
+  sliced.setAttribute("data-edge", "true");
+  const width = Math.round(right - sliced.getBoundingClientRect().left) + 8;
+  track.style.setProperty("--strip-fade", `${Math.min(160, Math.max(20, width))}px`);
+}
+
 /** The scroll offset that puts one pill's left edge at the row's left edge. */
 export function offsetForPill(track: HTMLElement, pill: HTMLElement): number {
   const { left } = geometry(track);

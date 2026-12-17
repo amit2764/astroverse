@@ -248,10 +248,11 @@ export function getTelegramSnapshot(): TelegramSnapshot {
   return snapshot;
 }
 
-export function haptic(style: "light" | "medium" | "success" | "warning" = "light") {
+export function haptic(style: "light" | "medium" | "success" | "warning" | "selectionChanged" = "light") {
   const fb = wa?.HapticFeedback;
   if (!fb) return;
   if (style === "success" || style === "warning") fb.notificationOccurred(style);
+  else if (style === "selectionChanged") fb.selectionChanged?.();
   else fb.impactOccurred(style);
 }
 

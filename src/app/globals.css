@@ -1051,10 +1051,13 @@ input[type="datetime-local"] {
   padding: 8px 2px 10px;
   scroll-padding-left: 2px;
   /* Nothing is hard-sliced at either edge. The left edge starts on a pill boundary (see
-     lib/method-strip.ts), and the right edge dissolves over the last 28px so the row reads
-     as continuing past the screen instead of ending in a gap or a cut. */
-  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+     lib/method-strip.ts), and the right edge dissolves so the row reads as continuing
+     past the screen instead of ending in a gap or a cut. The width is measured from the
+     pill that would be cut (lib/method-strip.ts), so the fade always covers the whole of
+     that pill and never leaves half a word legible. */
+  --strip-fade: 28px;
+  mask-image: linear-gradient(to right, black calc(100% - var(--strip-fade)), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--strip-fade)), transparent 100%);
 }
 
 .method-strip::-webkit-scrollbar {
@@ -4462,4 +4465,89 @@ html[data-has-profile] .prerender-frame {
   font-size: 12px;
   font-weight: 700;
   color: var(--badge-yes-text);
+}
+
+/* The pill that the row's edge cuts is ghosted rather than sliced legibly: the row still
+   paints to the edge, and the pill reads as the next thing along rather than a broken tab. */
+.method-pill[data-edge="true"] {
+  opacity: 0.32;
+}
+
+/* The turn. A dealt card sits face down; tapping it rotates the whole card on its own
+   axis and the face comes up. The name, numeral and badge under it stay hidden until the
+   card has turned, so the draw is not spoiled by the label. */
+.tarot-card {
+  perspective: 900px;
+}
+
+.tarot-flip {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tarot-card[data-revealed="true"] .tarot-flip {
+  transform: rotateY(180deg);
+}
+
+.tarot-back,
+.tarot-face {
+  display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tarot-face {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+.tarot-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4ece0;
+  color: rgba(122, 78, 36, 0.5);
+}
+
+[data-theme="dark"] .tarot-back {
+  background: #2a2118;
+  color: rgba(214, 168, 106, 0.45);
+}
+
+.tarot-item .tarot-numeral,
+.tarot-item .tarot-name,
+.tarot-item .tarot-badge,
+.tarot-item .tarot-single-meta {
+  opacity: 0;
+  transition: opacity 220ms ease 260ms;
+}
+
+.tarot-item[data-revealed="true"] .tarot-numeral,
+.tarot-item[data-revealed="true"] .tarot-name,
+.tarot-item[data-revealed="true"] .tarot-badge,
+.tarot-item[data-revealed="true"] .tarot-single-meta {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-flip { transition: none; }
+  .tarot-item .tarot-numeral,
+  .tarot-item .tarot-name,
+  .tarot-item .tarot-badge,
+  .tarot-item .tarot-single-meta { transition: none; }
+}
+
+/* Under a face-down spread: one plain line, same scale as the position labels, no icon.
+   Without it a dealt spread with nothing under it reads as a page that failed to load. */
+.spread-hint {
+  margin: 2px 0 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
 }

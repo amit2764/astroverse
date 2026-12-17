@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui";
 import { ExplainedText, basisLabel } from "./Result";
 import type { BirthPayload } from "./Today";
 import ThemePill from "@/components/ThemePill";
-import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
+import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { councilOf } from "@/lib/council";
@@ -132,6 +132,7 @@ export function Systems({
     const right = max > 4 && track.scrollLeft < max - 4;
     const next = left && right ? "both" : left ? "left" : right ? "right" : "none";
     setFade((cur) => (cur === next ? cur : next));
+    fadeMethodStrip(track);
     if (settle.current) window.clearTimeout(settle.current);
     settle.current = window.setTimeout(() => snapMethodStrip(track), 140);
   }

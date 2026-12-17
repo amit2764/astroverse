@@ -5,7 +5,7 @@ import type { SystemReading } from "@/lib/systems/catalog";
 import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary";
 import { TarotSpread } from "@/components/TarotCard";
 import ThemePill from "@/components/ThemePill";
-import { alignSelectedPill, snapMethodStrip } from "@/lib/method-strip";
+import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
 import { TOPICS } from "@/lib/systems/catalog";
 
@@ -171,6 +171,8 @@ export function Result({
   const [saved, setSaved] = useState(false);
   // Which drawn card the reader has tapped, so its own interpretation opens below.
   const [activeCard, setActiveCard] = useState<number | null>(null);
+  // True once any card in the spread has been turned. Until then the answer is not rendered.
+  const [revealedAny, setRevealedAny] = useState(false);
   const [flash, setFlash] = useState<number | null>(null);
   const verdict = reading.verdict;
   const topicMeta = TOPICS.find((t) => t.id === reading.topic);
@@ -191,6 +193,7 @@ export function Result({
     const right = max > 4 && track.scrollLeft < max - 4;
     const next = left && right ? "both" : left ? "left" : right ? "right" : "none";
     setFade((cur) => (cur === next ? cur : next));
+    fadeMethodStrip(track);
     if (settle.current) window.clearTimeout(settle.current);
     settle.current = window.setTimeout(() => snapMethodStrip(track), 140);
   };
@@ -348,13 +351,22 @@ export function Result({
           className="tarot-block"
           cards={reading.cards}
           onPick={pickCard}
+          onReveal={() => setRevealedAny(true)}
           onRedraw={reading.cards.length > 1 ? onRedraw : undefined}
         />
       ) : null}
 
+      {/* While the spread is face down the answer is not in the page at all: the badge, the
+          paragraph, the two rows and the reasoning stay out of the DOM until a card has been
+          turned. Masking a card name would still say a card is named and how long the word is,
+          which reads as a redaction rather than a reading. One plain line says what to do. */}
+      {reading.cards?.length && !revealedAny ? (
+        <p className="spread-hint">Tap a card to turn it.</p>
+      ) : null}
+
       {/* The verdict: the answer first, in plain words, with what to do about it.
           Nothing above this line except the two chips that say what it is. */}
-      {verdict ? (
+      {reading.cards?.length && !revealedAny ? null : verdict ? (
         <section className="verdict-card">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="verdict-pill shrink-0" data-band={pillBand(verdict.pill)}>
@@ -394,7 +406,10 @@ export function Result({
         </header>
       )}
 
-      {/* The mechanics, folded away. Everything technical lives behind this one control. */}
+      {/* The mechanics, folded away, and only once a card has been turned: the reasoning
+          names the cards as surely as the headline does. */}
+      {reading.cards?.length && !revealedAny ? null : (
+      <>
       <button
         type="button"
         className="basis-toggle"
@@ -534,6 +549,8 @@ export function Result({
           <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">{reading.disclaimer}</p>
         </div>
       ) : null}
+      </>
+      )}
 
       {/* The actions sit in the order they are reached for: the two ways out of this
           reading, then the pair that keeps or sends it, then what the method can do. */}
