@@ -73,6 +73,34 @@ export function fourPillars(
   };
 }
 
+/**
+ * What each element means for the reader, said as a thing to notice and a thing to do. The
+ * element names themselves stay in Explore why: his 02:08 brief, "the wood of the year" is
+ * not a phrase a person can act on.
+ */
+const ELEMENT_MEANING: Record<string, { headline: string; step: string }> = {
+  Wood: {
+    headline: "It grows slowly - early signs matter more than early promises.",
+    step: "Start small and let it build: give this weeks of steady effort rather than one push.",
+  },
+  Fire: {
+    headline: "It opens once it is said aloud - say it, then move.",
+    step: "Say the thing out loud to the person it concerns, then act the same week.",
+  },
+  Earth: {
+    headline: "Nothing settles until the ground does - patience is the work.",
+    step: "Wait for the ground to settle before you ask for an answer, not after.",
+  },
+  Metal: {
+    headline: "It is decided by a clean line - draw it and hold it.",
+    step: "Decide what you will and will not accept, and say it once, plainly.",
+  },
+  Water: {
+    headline: "It moves by going around - change the approach, not the goal.",
+    step: "Change the route rather than the aim: ask differently, or ask someone else.",
+  },
+};
+
 /** "a" or "an", for the element that follows: an earth day master, a wood one. */
 function art(word: string): string {
   return /^[aeiou]/i.test(word) ? "an" : "a";
@@ -145,12 +173,14 @@ export function chineseReading(
       confidence: relation.strong ? "moderate" : "low",
       window: chineseWindow,
       // The day master leads in plain words, and the animal says how the question is met.
-      headline: `${Art(dayElement)} ${dayElement.toLowerCase()} day master - the question is met ${animal.toLowerCase()}-style.`,
+      // The meaning on the card, no element names and no "dog-style": what he would notice.
+      headline: ELEMENT_MEANING[dayElement].headline,
       watch: `Watch for the first small sign of movement rather than a big gesture: a ${animal.toLowerCase()}'s way is to take its time and then commit.`,
-      step: `Move with the ${element.toLowerCase()} of the year rather than against it.`,
+      // The day master is what decides, so the step keys on the same element as the headline.
+      step: ELEMENT_MEANING[dayElement].step,
       // The headline already says how it is met, so the paragraph says it once more only as
       // what it looks like in practice.
-      takeaway: `The year gives a ${element} ${animal} and the day stem makes ${art(dayElement)} ${dayElement.toLowerCase()} day master. In practice: ${element === "Water" ? "the matter moves by going around the obstacle rather than through it" : element === "Wood" ? "it grows into itself slowly and visibly, so early signs matter more than early promises" : element === "Fire" ? "it moves fastest once it is out in the open, so saying it aloud is part of the work" : element === "Earth" ? "nothing settles until the ground does, so patience is the active ingredient" : "it is decided by cutting a clean line and holding it"}.`,
+      takeaway: `The year gives a ${element} ${animal}, and the day stem makes ${art(dayElement)} ${dayElement.toLowerCase()} day master. The animal is how you meet things and the day master is what decides for you, so the pace is set by both.`,
     }),
     headline: `${element} ${animal} · ${dayP.stem} day master`,
     summary: `Four pillars for this moment: ${pillars.map((p) => `${p.stem} ${p.branch}`).join(", ")}. The year gives the ${element} ${animal}, and the day stem ${dayP.stem} is the self the chart is read around.`,

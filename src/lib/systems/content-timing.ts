@@ -43,6 +43,19 @@ const posOf = (chart: BirthChartResult, planet: string) => chart.planets.find((p
 
 // --- Secondary progressions --------------------------------------------------
 
+/** What each phase of the progressed-moon cycle means, in plain words. */
+const PHASE_PLAIN: Record<string, string> = {
+  "New Moon": "starting",
+  "Waxing Crescent": "gathering",
+  "First Quarter": "pushing",
+  "Waxing Gibbous": "refining",
+  "Full Moon": "full and visible",
+  "Disseminating": "handing on",
+  "Last Quarter": "letting go",
+  "Waning Crescent": "resting",
+  "Balsamic": "closing",
+};
+
 /**
  * How far away a slow marker is, said the way a person would say it.
  *
@@ -98,7 +111,8 @@ export function progressionsReading(
     },
     {
       title: "Your progressed Moon",
-      body: `The progressed Moon is in ${moon.sign} at ${moon.degreeInSign}°, and the angle from the progressed Sun is ${prog.moonPhase.angle}°, which makes this a [[progressed-moon|${prog.moonPhase.name}]] in the progressed cycle. That cycle runs about twenty-nine and a half years and is the fastest thing in this chart, so it is the part that actually changes while you watch.${moonIngress ? `\n\nIt reaches ${moonIngress.sign} around ${fmtDate(moonIngress.when, offsetMinutes)}, ${plainDistance(moonIngress.yearsAway)}.` : ""}`,
+      // The phase is named by what it does to the matter, and the angle moves into the cites.
+      body: `The progressed Moon is in ${moon.sign} at ${moon.degreeInSign}°. Read as a mood, it is the ${PHASE_PLAIN[prog.moonPhase.name] ?? "middle"} part of a cycle that runs about twenty-nine and a half years, and it is the fastest thing in this chart, so it is the part that actually changes while you watch.${moonIngress ? `\n\nIt reaches ${moonIngress.sign} around ${fmtDate(moonIngress.when, offsetMinutes)}, ${plainDistance(moonIngress.yearsAway)}.` : ""}`,
       cites: [`Progressed Moon: ${moon.sign} ${moon.degreeInSign}°`, `Phase angle: ${prog.moonPhase.angle}°`, `Phase: ${prog.moonPhase.name}`],
     },
     {
