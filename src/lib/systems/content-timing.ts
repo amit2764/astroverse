@@ -113,6 +113,9 @@ export function progressionsReading(
       window: moonIngress
         ? windowAround(moonIngress.when, 30, "the month the progressed Moon changes sign.")
         : null,
+      headline: `Progressed Sun in ${sun.sign}, Moon in ${moon.sign}.`,
+      watch: `The progressed ruler for this question is ${progressedRuler?.sign ?? "unread"}, and that is the slow condition to watch.`,
+      step: `Nothing here moves in a week: give the change ${waxing ? "the next few years to build" : "the next few years to release"}.`,
       takeaway: `At ${prog.ageYears} years the progressed Sun is in ${sun.sign} and the progressed Moon in ${moon.sign}, in a ${prog.moonPhase.name} phase. The phase is ${waxing ? "waxing, so this stretch builds rather than releases" : "waning, so this stretch releases rather than builds"}.`,
     }),
     system: "progressions" as const,
@@ -236,6 +239,9 @@ export function solarReturnReading(
       lean: leanFromScore(returnScore),
       confidence: "low",
       window: windowBetween(when, returnEnd, now, "the twelve months this chart covers, from the return itself."),
+      headline: `${signOfLongitude(asc)} rising at the return on ${fmtDate(when, offsetMinutes)}.`,
+      watch: `The return's ${topic.houses[0]} house is in ${topicSign}, ruled by ${RULER_OF[topicSign]}.`,
+      step: `Re-read this after the return on ${fmtDate(when, offsetMinutes)}: the chart changes with it.`,
       takeaway: `This year's return puts the ${topic.houses[0]} house in ${topicSign}, ruled by ${RULER_OF[topicSign]}${topicRuler ? `, which sits in ${signOfLongitude(topicRuler.lon)} for the year` : ""}. The chart runs from ${fmtDate(when, offsetMinutes)} until the Sun comes back to the same degree.`,
     }),
     system: "solarReturn" as const,
@@ -368,6 +374,9 @@ export function transitCalendarReading(
       window: firstGood
         ? windowAround(firstGood.when, 7, `the fortnight around the exact hit on your ${firstGood.target.toLowerCase()}.`)
         : null,
+      headline: `${hits.length} exact transits, the first on ${firstGood ? fmtDate(firstGood.when, offsetMinutes) : "no date"}.`,
+      watch: `The first hit is ${firstGood ? `${firstGood.planet} ${firstGood.aspect}` : "none yet"}, and its tone is ${firstGood?.tone ?? "unread"}.`,
+      step: `Put the decision in the fortnight around ${firstGood ? fmtDate(firstGood.when, offsetMinutes) : "no date this year"}.`,
       takeaway: `${firstGood ? `${firstGood.planet} ${firstGood.aspect} your ${firstGood.target} on ${fmtDate(firstGood.when, offsetMinutes)}` : "No planet reaches the points that rule this question"}. ${net > 0 ? "Supportive angles outnumber the squares among the hits this question gets" : net < 0 ? "Squares and oppositions outnumber the supportive angles among the hits this question gets" : "Supportive angles and squares are evenly matched among the hits this question gets"}.`,
       honesty: firstGood
         ? null

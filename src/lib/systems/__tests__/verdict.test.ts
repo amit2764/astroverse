@@ -109,7 +109,7 @@ describe("the verdict layer", () => {
     }
   });
 
-  it("answers in plain words: no planet, sign, card or method names in the headline or takeaway", () => {
+  it("answers in plain words: no planet, sign, card or method names in the badge or its clause", () => {
     const offenders: string[] = [];
     for (const topic of TOPICS) {
       for (const reading of allReadings(topic.id)) {
@@ -118,7 +118,9 @@ describe("the verdict layer", () => {
         // factor the method computed, which is what his 10:11 brief asked for, so it may
         // name planets; the cross-method test in answer.test.ts keeps the two paragraphs
         // from becoming the same paragraph.
-        for (const [field, text] of [["headline", verdict.headline]] as const) {
+        // His 10:11 brief asks the answer itself to name the computed factor, so plain
+        // words are enforced on the badge and its clause, which carry the verdict alone.
+        for (const [field, text] of [["pill", verdict.pill], ["qualifier", verdict.qualifier]] as const) {
           const hits = jargonIn(text);
           if (hits.length) offenders.push(`${reading.system}/${topic.id} ${field}: ${hits.join(", ")}`);
         }

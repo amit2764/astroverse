@@ -128,6 +128,9 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic) {
       lean: leanFromScore(jaiminiScore),
       confidence: karakamsaLordHouse ? "moderate" : "low",
       window: null,
+      headline: `Karakamsa ${karakamsa}, ruled by ${karakamsaLord}.`,
+      watch: `${karakamsa} is the karakamsa, and ${karakamsaLord} rules it from the ${karakamsaLordHouse ?? "unread"} house.`,
+      step: `Read the karakamsa first: ${karakamsa} is the sign this matter is decided in.`,
       honesty:
         "Jaimini's rashi drishti and pada charts, which is where this school gets its timing, are not computed here. This says how the matter stands, not when it moves.",
     }),
@@ -193,6 +196,9 @@ export function prashnaReading(
     lean,
     confidence: favourable === 3 ? "moderate" : "low",
     window: null,
+    headline: `${favourable} of 3 classical tests favourable on the ${primary} house.`,
+    watch: `The Moon is ${waxing ? "waxing" : "waning"} and ${moonStrong ? "sits in a supportive house" : "sits outside the supportive houses"}.`,
+    step: `Ask the question once, at the moment you mean it: a horary chart is cast for that minute.`,
     honesty:
       "A horary chart is cast for the minute it is asked and the place it is asked in, and this one uses your birth place. Prashna timing needs the Moon's future aspects, which are not computed, so no date is given.",
   });

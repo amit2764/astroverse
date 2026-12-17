@@ -90,7 +90,10 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
       lean: spreadLean,
       confidence: "low",
       window: null,
-      takeaway: `Ten cards, with ${name(cards[0])} in the present position and ${name(outcome)} at the outcome. ${upright} of the ten landed upright, which is the balance the whole cross is read against.`,
+      headline: `${name(cards[0])} in the present, ${name(outcome)} at the outcome.`,
+      watch: `${name(cards[1])} sits in the challenge position, and that is what the spread says has to move.`,
+      step: `Change one thing the challenge card names before the outcome card can land.`,
+      takeaway: `The challenge position holds ${name(cards[1])}, and ${upright} of the ten landed upright, which is the balance the whole cross is read against.`,
       honesty:
         "A ten-card spread gives no date, and one draw cannot be checked against another. Read it as a description of the situation and its drift.",
     }),
@@ -147,7 +150,10 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
       lean: card.reversed ? "challenging" : "supportive",
       confidence: "low",
       window: null,
-      takeaway: `One card was drawn and it is ${name(card)}, landing ${card.reversed ? "reversed" : "upright"}. ${meaning(card)}`,
+      headline: `${name(card)} landed ${card.reversed ? "reversed" : "upright"}: ${call.toLowerCase()}.`,
+      watch: `The card is ${card.arcana.toLowerCase()} arcana, so the answer carries ${strength.toLowerCase()} weight.`,
+      step: `Treat the ${call.toLowerCase()} as this week's answer, not a permanent one.`,
+      takeaway: `${meaning(card)}`,
       decision: {
         pill: call.toUpperCase(),
         qualifier: card.reversed ? "the card landed reversed" : "the card landed upright",

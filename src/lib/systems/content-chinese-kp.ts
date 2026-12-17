@@ -135,6 +135,9 @@ export function chineseReading(
       lean: relation.lean,
       confidence: relation.strong ? "moderate" : "low",
       window: chineseWindow,
+      headline: `${element} ${animal}, ${dayElement.toLowerCase()} day master.`,
+      watch: `The day master is ${dayElement.toLowerCase()}, so this is met that way before it is met any other.`,
+      step: `Move with the ${element.toLowerCase()} of the year rather than against it.`,
       takeaway: `The year gives a ${element} ${animal} and the day stem makes a ${dayElement.toLowerCase()} day master. This question is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
     }),
     headline: `${element} ${animal} · ${dayP.stem} day master`,
@@ -494,6 +497,9 @@ export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
     lean: kpLean,
     confidence: cuspSub ? "moderate" : "low",
     window: kpWindow,
+    headline: `Sub lord ${decisive} on the ${ordinal(primary)} cusp.`,
+    watch: `The Moon's sub lord is ${moonSub.subLord}, which KP reads as what the mind keeps returning to.`,
+    step: `Watch ${decisive}: the matter delivers in its period, not before it.`,
     takeaway: `The sub lord of the ${ordinal(primary)} cusp is ${decisive}, and the planets that signify this matter are ${Array.from(significators).join(", ")}. ${forMatter.length && !againstMatter.length ? "They fall on the houses of gain for the question and on none of the houses that deny it" : againstMatter.length && !forMatter.length ? "They fall on the houses that deny the question and on none of the houses of gain" : "They fall on both the houses of gain and the houses that deny it"}.`,
     basis: cuspSub
       ? `The ${ordinal(primary)} cusp's sub lord is ${decisive}, and the planets signifying this matter are ${Array.from(significators).join(", ")}${againstMatter.length ? `, with the ${Array.from(new Set(againstMatter)).map((h) => wordOrdinal(h)).join(" and ")} house denying it` : ""}.`
