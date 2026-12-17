@@ -606,7 +606,7 @@ export function tarotReading(
       lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging",
       confidence: "low",
       window: null,
-      headline: `${cards[1]?.name ?? "The draw"} in the present position, ${uprightCount} of 3 upright.`,
+      headline: `${cards[1]?.name ?? "The draw"} in the present position, ${uprightCount === 0 ? "none of the three upright" : uprightCount === 3 ? "all three upright" : `${uprightCount} of the three upright`}.`,
       takeaway: `${cards[0] ? `Behind it sits ${cards[0].name}${cards[0].reversed ? " reversed" : ""}` : "The past position is empty"}${cards[2] ? `, and the guidance position holds ${cards[2].name}${cards[2].reversed ? " reversed" : ""}` : ""}. ${cards[1] ? `Read as what is actually on the table, it means ${(cards[1].reversed ? cards[1].reversedMeaning : cards[1].uprightMeaning).toLowerCase().replace(/\.$/, "")}` : "Nothing sits in the present position"}.`,
       step: cards[0]
         ? `${cards[0].name} is the pattern already in motion; name it out loud before you act on the guidance card.`

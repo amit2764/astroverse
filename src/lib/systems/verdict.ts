@@ -429,7 +429,11 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
       : opensLater
         ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Put the decision inside it.`
         : `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`;
-  const baseTakeaway = lean.takeaway;
+  // The face carries the method's own words. The question's copy is the fallback for a
+  // method that has nothing computed to say, not the default: two methods that print the
+  // same headline are telling the reader the choice of method does not matter.
+  const faceHeadline = input.headline?.trim() ? input.headline.trim() : lean.headline;
+  const baseTakeaway = input.takeaway?.trim() ? input.takeaway.trim() : lean.takeaway;
   const takeaway = farOff
     ? `${baseTakeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
     : baseTakeaway;
@@ -442,15 +446,16 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
     { kind: "step", label: "Next step", text: input.step ?? lean.step },
   ];
 
-  // The answer a person reads first is the topic's own plain sentence. Whatever the
-  // method computed in its own vocabulary is kept, in full, for the Explore why panel.
-  const detail = [input.headline, input.takeaway, input.basis].filter((line): line is string => Boolean(line));
+  // What the method computed in its own vocabulary stays behind Explore why. The headline
+  // and the paragraph have moved onto the face, so the panel keeps the factor behind the
+  // lean rather than printing the same two sentences twice.
+  const detail = [input.basis].filter((line): line is string => Boolean(line));
   return {
     lean: input.lean,
     pill: pillText,
     caution: copy.caution ?? null,
     qualifier: input.decision?.qualifier ?? qualifier,
-    headline: lean.headline,
+    headline: faceHeadline,
     takeaway,
     actions,
     window,

@@ -57,12 +57,12 @@ function verdictsFor(topicId: string, chartSet: "amit" | "other"): Array<[string
     ["jaimini", verdictOf(jaiminiReading(vedic, topic, now))],
     ["prashna", verdictOf(prashnaReading(vedic, topic, now, "25.44, 81.84"))],
     ["tarot", verdictOf(tarotReading(western, topic))],
-    ["numerology", verdictOf(numerologyReading(amit.birthDate, topic, now, "Amit Kaushal"))],
-    ["chinese", verdictOf(chineseReading(amit.birthDate, utc, 8, 267, topic, now))],
+    ["numerology", verdictOf(numerologyReading(chartSet === "amit" ? amit.birthDate : other.birthDate, topic, now, chartSet === "amit" ? "Amit Kaushal" : "Other Person"))],
+    ["chinese", verdictOf(chineseReading(chartSet === "amit" ? amit.birthDate : other.birthDate, utc, 8, 267, topic, now))],
     ["progressions", verdictOf(progressionsReading(western, utc, topic, now, 330))],
     ["solar return", verdictOf(solarReturnReading(western, topic, now, 330, amit.latitude, amit.longitude))],
     ["transits", verdictOf(transitCalendarReading(western, topic, now, 330))],
-    ["chaldean", verdictOf(chaldeanReading("Amit Kaushal", amit.birthDate, topic))],
+    ["chaldean", verdictOf(chaldeanReading(chartSet === "amit" ? "Amit Kaushal" : "Other Person", chartSet === "amit" ? amit.birthDate : other.birthDate, topic))],
     ["iching", verdictOf(ichingReading(topic, castHexagram(() => 1)))],
     ["runes", verdictOf(runesReading(topic, drawRunes()))],
     ["celtic", verdictOf(celticCrossReading(western, topic))],
@@ -100,11 +100,17 @@ describe("every method answers in its own words", () => {
   });
 
   it("gives a different headline for a different chart", () => {
+    // The drawn methods are excluded: their headline comes from the cards, and this test
+    // draws the same cards for both charts on purpose so the draw cannot be the difference.
+    // Prashna is excluded for the same kind of reason: a horary chart is cast for the
+    // moment of asking, so the birth chart is not its input at all.
+    const drawn = new Set(["tarot", "iching", "runes", "celtic", "prashna"]);
     const same: string[] = [];
     for (const topic of TOPICS) {
       const a = new Map(verdictsFor(topic.id, "amit"));
       const b = new Map(verdictsFor(topic.id, "other"));
       for (const [name, first] of a) {
+        if (drawn.has(name)) continue;
         const second = b.get(name);
         if (second && first.headline === second.headline) same.push(`${topic.id}: ${name} prints the same headline for two charts`);
       }

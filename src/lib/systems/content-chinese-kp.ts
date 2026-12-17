@@ -135,7 +135,7 @@ export function chineseReading(
       lean: relation.lean,
       confidence: relation.strong ? "moderate" : "low",
       window: chineseWindow,
-      headline: `${element} ${animal}, ${dayElement.toLowerCase()} day master.`,
+      headline: `${element} ${animal}, ${/^[aeiou]/i.test(dayElement) ? "an" : "a"} ${dayElement.toLowerCase()} day master.`,
       watch: `The day master is ${dayElement.toLowerCase()}, so this is met that way before it is met any other.`,
       step: `Move with the ${element.toLowerCase()} of the year rather than against it.`,
       takeaway: `The year gives a ${element} ${animal} and the day stem makes a ${dayElement.toLowerCase()} day master. This question is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
