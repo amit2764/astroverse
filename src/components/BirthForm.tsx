@@ -49,6 +49,11 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, richS
   const [time, setTime] = useState(initial?.time ?? "");
   const [timeUnknown, setTimeUnknown] = useState(initial?.timeUnknown ?? false);
   const [system, setSystem] = useState<"western" | "vedic">(initial?.system ?? "western");
+  // The match screen offers the western card because the choice belongs to the
+  // match, but only the vedic score exists. So that screen always computes
+  // vedic, whatever the saved profile says, and the western card says why it
+  // cannot be picked.
+  const chosen: "western" | "vedic" = richSystem ? "vedic" : system;
 
   const [cityQuery, setCityQuery] = useState(
     initial?.place ? [initial.place.name, initial.place.region, initial.place.country].filter(Boolean).join(", ") : ""
@@ -169,7 +174,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, richS
       manual: manualValid
         ? { latitude: Number(manualLat), longitude: Number(manualLon), timeZone: manualZone }
         : null,
-      system,
+      system: chosen,
     });
   }
 
@@ -365,18 +370,23 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, richS
           <span className="label">Zodiac system</span>
           <div className="system-cards">
             {([
-              { value: "vedic" as const, name: "Vedic (Sidereal)", sub: "36-Point Ashtakoota & Manglik" },
-              { value: "western" as const, name: "Western (Tropical)", sub: "Synastry Aspects & Elements" },
+              { value: "vedic" as const, name: "Vedic (Sidereal)", sub: "36-Point Ashtakoota & Manglik", pending: false },
+              { value: "western" as const, name: "Western (Tropical)", sub: "Not computed yet", pending: true },
             ]).map((option) => (
               <button
                 key={option.value}
                 type="button"
                 className="system-card"
-                data-on={system === option.value}
-                aria-pressed={system === option.value}
-                onClick={() => setSystem(option.value)}
+                data-on={chosen === option.value}
+                data-pending={option.pending ? "true" : undefined}
+                aria-pressed={chosen === option.value}
+                aria-disabled={option.pending ? true : undefined}
+                onClick={() => {
+                  if (option.pending) return;
+                  setSystem(option.value);
+                }}
               >
-                {system === option.value ? (
+                {chosen === option.value ? (
                   <span className="system-check" aria-hidden>
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <path d="m4 12.5 5 5L20 6.5" />
