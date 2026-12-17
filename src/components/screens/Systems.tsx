@@ -286,23 +286,16 @@ export function Systems({
               ) : null}
               <h2 className="serif mt-3 t-title leading-[1.22]">{current.verdict.headline}</h2>
               <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
-              {current.verdict.basis ? (
-                <p className="mt-2 t-meta leading-[1.5] text-[var(--muted)]">
-                  <span className="font-semibold">Why this answer: </span>
-                  {current.verdict.basis}
-                </p>
-              ) : null}
               <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
-                {current.verdict.actions.map((action) => (
+                {current.verdict.actions
+                  .filter((action) => action.kind !== "window")
+                  .map((action) => (
                   <li key={action.kind}>
                     <p className="eyebrow">{action.label}</p>
                     <p className="mt-1 t-secondary leading-[1.55] text-[var(--text)]">{action.text}</p>
                   </li>
-                ))}
+                  ))}
               </ul>
-              {current.verdict.honesty && current.verdict.honesty !== current.verdict.actions[0]?.text ? (
-                <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">{current.verdict.honesty}</p>
-              ) : null}
             </div>
           ) : (
             <>
@@ -317,7 +310,7 @@ export function Systems({
             aria-expanded={basisOpen}
             onClick={() => setBasisOpen((open) => !open)}
           >
-            <span className="t-secondary font-semibold">{basisLabel(current.system)}</span>
+            <span className="t-secondary font-semibold">{basisOpen ? "Hide the reasoning" : "Explore why \u2192"}</span>
             <span className="t-secondary shrink-0 text-[var(--muted)]" aria-hidden>
               {basisOpen ? "\u2212" : "+"}
             </span>
@@ -325,6 +318,30 @@ export function Systems({
 
           {basisOpen ? (
             <div className="mt-2">
+              {current.verdict ? (
+                <ul className="mb-3 space-y-3">
+                  {current.verdict.actions
+                    .filter((action) => action.kind === "window")
+                    .map((action) => (
+                      <li key={action.kind}>
+                        <p className="eyebrow">{action.label}</p>
+                        <p className="mt-1 t-secondary leading-[1.55] text-[var(--text)]">{action.text}</p>
+                      </li>
+                    ))}
+                </ul>
+              ) : null}
+              {current.verdict?.detail?.length ? (
+                <div className="mb-3 space-y-2">
+                  {current.verdict.detail.map((line, index) => (
+                    <p key={index} className="t-meta leading-[1.55] text-[var(--muted)]">
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              {current.verdict?.honesty && current.verdict.honesty !== current.verdict.actions[0]?.text ? (
+                <p className="mb-3 t-meta leading-[1.5] text-[var(--muted)]">{current.verdict.honesty}</p>
+              ) : null}
               <p className="t-meta leading-[1.5] text-[var(--muted)]">
                 {current.headline}. {current.summary}
               </p>

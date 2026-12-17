@@ -58,6 +58,9 @@ export interface ReadingVerdict {
    *  that disagree say here why, so the disagreement is explained rather than left
    *  for the reader to reconcile. */
   basis?: string | null;
+  /** The reasoning in the method's own vocabulary, shown only when the reader asks for
+   *  it: the named headline, the named paragraph and the factor, in that order. */
+  detail?: string[];
   /** On a health or money question: what this reading is, said at the verdict itself,
    *  because the caveat cannot live in an accordion under a green badge. */
   caution: string | null;
@@ -355,6 +358,10 @@ export interface VerdictInput {
   partner?: { text: string } | null;
   /** The computed factor behind the lean, named in the method's own terms. */
   basis?: string | null;
+  /** Everything the method computed that names planets, signs, cards or periods. It is
+  *  the reasoning behind the plain answer, and the screens show it only when the reader
+  *  asks for it. */
+  detail?: string[];
   /** The answer itself, when the method can state it from its own calculation rather
    *  than falling back to the topic's line. */
   headline?: string | null;
@@ -422,7 +429,7 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
       : opensLater
         ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Put the decision inside it.`
         : `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`;
-  const baseTakeaway = input.takeaway ?? lean.takeaway;
+  const baseTakeaway = lean.takeaway;
   const takeaway = farOff
     ? `${baseTakeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
     : baseTakeaway;
@@ -435,18 +442,22 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
     { kind: "step", label: "Next step", text: input.step ?? lean.step },
   ];
 
+  // The answer a person reads first is the topic's own plain sentence. Whatever the
+  // method computed in its own vocabulary is kept, in full, for the Explore why panel.
+  const detail = [input.headline, input.takeaway, input.basis].filter((line): line is string => Boolean(line));
   return {
     lean: input.lean,
     pill: pillText,
     caution: copy.caution ?? null,
     qualifier: input.decision?.qualifier ?? qualifier,
-    headline: input.headline ?? lean.headline,
+    headline: lean.headline,
     takeaway,
     actions,
     window,
     confidence: input.confidence ?? "moderate",
     honesty: input.honesty ?? (window ? null : NO_DATE),
     basis: input.basis ?? null,
+    detail,
   };
 }
 

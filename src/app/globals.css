@@ -4087,3 +4087,38 @@ html[data-has-profile] .prerender-frame {
 .system-card .system-name {
   padding-right: 16px;
 }
+
+/* A decision card says what the day means before it says why. The reasoning is one
+   tap away and collapsed by default. */
+.dcard-plain {
+  margin-top: 6px;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.dcard-explore {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dcard-why[hidden] {
+  display: none;
+}
+
+/* The day card says what the day is like before it says what the sky is doing. */
+.day-card-plain {
+  margin-top: 6px;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.day-card-why[hidden] {
+  display: none;
+}

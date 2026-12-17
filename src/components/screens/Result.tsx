@@ -364,12 +364,14 @@ export function Result({
           ) : null}
 
           <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
-            {verdict.actions.map((action) => (
+            {verdict.actions
+              .filter((action) => action.kind !== "window")
+              .map((action) => (
               <li key={action.kind} className="action-bullet">
                 <p className="eyebrow">{action.label}</p>
                 <p className="mt-1 t-secondary leading-[1.55] text-[var(--text)]">{action.text}</p>
               </li>
-            ))}
+              ))}
           </ul>
 
         </section>
@@ -387,7 +389,7 @@ export function Result({
         aria-expanded={basisOpen}
         onClick={() => setBasisOpen((open) => !open)}
       >
-        <span className="t-body font-semibold">{basisLabel(reading.system)}</span>
+        <span className="t-body font-semibold">{basisOpen ? "Hide the reasoning" : "Explore why \u2192"}</span>
         <span className="t-body shrink-0 text-[var(--muted)]" aria-hidden>
           {basisOpen ? "−" : "+"}
         </span>
@@ -395,6 +397,27 @@ export function Result({
 
       {basisOpen ? (
         <div className="mt-3">
+          {verdict ? (
+            <ul className="mb-3 space-y-3">
+              {verdict.actions
+                .filter((action) => action.kind === "window")
+                .map((action) => (
+                  <li key={action.kind}>
+                    <p className="eyebrow">{action.label}</p>
+                    <p className="mt-1 t-secondary leading-[1.55] text-[var(--text)]">{action.text}</p>
+                  </li>
+                ))}
+            </ul>
+          ) : null}
+          {verdict?.detail?.length ? (
+            <div className="mb-3 space-y-2">
+              {verdict.detail.map((line, index) => (
+                <p key={index} className="t-meta leading-[1.55] text-[var(--muted)]">
+                  {line}
+                </p>
+              ))}
+            </div>
+          ) : null}
           {verdict?.honesty ? (
             <p className="mb-2 t-meta leading-[1.5] text-[var(--muted)]">{verdict.honesty}</p>
           ) : null}

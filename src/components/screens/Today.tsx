@@ -110,7 +110,7 @@ function WearColour({ lines, lord }: { lines: TodayLine[]; lord: string }) {
                     boxShadow: `inset 0 0 0 2px #fff, 0 0 0 1.5px ${colourDot(colour.line)}`,
                   }}
                 />
-                {colour.line} ({lord} day)
+                {colour.line}
               </>
             ) : (
               "None"
@@ -118,7 +118,14 @@ function WearColour({ lines, lord }: { lines: TodayLine[]; lord: string }) {
           </span>
         </button>
       </div>
-      {open && wear ? <p className="card-detail">{wear.detail}</p> : null}
+      <button type="button" className="dcard-explore" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
+        {open ? "Hide the reasoning" : "Explore why \u2192"}
+      </button>
+      {open && wear ? (
+        <p className="card-detail">
+          {wear.detail} Today is a {lord} day, which is why that colour is the one the day gives you.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -146,6 +153,9 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
               </li>
             ))}
           </ul>
+          <button type="button" className="dcard-explore" aria-expanded={open === "good"} onClick={() => setOpen(open === "good" ? null : "good")}>
+            {open === "good" ? "Hide the reasoning" : "Explore why \u2192"}
+          </button>
           {open === "good" && notes.good ? <p className="card-detail">{notes.good}</p> : null}
         </div>
       ) : null}
@@ -167,6 +177,9 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
               </li>
             ))}
           </ul>
+          <button type="button" className="dcard-explore" aria-expanded={open === "hold"} onClick={() => setOpen(open === "hold" ? null : "hold")}>
+            {open === "hold" ? "Hide the reasoning" : "Explore why \u2192"}
+          </button>
           {open === "hold" && notes.hold ? <p className="card-detail">{notes.hold}</p> : null}
         </div>
       ) : null}
@@ -400,6 +413,18 @@ function DecisionCard({
   voc: { moonSign: string; until: string; hours: number } | null;
 }) {
   const rahu = panchang?.rahuKaal ?? null;
+  const [open, setOpen] = useState(false);
+  // The face of the card says what the computed verdict means for today, in words with no
+  // planet in them. It is derived from the same verdict the reasoning below prints, so the
+  // two cannot disagree.
+  const plain =
+    decision.verdict === "Yes"
+      ? "The day supports this one. Do it while the ground holds."
+      : decision.verdict === "No"
+        ? "Not today. The day works against this one, so leave it."
+        : decision.verdict === "Hold"
+          ? "Wait on this. Nothing is lost by giving it another day."
+          : "Neutral today. Either way is fine, so decide on the facts.";
   return (
     <article className="dcard">
       <div className="dcard-head">
@@ -411,7 +436,16 @@ function DecisionCard({
       <div>
         <DecisionBadge verdict={decision.verdict as Verdict} />
       </div>
-      <div className="dcard-why">
+      <p className="dcard-plain">{plain}</p>
+      <button
+        type="button"
+        className="dcard-explore"
+        aria-expanded={open}
+        onClick={() => setOpen((was) => !was)}
+      >
+        {open ? "Hide the reasoning" : "Explore why \u2192"}
+      </button>
+      <div className="dcard-why" hidden={!open}>
         <p className="dcard-line">
           <strong>Why.</strong> {cap(decision.lines[0])}.
         </p>
@@ -495,6 +529,9 @@ export function Today({
   const [error, setError] = useState<string | null>(null);
   const [panchang, setPanchang] = useState<Panchang | null>(null);
   const [period, setPeriod] = useState<Period>(initialPeriod);
+  // Declared here with the other hooks: the day card's control is state, and the component
+  // returns early before the card exists when there is no birth record or no data yet.
+  const [dayOpen, setDayOpen] = useState(false);
 
   useEffect(() => {
     if (!birth) return;
@@ -576,6 +613,23 @@ export function Today({
   /** The remedy card is today's, so it sits above the period ribbon rather than inside one period. */
   const hasRemedy = lines.some((l) => l.key === "wear" || l.key === "colour");
   const avoidLine = lines.find((l) => l.key === "avoid");
+  // The face of the day card is derived from the numbers the card holds, not written by
+  // hand: the illumination gives the shape of the day, and the void-of-course flag gives
+  // its plain warning with the time the flag itself carries.
+  const lit = today.phase.illumination;
+  const shape =
+    lit < 10
+      ? "The day starts from quiet"
+      : lit < 45
+        ? "The day is building"
+        : lit < 60
+          ? "The day is at full stretch"
+          : "The day is winding down";
+  const dayPlain = `${shape}. ${
+    data.voidOfCourse
+      ? `Anything you begin before ${data.voidOfCourse.until} will not hold, so start it after that.`
+      : "Nothing in the day works against beginning something now."
+  }`;
 
   return (
     <div className={frame}>
@@ -584,19 +638,30 @@ export function Today({
           <h1 className="today-headline">{today.weekday}</h1>
 
         </div>
-        <p className="day-card-phase">
-          {`${cap(today.phase.name)} · Moon ${today.phase.illumination}% lit in ${today.moonNakshatra}${moonSign ? ` (${moonSign})` : ""}`}
-        </p>
-        <div className="day-card-tags">
-          <span className="day-tag"><span>Vedic:</span> {panchang ? `${panchang.tithi.paksha} ${panchang.tithi.name}` : "Reading the panchang"}</span>
-          <span className="day-tag"><span>Western:</span> Moon in {moonSign ?? `the ${today.moonNakshatra} nakshatra`}</span>
+        <p className="day-card-plain">{dayPlain}</p>
+        <button
+          type="button"
+          className="dcard-explore"
+          aria-expanded={dayOpen}
+          onClick={() => setDayOpen((was) => !was)}
+        >
+          {dayOpen ? "Hide the reasoning" : "Explore why \u2192"}
+        </button>
+        <div className="day-card-why" hidden={!dayOpen}>
+          <p className="day-card-phase">
+            {`${cap(today.phase.name)} · Moon ${today.phase.illumination}% lit in ${today.moonNakshatra}${moonSign ? ` (${moonSign})` : ""}`}
+          </p>
+          <div className="day-card-tags">
+            <span className="day-tag"><span>Vedic:</span> {panchang ? `${panchang.tithi.paksha} ${panchang.tithi.name}` : "Reading the panchang"}</span>
+            <span className="day-tag"><span>Western:</span> Moon in {moonSign ?? `the ${today.moonNakshatra} nakshatra`}</span>
+          </div>
+          <p className="day-card-transit">
+            {keyTransit(today)}
+            {data.voidOfCourse
+              ? ` The Moon is void of course until ${data.voidOfCourse.until}, so start nothing you want to last.`
+              : ""}
+          </p>
         </div>
-        <p className="day-card-transit">
-          {keyTransit(today)}
-          {data.voidOfCourse
-            ? ` The Moon is void of course until ${data.voidOfCourse.until}, so start nothing you want to last.`
-            : ""}
-        </p>
       </section>
 
       {data.decisions?.length ? (

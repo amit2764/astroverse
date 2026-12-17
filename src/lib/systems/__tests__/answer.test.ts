@@ -110,11 +110,11 @@ describe("the answer to a marriage question", () => {
         .split(/(?<=[.!?])\s+/)
         .map((s) => s.trim())
         .filter((s) => s.length > 40);
-    // The whole block: the headline he reads first, the body, the timing, the watch and
-    // the next step. Every one of them is the method's own calculation, so none of them
-    // may appear in another method's answer to the same question.
+    // The reasoning, which is the part that names planets, cards and periods: the named
+    // headline, the named paragraph and the factor, plus the timing line. The plain layer
+    // above it is the topic's own advice and is meant to repeat.
     const block = (v: ReadingVerdict) =>
-      [v.headline, v.takeaway, ...v.actions.map((a) => a.text)].join(" ");
+      [...(v.detail ?? []), ...v.actions.filter((a) => a.kind === "window").map((a) => a.text)].join(" ");
     for (const topic of TOPICS) {
       const blocks: Array<[string, ReadingVerdict]> = [
         ["western", verdictOf(westernReading(tropical, topic, now))],
