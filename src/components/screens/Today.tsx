@@ -434,10 +434,19 @@ function DecisionCard({
 /** The consultation card that replaces the free-text ask bar. The button and
  *  the topic chips open the astrologer's Telegram chat, and nothing is sent
  *  until he sends it himself. */
-function ExpertCard() {
+/** The three questions people ask an astrologer most, as taps that open the reading
+ *  rather than a text box that has to guess what they meant. */
+const EXPERT_TOPICS: { id: "career" | "marriage" | "money"; label: string }[] = [
+  { id: "career", label: "Career move" },
+  { id: "marriage", label: "Marriage timing" },
+  { id: "money", label: "Financial decision" },
+];
+
+function ExpertCard({ onTopic }: { onTopic?: (topicId: "career" | "marriage" | "money") => void }) {
   return (
     <div className="expert-wrap">
       <div className="expert-card">
+        <div className="expert-main">
         <span className="expert-badge" aria-hidden>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 3v3M12 18v3M3 12h3M18 12h3M6.3 6.3l2.1 2.1M15.6 15.6l2.1 2.1M17.7 6.3l-2.1 2.1M8.4 15.6l-2.1 2.1" />
@@ -451,6 +460,18 @@ function ExpertCard() {
         <button type="button" className="expert-cta" onClick={() => openTelegramLink(EXPERT_TELEGRAM_URL)}>
           Talk to Expert →
         </button>
+        </div>
+        {/* The card's own quick actions, along its bottom edge: the chips act on the card's
+            promise, so they sit inside it, under a hairline, not in the gap below it. */}
+        {onTopic ? (
+          <div className="expert-chips" role="group" aria-label="Ask about">
+            {EXPERT_TOPICS.map((topic) => (
+              <button key={topic.id} type="button" className="expert-chip" onClick={() => onTopic(topic.id)}>
+                {topic.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -461,11 +482,14 @@ export function Today({
   period: initialPeriod = "Daily",
   onKundli,
   onCast,
+  onTopic,
 }: {
   birth: BirthPayload | null;
   period?: Period;
   onKundli: () => void;
   onCast?: () => void;
+  /** Opens the reading for one of the quick-tap questions under the expert card. */
+  onTopic?: (topicId: "career" | "marriage" | "money") => void;
 }) {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -589,7 +613,7 @@ export function Today({
         </div>
       ) : null}
 
-      <ExpertCard />
+      <ExpertCard onTopic={onTopic} />
 
       {hasRemedy ? (
         <div className="mt-5">

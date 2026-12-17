@@ -581,6 +581,10 @@ export default function Page() {
             period={todayPeriod}
             onKundli={() => setStep("kundli")}
             onCast={() => setStep("birth")}
+            onTopic={(id) => {
+              const picked = getTopic(id);
+              if (picked) pickTopic(picked);
+            }}
           />
         ) : null}
 
