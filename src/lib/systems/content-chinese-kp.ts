@@ -73,6 +73,15 @@ export function fourPillars(
   };
 }
 
+/** "a" or "an", for the element that follows: an earth day master, a wood one. */
+function art(word: string): string {
+  return /^[aeiou]/i.test(word) ? "an" : "a";
+}
+
+function Art(word: string): string {
+  return /^[aeiou]/i.test(word) ? "An" : "A";
+}
+
 export function chineseReading(
   birthDate: string,
   birthUtc: Date,
@@ -96,7 +105,7 @@ export function chineseReading(
     },
     {
       title: `Your day master: ${dayP.stem}`,
-      body: `The day pillar is the one Chinese astrology treats as you: ${dayP.stem} ${dayP.branch}, a ${dayElement} day. Where the year animal is the mask, the day stem is the self, and the branch under it is the seat.\n\nA ${dayElement.toLowerCase()} day master in a ${topic.label.toLowerCase()} question tends to want ${dayElement === "Water" ? "movement and a way around the obstacle" : dayElement === "Wood" ? "growth and something to push against" : dayElement === "Fire" ? "visibility and momentum" : dayElement === "Earth" ? "stability and something to hold" : "structure and a clear edge"}.`,
+      body: `The day pillar is the one Chinese astrology treats as you: ${dayP.stem} ${dayP.branch}, ${art(dayElement)} ${dayElement.toLowerCase()} day. Where the year animal is the mask, the day stem is the self, and the branch under it is the seat.\n\n${Art(dayElement)} ${dayElement.toLowerCase()} day master in a ${topic.label.toLowerCase()} question tends to want ${dayElement === "Water" ? "movement and a way around the obstacle" : dayElement === "Wood" ? "growth and something to push against" : dayElement === "Fire" ? "visibility and momentum" : dayElement === "Earth" ? "stability and something to hold" : "structure and a clear edge"}.`,
       cites: [`Day pillar: ${dayP.stem} ${dayP.branch}`, `Day element: ${dayElement}`],
     },
     {
@@ -135,14 +144,14 @@ export function chineseReading(
       lean: relation.lean,
       confidence: relation.strong ? "moderate" : "low",
       window: chineseWindow,
-      headline: `${element} ${animal}, ${/^[aeiou]/i.test(dayElement) ? "an" : "a"} ${dayElement.toLowerCase()} day master: the question is met the way a ${animal.toLowerCase()} meets things, in ${element.toLowerCase()} conditions.`,
+      headline: `${element} ${animal}, ${art(dayElement)} ${dayElement.toLowerCase()} day master: the question is met the way a ${animal.toLowerCase()} meets things, in ${element.toLowerCase()} conditions.`,
       watch: `The day master is ${dayElement.toLowerCase()}, so this is met that way before it is met any other.`,
       step: `Move with the ${element.toLowerCase()} of the year rather than against it.`,
-      takeaway: `The year gives a ${element} ${animal} and the day stem makes a ${dayElement.toLowerCase()} day master. This question is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
+      takeaway: `The year gives a ${element} ${animal} and the day stem makes ${art(dayElement)} ${dayElement.toLowerCase()} day master. This question is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
     }),
     headline: `${element} ${animal} · ${dayP.stem} day master`,
     summary: `Four pillars for this moment: ${pillars.map((p) => `${p.stem} ${p.branch}`).join(", ")}. The year gives the ${element} ${animal}, and the day stem ${dayP.stem} is the self the chart is read around.`,
-    answer: `In Chinese terms this is a ${element} ${animal} with a ${dayElement.toLowerCase()} day master, so ${topic.label.toLowerCase()} is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
+    answer: `In Chinese terms this is a ${element} ${animal} with ${art(dayElement)} ${dayElement.toLowerCase()} day master, so ${topic.label.toLowerCase()} is met ${animal.toLowerCase()}-style: ${element === "Water" ? "by flowing around the obstacle rather than through it" : element === "Wood" ? "by growing into it slowly and visibly" : element === "Fire" ? "by making it public and moving fast" : element === "Earth" ? "by waiting for the ground to settle" : "by cutting a clean line and holding it"}.`,
     evidence: [
       ...pillars.map((p) => `${p.label}: ${p.stem} ${p.branch} (${p.element}, ${p.polarity})`),
       `Next year turns at Lichun, around ${nextYear.toISOString().slice(0, 10)}`,
