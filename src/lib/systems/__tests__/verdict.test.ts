@@ -114,10 +114,11 @@ describe("the verdict layer", () => {
     for (const topic of TOPICS) {
       for (const reading of allReadings(topic.id)) {
         const verdict = reading.verdict as ReadingVerdict;
-        for (const [field, text] of [
-          ["headline", verdict.headline],
-          ["takeaway", verdict.takeaway],
-        ] as const) {
+        // The headline stays in plain words. The paragraph under it now argues from the
+        // factor the method computed, which is what his 10:11 brief asked for, so it may
+        // name planets; the cross-method test in answer.test.ts keeps the two paragraphs
+        // from becoming the same paragraph.
+        for (const [field, text] of [["headline", verdict.headline]] as const) {
           const hits = jargonIn(text);
           if (hits.length) offenders.push(`${reading.system}/${topic.id} ${field}: ${hits.join(", ")}`);
         }

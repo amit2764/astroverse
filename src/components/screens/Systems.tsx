@@ -286,6 +286,12 @@ export function Systems({
               ) : null}
               <h2 className="serif mt-3 t-title leading-[1.22]">{current.verdict.headline}</h2>
               <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
+              {current.verdict.basis ? (
+                <p className="mt-2 t-meta leading-[1.5] text-[var(--muted)]">
+                  <span className="font-semibold">Why this answer: </span>
+                  {current.verdict.basis}
+                </p>
+              ) : null}
               <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
                 {current.verdict.actions.map((action) => (
                   <li key={action.kind}>
@@ -294,7 +300,7 @@ export function Systems({
                   </li>
                 ))}
               </ul>
-              {current.verdict.honesty ? (
+              {current.verdict.honesty && current.verdict.honesty !== current.verdict.actions[0]?.text ? (
                 <p className="mt-3 t-meta leading-[1.5] text-[var(--muted)]">{current.verdict.honesty}</p>
               ) : null}
             </div>

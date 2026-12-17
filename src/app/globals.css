@@ -2686,6 +2686,14 @@ html[data-has-profile] .prerender-frame {
   text-transform: uppercase;
 }
 
+/* The redraw sits under the middle of the spread, not under the first card: it acts
+   on the draw as a whole. */
+.tarot-redraw {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
 .tarot-badge[data-orientation="upright"] {
   background: var(--badge-yes-bg);
   border-color: var(--badge-yes-border);

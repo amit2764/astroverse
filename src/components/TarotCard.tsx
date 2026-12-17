@@ -77,9 +77,11 @@ export function TarotSpread({
         ))}
       </div>
       {onRedraw ? (
-        <button type="button" className="chip mt-3" onClick={onRedraw}>
-          Draw again
-        </button>
+        <div className="tarot-redraw">
+          <button type="button" className="chip" onClick={onRedraw}>
+            Draw again
+          </button>
+        </div>
       ) : null}
     </section>
   );

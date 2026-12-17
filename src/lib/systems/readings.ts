@@ -5,9 +5,12 @@ import { TOPICS, SYSTEMS, getTopic } from "./catalog";
 import type { TopicId, Topic, SystemId, SystemReading } from "./catalog";
 export * from "./catalog";
 import { DASHA_YEAR_DAYS, lordStance, dashaSequence, antardashaOf, antardashaSeries, dignityOf, dateText } from "./lore";
-import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, windowBetween, type VerdictWindow } from "./verdict";
+import { vedicPartner, westernPartner } from "./whom";
+import { transitHits } from "@/lib/astrology/timing";
+import * as Astronomy from "astronomy-engine";
+import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, windowBetween, windowHeadline, stakeOf, plainRange, type VerdictWindow } from "./verdict";
 export type { ReadingSection };
-import { nextTransitHit, westernNoTimeSections, westernSections } from "./content-western";
+import { westernNoTimeSections, westernSections } from "./content-western";
 import { beneficHits, sadeSatiNow, vedicNoTimeSections, vedicSections } from "./content-vedic";
 import {
   lifePath,
@@ -210,12 +213,40 @@ export function westernReading(
   }
   if (relevantAspect) score += relevantAspect.tone === "supportive" ? 1 : relevantAspect.tone === "testing" ? -1 : 0;
 
-  const hit = nextTransitHit(planetLine(chart, ruler)?.longitude ?? 0, date, 18);
+  // The window is the next time a slow planet reaches one of the three points the
+  // question turns on: the cusp of the seventh, Venus itself, or the ruler of the
+  // seventh. Jupiter first, because a Jupiter passage is the classical opening; Venus
+  // next; and the outer planets only if neither lands inside three years. That is why a
+  // chart-based method never has to say it gives no date.
+  const venusPos = chart.planets.find((p) => p.planet === "Venus");
+  const rulerPos2 = chart.planets.find((p) => p.planet === ruler);
+  const windowTargets: Array<{ name: string; longitude: number }> = [
+    { name: `${ordinal(primary)} house cusp`, longitude: chart.houses[primary - 1] },
+    ...(venusPos ? [{ name: "natal Venus", longitude: venusPos.longitude }] : []),
+    ...(rulerPos2 ? [{ name: `${ruler}, the ruler of that house`, longitude: rulerPos2.longitude }] : []),
+  ];
+  const innerHits = transitHits(windowTargets, date, 36, INNER_WINDOW_BODIES);
+  const allHits = innerHits.length ? innerHits : transitHits(windowTargets, date, 60, OUTER_WINDOW_BODIES);
+  const hit = allHits.find((h) => h.planet === "Jupiter") ?? allHits[0] ?? null;
+  const hitWindow = hit ? windowAround(hit.when, 5, `${hit.planet} ${aspectWord(hit.aspect)} your ${hit.target}.`) : null;
+  // The body argues the opening only. The factor behind the lean is the Why line's job,
+  // so the house, its ruler and the transit are said once, there, and not again here.
+  const westernTakeaway = hit
+    ? `The opening is a real one, and it is when the caution lifts. Nothing before it reaches the point that decides this matter.`
+    : `No slow planet reaches the point that decides this matter inside five years, so the caution stands without a date to wait for.`;
   const verdict = composeVerdict({
     topicId: topic.id,
     lean: leanFromScore(score),
     confidence: Math.abs(score) >= 3 ? "moderate" : "low",
-    window: hit ? windowAround(hit.when, 5, "the week the slow sky reaches the planet that decides this matter.") : null,
+    window: hitWindow,
+    headline: windowHeadline(hitWindow, stakeOf(topic.id)),
+    takeaway: westernTakeaway,
+    partner: PARTNER_TOPICS.includes(topic.id) ? westernPartner(chart) : null,
+    watch: `The matter moves through the ${ordinal(rulerHouse ?? 1)} house, where ${ruler} sits, before it moves anywhere else. Follow that ground first, and the calendar second.`,
+    step: hitWindow
+      ? `Settle whatever is still unresolved before ${plainDate(hitWindow.from)}, so that stretch is not spent on it.`
+      : null,
+    basis: `Your ${ordinal(primary)} house falls in ${primarySign} and its ruler ${ruler} sits in the ${ordinal(rulerHouse ?? 1)} in ${signOf(chart, ruler)}${relevantAspect ? `, with transiting ${relevantAspect.transitPlanet} ${aspectWord(relevantAspect.aspect)} your natal ${relevantAspect.natalPoint} today` : ""}.`,
   });
 
   const headline = `${primarySign} ${ordinal(primary)} house, ${ruler} in ${signOf(chart, ruler)}`;
@@ -232,7 +263,7 @@ export function westernReading(
     stance: lordStance(ruler, planetLine(chart, ruler)?.house ?? null, planetLine(chart, ruler)?.sign ?? null) ?? undefined,
     answer: `For ${topic.label.toLowerCase()}, your chart puts the matter in the ${ordinal(primary)} house in ${primarySign}, ruled by ${ruler} in ${signOf(chart, ruler)}. ${SIGN_READING[primarySign].inMatter[0].toUpperCase()}${SIGN_READING[primarySign].inMatter.slice(1)}, and the deciding planet is ${ruler}, so the question moves when ${ruler}'s condition is met rather than when you push harder.`,
     timeline: hit
-      ? [{ date: dateText2(hit.when), what: `Transiting ${hit.planet} ${hit.aspect.toLowerCase()} your natal ${ruler}` }]
+      ? [{ date: dateText2(hit.when), what: `Transiting ${hit.planet} ${aspectWord(hit.aspect)} your ${hit.target}` }]
       : [],
     sections,
     evidence,
@@ -311,6 +342,41 @@ export function currentDasha(moonLongitude: number, birthUtc: Date, now: Date): 
  * dated window rather than an interpretation: the search walks the remaining
  * sub-periods of the running mahadasha, then the next mahadasha's.
  */
+/** Questions whose answer includes a partner, so the chart is read for one. */
+const PARTNER_TOPICS: TopicId[] = ["marriage", "relationships"];
+
+/** Jupiter and Saturn: the two slow planets the classical texts read a dasha opening with. */
+const SLOW_MARRIAGE_BODIES = [
+  { name: "Jupiter", body: Astronomy.Body.Jupiter },
+  { name: "Saturn", body: Astronomy.Body.Saturn },
+];
+
+/** Jupiter and Venus: the two planets whose passage the Western tradition reads as the opening. */
+const INNER_WINDOW_BODIES = [
+  { name: "Jupiter", body: Astronomy.Body.Jupiter },
+  { name: "Venus", body: Astronomy.Body.Venus },
+];
+
+/** The outer planets, used only when neither Jupiter nor Venus lands inside three years. */
+const OUTER_WINDOW_BODIES = [
+  { name: "Uranus", body: Astronomy.Body.Uranus },
+  { name: "Neptune", body: Astronomy.Body.Neptune },
+  { name: "Pluto", body: Astronomy.Body.Pluto },
+];
+
+/** The aspect as a verb, so a label reads "Jupiter conjunct your seventh house cusp". */
+const ASPECT_WORD: Record<string, string> = {
+  Conjunction: "conjunct",
+  Sextile: "sextile",
+  Square: "square",
+  Trine: "trine",
+  Opposition: "opposite",
+};
+
+function aspectWord(aspect: string): string {
+  return ASPECT_WORD[aspect] ?? aspect.toLowerCase();
+}
+
 function matterWindow(
   sidereal: BirthChartResult,
   birthUtc: Date,
@@ -326,7 +392,7 @@ function matterWindow(
         new Date(match.startsAt),
         new Date(match.endsAt),
         now,
-        "a stretch the running cycle favours for this matter."
+        `the ${match.lord} sub-period inside the ${maha.lord} mahadasha, which is the stretch this cycle gives the matter`
       );
     }
   }
@@ -417,23 +483,60 @@ export function vedicReading(
   // Two real windows can open this matter: the stretch the cycle hands to the planet
   // that carries it, and the weeks around a benefic passage over the cusp that rules it.
   // The reader gets whichever comes first, because that is the one he can act on.
+  // The window is named for what it is. A dasha is a stretch of years; the moment inside
+  // it is a slow transit over the seventh cusp, the ascendant or the Moon, which is what
+  // the classical texts call the opening rather than the whole period.
+  const ayanamsa = sidereal.ayanamsaDegrees ?? 0;
+  const toTropical = (longitude: number) => (((longitude + ayanamsa) % 360) + 360) % 360;
+  const slowPoints: Array<{ name: string; longitude: number }> = [
+    { name: `${wordOrdinal(primary)} house cusp`, longitude: toTropical(sidereal.houses[primary - 1]) },
+    { name: "ascendant", longitude: toTropical(sidereal.houses[0]) },
+    { name: "Moon", longitude: toTropical(moon.longitude) },
+  ];
+  const slowHit = transitHits(slowPoints, now, 24, SLOW_MARRIAGE_BODIES)[0] ?? null;
+  const periodLabel = `${dasha.lord} mahadasha and its ${sub.lord} sub-period`;
+  const transitWindow = slowHit
+    ? windowAround(
+        slowHit.when,
+        10,
+        `${slowHit.planet} ${aspectWord(slowHit.aspect)} your ${slowHit.target}, inside the ${periodLabel}.`
+      )
+    : null;
   const cycleWindow = matterWindow(sidereal, birthUtc, now, houseLordName);
   const beneficWindow = (() => {
     const hit = beneficHits(sidereal, topic, now, 24).find(
       (h) => h.target === `${wordOrdinal(primary)} house cusp` && h.tone === "supportive"
     );
     return hit
-      ? windowAround(new Date(hit.when), 10, "a supportive stretch for this matter.")
+      ? windowAround(new Date(hit.when), 10, `${hit.planet} ${aspectWord(hit.aspect)} your ${wordOrdinal(primary)} house cusp, inside the ${periodLabel}.`)
       : null;
   })();
-  const window = [cycleWindow, beneficWindow]
+  const window = [transitWindow, beneficWindow, cycleWindow]
     .filter((w): w is VerdictWindow => Boolean(w))
     .sort((a, b) => a.from.localeCompare(b.from))[0] ?? null;
+  const partner = PARTNER_TOPICS.includes(topic.id) ? vedicPartner(sidereal) : null;
+  // The paragraph under the verdict is this chart's own argument, so the Vedic tab and
+  // the Western tab cannot print the same one: this one is built from the dasha that is
+  // running and the passage that lands inside it.
+  const vedicTakeaway = [
+    `The ${dasha.lord} mahadasha is running with ${sub.lord} as its sub-period${slowHit ? `, and ${slowHit.planet} is ${aspectWord(slowHit.aspect)} your ${slowHit.target}` : ""}.`,
+    window
+      ? `That puts the opening at ${plainRange(window.from, window.to)}, and the caution is about the decision rather than the date.`
+      : `No passage inside the next two years opens it, so the period itself is the only timing this chart gives.`,
+  ].join(" ");
   const verdict = composeVerdict({
     topicId: topic.id,
     lean: leanFromScore(score),
     confidence: Math.abs(score) >= 3 ? "moderate" : "low",
     window,
+    headline: windowHeadline(window, stakeOf(topic.id)),
+    takeaway: vedicTakeaway,
+    partner,
+    watch: `The matter moves through the ${wordOrdinal(houseLordHouse ?? 1)} house, where ${houseLordName} sits, before it moves anywhere else. Watch that ground rather than the calendar.`,
+    step: window
+      ? `Settle whatever is still unresolved before ${plainDate(window.from)}, so that stretch is not spent on it.`
+      : null,
+    basis: `Your ${wordOrdinal(primary)} house falls in ${primarySign} and its lord ${houseLordName} sits in the ${wordOrdinal(houseLordHouse ?? 1)}${sub.lord === houseLordName ? `, and the running sub-period is ${sub.lord}'s own` : `, while the sub-period belongs to ${sub.lord}`}${sadeSati?.phase === "peak" ? ", with Saturn transiting your natal Moon" : ""}.`,
   });
 
   return {
@@ -503,6 +606,9 @@ export function tarotReading(
       lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging",
       confidence: "low",
       window: null,
+      watch: cards[2]
+        ? `The guidance card is ${cards[2].name}${cards[2].reversed ? " reversed" : ""}: ${(cards[2].reversed ? cards[2].reversedMeaning : cards[2].uprightMeaning).toLowerCase()}`
+        : null,
       honesty:
         "A tarot draw gives no date, and one draw cannot be checked against another: ask again and the cards change. Read this as a prompt for thinking about the question.",
     }),

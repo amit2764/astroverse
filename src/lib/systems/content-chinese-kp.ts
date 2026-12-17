@@ -1,7 +1,7 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
 import type { Topic } from "./readings";
-import { dignityOf, houseSign, ordinal, wordOrdinal, type ReadingSection } from "./lore";
-import { composeVerdict, houseScore, leanFromScore, windowAround, type Lean } from "./verdict";
+import { antardashaSeries, dashaSequence, dignityOf, houseSign, ordinal, wordOrdinal, type ReadingSection } from "./lore";
+import { composeVerdict, houseScore, leanFromScore, windowAround, windowBetween, type Lean } from "./verdict";
 import * as Astronomy from "astronomy-engine";
 
 const STEMS = ["Jia", "Yi", "Bing", "Ding", "Wu", "Ji", "Geng", "Xin", "Ren", "Gui"];
@@ -358,6 +358,37 @@ export function significatorsFor(chart: BirthChartResult, house: number): Signif
   return { house, occupants, cuspStarLord, inOccupantStars, inCuspLordStar, ranked };
 }
 
+/**
+ * The next Vimshottari sub-period handed to a planet that signifies the matter. KP
+ * calls this the fructification period: the dasha and bhukti that actually deliver what
+ * the significators promise. It walks the same cycle the Vedic chart runs, three
+ * mahadashas deep, and returns the first sub-period that belongs to a significator.
+ */
+function kpFructificationWindow(
+  chart: BirthChartResult,
+  now: Date,
+  significators: Set<string>
+): { from: string; to: string; label: string } | null {
+  const moon = chart.planets.find((p) => p.planet === "Moon");
+  const birthUtc = new Date(chart.metadata.utcTimestamp);
+  if (!moon || Number.isNaN(birthUtc.getTime())) return null;
+  for (const maha of dashaSequence(moon.longitude, birthUtc, now, 3)) {
+    for (const sub of antardashaSeries(maha, now, 9)) {
+      if (!significators.has(sub.lord)) continue;
+      const from = new Date(sub.startsAt);
+      const to = new Date(sub.endsAt);
+      if (to.getTime() <= now.getTime()) continue;
+      return windowBetween(
+        from,
+        to,
+        now,
+        `the ${sub.lord} sub-period inside the ${maha.lord} mahadasha, which KP counts among the significators for this matter.`
+      );
+    }
+  }
+  return null;
+}
+
 export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
   const hasHouses = chart.houses.length === 12;
   const primary = topic.houses[0];
@@ -451,14 +482,23 @@ export function kpReading(chart: BirthChartResult, topic: Topic, now: Date) {
 
   const decisive = cuspSub ? cuspSub.subLord : moonSub.subLord;
   const kpLean = forMatter.length && !againstMatter.length ? "supportive" : againstMatter.length && !forMatter.length ? "challenging" : "mixed";
+  // KP dates a matter by the dasha and bhukti of the planets that signify it: the cusp's
+  // sub lord, plus the significators of the houses of gain for the question. That is a
+  // real period in the same Vimshottari cycle the Vedic chart runs, so the window is
+  // computed here rather than borrowed, and the label names the sub-period that delivers.
+  const significators = new Set<string>([decisive, ...gain.map((g) => g.planet)]);
+  const kpWindow = cuspSub ? kpFructificationWindow(chart, now, significators) : null;
   const kpVerdict = composeVerdict({
     topicId: topic.id,
     lean: kpLean,
     confidence: cuspSub ? "moderate" : "low",
-    window: null,
+    window: kpWindow,
+    basis: cuspSub
+      ? `The ${ordinal(primary)} cusp's sub lord is ${decisive}, and the planets signifying this matter are ${Array.from(significators).join(", ")}${againstMatter.length ? `, with the ${Array.from(new Set(againstMatter)).map((h) => wordOrdinal(h)).join(" and ")} house denying it` : ""}.`
+      : null,
     honesty: cuspSub
-      ? "KP can give a date only through its fructification periods, which are not computed here. Read this as whether the matter can deliver, not when."
-      : "Without a birth time there are no cusps, so KP's deciding planet cannot be found and no date can be given.",
+      ? null
+      : "Without a birth time there are no cusps, so KP's deciding planet cannot be found and no period can be timed.",
   });
 
   return {

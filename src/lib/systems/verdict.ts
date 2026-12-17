@@ -28,7 +28,7 @@ export interface VerdictWindow {
   label: string;
 }
 
-export type ActionKind = "window" | "watch" | "step";
+export type ActionKind = "window" | "whom" | "watch" | "step";
 
 export interface VerdictAction {
   kind: ActionKind;
@@ -54,6 +54,10 @@ export interface ReadingVerdict {
   confidence: Confidence;
   /** What this method could not compute for this answer, in plain words. */
   honesty: string | null;
+  /** The computed factor behind the lean, in this method's own terms. Two methods
+   *  that disagree say here why, so the disagreement is explained rather than left
+   *  for the reader to reconcile. */
+  basis?: string | null;
   /** On a health or money question: what this reading is, said at the verdict itself,
    *  because the caveat cannot live in an accordion under a green badge. */
   caution: string | null;
@@ -86,7 +90,7 @@ interface TopicCopy {
 const TOPIC_COPY: Record<TopicId, TopicCopy> = {
   marriage: {
     stake: "a marriage decision",
-    watch: "Watch for someone who says what they mean the first time, rather than agreeing and then going quiet.",
+    watch: "Watch whether the plans they describe come with dates attached, or only with feeling.",
     supportive: {
       headline: "The ground around a marriage decision is steady enough to move on it.",
       takeaway:
@@ -94,9 +98,9 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
       step: "Put the question to the person directly, and agree a date to decide by.",
     },
     mixed: {
-      headline: "Marriage can move, but one honest conversation has to come first.",
+      headline: "The ground is mixed: nothing here blocks it and nothing here carries it.",
       takeaway:
-        "The signs point both ways, which usually means the decision is fine and the conversation in front of it is not. Settle the one thing you have both been avoiding, then decide.",
+        "Nothing in this reading blocks a marriage and nothing in it carries one either, which leaves the decision as the missing piece rather than the date. Make that decision on what you actually know, not on what you hope will be true.",
       step: "Name the one unresolved expectation out loud this week.",
     },
     challenging: {
@@ -295,6 +299,25 @@ export function plainRange(from: string, to: string): string {
 
 const DAY_MS = 86400000;
 
+/**
+ * The answer to "when", in plain words, from the window a method computed. It is the
+ * headline on a chart-based method: two methods reading the same question then lead with
+ * their own dates instead of the same sentence, and the reader can see at a glance that
+ * they are answering from different calculations.
+ */
+export function windowHeadline(window: VerdictWindow | null, stake: string): string | null {
+  if (!window) return null;
+  const start = new Date(`${window.from}T00:00:00Z`).getTime();
+  return start - Date.now() > 365 * DAY_MS
+    ? `Nothing opens for ${stake} before ${plainDate(window.from)}.`
+    : `The opening for ${stake} is ${plainRange(window.from, window.to)}.`;
+}
+
+/** The subject of a question, for a headline that has to name what it is dating. */
+export function stakeOf(topicId: TopicId): string {
+  return TOPIC_COPY[topicId].stake;
+}
+
 /** A window centred on an exact date, widened by `days` either side. */
 export function windowAround(when: Date, days: number, label: string): VerdictWindow {
   return {
@@ -326,6 +349,18 @@ export interface VerdictInput {
   honesty?: string | null;
   /** A more specific "what to look for" than the topic default. */
   watch?: string | null;
+  /** Who the chart describes, where the question has a partner in it. Replaces the
+   *  generic "what to look for" line, because on that question the partner is the
+   *  answer rather than a behaviour to watch for. */
+  partner?: { text: string } | null;
+  /** The computed factor behind the lean, named in the method's own terms. */
+  basis?: string | null;
+  /** The answer itself, when the method can state it from its own calculation rather
+   *  than falling back to the topic's line. */
+  headline?: string | null;
+  /** The method's own argument for its lean. A chart method argues from the factor it
+   *  computed, so two methods on the same question never print the same paragraph. */
+  takeaway?: string | null;
   /** A more specific next step than the topic default. */
   step?: string | null;
   /**
@@ -376,20 +411,27 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   const qualifier =
     input.decision?.qualifier ??
     (delayed ? "the conditions are with you, but not in the near term" : pill.qualifier);
+  // When a method cannot date the matter, the timing bullet carries that method's own
+  // account of why, not a sentence shared by every method in the app. A reader moving
+  // between methods should learn something different each time, and a Chaldean name
+  // reading and a tarot draw do not fail to give a date for the same reason.
   const timing = !window
-    ? NO_DATE
+    ? (input.honesty ?? NO_DATE)
     : farOff
       ? `Not before ${plainDate(window.from)}, and that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Nothing inside the next three years favours it.`
       : opensLater
         ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Put the decision inside it.`
         : `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`;
+  const baseTakeaway = input.takeaway ?? lean.takeaway;
   const takeaway = farOff
-    ? `${lean.takeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
-    : lean.takeaway;
+    ? `${baseTakeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
+    : baseTakeaway;
 
   const actions: VerdictAction[] = [
     { kind: "window", label: "Timing", text: timing },
-    { kind: "watch", label: "What to look for", text: input.watch ?? copy.watch },
+    input.partner
+      ? { kind: "whom" as const, label: "Who fits", text: input.partner.text }
+      : { kind: "watch" as const, label: "What to look for", text: input.watch ?? copy.watch },
     { kind: "step", label: "Next step", text: input.step ?? lean.step },
   ];
 
@@ -398,12 +440,13 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
     pill: pillText,
     caution: copy.caution ?? null,
     qualifier: input.decision?.qualifier ?? qualifier,
-    headline: lean.headline,
+    headline: input.headline ?? lean.headline,
     takeaway,
     actions,
     window,
     confidence: input.confidence ?? "moderate",
     honesty: input.honesty ?? (window ? null : NO_DATE),
+    basis: input.basis ?? null,
   };
 }
 
