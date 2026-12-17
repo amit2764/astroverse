@@ -144,6 +144,7 @@ export async function POST(req: NextRequest) {
         verdict: built.verdict,
         sections: built.sections,
         evidence: built.evidence,
+        reveals: "reveals" in built ? built.reveals : undefined,
         disclaimer: DISCLAIMER,
         source: "computed",
       };

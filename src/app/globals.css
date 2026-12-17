@@ -4570,3 +4570,35 @@ html[data-has-profile] .prerender-frame {
   align-items: baseline;
   gap: 10px;
 }
+
+/* The face of a rune or hexagram card: the glyph large, the name under it. Same frame,
+   same turn, same hold on the answer as the tarot spread. */
+.reveal-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  aspect-ratio: 1 / 1.6;
+  background: #f9f4ec;
+}
+
+[data-theme="dark"] .reveal-face {
+  background: #241c14;
+}
+
+.reveal-glyph {
+  font-size: 44px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.reveal-name {
+  font-family: var(--font-serif, serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-align: center;
+  padding: 0 8px;
+}

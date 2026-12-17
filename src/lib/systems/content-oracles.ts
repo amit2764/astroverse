@@ -278,6 +278,14 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
       decision: CALL_PILL[call],
       honesty: "The I Ching answers with a course of action, not a date. Nothing here says when.",
     }),
+    reveals: [
+      {
+        position: "The cast",
+        glyph: `${cast.primary}`,
+        name,
+        note: cast.changing.length ? `${cast.changing.length} line${cast.changing.length > 1 ? "s" : ""} changing` : "No line changing",
+      },
+    ],
     evidence: [
       `Lines (bottom to top): ${cast.lines.join(" ")}`,
       `Primary: ${cast.primary} ${name}`,
@@ -384,6 +392,12 @@ export function runesReading(topic: Topic, draw: RuneDraw[] = drawRunes()) {
       takeaway: `Behind it sits ${label(draw[0])}, and ahead of it ${label(draw[2])}. The centre rune makes this about ${RUNES[draw[1].index].theme}.`,
       honesty: "A rune cast gives no date, and the meanings used here are modern reconstructions rather than a surviving practice.",
     }),
+    reveals: draw.map((d, i) => ({
+      position: stages[i],
+      glyph: RUNES[d.index].glyph,
+      name: RUNES[d.index].name,
+      note: d.reversed ? "Merkstave" : "Upright",
+    })),
     evidence: draw.map((d, i) => `${stages[i]}: ${label(d)}`).concat("Draw: three runes without repeats"),
     sections,
   };

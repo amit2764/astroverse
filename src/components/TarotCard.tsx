@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { DrawnCardView } from "@/lib/systems/catalog";
+import type { DrawnCardView, RevealCard } from "@/lib/systems/catalog";
 import { haptic } from "@/lib/telegram";
 
 /** The back of a card before it is turned: the deck's own motif, no card information. */
@@ -144,5 +144,66 @@ export function TarotSpread({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * A draw that is not a tarot deck: three runes, or the hexagram of a cast. Same deal and
+ * same turn as a tarot card, with the glyph as the face, so a rune cast or an I Ching
+ * reading is turned by hand the way the cards are.
+ */
+export function RevealRow({
+  cards,
+  onReveal,
+  className,
+}: {
+  cards: RevealCard[];
+  onReveal?: () => void;
+  className?: string;
+}) {
+  return (
+    <section className={className ?? "mt-4 mb-4"}>
+      <div className={cards.length === 1 ? "tarot-single" : "tarot-spread"}>
+        {cards.map((card, index) => (
+          <RevealCard key={`${card.position}-${card.name}`} card={card} index={index} onReveal={onReveal} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function RevealCard({ card, index, onReveal }: { card: RevealCard; index: number; onReveal?: () => void }) {
+  const [revealed, setRevealed] = useState(false);
+  const turn = () => {
+    if (revealed) return;
+    setRevealed(true);
+    haptic("selectionChanged");
+    onReveal?.();
+  };
+  return (
+    <div className="tarot-item" data-size={index >= 0 ? "spread" : "spread"} data-revealed={revealed ? "true" : "false"}>
+      <p className="tarot-pos">{card.position}</p>
+      <button
+        type="button"
+        className="tarot-card"
+        style={{ animationDelay: `${index * 90}ms` }}
+        data-revealed={revealed ? "true" : "false"}
+        aria-label={revealed ? `${card.position}: ${card.name}` : "A card face down. Tap to turn it."}
+        onClick={turn}
+      >
+        <span className="tarot-flip">
+          <CardBack />
+          <span className="tarot-face">
+            <span className="tarot-frame reveal-face">
+              <span className="reveal-glyph" aria-hidden>{card.glyph}</span>
+              <span className="reveal-name">{card.name}</span>
+            </span>
+          </span>
+        </span>
+      </button>
+      <p className="tarot-numeral">&nbsp;</p>
+      <p className="tarot-name">{card.name}</p>
+      <span className="tarot-badge">{card.note}</span>
+    </div>
   );
 }

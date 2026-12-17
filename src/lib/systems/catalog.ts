@@ -274,6 +274,18 @@ export interface SystemReading {
   /** The cards a draw actually produced, in spread order, so the screen can show
    *  the draw rather than describe it. Only the divination methods carry these. */
   cards?: DrawnCardView[];
+  /** The cards a rune cast or a hexagram produces, in draw order, for methods whose
+   *  cards are not a tarot deck. Same idea, different face. */
+  reveals?: RevealCard[];
+}
+
+/** One card of a non-tarot draw: the position it fills, the glyph on its face, what it
+ *  is called, and the one line that says how it landed. */
+export interface RevealCard {
+  position: string;
+  glyph: string;
+  name: string;
+  note: string;
 }
 
 /** One drawn card, as the screen needs it: what it is, which way up it landed and

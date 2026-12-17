@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { SystemReading } from "@/lib/systems/catalog";
 import { GLOSSARY, glossaryLabel, startsSentence } from "@/lib/systems/glossary";
-import { TarotSpread } from "@/components/TarotCard";
+import { RevealRow, TarotSpread } from "@/components/TarotCard";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { pillBand } from "@/lib/systems/verdict";
@@ -360,13 +360,17 @@ export function Result({
           paragraph, the two rows and the reasoning stay out of the DOM until a card has been
           turned. Masking a card name would still say a card is named and how long the word is,
           which reads as a redaction rather than a reading. One plain line says what to do. */}
-      {reading.cards?.length && !revealedAny ? (
+      {reading.reveals?.length ? (
+        <RevealRow className="tarot-block" cards={reading.reveals} onReveal={() => setRevealedAny(true)} />
+      ) : null}
+
+      {(reading.cards?.length || reading.reveals?.length) && !revealedAny ? (
         <p className="spread-hint">Tap a card to turn it.</p>
       ) : null}
 
       {/* The verdict: the answer first, in plain words, with what to do about it.
           Nothing above this line except the two chips that say what it is. */}
-      {reading.cards?.length && !revealedAny ? null : verdict ? (
+      {(reading.cards?.length || reading.reveals?.length) && !revealedAny ? null : verdict ? (
         <section className="verdict-card">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="verdict-pill shrink-0" data-band={pillBand(verdict.pill)}>
@@ -408,7 +412,7 @@ export function Result({
 
       {/* The mechanics, folded away, and only once a card has been turned: the reasoning
           names the cards as surely as the headline does. */}
-      {reading.cards?.length && !revealedAny ? null : (
+      {(reading.cards?.length || reading.reveals?.length) && !revealedAny ? null : (
       <>
       <button
         type="button"
