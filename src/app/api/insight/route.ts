@@ -11,6 +11,8 @@ import { panchangFor } from "@/lib/astrology/panchang";
 import { muhurtaScan } from "@/lib/astrology/muhurta";
 import { varshaphalFor } from "@/lib/astrology/varshaphal";
 import { buildPeriods } from "@/lib/systems/periods";
+import { dashaSequence } from "@/lib/systems/lore";
+import { kundliGlance, matchGlance } from "@/lib/systems/glance";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const BirthSchema = z.object({
@@ -202,8 +204,10 @@ export async function POST(req: NextRequest) {
         },
         "vedic"
       );
+      const match = gunMilan(sidereal, partnerChart);
       return NextResponse.json({
-        match: gunMilan(sidereal, partnerChart),
+        match,
+        glance: matchGlance(match, sidereal, partnerChart),
         resolved: {
           birthTimeKnown: !birth.birthTimeUnknown,
           partnerTimeKnown: !partner.birthTimeUnknown,
@@ -211,11 +215,14 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const kundli = {
+      ...fullKundli(sidereal, birthUtc, now),
+      varshaphal: varshaphalFor(sidereal, birthUtc, now, offsetMinutes, "your birth place"),
+    };
+    const moonLon = sidereal.planets.find((p) => p.planet === "Moon")?.longitude ?? 0;
     return NextResponse.json({
-      kundli: {
-        ...fullKundli(sidereal, birthUtc, now),
-        varshaphal: varshaphalFor(sidereal, birthUtc, now, offsetMinutes, "your birth place"),
-      },
+      kundli,
+      glance: kundliGlance(kundli, dashaSequence(moonLon, birthUtc, now, 4), now),
       resolved: { birthTimeKnown: !birth.birthTimeUnknown, birthUtc: birthUtc.toISOString() },
     });
   } catch (err) {

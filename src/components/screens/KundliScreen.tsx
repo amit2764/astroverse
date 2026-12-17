@@ -7,6 +7,8 @@ import type { BirthPayload } from "./Today";
 import { NorthChart } from "@/components/NorthChart";
 import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
+import { GlanceCardView } from "@/components/GlanceCard";
+import type { KundliGlance } from "@/lib/systems/glance";
 
 /** A locale-aware count with a plain fallback: a WebView without the locale
  *  data must not be able to throw mid-render. */
@@ -26,6 +28,7 @@ export function KundliScreen({
   onSetup: () => void;
 }) {
   const [data, setData] = useState<Kundli | null>(null);
+  const [glance, setGlance] = useState<KundliGlance | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,7 +43,10 @@ export function KundliScreen({
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "Could not build the kundli.");
-        if (live) setData(json.kundli as Kundli);
+        if (live) {
+          setData(json.kundli as Kundli);
+          setGlance((json.glance as KundliGlance) ?? null);
+        }
       } catch (err) {
         if (live) setError(err instanceof Error ? err.message : "Something went wrong.");
       }
@@ -90,6 +96,21 @@ export function KundliScreen({
           </button>
         </div>
       )}
+
+      {glance ? (
+        <section className="mt-4">
+          <p className="eyebrow mb-2">At a glance</p>
+          <div className="mt-2">
+            {glance.strengths.map((card) => (
+              <GlanceCardView key={card.title} card={card} />
+            ))}
+            <GlanceCardView card={glance.phase} />
+            {glance.challenges.map((card) => (
+              <GlanceCardView key={card.title} card={card} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="mt-7 border-t border-[var(--border)] pt-6">
         <p className="eyebrow mb-3">The nine planets</p>

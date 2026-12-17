@@ -5,6 +5,8 @@ import { BirthForm } from "@/components/BirthForm";
 import { Spinner } from "@/components/ui";
 import type { BirthProfile } from "@/lib/store";
 import type { MatchResult } from "@/lib/astrology/match";
+import { GlanceCardView } from "@/components/GlanceCard";
+import type { MatchGlance } from "@/lib/systems/glance";
 import type { BirthPayload } from "./Today";
 
 const MOON_CACHE = "astroverse.moonsign.v1";
@@ -56,6 +58,7 @@ export function Match({
 }) {
   const [partner, setPartner] = useState<BirthPayload | null>(null);
   const [data, setData] = useState<MatchResult | null>(null);
+  const [glance, setGlance] = useState<MatchGlance | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [moonSign, setMoonSign] = useState<string | null>(null);
@@ -111,6 +114,7 @@ export function Match({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not compute the match.");
       setData(json.match as MatchResult);
+      setGlance((json.glance as MatchGlance) ?? null);
       setPartner(payload);
       setMatchSystem(chosen);
     } catch (err) {
@@ -191,7 +195,7 @@ export function Match({
   return (
     <div className="screen px-6">
       <header className="mb-4">
-        <p className="eyebrow">Gun milan · Ashtakoota</p>
+        <p className="eyebrow">Compatibility</p>
         {matchSystem === "western" ? (
           <p className="mt-3 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary leading-[1.5] text-[var(--text-soft)]">
             Western synastry is not computed yet. The score below is the Vedic Ashtakoota.
@@ -202,14 +206,38 @@ export function Match({
           <span className="t-body text-[var(--muted)]"> / {data.outOf}</span>
         </h1>
         <p className="mt-1 t-body leading-[1.62] text-[var(--text-soft)]">{data.verdict}</p>
-        <p className="mt-2 t-secondary text-[var(--muted)]">
-          Your Moon {data.groom.moonSign}, {data.groom.nakshatra} · their Moon {data.bride.moonSign},{" "}
-          {data.bride.nakshatra}
+        <p className="mt-2 t-secondary leading-[1.5] text-[var(--muted)]">
+          The score is the eight kootas out of thirty-six. What it is read from is under Explore why on
+          each card below.
         </p>
       </header>
 
+      {glance ? (
+        <section className="mt-4">
+          <div className="mt-2">
+            {glance.strengths.map((card) => (
+              <GlanceCardView key={card.title} card={card} />
+            ))}
+            {glance.watches.map((card) => (
+              <GlanceCardView key={card.title} card={card} />
+            ))}
+            <GlanceCardView
+              card={{
+                ...glance.synastry,
+                facts: [
+                  `Your Moon ${data.groom.moonSign}, ${data.groom.nakshatra}; their Moon ${data.bride.moonSign}, ${data.bride.nakshatra}.`,
+                  ...glance.synastry.facts,
+                  ...data.kootas.map((k) => `${k.name} ${k.score} of ${k.max}: ${k.rule} ${k.detail}`),
+                  ...data.limits,
+                ],
+              }}
+            />
+          </div>
+        </section>
+      ) : null}
+
       <section className="mt-7 border-t border-[var(--border)] pt-6">
-        <p className="eyebrow mb-3">The eight kootas</p>
+        <p className="eyebrow mb-3">The eight kootas, in full</p>
         <ul className="space-y-5">
           {data.kootas.map((koota) => (
             <li key={koota.name} className="border-t border-[var(--border)] pt-4 first:border-0 first:pt-0">

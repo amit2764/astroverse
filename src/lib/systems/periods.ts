@@ -1014,10 +1014,25 @@ const PLAIN_PRESENCE: Record<string, { good: string; caution: string }> = {
   Sun: { good: "Attention lands here", caution: "Visibility cuts against you here" },
 };
 
-const AREAS: { area: string; houses: number[] }[] = [
-  { area: "Work", houses: [10, 6] },
-  { area: "Money", houses: [2, 11] },
-  { area: "People", houses: [7, 5] },
+const AREAS: { area: string; houses: number[]; push: string; guard: string }[] = [
+  {
+    area: "Work",
+    houses: [10, 6],
+    push: "Put the real work in that window.",
+    guard: "Keep the big promises out of that window.",
+  },
+  {
+    area: "Money",
+    houses: [2, 11],
+    push: "That is the window to move money rather than talk about it.",
+    guard: "Keep the money you cannot lose out of that window.",
+  },
+  {
+    area: "People",
+    houses: [7, 5],
+    push: "Make the call you have been circling in that window.",
+    guard: "Leave the conversations that matter out of that window.",
+  },
 ];
 
 /** The month read by three areas rather than by event: which house the slow
@@ -1027,7 +1042,7 @@ function monthJobOf(ctx: PeriodContext, report: PeriodReport, events: SkyEvent[]
   const houseOf = (lon: number) => (asc === null ? null : ((Math.floor(norm(lon) / 30) - asc + 12) % 12) + 1);
   const areas: LifeArea[] = [];
   const spoken = new Set<string>();
-  for (const { area, houses } of AREAS) {
+  for (const { area, houses, push, guard } of AREAS) {
     const runs: { planet: string; start: string; end: string; house: number }[] = [];
     for (const planet of ["Jupiter", "Saturn", "Mars", "Venus", "Mercury", "Sun"]) {
       const body = BODY[planet];
@@ -1074,9 +1089,7 @@ function monthJobOf(ctx: PeriodContext, report: PeriodReport, events: SkyEvent[]
     areas.push({
       area,
       headline: soft ? voice.good : voice.caution,
-      text: soft
-        ? `${voice.good}. Put the real thing in those dates.`
-        : `${voice.caution}. Keep what you cannot undo out of those dates.`,
+      text: soft ? `${voice.good}. ${push}` : `${voice.caution}. ${guard}`,
       dates,
       tone: soft ? "good" : "caution",
       facts: [
@@ -1185,7 +1198,10 @@ function headlineFor(goodRows: PeriodRow[], cautionRows: PeriodRow[], period: Pe
 }
 
 /** What a quarter asks of a person, said by the kind of thing driving it. */
-function quarterAdvice(driver: SkyEvent, tone: Tone): string {
+/** The advice for a quarter, varied so a year does not print the same paragraph
+ *  twice: `seen` counts how many quarters this driver has already spoken for, and
+ *  the second one says what is different about being the second. */
+function quarterAdvice(driver: SkyEvent, tone: Tone, seen = 0): string {
   if (driver.kind === "dasha") {
     return tone === "good"
       ? "Set the terms of the next few years here, not the next few weeks."
@@ -1195,14 +1211,24 @@ function quarterAdvice(driver: SkyEvent, tone: Tone): string {
     return "Write down the one thing this year has to produce, and judge the quarter against it.";
   }
   if (driver.kind === "ingress") {
-    return tone === "good"
-      ? "The theme changes here: what you set up in the first weeks of this quarter is what the rest of it runs on."
-      : "Treat the first weeks as a review rather than a start: what you commit to now gets re-opened later.";
+    if (tone === "good") {
+      return seen === 0
+        ? "The theme changes here: what you set up in the first weeks of this quarter is what the rest of it runs on."
+        : "This is the second shift of the same kind this year, so carry forward what the first one taught you instead of starting over.";
+    }
+    return seen === 0
+      ? "Treat the first weeks as a review rather than a start: what you commit to now gets re-opened later."
+      : "The same ground is being re-opened a second time, so finish the piece you left open the first time before you take on more.";
   }
   if (driver.kind === "station") {
-    return tone === "good"
-      ? "What stalled starts moving again, so pick the parked thing back up."
-      : "It slows and turns back over itself, so finish what is open rather than opening more.";
+    if (tone === "good") {
+      return seen === 0
+        ? "What stalled starts moving again, so pick the parked thing back up."
+        : "This is the second time this year something you parked starts moving, so clear the first one before you add to it.";
+    }
+    return seen === 0
+      ? "It slows and turns back over itself, so finish what is open rather than opening more."
+      : "Another slow turn lands on ground you have already covered, so this one is a check rather than a new test.";
   }
   return tone === "good"
     ? "Use it: the ground is moving your way."
@@ -1396,6 +1422,7 @@ export function buildPeriods(ctx: PeriodContext): Record<PeriodName, PeriodRepor
 
     const quarterDays = Math.round((days + 1) / 4);
     const list: QuarterRow[] = [];
+    const driverSeen = new Map<string, number>();
     for (let q = 0; q < 4; q += 1) {
       const qStart = isoAt(q * quarterDays);
       const qEnd = q === 3 ? e : isoAt((q + 1) * quarterDays - 1);
@@ -1423,6 +1450,8 @@ export function buildPeriods(ctx: PeriodContext): Record<PeriodName, PeriodRepor
       const dIso = driver ? isoLocal(driver.when, off) : qStart;
       const tone: Tone = driver ? driver.tone : "steady";
       const voice = driver ? VOICE[driver.planet]?.[tone === "caution" ? "caution" : "good"] : null;
+      const seen = driver ? (driverSeen.get(driver.planet) ?? 0) : 0;
+      if (driver) driverSeen.set(driver.planet, seen + 1);
       list.push({
         title: `Quarter ${q + 1}`,
         range: spanLabel(qStart, qEnd),
@@ -1437,7 +1466,7 @@ export function buildPeriods(ctx: PeriodContext): Record<PeriodName, PeriodRepor
           ? `From ${dayLabel(dIso)}, ${voice.meaning[0].toLowerCase()}${voice.meaning.slice(1)}`
           : "The quarter runs on the general sky rather than on one event.",
         plain2: driver
-          ? quarterAdvice(driver, tone)
+          ? quarterAdvice(driver, tone, seen)
           : "Nothing exact lands here, so the quarter runs on what you set in motion before it.",
         driverKind: driver ? driver.kind : null,
         tone,
