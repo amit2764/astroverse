@@ -533,7 +533,7 @@ export default function Page() {
         ) : null}
 
         {view === "result" ? (
-          <div className="screen px-6">
+          <div className="screen reading-detail">
             {reading ? (
               <Result
                 reading={reading}

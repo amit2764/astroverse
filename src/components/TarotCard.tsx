@@ -74,15 +74,18 @@ export function TarotSpread({
   cards,
   onPick,
   onRedraw,
+  className,
 }: {
   cards: DrawnCardView[];
   onPick?: (index: number) => void;
   onRedraw?: () => void;
+  /** The caller sets the block's own spacing when it needs to. */
+  className?: string;
 }) {
   if (!cards.length) return null;
   const size: "spread" | "single" | "strip" = cards.length === 1 ? "single" : cards.length > 3 ? "strip" : "spread";
   return (
-    <section className="mt-4 mb-4">
+    <section className={className ?? "mt-4 mb-4"}>
       <div className={size === "strip" ? "tarot-strip" : size === "single" ? "tarot-single" : "tarot-spread"}>
         {cards.map((card, index) => (
           <TarotCard key={`${card.position}-${card.id}`} card={card} size={size} index={index} onPick={onPick} />

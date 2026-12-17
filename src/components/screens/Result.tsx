@@ -286,7 +286,7 @@ export function Result({
     setCollapsed((current) => ({ ...current, [index]: !current[index] }));
 
   return (
-    <div className="screen px-6">
+    <div className="reading-detail-inner">
       {/* One row: the topic, its plain-English line under it, and the theme control. The
           houses and planets are in the collapsed basis, not here. */}
       <header className="reading-head">
@@ -334,6 +334,7 @@ export function Result({
 
       {reading.cards?.length ? (
         <TarotSpread
+          className="tarot-block"
           cards={reading.cards}
           onPick={pickCard}
           onRedraw={reading.cards.length > 1 ? onRedraw : undefined}
@@ -523,28 +524,16 @@ export function Result({
         </div>
       ) : null}
 
-      <button
-        type="button"
-        className="mt-6 flex w-full items-center justify-between border-t border-[var(--border)] pt-4 text-left"
-        onClick={onLearn}
-      >
-        <span>
-          <span className="block t-body font-semibold">What {reading.systemLabel} can and cannot do</span>
-          <span className="mt-0.5 block t-secondary text-[var(--muted)]">
-            How this method is worked out here, what it is good at, and its limits.
-          </span>
-        </span>
-        <span className="t-body shrink-0 text-[var(--muted)]">→</span>
-      </button>
-
-      <div className="mt-4 space-y-2">
+      {/* The actions sit in the order they are reached for: the two ways out of this
+          reading, then the pair that keeps or sends it, then what the method can do. */}
+      <div className="reading-actions">
         <button type="button" className="btn btn-primary" onClick={onBack}>
           Read it another way
         </button>
         <button type="button" className="btn btn-secondary" onClick={onChangeTopic}>
           Ask about something else
         </button>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="reading-pair">
           <button type="button" className="btn btn-secondary" onClick={saveReading}>
             {saved ? "Saved" : "Save"}
           </button>
@@ -552,6 +541,17 @@ export function Result({
             Share
           </button>
         </div>
+        <button type="button" className="reading-learn" onClick={onLearn}>
+          <span className="reading-learn-text">
+            <span className="reading-learn-title">What {reading.systemLabel} can and cannot do</span>
+            <span className="reading-learn-sub">
+              How this method is worked out here, what it is good at, and its limits.
+            </span>
+          </span>
+          <span className="reading-learn-arrow" aria-hidden>
+            →
+          </span>
+        </button>
       </div>
     </div>
   );
