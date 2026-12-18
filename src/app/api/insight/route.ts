@@ -14,7 +14,7 @@ import { buildPeriods } from "@/lib/systems/periods";
 import { dashaSequence } from "@/lib/systems/lore";
 import { kundliGlance, matchGlance } from "@/lib/systems/glance";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { isProRequest } from "@/lib/pay/server";
+import { botToken, proGrant, provenIdentity } from "@/lib/pay/server";
 
 const BirthSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -26,6 +26,8 @@ const BirthSchema = z.object({
 });
 
 const Body = z.object({
+  /** The identity this request proves for itself, for the paid kinds. */
+  initData: z.string().min(1).max(4096).optional(),
   birth: BirthSchema,
   partner: BirthSchema.optional(),
   kind: z.enum(["today", "kundli", "match", "panchang", "muhurta", "moon"]),
@@ -55,7 +57,9 @@ export async function POST(req: NextRequest) {
   }
 
   const { birth, partner, kind } = parsed;
-  const pro = isProRequest(req);
+  // Same rule as a reading: the proof travels with the request, the cookie does not decide.
+  const identity = provenIdentity(parsed.initData, botToken());
+  const pro = identity !== null && proGrant(req, identity) !== null;
 
   // Match is a Pro feature: two charts read against each other is the paid depth, and it
   // is refused here rather than only hidden on the screen.

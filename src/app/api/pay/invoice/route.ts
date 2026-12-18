@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { validateTelegramInitData } from "@/lib/telegram/initData";
 import { PRODUCT } from "@/lib/pay/config";
-import { botToken, newInvoicePayload } from "@/lib/pay/server";
+import { botToken, isProRequest, newInvoicePayload, proCookie, signPro } from "@/lib/pay/server";
 import { bot } from "@/lib/pay/bot-api";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { SOURCE_COOKIE, parseSourceRecord } from "@/lib/attribution";
+import { findPurchase } from "@/lib/pay/ledger";
 
 /**
  * `terms` is the buyer's agreement, captured by the tick in the sheet. Telegram requires it
@@ -46,6 +47,48 @@ export async function POST(req: NextRequest) {
     telegramId = validateTelegramInitData(initData, token).user.id;
   } catch {
     return NextResponse.json({ error: "Open AstroVerse inside Telegram to unlock." }, { status: 401 });
+  }
+
+  // Someone who already holds it is never sold it twice.
+  if (isProRequest(req, telegramId)) {
+    return NextResponse.json({ paid: true, alreadyPaid: true, link: null });
+  }
+
+  // A buyer whose cookie was cleared, or who is on another device, is restored from the
+  // ledger instead of being charged again. The ledger is the record, so this is a read.
+  const lookup = await findPurchase(token, telegramId, PRODUCT.stars);
+  if (lookup.error) {
+    // Fail closed. If it cannot be established whether this account has already paid, no
+    // invoice is made: a buyer who cannot be checked must not be given a second charge.
+    return NextResponse.json(
+      {
+        error:
+          "We could not check whether this account has already paid, so no payment was started. Try again in a minute.",
+      },
+      { status: 503 }
+    );
+  }
+  if (lookup.purchase) {
+    const value = signPro({
+      telegramId,
+      charge: lookup.purchase.charge,
+      ...(lookup.purchase.source ? { source: lookup.purchase.source } : {}),
+    });
+    if (!value) {
+      return NextResponse.json(
+        { error: "Unlocking is not configured on this deployment." },
+        { status: 503 }
+      );
+    }
+    const cookie = proCookie(value);
+    const restored = NextResponse.json({
+      paid: true,
+      alreadyPaid: true,
+      link: null,
+      source: lookup.purchase.source,
+    });
+    restored.cookies.set(cookie.name, cookie.value, cookie.options);
+    return restored;
   }
 
   // Where this buyer arrived from, off the cookie the sign-in wrote. It goes into the

@@ -22,9 +22,62 @@ type Entry<T> = { v: T; t: number };
 
 const memory = new Map<string, Entry<unknown>>();
 
-/** A stable, short key: the same profile, question and method always hash the same. */
+/**
+ * Whose answers these are.
+ *
+ * A reading is cached under the profile, the question and the method - not under the person
+ * who asked. On one browser that is a leak: the next Telegram account to open the app can
+ * read what the last one cached, including a paid reading. Every key carries the account it
+ * was written for, and a change of account drops everything the previous one left.
+ */
+let owner: string | null = null;
+
+/** Who the store was last written for, kept on the device: a reload clears this module's
+ *  memory but not the device, so the account that wrote the entries has to survive a reload
+ *  for the next account to be told the store is not theirs. */
+const OWNER_KEY = "astroverse.cache.owner.v1";
+
+export function setCacheOwner(id: string | number | null): void {
+  const next = id === null || id === "" ? "anon" : String(id);
+  if (owner === next) return;
+  let previous = owner;
+  if (previous === null && typeof window !== "undefined") {
+    try {
+      previous = window.localStorage.getItem(OWNER_KEY);
+    } catch {
+      previous = null;
+    }
+  }
+  if (previous && previous !== next) clearCache();
+  owner = next;
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(OWNER_KEY, next);
+  } catch {
+    // A blocked store just means the next account is told nothing; the keys still differ.
+  }
+}
+
+/** The account the on-device answers belong to, or "anon" when none is proven. */
+export function getCacheOwner(): string {
+  return owner ?? "anon";
+}
+
+/** Drop every cached answer, on the device and in memory. */
+export function clearCache(): void {
+  memory.clear();
+  if (typeof window === "undefined") return;
+  for (const key of readIndex()) drop(key);
+  try {
+    window.localStorage.removeItem(INDEX_KEY);
+  } catch {
+    // A blocked store has nothing to clear.
+  }
+}
+
+/** A stable, short key: the same account, profile, question and method always hash the same. */
 export function cacheKey(parts: unknown[]): string {
-  const text = JSON.stringify(parts);
+  const text = JSON.stringify([owner ?? "anon", ...parts]);
   let hash = 5381;
   for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
   return PREFIX + (hash >>> 0).toString(36) + "." + text.length.toString(36);

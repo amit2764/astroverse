@@ -30,13 +30,21 @@ export async function bot<T>(
 }
 
 export interface StarTransaction {
+  /** For a refund, this coincides with the id of the transaction it reverses. */
   id: string;
   amount: number;
+  nanostar_amount?: number;
   date: number;
+  /** Present on incoming transactions. */
   source?: {
     type?: string;
     user?: { id?: number };
     invoice_payload?: string;
+  };
+  /** Present on outgoing transactions, which is what a refund is. */
+  receiver?: {
+    type?: string;
+    user?: { id?: number };
   };
 }
 

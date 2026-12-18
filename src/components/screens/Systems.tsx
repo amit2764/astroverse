@@ -1,4 +1,5 @@
 "use client";
+import { withProof } from "@/lib/pay/proof";
 
 import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { SYSTEMS, type SystemId, type SystemReading, type Topic } from "@/lib/systems/catalog";
@@ -124,7 +125,7 @@ export function Systems({
         const res = await fetch("/api/systems/reading", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, topic: topic.id, system: selected, drawSeed: seed }),
+          body: JSON.stringify(withProof({ birth, topic: topic.id, system: selected, drawSeed: seed })),
         });
         const json = await res.json();
         if (!live) return;

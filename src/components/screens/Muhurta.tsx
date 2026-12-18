@@ -1,4 +1,5 @@
 "use client";
+import { withProof } from "@/lib/pay/proof";
 
 import React, { useEffect, useState } from "react";
 import type { BirthPayload } from "./Today";
@@ -58,7 +59,7 @@ export function MuhurtaCard({ birth }: { birth: BirthPayload | null }) {
         const res = await fetch("/api/insight", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, kind: "muhurta" }),
+          body: JSON.stringify(withProof({ birth, kind: "muhurta" })),
         });
         const json = await res.json();
         if (res.ok && live) setData(json.muhurta as Payload["muhurta"]);

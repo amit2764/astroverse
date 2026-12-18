@@ -20,7 +20,7 @@ import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { seededRandom } from "@/lib/draws";
 import { DISCLAIMER } from "@/lib/systems/readings";
 import { isProMethod } from "@/lib/pay/config";
-import { isProRequest } from "@/lib/pay/server";
+import { botToken, proGrant, provenIdentity } from "@/lib/pay/server";
 
 const BirthSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -33,6 +33,9 @@ const BirthSchema = z.object({
 });
 
 const Body = z.object({
+  /** The identity this request proves for itself. Paid methods are authorized by this, not
+   *  by whatever cookie the browser happens to hold. */
+  initData: z.string().min(1).max(4096).optional(),
   /** The seed the stored draw was made with, so the same state reproduces the same cards. */
   drawSeed: z.number().int().min(0).max(4294967295).optional(),
   birth: BirthSchema,
@@ -56,8 +59,12 @@ export async function POST(req: NextRequest) {
   const { birth, topic: topicId, system, drawSeed } = parsed;
 
   // The gate is here as well as on the screen: a locked method is not computed for an
-  // account that has not bought it, whatever the browser asks for.
-  if (isProMethod(system) && !isProRequest(req)) {
+  // account that has not bought it, whatever the browser asks for. The account is the one
+  // this request proves with its own initData; a session cookie from some other sign-in is
+  // not evidence of anything.
+  const identity = provenIdentity(parsed.initData, botToken());
+  const entitled = identity !== null && proGrant(req, identity) !== null;
+  if (isProMethod(system) && !entitled) {
     return NextResponse.json(
       { error: "That method is part of AstroVerse Pro.", locked: true },
       { status: 402 }

@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
+import { verifySession } from "@/lib/auth/session";
+import { validateTelegramInitData } from "@/lib/telegram/initData";
 import { SOURCE_TAG_PATTERN, cleanSource } from "@/lib/attribution";
 
 export const PRO_COOKIE = "av_pro";
@@ -108,8 +110,60 @@ export function verifyPro(token: string | undefined | null): ProGrant | null {
   }
 }
 
-export function isProRequest(req: NextRequest): boolean {
-  return verifyPro(req.cookies.get(PRO_COOKIE)?.value) !== null;
+/**
+ * The Telegram account this request is proven to belong to, from the app's own session.
+ *
+ * The session is signed by the server and was minted only after Telegram signed the mini
+ * app's initData, so it is the identity for a request that carries no initData of its own -
+ * a reading, a status check. Null when there is no session, which is not an error: it just
+ * means nothing about this request is proven.
+ */
+export function sessionTelegramId(req: NextRequest): number | null {
+  const token = req.cookies.get("av_session")?.value;
+  const session = token ? verifySession(token) : null;
+  return typeof session?.telegramId === "number" ? session.telegramId : null;
+}
+
+/**
+ * The grant, but only for the account it was bought by.
+ *
+ * A signed grant proves a purchase happened; it does not prove the person holding the
+ * cookie is the person who paid. Without an identity to compare against - no session, an
+ * expired session, a verified initData from another account - there is no entitlement.
+ */
+export function proGrant(req: NextRequest, telegramId: number | null): ProGrant | null {
+  const grant = verifyPro(req.cookies.get(PRO_COOKIE)?.value);
+  if (!grant || telegramId === null) return null;
+  return grant.telegramId === telegramId ? grant : null;
+}
+
+/**
+ * The Telegram account a request proves for itself, from the initData it carries.
+ *
+ * This is the identity paid content is authorized against. A cookie is ambient state that
+ * any other request in the same browser can overwrite - including an older sign-in whose
+ * response lands late - so a cookie alone never decides who is asking. The proof travels
+ * with the request, which is the one thing a concurrent response cannot rewrite.
+ */
+export function provenIdentity(
+  initData: string | null | undefined,
+  token: string | null
+): number | null {
+  if (!initData || !token) return null;
+  try {
+    return validateTelegramInitData(initData, token).user.id;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether this request is entitled, against an identity the caller proved or the session
+ *  carries. A route holding verified initData passes that id in explicitly. */
+export function isProRequest(
+  req: NextRequest,
+  telegramId: number | null = sessionTelegramId(req)
+): boolean {
+  return proGrant(req, telegramId) !== null;
 }
 
 export function proCookie(value: string) {

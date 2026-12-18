@@ -304,7 +304,9 @@ export function openInvoiceLink(url: string, callback: (status: string) => void)
 }
 
 export function isInTelegram(): boolean {
-  return Boolean(wa);
+  // The client object can be there without initTelegram having been called, which is how
+  // the app runs: ask the window when the cached handle is empty.
+  return Boolean(wa ?? getWebApp());
 }
 
 /**

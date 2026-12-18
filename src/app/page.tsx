@@ -81,6 +81,7 @@ import { ProSheet } from "@/components/ProSheet";
 import { LockGlyph } from "@/components/LockGlyph";
 import { initPro, openPaywall, usePro } from "@/lib/pro";
 import { isProMethod } from "@/lib/pay/config";
+import { withProof } from "@/lib/pay/proof";
 
 type Step = "welcome" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
@@ -418,7 +419,7 @@ export default function Page() {
       const res = await fetch("/api/systems/reading", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ birth, topic: topic.id, system, drawSeed: seed }),
+        body: JSON.stringify(withProof({ birth, topic: topic.id, system, drawSeed: seed })),
       });
       const data = (await res.json()) as { reading?: SystemReading; error?: string };
       if (!res.ok || !data.reading) {

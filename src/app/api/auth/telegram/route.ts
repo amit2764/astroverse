@@ -5,10 +5,31 @@ import { signSession } from "@/lib/auth/session";
 import { getSql } from "@/lib/db/neon";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { SOURCE_COOKIE, cleanSource, sourceRecord } from "@/lib/attribution";
+import { PRO_COOKIE, isProRequest, verifyPro } from "@/lib/pay/server";
 
 const BodySchema = z.object({
   initData: z.string().min(1),
 });
+
+/**
+ * Drops the identity this browser was carrying.
+ *
+ * A sign-in that cannot be verified must not leave the previous account's session and grant
+ * in place: on a shared browser the next person would otherwise be holding someone else's
+ * identity until they happened to sign in again.
+ */
+function clearIdentity(res: NextResponse): NextResponse {
+  const options = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  };
+  res.cookies.set("av_session", "", options);
+  res.cookies.set(PRO_COOKIE, "", options);
+  return res;
+}
 
 export async function POST(req: NextRequest) {
   const limit = rateLimit(clientKey(req, "auth"), 30, 60_000);
@@ -25,9 +46,11 @@ export async function POST(req: NextRequest) {
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   if (!botToken) {
-    return NextResponse.json(
-      { error: "Sign-in is not configured on this deployment (TELEGRAM_BOT_TOKEN missing)." },
-      { status: 503 }
+    return clearIdentity(
+      NextResponse.json(
+        { error: "Sign-in is not configured on this deployment (TELEGRAM_BOT_TOKEN missing)." },
+        { status: 503 }
+      )
     );
   }
 
@@ -35,9 +58,11 @@ export async function POST(req: NextRequest) {
   try {
     validated = validateTelegramInitData(body.initData, botToken);
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Sign-in failed" },
-      { status: 401 }
+    return clearIdentity(
+      NextResponse.json(
+        { error: err instanceof Error ? err.message : "Sign-in failed" },
+        { status: 401 }
+      )
     );
   }
 
@@ -95,6 +120,9 @@ export async function POST(req: NextRequest) {
       isAdmin,
     },
     persisted,
+    // Paid is answered for the account that just proved itself, in the same response that
+    // proves it: the app never has to trust a session it has not seen written.
+    paid: isProRequest(req, validated.user.id),
   });
   // Where the link came from, if Telegram was told: the tag it carried and when it was
   // seen. Nothing about the chart, the question or the person goes in here.
@@ -106,6 +134,19 @@ export async function POST(req: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 90,
+    });
+  }
+
+  // A grant bought by another account is not this account's: drop it rather than leave it
+  // lying in a browser that has just signed in as someone else.
+  const heldGrant = verifyPro(req.cookies.get(PRO_COOKIE)?.value);
+  if (heldGrant && heldGrant.telegramId !== validated.user.id) {
+    res.cookies.set(PRO_COOKIE, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 0,
     });
   }
 

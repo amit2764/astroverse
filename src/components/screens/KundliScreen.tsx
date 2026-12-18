@@ -1,4 +1,5 @@
 "use client";
+import { withProof } from "@/lib/pay/proof";
 
 import React, { startTransition, useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
@@ -49,7 +50,7 @@ export function KundliScreen({
         const res = await fetch("/api/insight", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, kind: "kundli" }),
+          body: JSON.stringify(withProof({ birth, kind: "kundli" })),
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "Could not build the kundli.");

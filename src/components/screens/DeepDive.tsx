@@ -1,4 +1,5 @@
 "use client";
+import { withProof } from "@/lib/pay/proof";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { pillBand, verdictKind } from "@/lib/systems/verdict";
@@ -56,7 +57,7 @@ export function DeepDive({
             const res = await fetch("/api/systems/reading", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ birth, topic: topic.id, system: s.id, drawSeed: kind ? drawSeed(topic.id, kind) : undefined }),
+              body: JSON.stringify(withProof({ birth, topic: topic.id, system: s.id, drawSeed: kind ? drawSeed(topic.id, kind) : undefined })),
             });
             const json = await res.json();
             return res.ok ? (json.reading as SystemReading) : s.label;

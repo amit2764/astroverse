@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FREE_METHODS, PRODUCT } from "@/lib/pay/config";
-import { PRO_COOKIE, botToken, verifyPro } from "@/lib/pay/server";
+import { botToken, isProRequest } from "@/lib/pay/server";
 
-/** What this device has, and what there is to buy. No secrets, no payment data. */
+/**
+ * What this account has, and what there is to buy. No secrets, no payment data.
+ *
+ * Paid means the grant belongs to the account this session proves, not merely that a
+ * signed cookie is present: switching accounts in one browser must not carry Pro across.
+ */
 export async function GET(req: NextRequest) {
-  const grant = verifyPro(req.cookies.get(PRO_COOKIE)?.value);
   return NextResponse.json(
     {
-      paid: Boolean(grant),
+      paid: isProRequest(req),
       price: PRODUCT.stars,
       currency: PRODUCT.currency,
       title: PRODUCT.title,

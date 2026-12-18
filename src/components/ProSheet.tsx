@@ -49,6 +49,9 @@ export function ProSheet() {
 function ProSheetBody({ pro }: { pro: ProSnapshot }) {
   const [agreed, setAgreed] = useState(false);
   const unlocked = pro.status === "pro";
+  // Sign-in could not be confirmed: nothing is proven about this account, so nothing can be
+  // bought and no paid state is shown.
+  const unconfirmed = pro.status === "unavailable";
 
   return (
     <div
@@ -124,7 +127,7 @@ function ProSheetBody({ pro }: { pro: ProSnapshot }) {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={pro.busy || !agreed}
+                disabled={pro.busy || !agreed || unconfirmed}
                 onClick={() => {
                   haptic("light");
                   void unlockPro();
@@ -133,8 +136,9 @@ function ProSheetBody({ pro }: { pro: ProSnapshot }) {
                 {pro.busy ? "Opening Telegram" : `Unlock Pro · ${pro.price} Stars`}
               </button>
               <p className="t-meta text-[var(--muted)]">
-                One payment, no renewal. Refunds and payment help: @Ak2764 or /paysupport in the
-                bot.
+                {unconfirmed
+                  ? "Your Telegram account could not be confirmed just now, so nothing can be unlocked. Close and open AstroVerse again."
+                  : `One payment, no renewal. Refunds and payment help: @Ak2764 or /paysupport in the bot.`}
               </p>
             </>
           )}

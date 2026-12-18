@@ -1,4 +1,5 @@
 "use client";
+import { withProof } from "@/lib/pay/proof";
 
 import React, { useEffect, useState } from "react";
 import { BirthForm } from "@/components/BirthForm";
@@ -86,7 +87,7 @@ export function Match({
     void fetch("/api/insight", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ birth, kind: "moon" }),
+      body: JSON.stringify(withProof({ birth, kind: "moon" })),
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
@@ -111,7 +112,7 @@ export function Match({
       const res = await fetch("/api/insight", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ birth, partner: payload, kind: "match" }),
+        body: JSON.stringify(withProof({ birth, partner: payload, kind: "match" })),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not compute the match.");

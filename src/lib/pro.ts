@@ -10,7 +10,8 @@
 
 import { useSyncExternalStore } from "react";
 import { PRODUCT } from "@/lib/pay/config";
-import { openInvoiceLink, telegramInitData } from "@/lib/telegram";
+import { isInTelegram, openInvoiceLink, telegramInitData } from "@/lib/telegram";
+import { setCacheOwner } from "@/lib/reading-cache";
 
 export type ProReason = "method" | "compare" | "match" | "period" | "settings";
 export type ProStatus = "loading" | "free" | "pro" | "unavailable";
@@ -57,17 +58,40 @@ export function getProServerSnapshot(): ProSnapshot {
 }
 
 async function refresh() {
+  const initData = telegramInitData();
+  if (!initData) {
+    // Outside Telegram there is no identity to prove, so nothing here is paid and nothing
+    // cached here belongs to anyone. Free use is unaffected; the gates answer on the server.
+    //
+    // Inside Telegram with no initData is different: the client handed us none, or a sign-in
+    // that failed has already cleared it. Nothing is proven there either, but it is not
+    // free-to-buy - the sheet says the account could not be confirmed and the button stays
+    // shut, rather than offering a purchase the server will refuse.
+    setCacheOwner(null);
+    emit({ status: isInTelegram() ? "unavailable" : "free" });
+    return;
+  }
   try {
-    const res = await fetch("/api/pay/status", { cache: "no-store" });
+    // The paid answer comes from an identity proven on this open. A session or a grant
+    // left in the browser by another account must never show paid state, so this signs in
+    // first and takes the answer from that same response.
+    const res = await fetch("/api/auth/telegram", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData }),
+    });
     if (!res.ok) {
+      // Sign-in failed: nothing is proven, so nothing is paid, nothing can be bought, and
+      // anything the previous account cached is dropped.
+      setCacheOwner(null);
       emit({ status: "unavailable" });
       return;
     }
-    const data = (await res.json()) as { paid?: boolean; price?: number; configured?: boolean };
-    emit({
-      status: data.paid ? "pro" : data.configured === false ? "unavailable" : "free",
-      price: data.price ?? PRODUCT.stars,
-    });
+    const data = (await res.json()) as { paid?: boolean; user?: { id?: string } };
+    // The on-device answers belong to the account that just signed in; a different one
+    // starts with an empty cache rather than reading the last person's.
+    setCacheOwner(data.user?.id ?? null);
+    emit({ status: data.paid ? "pro" : "free" });
   } catch {
     emit({ status: "unavailable" });
   }
@@ -109,7 +133,18 @@ export async function unlockPro() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ initData, terms: true }),
     });
-    const data = (await res.json().catch(() => ({}))) as { link?: string; error?: string };
+    const data = (await res.json().catch(() => ({}))) as {
+      link?: string;
+      paid?: boolean;
+      alreadyPaid?: boolean;
+      error?: string;
+    };
+    if (res.ok && data.paid) {
+      // The account already holds it: restored from the ledger, or already unlocked here.
+      // No payment sheet opens, because there is nothing to pay for.
+      emit({ status: "pro", busy: false, open: false, message: null });
+      return;
+    }
     if (!res.ok || !data.link) {
       emit({ busy: false, message: data.error ?? "Could not open the payment." });
       return;

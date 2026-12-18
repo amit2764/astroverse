@@ -108,14 +108,22 @@ describe("the confirm route, against a stubbed ledger", () => {
     expect(((await res.json()) as { paid: boolean }).paid).toBe(false);
   });
 
-  it("KEEPS the unlock after a refund, which is the known gap", async () => {
-    // A refund appears in the ledger as a second transaction with the same id and a
-    // negative amount. Nothing here revokes on it, so the original payment still matches.
+  it("does not unlock from a payment that was refunded", async () => {
+    // A refund is a second transaction with the same id as the payment it reverses, as an
+    // outgoing transaction: `receiver` exists only on outgoing ones. The original still sits
+    // in the ledger, so matching on it alone would hand back what was returned.
     const userId = 9711580614;
     const paid = paidTransaction(userId, `avpro2:${userId}:share:abcdef123456`);
-    const refunded = { ...paid, amount: -199 };
+    const refunded = {
+      id: paid.id,
+      amount: 199,
+      date: Math.floor(Date.now() / 1000),
+      receiver: { type: "user", user: { id: userId } },
+    };
     stubLedger([paid, refunded]);
     const res = await POST(request(initData(userId)));
-    expect(((await res.json()) as { paid: boolean }).paid).toBe(true);
+    const body = (await res.json()) as { paid: boolean; error?: string };
+    expect(body.paid).toBe(false);
+    expect(body.error).toContain("refunded");
   });
 });
