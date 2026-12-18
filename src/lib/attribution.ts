@@ -1,0 +1,37 @@
+/**
+ * Where a person came from, and the one link that goes out.
+ *
+ * Telegram hands the mini app a `startapp` parameter, which arrives inside the signed
+ * initData, so the tag is set by Telegram and cannot be typed into a browser. It is kept
+ * as a tag and the time it was seen - no birth data, no chart, nothing that identifies
+ * what someone asked - so a share can be counted without holding anything about them.
+ */
+
+export const SOURCE_COOKIE = "av_src";
+
+/** The mini app link. Every share carries a tag, so a share can be told from a profile
+ *  link or a directory listing without asking anyone anything. */
+export const SHARE_SOURCE = "share";
+
+export const APP_LINK = `https://t.me/AstroVerseMini_bot?startapp=${SHARE_SOURCE}`;
+
+/** Plain, because a share is read by a friend, not by a customer. */
+export const SHARE_TEXT =
+  "AstroVerse: a reading for the question you keep going round on. Today's reading is free.";
+
+/** Telegram's own share sheet. The url is the app, the text is what goes above it. */
+export function shareUrl(link: string = APP_LINK, text: string = SHARE_TEXT): string {
+  return `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+}
+
+/** A tag is a short slug or nothing at all: anything else is dropped rather than stored. */
+export function cleanSource(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return /^[A-Za-z0-9_-]{1,32}$/.test(trimmed) ? trimmed : null;
+}
+
+/** What is written down: the tag, and when it was first seen. Nothing else. */
+export function sourceRecord(tag: string, at: Date = new Date()): string {
+  return `${tag}|${at.toISOString()}`;
+}

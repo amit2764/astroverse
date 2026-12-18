@@ -21,6 +21,11 @@ export function Landing({
   return (
     <div className="screen flex flex-col px-0">
       <h1 className="serif t-headline px-6 pb-2">Readings</h1>
+      {/* One line, because a stranger arriving from a link should know what is free and
+          what costs, without the screen turning into a pitch. */}
+      <p className="t-secondary px-6 pb-4 text-[var(--muted)]">
+        Today&rsquo;s reading and your chart are free. Pro is 199 Stars once.
+      </p>
       <div className="px-6 pb-4">
         <div className="methods-card">
           <p className="methods-title">Deep Dive: Run every method and compare</p>

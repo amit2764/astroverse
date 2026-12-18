@@ -4,6 +4,7 @@ import { validateTelegramInitData } from "@/lib/telegram/initData";
 import { signSession } from "@/lib/auth/session";
 import { getSql } from "@/lib/db/neon";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { SOURCE_COOKIE, cleanSource, sourceRecord } from "@/lib/attribution";
 
 const BodySchema = z.object({
   initData: z.string().min(1),
@@ -95,6 +96,19 @@ export async function POST(req: NextRequest) {
     },
     persisted,
   });
+  // Where the link came from, if Telegram was told: the tag it carried and when it was
+  // seen. Nothing about the chart, the question or the person goes in here.
+  const source = cleanSource(validated.startParam);
+  if (source) {
+    res.cookies.set(SOURCE_COOKIE, sourceRecord(source), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 90,
+    });
+  }
+
   res.cookies.set("av_session", token, {
     httpOnly: true,
     sameSite: "lax",

@@ -8,6 +8,7 @@ import { shareStoryCard } from "@/lib/story-card";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { LockGlyph } from "@/components/LockGlyph";
+import { shareUrl } from "@/lib/attribution";
 import { pillBand } from "@/lib/systems/verdict";
 import { spreadHint, verdictHeld } from "@/lib/reveal";
 import { TOPICS } from "@/lib/systems/catalog";
@@ -274,9 +275,24 @@ export function Result({
       .join("\n\n");
 
   const shareReading = async () => {
-    // The story card is the share: a 1080x1920 PNG drawn from the tokens, shared as a
-    // file where the client can take one and downloaded where it cannot. The text share
-    // stays as the fallback if drawing fails.
+    // Inside Telegram the share is the app itself: Telegram's own sheet, with the mini app
+    // link tagged so a share can be told from a profile link, and one plain line above it.
+    // A card cannot carry a link, and a link is what a friend can open.
+    const wa = (window as unknown as {
+      Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } };
+    }).Telegram?.WebApp;
+    if (wa?.openTelegramLink) {
+      try {
+        wa.openTelegramLink(shareUrl());
+        return;
+      } catch {
+        // A client that refuses the sheet falls through to the card below.
+      }
+    }
+
+    // Outside the client the story card is the share: a 1080x1920 PNG drawn from the
+    // tokens, shared as a file where the browser can take one and downloaded where it
+    // cannot. The text share stays as the fallback if drawing fails.
     if (verdict) {
       try {
         await shareStoryCard({
@@ -300,17 +316,11 @@ export function Result({
     }
     const text = readingText();
     try {
-      const wa = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
-      const url = `https://t.me/share/url?url=${encodeURIComponent("https://astroverse-lac.vercel.app")}&text=${encodeURIComponent(text.slice(0, 900))}`;
-      if (wa?.openTelegramLink) {
-        wa.openTelegramLink(url);
-        return;
-      }
       if (navigator.share) {
         void navigator.share({ title: verdict?.headline ?? reading.headline, text: text.slice(0, 900) });
         return;
       }
-      window.open(url, "_blank");
+      window.open(shareUrl(), "_blank");
     } catch {
       // A client that blocks sharing leaves the Save button as the fallback.
     }
