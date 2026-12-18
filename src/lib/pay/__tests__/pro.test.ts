@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FREE_METHODS, PRODUCT, isProMethod } from "../config";
 import { invoicePayer, invoiceSource, newInvoicePayload, signPro, verifyPro, webhookSecret } from "../server";
+import { SOURCE_TAG_MAX, cleanSource, parseSourceRecord } from "@/lib/attribution";
 import { SYSTEMS } from "@/lib/systems/catalog";
 
 describe("what is for sale", () => {
@@ -41,6 +42,34 @@ describe("the invoice payload", () => {
     expect(invoicePayer(payload)).toBe(9711580614);
     expect(invoiceSource(payload)).toBe("share");
     expect(payload.length).toBeLessThanOrEqual(128);
+  });
+
+  it("carries every tag the sign-in would accept, so a paid tag can always be read back", () => {
+    // The bug this guards: a tag accepted on the way in, carried into an invoice, paid for,
+    // and then refused by the parser at confirm - the buyer pays and does not unlock.
+    for (let length = 1; length <= SOURCE_TAG_MAX; length += 1) {
+      const tag = "a".repeat(length);
+      expect(cleanSource(tag)).toBe(tag);
+      const payload = newInvoicePayload(9711580614, tag);
+      expect(invoicePayer(payload)).toBe(9711580614);
+      expect(invoiceSource(payload)).toBe(tag);
+      expect(payload.length).toBeLessThanOrEqual(128);
+      // The confirm route's own test for a matching transaction.
+      const matched =
+        PRODUCT.stars === 199 &&
+        payload !== null &&
+        invoicePayer(payload) === 9711580614;
+      expect(matched).toBe(true);
+    }
+  });
+
+  it("refuses a tag one character over the limit before an invoice exists", () => {
+    const tooLong = "a".repeat(SOURCE_TAG_MAX + 1);
+    expect(cleanSource(tooLong)).toBeNull();
+    expect(parseSourceRecord(`${tooLong}|2026-12-18T11:05:00.000Z`)).toBeNull();
+    const payload = newInvoicePayload(9711580614, tooLong);
+    expect(invoiceSource(payload)).toBeNull();
+    expect(invoicePayer(payload)).toBe(9711580614);
   });
 
   it("drops a tag that is not a plain slug rather than carrying it", () => {

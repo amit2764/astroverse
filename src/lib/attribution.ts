@@ -24,11 +24,18 @@ export function shareUrl(link: string = APP_LINK, text: string = SHARE_TEXT): st
   return `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
 }
 
+/** The one limit on a source tag, used by the writer and by every parser. Two numbers here
+ *  is how a tag gets accepted at sign-in, carried into an invoice, paid for and then
+ *  refused at confirm: the buyer pays and does not unlock. */
+export const SOURCE_TAG_MAX = 32;
+
+export const SOURCE_TAG_PATTERN = `[A-Za-z0-9_-]{1,${SOURCE_TAG_MAX}}`;
+
 /** A tag is a short slug or nothing at all: anything else is dropped rather than stored. */
 export function cleanSource(value: string | null | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
-  return /^[A-Za-z0-9_-]{1,32}$/.test(trimmed) ? trimmed : null;
+  return new RegExp(`^${SOURCE_TAG_PATTERN}$`).test(trimmed) ? trimmed : null;
 }
 
 /** What is written down: the tag, and when it was first seen. Nothing else. */

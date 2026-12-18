@@ -3,6 +3,7 @@ import {
   APP_LINK,
   SHARE_SOURCE,
   SHARE_TEXT,
+  SOURCE_TAG_MAX,
   cleanSource,
   parseSourceRecord,
   shareUrl,
@@ -28,6 +29,9 @@ describe("the source tag", () => {
     expect(cleanSource("share")).toBe("share");
     expect(cleanSource("telegram_channel-1")).toBe("telegram_channel-1");
     expect(cleanSource("  share  ")).toBe("share");
+    // The limit is one number, shared with the invoice payload: a tag accepted here has to
+    // be readable back off the ledger when the payment arrives.
+    expect(cleanSource("a".repeat(SOURCE_TAG_MAX))).toBe("a".repeat(SOURCE_TAG_MAX));
   });
 
   it("drops anything that is not one", () => {
@@ -36,7 +40,7 @@ describe("the source tag", () => {
     expect(cleanSource(undefined)).toBeNull();
     expect(cleanSource("two words")).toBeNull();
     expect(cleanSource("../etc/passwd")).toBeNull();
-    expect(cleanSource("a".repeat(33))).toBeNull();
+    expect(cleanSource("a".repeat(SOURCE_TAG_MAX + 1))).toBeNull();
     expect(cleanSource("naïve")).toBeNull();
   });
 

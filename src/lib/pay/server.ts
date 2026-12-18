@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
-import { cleanSource } from "@/lib/attribution";
+import { SOURCE_TAG_PATTERN, cleanSource } from "@/lib/attribution";
 
 export const PRO_COOKIE = "av_pro";
 
@@ -42,7 +42,7 @@ export function newInvoicePayload(telegramId: number, source?: string | null): s
   return `avpro2:${telegramId}:${tag}:${crypto.randomBytes(6).toString("hex")}`;
 }
 
-const PAYLOAD_V2 = /^avpro2:(\d{1,20}):([A-Za-z0-9_-]{1,16}):[0-9a-f]{12}$/;
+const PAYLOAD_V2 = new RegExp(`^avpro2:(\\d{1,20}):(${SOURCE_TAG_PATTERN}):[0-9a-f]{12}$`);
 const PAYLOAD_V1 = /^avpro1:(\d{1,20}):[0-9a-f]{12}$/;
 
 /** The Telegram id an invoice payload belongs to, or null if it is not one of ours. */
