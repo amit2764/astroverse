@@ -12,6 +12,8 @@ import { drawKindOf, drawSeed } from "@/lib/draws";
 import { awardXp, loadProgress } from "@/lib/progress";
 import FixedBarGap from "@/components/FixedBarGap";
 import { cacheKey, readCached, writeCached } from "@/lib/reading-cache";
+import { isProMethod } from "@/lib/pay/config";
+import { LockGlyph } from "@/components/LockGlyph";
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
 const METHOD_KEY = "astroverse.method.v1";
@@ -55,6 +57,8 @@ export function Systems({
   onOpen,
   onDeepDive,
   onBack,
+  isPro,
+  onLocked,
 }: {
   topic: Topic;
   birth: BirthPayload | null;
@@ -66,13 +70,19 @@ export function Systems({
   onDeepDive: () => void;
   /** Close the topic and go back to the Readings deck. */
   onBack: () => void;
+  /** Whether this account has bought Pro. A locked method is still listed: a method that
+   *  exists one day and vanishes the next reads as a bug, so it stays and says why. */
+  isPro: boolean;
+  /** Opens the paywall, for a method this account has not bought. */
+  onLocked: () => void;
 }) {
   const methods = useMemo(() => SYSTEMS.filter((s) => !s.requiresName || hasName), [hasName]);
+  const open = (id: SystemId) => isPro || !isProMethod(id);
   const [selected, setSelected] = useState<SystemId>(() => {
     const remembered = rememberedMethod(topic.id);
-    if (remembered && methods.some((m) => m.id === remembered)) return remembered;
-    if (defaultSystem && methods.some((m) => m.id === defaultSystem)) return defaultSystem;
-    return methods[0]?.id ?? "western";
+    if (remembered && methods.some((m) => m.id === remembered) && open(remembered)) return remembered;
+    if (defaultSystem && methods.some((m) => m.id === defaultSystem) && open(defaultSystem)) return defaultSystem;
+    return methods.find((m) => open(m.id))?.id ?? "western";
   });
 
   useEffect(() => {
@@ -258,21 +268,33 @@ export function Systems({
           ref={strip}
           onScroll={updateFade}
         >
-          {methods.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              aria-selected={m.id === selected}
-              className="method-pill"
-              data-on={m.id === selected}
-              data-method-pill
-              onClick={() => setSelected(m.id)}
-            >
-              {m.label}
-            </button>
-          ))}
-          <button type="button" className="method-pill method-pill-compare" data-method-pill onClick={onDeepDive}>
+          {methods.map((m) => {
+            const locked = !open(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={m.id === selected}
+                className="method-pill"
+                data-on={m.id === selected}
+                data-locked={locked}
+                data-method-pill
+                onClick={() => (locked ? onLocked() : setSelected(m.id))}
+              >
+                {locked ? <LockGlyph className="method-lock" /> : null}
+                {m.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="method-pill method-pill-compare"
+            data-locked={!isPro}
+            data-method-pill
+            onClick={onDeepDive}
+          >
+            {!isPro ? <LockGlyph className="method-lock" /> : null}
             Compare all
           </button>
         </div>

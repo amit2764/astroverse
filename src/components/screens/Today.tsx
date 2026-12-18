@@ -4,6 +4,7 @@ import React, { startTransition, useEffect, useMemo, useState } from "react";
 import { EMPTY, alignmentOf, claimDay, claimedToday, loadProgress, rankOf, type ProgressState } from "@/lib/progress";
 import { fetchInsight } from "@/lib/insight-cache";
 import { haptic } from "@/lib/telegram";
+import { LockGlyph } from "@/components/LockGlyph";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
 import { todayBox, type TodayLine } from "@/lib/astrology/todaybox";
@@ -549,6 +550,8 @@ export function Today({
   onKundli,
   onCast,
   onTopic,
+  isPro,
+  onLockedPeriod,
 }: {
   birth: BirthPayload | null;
   period?: Period;
@@ -556,6 +559,10 @@ export function Today({
   onCast?: () => void;
   /** Opens the reading for one of the quick-tap questions under the expert card. */
   onTopic?: (topicId: "career" | "marriage" | "money") => void;
+  /** Whether this account has bought Pro: the week, the month and the year are behind it. */
+  isPro?: boolean;
+  /** Opens the paywall when a longer period is tapped without it. */
+  onLockedPeriod?: () => void;
 }) {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -761,19 +768,26 @@ export function Today({
           the same 20 as the gap above it. */}
       <div className={hasRemedy ? "seg-sticky mt-3" : "seg-sticky mt-5"}>
         <div className="seg" role="tablist" aria-label="Horoscope period">
-          {PERIODS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="tab"
-              aria-selected={option === period}
-              className="seg-item"
-              data-on={option === period}
-              onClick={() => setPeriod(option)}
-            >
-              {option}
-            </button>
-          ))}
+          {PERIODS.map((option) => {
+            // Today is free; the longer windows are Pro. The tab stays where it is and
+            // says so, because a period that disappears reads as a bug.
+            const locked = option !== "Daily" && !isPro;
+            return (
+              <button
+                key={option}
+                type="button"
+                role="tab"
+                aria-selected={option === period}
+                className="seg-item"
+                data-on={option === period}
+                data-locked={locked}
+                onClick={() => (locked ? onLockedPeriod?.() : setPeriod(option))}
+              >
+                {locked ? <LockGlyph className="seg-lock" /> : null}
+                {option}
+              </button>
+            );
+          })}
         </div>
       </div>
 

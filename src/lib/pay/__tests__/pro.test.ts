@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { FREE_METHODS, PRODUCT, isProMethod } from "../config";
+import { invoicePayer, newInvoicePayload, signPro, verifyPro, webhookSecret } from "../server";
+import { SYSTEMS } from "@/lib/systems/catalog";
+
+describe("what is for sale", () => {
+  it("is priced in Telegram Stars, one payment", () => {
+    expect(PRODUCT.currency).toBe("XTR");
+    expect(Number.isInteger(PRODUCT.stars)).toBe(true);
+    expect(PRODUCT.stars).toBeGreaterThan(0);
+  });
+
+  it("splits the sixteen methods into three free and thirteen paid", () => {
+    const free = SYSTEMS.filter((s) => !isProMethod(s.id));
+    const paid = SYSTEMS.filter((s) => isProMethod(s.id));
+    expect(free.map((s) => s.id).sort()).toEqual([...FREE_METHODS].sort());
+    expect(free).toHaveLength(3);
+    expect(paid).toHaveLength(13);
+  });
+
+  it("keeps the three chart methods free and every drawing method paid", () => {
+    expect(isProMethod("western")).toBe(false);
+    expect(isProMethod("vedic")).toBe(false);
+    expect(isProMethod("tarot")).toBe(false);
+    expect(isProMethod("celtic")).toBe(true);
+    expect(isProMethod("iching")).toBe(true);
+    expect(isProMethod("transits")).toBe(true);
+  });
+});
+
+describe("the invoice payload", () => {
+  it("names the payer and nothing else", () => {
+    const payload = newInvoicePayload(9711580614);
+    expect(invoicePayer(payload)).toBe(9711580614);
+    expect(payload.length).toBeLessThanOrEqual(128);
+  });
+
+  it("does not accept a payload it did not mint", () => {
+    expect(invoicePayer("")).toBeNull();
+    expect(invoicePayer(undefined)).toBeNull();
+    expect(invoicePayer("avpro1:9711580614:NOTHEX")).toBeNull();
+    expect(invoicePayer("avpro1::abcdef123456")).toBeNull();
+    expect(invoicePayer("something-else:1:abcdef123456")).toBeNull();
+  });
+});
+
+describe("the entitlement", () => {
+  it("round-trips a payment into a grant", () => {
+    const token = signPro({ telegramId: 9711580614, charge: "charge-1" });
+    expect(token).toBeTruthy();
+    expect(verifyPro(token)).toEqual({ telegramId: 9711580614, charge: "charge-1" });
+  });
+
+  it("refuses a token that was edited, emptied or signed elsewhere", () => {
+    const token = signPro({ telegramId: 9711580614, charge: "charge-1" })!;
+    const sig = token.split(".")[1];
+    const other = Buffer.from(JSON.stringify({ telegramId: 1, charge: "x", exp: 9999999999 })).toString("base64url");
+    expect(verifyPro(`${other}.${sig}`)).toBeNull();
+    expect(verifyPro(`x.${"a".repeat(sig.length)}`)).toBeNull();
+    expect(verifyPro("")).toBeNull();
+    expect(verifyPro(null)).toBeNull();
+  });
+
+  it("expires", () => {
+    const token = signPro({ telegramId: 1, charge: "c" }, -10);
+    expect(token).toBeTruthy();
+    expect(verifyPro(token)).toBeNull();
+  });
+});
+
+describe("the webhook secret", () => {
+  it("is derived from the bot token, so a different bot cannot sign for this one", () => {
+    const a = webhookSecret("123:AAA");
+    const b = webhookSecret("123:BBB");
+    expect(a).toHaveLength(48);
+    expect(a).not.toBe(b);
+    expect(webhookSecret("123:AAA")).toBe(a);
+  });
+});

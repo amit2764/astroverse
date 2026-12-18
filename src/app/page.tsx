@@ -77,6 +77,10 @@ import { Banner, Spinner } from "@/components/ui";
 import { initTheme, setTheme, useTheme } from "@/lib/theme";
 import { cacheKey, readCached, writeCached } from "@/lib/reading-cache";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { ProSheet } from "@/components/ProSheet";
+import { LockGlyph } from "@/components/LockGlyph";
+import { initPro, openPaywall, usePro } from "@/lib/pro";
+import { isProMethod } from "@/lib/pay/config";
 
 type Step = "welcome" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
 
@@ -95,6 +99,8 @@ function Splash() {
 export default function Page() {
   const app = useApp();
   const tg = useTelegramState();
+  const pro = usePro();
+  const isPro = pro.status === "pro";
   const [step, setStep] = useState<Step>("today");
   /** Whether the reading detail must not draw its own back row: the native one is in charge.
    *  Set where the native button is turned on, so there is one source of truth and no polling. */
@@ -136,6 +142,7 @@ export default function Page() {
     if (look === "b" || look === "a") document.documentElement.dataset.look = look;
     initTheme();
     hydrate();
+    initPro();
     // The screens behind the tab bar are separate chunks. Fetch them while the app is idle
     // after the first paint, so the first tap on Kundli or Match is a render and not a wait
     // for a script.
@@ -544,7 +551,9 @@ export default function Page() {
             hasName={Boolean(app.profile?.name)}
             defaultSystem={app.profile?.system}
             onOpen={(system) => void openSystem(system)}
-            onDeepDive={() => setStep("deepdive")}
+            onDeepDive={() => (isPro ? setStep("deepdive") : openPaywall("compare"))}
+            isPro={isPro}
+            onLocked={() => openPaywall("method")}
           />
         ) : null}
 
@@ -553,7 +562,11 @@ export default function Page() {
             {reading ? (
               <Result
                 reading={reading}
-                methods={methodsForReadings}
+                methods={methodsForReadings.map((method) => ({
+                  id: method.id,
+                  label: method.label,
+                  locked: !isPro && isProMethod(method.id),
+                }))}
                 onSelect={(system) => void openSystem(system as SystemId)}
                 onRedraw={() => {
                   // A deliberate redraw is the one thing that throws the stored draw away.
@@ -562,6 +575,7 @@ export default function Page() {
                   void openSystem(reading.system);
                 }}
                 onBack={() => setStep("systems")}
+                onLocked={() => openPaywall("method")}
                 onChangeTopic={() => setStep("landing")}
                 onLearn={() => {
                   setLearnSystem(reading.system);
@@ -598,6 +612,8 @@ export default function Page() {
           <Today
             birth={birthPayload}
             period={todayPeriod}
+            isPro={isPro}
+            onLockedPeriod={() => openPaywall("period")}
             onKundli={() => setStep("kundli")}
             onCast={() => setStep("birth")}
             onTopic={(id) => {
@@ -636,7 +652,12 @@ export default function Page() {
             { key: "today", label: "Today", icon: Sun, go: () => setStep("today") },
             { key: "readings", label: "Readings", icon: Compass, go: () => (topic ? closeTopic() : setStep("landing")) },
             { key: "kundli", label: "Kundli", icon: Moon, go: () => setStep("kundli") },
-            { key: "match", label: "Match", icon: Heart, go: () => setStep("match") },
+            {
+              key: "match",
+              label: "Match",
+              icon: Heart,
+              go: () => (isPro ? setStep("match") : openPaywall("match")),
+            },
           ].map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -658,7 +679,10 @@ export default function Page() {
                 <span className="nav-disc">
                   <Icon strokeWidth={1.6} />
                 </span>
-                <span className="nav-label">{item.label}</span>
+                <span className="nav-label">
+                  {item.label}
+                  {item.key === "match" && !isPro ? <LockGlyph className="nav-lock" /> : null}
+                </span>
               </button>
             );
           })}
@@ -679,6 +703,8 @@ export default function Page() {
         </div>
       </nav>
       )}
+
+      <ProSheet />
 
       {sheetOpen ? (
         <div
@@ -713,6 +739,24 @@ export default function Page() {
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
               <span className="block h-full rounded-full bg-[var(--badge-yes-text)]" style={{ width: `${Math.round(rank.progress * 100)}%` }} />
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+              <span className="t-meta font-semibold text-[var(--text)]">AstroVerse Pro</span>
+              {isPro ? (
+                <span className="t-meta text-[var(--muted)]">Unlocked</span>
+              ) : (
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    setSheetOpen(false);
+                    openPaywall("settings");
+                  }}
+                >
+                  {pro.status === "unavailable" ? "Not set up" : `Unlock · ${pro.price} Stars`}
+                </button>
+              )}
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">

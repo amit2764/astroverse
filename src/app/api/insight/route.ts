@@ -14,6 +14,7 @@ import { buildPeriods } from "@/lib/systems/periods";
 import { dashaSequence } from "@/lib/systems/lore";
 import { kundliGlance, matchGlance } from "@/lib/systems/glance";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { isProRequest } from "@/lib/pay/server";
 
 const BirthSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -54,6 +55,16 @@ export async function POST(req: NextRequest) {
   }
 
   const { birth, partner, kind } = parsed;
+  const pro = isProRequest(req);
+
+  // Match is a Pro feature: two charts read against each other is the paid depth, and it
+  // is refused here rather than only hidden on the screen.
+  if (kind === "match" && !pro) {
+    return NextResponse.json(
+      { error: "Match is part of AstroVerse Pro.", locked: true },
+      { status: 402 }
+    );
+  }
   if (!isValidTimeZone(birth.timeZone)) {
     return NextResponse.json({ error: `Unknown timezone: ${birth.timeZone}` }, { status: 400 });
   }
@@ -128,7 +139,11 @@ export async function POST(req: NextRequest) {
       const key = cacheKey("today", parsed.birth);
       const hit = dayCache.get(key);
       if (hit && Date.now() - hit.at < DAY_TTL) {
-        return NextResponse.json(hit.body, { headers: { "x-cache": "hit" } });
+        // The cached body is shared between accounts, so the paid part is taken out of the
+        // copy rather than out of the cache.
+        return NextResponse.json(pro ? hit.body : { ...(hit.body as Record<string, unknown>), periods: undefined }, {
+          headers: { "x-cache": "hit" },
+        });
       }
       const ayanamsa = sidereal.ayanamsaDegrees ?? 0;
       const snapshot = daySnapshot(sidereal, now, sidereal.houses.length === 12, ayanamsa);
@@ -178,7 +193,7 @@ export async function POST(req: NextRequest) {
       };
       dayCache.set(key, { at: Date.now(), body });
       if (dayCache.size > 200) dayCache.delete(dayCache.keys().next().value as string);
-      return NextResponse.json(body);
+      return NextResponse.json(pro ? body : { ...body, periods: undefined });
     }
 
     if (kind === "match") {

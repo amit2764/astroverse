@@ -5184,3 +5184,73 @@ input[type="radio"],
 .method-row-open {
   touch-action: manipulation;
 }
+
+/* ---------------------------------------------------------------- Pro gates */
+
+/* What Pro opens is still listed, where it always was, with the padlock on the thing
+   itself: a method that vanishes reads as a bug, and a locked row that says why is the
+   only honest way to hide a feature. */
+.method-pill[data-locked="true"] {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.method-pill[data-locked="true"] .method-lock,
+.seg-item[data-locked="true"] .seg-lock {
+  /* Tailwind's reset makes every svg a block, so the lock would sit on a line of its own
+     above the word it belongs to. */
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -1px;
+  opacity: 0.8;
+}
+
+.seg-item[data-locked="true"] {
+  color: var(--muted);
+}
+
+/* The tab that needs Pro says so beside its own name, in the label's own ink: a badge on
+   the disc competes with the icon and reads as a notification. */
+.nav-label .nav-lock {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 3px;
+  vertical-align: -1px;
+  opacity: 0.8;
+}
+
+/* The agreement Telegram requires before a digital purchase: a real tick in its own
+   bordered row, not a line of text, so the buyer does something before the invoice opens. */
+.terms-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: var(--type-meta);
+  line-height: 1.45;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.terms-agree input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+.terms-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

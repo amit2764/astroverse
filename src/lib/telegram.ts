@@ -66,6 +66,8 @@ interface WebApp {
   disableVerticalSwipes?: () => void;
   enableClosingConfirmation?: () => void;
   disableClosingConfirmation?: () => void;
+  /** Opens a payment invoice. The callback reports "paid", "cancelled", "failed" or "pending". */
+  openInvoice?: (url: string, callback?: (status: string) => void) => void;
   BackButton?: BackButton;
   HapticFeedback?: {
     impactOccurred: (style: "light" | "medium" | "heavy" | "rigid" | "soft") => void;
@@ -282,6 +284,23 @@ export function setClosingConfirmation(enabled: boolean) {
 
 export function closeMiniApp() {
   wa?.close();
+}
+
+/** The signed blob that proves who is using the mini app, or null outside the client. */
+export function telegramInitData(): string | null {
+  const app = wa ?? getWebApp();
+  return app?.initData && app.initData.length > 0 ? app.initData : null;
+}
+
+/** Telegram's own payment sheet. A client too old to have it is told so through the same
+ *  callback the sheet would have used. */
+export function openInvoiceLink(url: string, callback: (status: string) => void) {
+  const app = wa ?? getWebApp();
+  if (!app?.openInvoice) {
+    callback("unsupported");
+    return;
+  }
+  safeCall(() => app.openInvoice?.(url, callback));
 }
 
 export function isInTelegram(): boolean {

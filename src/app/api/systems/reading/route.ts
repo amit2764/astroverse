@@ -19,6 +19,8 @@ import { jaiminiReading, prashnaReading } from "@/lib/systems/content-jaimini-pr
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { seededRandom } from "@/lib/draws";
 import { DISCLAIMER } from "@/lib/systems/readings";
+import { isProMethod } from "@/lib/pay/config";
+import { isProRequest } from "@/lib/pay/server";
 
 const BirthSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -52,6 +54,15 @@ export async function POST(req: NextRequest) {
   }
 
   const { birth, topic: topicId, system, drawSeed } = parsed;
+
+  // The gate is here as well as on the screen: a locked method is not computed for an
+  // account that has not bought it, whatever the browser asks for.
+  if (isProMethod(system) && !isProRequest(req)) {
+    return NextResponse.json(
+      { error: "That method is part of AstroVerse Pro.", locked: true },
+      { status: 402 }
+    );
+  }
   // One generator per request: seeded when the client sent the stored draw's seed, so a
   // reading redrawn from the same state gives the same cards, and cryptographic otherwise.
   const rand = drawSeed === undefined ? Math.random : seededRandom(drawSeed);

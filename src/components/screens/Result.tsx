@@ -7,6 +7,7 @@ import { RevealRow, TarotSpread } from "@/components/TarotCard";
 import { shareStoryCard } from "@/lib/story-card";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
+import { LockGlyph } from "@/components/LockGlyph";
 import { pillBand } from "@/lib/systems/verdict";
 import { spreadHint, verdictHeld } from "@/lib/reveal";
 import { TOPICS } from "@/lib/systems/catalog";
@@ -144,10 +145,11 @@ export function Result({
   onChangeTopic,
   onLearn,
   onRedraw,
+  onLocked,
 }: {
   reading: SystemReading;
   /** Every method this topic offers, so the strip can move the reading without going back. */
-  methods: { id: string; label: string }[];
+  methods: { id: string; label: string; locked?: boolean }[];
   onSelect: (system: string) => void;
   onBack: () => void;
   /** Inside Telegram the app draws its own header and back button, so the custom row and
@@ -157,6 +159,8 @@ export function Result({
   onLearn: () => void;
   /** Draws the spread again, which is a new draw and not a replay of this one. */
   onRedraw?: () => void;
+  /** Opens the paywall for a method this account has not bought. */
+  onLocked?: () => void;
 }) {
   // Sections that only said what the reading cannot answer are gone from every screen.
   const sections = reading.sections.filter((sec) => !/cannot answer/i.test(sec.title));
@@ -360,9 +364,11 @@ export function Result({
                 aria-selected={method.id === reading.system}
                 className="method-pill"
                 data-on={method.id === reading.system}
+                data-locked={method.locked === true}
                 data-method-pill
-                onClick={() => onSelect(method.id)}
+                onClick={() => (method.locked ? onLocked?.() : onSelect(method.id))}
               >
+                {method.locked ? <LockGlyph className="method-lock" /> : null}
                 {method.label}
               </button>
             ))}

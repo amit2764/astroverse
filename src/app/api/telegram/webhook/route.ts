@@ -1,0 +1,107 @@
+import crypto from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { PRODUCT } from "@/lib/pay/config";
+import { APP_URL, botToken, invoicePayer, webhookSecret } from "@/lib/pay/server";
+import { bot, type TelegramUpdate } from "@/lib/pay/bot-api";
+
+/** The support and terms text Telegram requires of a bot that sells Stars, kept in one
+ *  place so the paywall, the bot replies and the invoice all say the same thing. */
+const SUPPORT =
+  "AstroVerse Pro is one payment of 199 Stars. There is no renewal and nothing is charged again.\n\n" +
+  "For a refund or any problem with a payment, write here or to @Ak2764 and it is looked at.\n\n" +
+  "Telegram support cannot help with purchases made in this bot.";
+
+const TERMS =
+  "AstroVerse Pro: one payment of 199 Stars, one time. No subscription, no renewal.\n\n" +
+  "It opens the thirteen methods beyond Western, Vedic and Tarot, the ruling that compares " +
+  "every method, Match, and the weekly, monthly and yearly readings in Today.\n\n" +
+  "The readings are for guidance. They are not medical, legal or financial advice.\n\n" +
+  "Refunds and payment questions: /paysupport.";
+
+function openKeyboard() {
+  return { inline_keyboard: [[{ text: "Open AstroVerse", web_app: { url: APP_URL } }]] };
+}
+
+export async function POST(req: NextRequest) {
+  const token = botToken();
+  if (!token) {
+    return NextResponse.json({ ok: false }, { status: 503 });
+  }
+
+  // Telegram signs every call with the secret we registered. Anything else is not Telegram.
+  const expected = webhookSecret(token);
+  const given = req.headers.get("x-telegram-bot-api-secret-token") ?? "";
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return NextResponse.json({ ok: false }, { status: 401 });
+  }
+
+  let update: TelegramUpdate;
+  try {
+    update = (await req.json()) as TelegramUpdate;
+  } catch {
+    return NextResponse.json({ ok: true });
+  }
+
+  // The checkout has to be answered within ten seconds or the payment fails, so it is
+  // answered first and with the fewest steps in front of it.
+  const query = update.pre_checkout_query;
+  if (query?.id) {
+    const payer = invoicePayer(query.invoice_payload);
+    const ok =
+      query.currency === PRODUCT.currency &&
+      query.total_amount === PRODUCT.stars &&
+      payer !== null &&
+      payer === query.from?.id;
+    await bot(token, "answerPreCheckoutQuery", {
+      pre_checkout_query_id: query.id,
+      ok,
+      ...(ok ? {} : { error_message: "This invoice is not for this account." }),
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  const message = update.message;
+  const payment = message?.successful_payment;
+  if (payment && message?.chat?.id) {
+    const payer = invoicePayer(payment.invoice_payload);
+    const ours =
+      payer !== null &&
+      payer === message.from?.id &&
+      payment.currency === PRODUCT.currency &&
+      payment.total_amount === PRODUCT.stars;
+    if (ours) {
+      // The payment is the record; this message is how the person learns it landed, and
+      // the app itself confirms against the same ledger when it opens.
+      await bot(token, "sendMessage", {
+        chat_id: message.chat.id,
+        text: "Pro is on. Every method, the ruling that compares them, Match and the year ahead are open.",
+        reply_markup: openKeyboard(),
+      });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
+  const text = (message?.text ?? "").trim().toLowerCase();
+  if (message?.chat?.id && text.startsWith("/")) {
+    const command = text.split(/[\s@]/)[0];
+    const reply =
+      command === "/paysupport" || command === "/support"
+        ? SUPPORT
+        : command === "/terms"
+          ? TERMS
+          : command === "/start"
+            ? "AstroVerse: one birth chart, and the question you are carrying.\n\nToday's reading and your own chart are free. Pro opens the other thirteen methods, the ruling that compares them, Match, and the year ahead."
+            : null;
+    if (reply) {
+      await bot(token, "sendMessage", {
+        chat_id: message.chat.id,
+        text: reply,
+        ...(command === "/start" ? { reply_markup: openKeyboard() } : {}),
+      });
+    }
+  }
+
+  return NextResponse.json({ ok: true });
+}
