@@ -93,11 +93,16 @@ export function verifyPro(token: string | undefined | null): ProGrant | null {
     const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as {
       telegramId?: number;
       charge?: string;
+      source?: string;
       exp?: number;
     };
     if (!parsed?.exp || parsed.exp < Math.floor(Date.now() / 1000)) return null;
     if (typeof parsed.telegramId !== "number" || !parsed.charge) return null;
-    return { telegramId: parsed.telegramId, charge: parsed.charge };
+    return {
+      telegramId: parsed.telegramId,
+      charge: parsed.charge,
+      ...(typeof parsed.source === "string" ? { source: parsed.source } : {}),
+    };
   } catch {
     return null;
   }
