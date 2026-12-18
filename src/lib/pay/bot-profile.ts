@@ -28,17 +28,36 @@ export const COMMANDS: BotCommand[] = [
   { command: "terms", description: "What Pro is and what it costs" },
 ];
 
+/**
+ * Commands are written and read on the default scope, named on both calls. Left unnamed,
+ * the pair depends on Telegram treating "no scope" as the default scope on both sides, and
+ * a write that lands on one scope while the read looks at another comes back as an empty
+ * menu that is not there. Naming it removes that whole class of mismatch, and the default
+ * scope is the one that shows in a private chat with the bot: the scope is never widened to
+ * groups or all chats.
+ */
+export const DEFAULT_COMMAND_SCOPE = { type: "default" } as const;
+
 export interface ProfileReport {
   shortDescription: { set: boolean; value: string | null; matches: boolean; error?: string };
   description: { set: boolean; value: string | null; matches: boolean; error?: string };
-  commands: { set: boolean; value: string[]; matches: boolean; error?: string };
+  commands: {
+    set: boolean;
+    value: string[];
+    matches: boolean;
+    /** The scope written and read, so a mismatch can be read off the response. */
+    scope: string;
+    /** How many times the list was read back before the answer was reported. */
+    attempts: number;
+    error?: string;
+  };
 }
 
 export async function setBotProfile(token: string): Promise<ProfileReport> {
   const report: ProfileReport = {
     shortDescription: { set: false, value: null, matches: false },
     description: { set: false, value: null, matches: false },
-    commands: { set: false, value: [], matches: false },
+    commands: { set: false, value: [], matches: false, scope: DEFAULT_COMMAND_SCOPE.type, attempts: 0 },
   };
 
   const short = await bot<boolean>(token, "setMyShortDescription", { short_description: SHORT_DESCRIPTION });
@@ -69,20 +88,33 @@ export async function setBotProfile(token: string): Promise<ProfileReport> {
     }
   }
 
-  const list = await bot<boolean>(token, "setMyCommands", { commands: COMMANDS });
+  const list = await bot<boolean>(token, "setMyCommands", {
+    commands: COMMANDS,
+    scope: DEFAULT_COMMAND_SCOPE,
+  });
   if (!list.ok) {
     report.commands.error = list.description;
   } else {
     report.commands.set = true;
-    const read = await bot<{ commands?: BotCommand[] }>(token, "getMyCommands");
-    if (read.ok) {
-      const held = (read.result?.commands ?? []).map((c) => c.command);
-      report.commands.value = held;
-      report.commands.matches =
-        held.length === COMMANDS.length && COMMANDS.every((c, i) => held[i] === c.command);
-    } else {
-      report.commands.error = read.description;
+    // A command list can be served from a cache for a moment after the write, so an empty
+    // read is checked again before it is reported as the truth.
+    let held: string[] = [];
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const read = await bot<{ commands?: BotCommand[] }>(token, "getMyCommands", {
+        scope: DEFAULT_COMMAND_SCOPE,
+      });
+      if (!read.ok) {
+        report.commands.error = read.description;
+        break;
+      }
+      held = (read.result?.commands ?? []).map((c) => c.command);
+      report.commands.attempts = attempt + 1;
+      if (held.length === COMMANDS.length) break;
+      await new Promise((resolve) => setTimeout(resolve, 500));
     }
+    report.commands.value = held;
+    report.commands.matches =
+      held.length === COMMANDS.length && COMMANDS.every((c, i) => held[i] === c.command);
   }
 
   return report;
