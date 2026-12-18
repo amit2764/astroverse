@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { startTransition, useCallback, useEffect, useRef, useState } from "react";
 /** The six icons the tab bar and the sheet use, drawn inline so the first
  *  screen does not carry an icon library to render them. */
 type IconProps = { className?: string; strokeWidth?: number };
@@ -74,6 +74,8 @@ import AppHeader from "@/components/AppHeader";
 import { clearDraw, drawKindOf, drawSeed } from "@/lib/draws";
 import { alignmentOf, loadProgress, rankOf } from "@/lib/progress";
 import { Banner, Spinner } from "@/components/ui";
+import { initTheme, setTheme, useTheme } from "@/lib/theme";
+import { cacheKey, readCached, writeCached } from "@/lib/reading-cache";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
 type Step = "welcome" | "landing" | "birth" | "systems" | "result" | "chart" | "learn" | "today" | "kundli" | "match" | "deepdive";
@@ -124,7 +126,7 @@ export default function Page() {
   }, [sheetOpen]);
   const [formDirty, setFormDirty] = useState(false);
   const [learnSystem, setLearnSystem] = useState<SystemId | null>(null);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+
   // Set when he takes the sky without a chart. It keeps the shell from sending
   // him back to the landing screen on every render.
   const [skyFirst, setSkyFirst] = useState(false);
@@ -132,20 +134,29 @@ export default function Page() {
   useEffect(() => {
     const look = new URLSearchParams(window.location.search).get("look");
     if (look === "b" || look === "a") document.documentElement.dataset.look = look;
-    initTelegram();
+    initTheme();
     hydrate();
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem("astroverse.theme.v1");
-    } catch {
-      // Storage can be blocked inside a WebView; the app still has to open.
-      stored = null;
-    }
-    const next = stored === "dark" ? "dark" : "light";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    document.documentElement.dataset.scheme = next;
-    document.documentElement.style.setProperty("color-scheme", next);
+    // The screens behind the tab bar are separate chunks. Fetch them while the app is idle
+    // after the first paint, so the first tap on Kundli or Match is a render and not a wait
+    // for a script.
+    const idle: (cb: () => void) => number =
+      typeof window.requestIdleCallback === "function"
+        ? (cb) => window.requestIdleCallback(cb, { timeout: 2500 })
+        : (cb) => window.setTimeout(cb, 600);
+    const warm = idle(() => {
+      void import("@/components/screens/Landing");
+      void import("@/components/screens/Systems");
+      void import("@/components/screens/Result");
+      void import("@/components/screens/Today");
+      void import("@/components/screens/KundliScreen");
+      void import("@/components/screens/Match");
+      void import("@/components/screens/DeepDive");
+      void import("@/components/screens/Learn");
+    });
+    return () => {
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(warm);
+      else window.clearTimeout(warm);
+    };
   }, []);
 
   // Escape closes the settings sheet, the way a sheet is expected to behave.
@@ -157,27 +168,6 @@ export default function Page() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [sheetOpen]);
-
-  const chooseTheme = (next: "light" | "dark") => {
-    haptic("light");
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    document.documentElement.dataset.scheme = next;
-    document.documentElement.style.setProperty("color-scheme", next);
-    try {
-      window.localStorage.setItem("astroverse.theme.v1", next);
-    } catch {
-      // A blocked storage still leaves the choice in memory for this session.
-    }
-    const chrome = next === "dark" ? "#1f1712" : "#f7f2e8";
-    try {
-      const wa = (window as unknown as { Telegram?: { WebApp?: { setHeaderColor?: (c: string) => void; setBackgroundColor?: (c: string) => void } } }).Telegram?.WebApp;
-      wa?.setHeaderColor?.(chrome);
-      wa?.setBackgroundColor?.(chrome);
-    } catch {
-      // Older clients do not expose these.
-    }
-  };
 
   const view: Step | "splash" = !app.hydrated ? "splash" : step;
 
@@ -392,37 +382,47 @@ export default function Page() {
       return;
     }
 
+    const drawKind = drawKindOf(system);
+    const birth = {
+      name: app.profile.name ?? null,
+      birthDate: app.profile.date,
+      birthTime: app.profile.timeUnknown ? null : app.profile.time,
+      birthTimeUnknown: app.profile.timeUnknown,
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+      timeZone: coords.timeZone,
+    };
+    const seed = drawKind ? drawSeed(topic.id, drawKind) : undefined;
+    const key = cacheKey(["reading", birth, topic.id, system, seed ?? null]);
+
     setReadingFor(system);
     setReadingError(null);
-    setReading(null);
     setStep("result");
-    const drawKind = drawKindOf(system);
+
+    // An answer this device already has is shown without a round trip.
+    const held = readCached<SystemReading>(key);
+    if (held) {
+      setReading(held);
+      setReadingFor(null);
+      return;
+    }
+    setReading(null);
     try {
       const res = await fetch("/api/systems/reading", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          birth: {
-            name: app.profile.name ?? null,
-            birthDate: app.profile.date,
-            birthTime: app.profile.timeUnknown ? null : app.profile.time,
-            birthTimeUnknown: app.profile.timeUnknown,
-            latitude: coords.latitude,
-            longitude: coords.longitude,
-            timeZone: coords.timeZone,
-          },
-          topic: topic.id,
-          system,
-          drawSeed: drawKind ? drawSeed(topic.id, drawKind) : undefined,
-        }),
+        body: JSON.stringify({ birth, topic: topic.id, system, drawSeed: seed }),
       });
       const data = (await res.json()) as { reading?: SystemReading; error?: string };
       if (!res.ok || !data.reading) {
         setReadingError(data.error ?? "That reading did not come through.");
         return;
       }
+      writeCached(key, data.reading);
       haptic("success");
-      setReading(data.reading);
+      // The method pill and the topic header have already moved; the long card arrives in
+      // the next pass rather than holding the frame the tap asked for.
+      startTransition(() => setReading(data.reading!));
     } catch {
       setReadingError("Network problem while building the reading.");
     } finally {
@@ -500,7 +500,7 @@ export default function Page() {
           // above it and the theme switch has to be reachable.
           <div className="h-[var(--safe-top)]" aria-hidden />
         ) : (
-          <AppHeader theme={theme} onTheme={chooseTheme} />
+          <AppHeader />
         )}
 
         {view === "welcome" ? (
@@ -539,8 +539,6 @@ export default function Page() {
           <Systems
             topic={topic}
             birth={birthPayload}
-            theme={theme}
-            onTheme={chooseTheme}
             nativeBack={nativeBack}
             onBack={closeTopic}
             hasName={Boolean(app.profile?.name)}
@@ -557,8 +555,6 @@ export default function Page() {
                 reading={reading}
                 methods={methodsForReadings}
                 onSelect={(system) => void openSystem(system as SystemId)}
-                theme={theme}
-                onTheme={chooseTheme}
                 onRedraw={() => {
                   // A deliberate redraw is the one thing that throws the stored draw away.
                   const kind = drawKindOf(reading.system);
@@ -715,19 +711,7 @@ export default function Page() {
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
               <span className="t-meta font-semibold text-[var(--text)]">Reading theme</span>
-              <span className="flex gap-1.5">
-                {(["light", "dark"] as const).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => chooseTheme(option)}
-                    aria-pressed={theme === option}
-                    className={`chip ${theme === option ? "chip-active" : ""}`}
-                  >
-                    {option === "light" ? "Paper" : "Night"}
-                  </button>
-                ))}
-              </span>
+              <ThemeChoice />
             </div>
 
             {app.profile ? (
@@ -790,6 +774,30 @@ export default function Page() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** The two theme chips in the settings sheet. They read the theme themselves, so the sheet
+ *  and the page behind it are not re-rendered when one of them is tapped. */
+function ThemeChoice() {
+  const theme = useTheme();
+  return (
+    <span className="flex gap-1.5">
+      {(["light", "dark"] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          onClick={() => {
+            setTheme(option);
+            haptic("light");
+          }}
+          aria-pressed={theme === option}
+          className={`chip ${theme === option ? "chip-active" : ""}`}
+        >
+          {option === "light" ? "Paper" : "Night"}
+        </button>
+      ))}
+    </span>
   );
 }
 

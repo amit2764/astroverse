@@ -139,8 +139,6 @@ export function Result({
   reading,
   methods,
   onSelect,
-  theme,
-  onTheme,
   onBack,
   nativeBack = false,
   onChangeTopic,
@@ -151,8 +149,6 @@ export function Result({
   /** Every method this topic offers, so the strip can move the reading without going back. */
   methods: { id: string; label: string }[];
   onSelect: (system: string) => void;
-  theme: "light" | "dark";
-  onTheme: (next: "light" | "dark") => void;
   onBack: () => void;
   /** Inside Telegram the app draws its own header and back button, so the custom row and
    *  the theme control step out of the way and the title moves up under it. */
@@ -343,7 +339,7 @@ export function Result({
           <h1 className="app-header-title serif">{reading.topicLabel}</h1>
           <p className="app-header-sub">{topicMeta?.blurb ?? reading.systemLabel}</p>
         </div>
-        {nativeBack ? null : <ThemePill theme={theme} onTheme={onTheme} />}
+        {nativeBack ? null : <ThemePill />}
       </header>
 
       {/* The methods, left aligned from the first one, the active pill filled. */}

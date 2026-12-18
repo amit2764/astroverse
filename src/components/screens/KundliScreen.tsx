@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { startTransition, useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
 import type { Kundli } from "@/lib/astrology/kundli";
 import type { BirthPayload } from "./Today";
@@ -9,6 +9,7 @@ import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
 import { GlanceCardView } from "@/components/GlanceCard";
 import type { KundliGlance } from "@/lib/systems/glance";
+import { cacheKey, readCached, writeCached } from "@/lib/reading-cache";
 
 /** A locale-aware count with a plain fallback: a WebView without the locale
  *  data must not be able to throw mid-render. */
@@ -33,6 +34,15 @@ export function KundliScreen({
 
   useEffect(() => {
     if (!birth) return;
+    const key = cacheKey(["kundli", birth, new Date().toDateString()]);
+    // The kundli is the same chart all day, so a device that has seen it opens the tab
+    // without asking the server again.
+    const held = readCached<{ kundli: Kundli; glance: KundliGlance | null }>(key);
+    if (held) {
+      setData(held.kundli);
+      setGlance(held.glance);
+      return;
+    }
     let live = true;
     (async () => {
       try {
@@ -44,8 +54,13 @@ export function KundliScreen({
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "Could not build the kundli.");
         if (live) {
-          setData(json.kundli as Kundli);
-          setGlance((json.glance as KundliGlance) ?? null);
+          writeCached(key, { kundli: json.kundli as Kundli, glance: (json.glance as KundliGlance) ?? null });
+          const kundli = json.kundli as Kundli;
+          const glance = (json.glance as KundliGlance) ?? null;
+          startTransition(() => {
+            setData(kundli);
+            setGlance(glance);
+          });
         }
       } catch (err) {
         if (live) setError(err instanceof Error ? err.message : "Something went wrong.");

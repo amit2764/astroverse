@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { startTransition, useEffect, useMemo, useState } from "react";
 import { EMPTY, alignmentOf, claimDay, claimedToday, loadProgress, rankOf, type ProgressState } from "@/lib/progress";
 import { fetchInsight } from "@/lib/insight-cache";
 import { haptic } from "@/lib/telegram";
@@ -588,7 +588,9 @@ export function Today({
     (async () => {
       try {
         const json = await fetchInsight<Payload>(birth, "today");
-        if (live) setData(json);
+        // The tab that opened this screen has already flipped. A long screen is drawn in a
+        // lower-priority pass, so its size never holds the frame the tap asked for.
+        if (live) startTransition(() => setData(json));
       } catch (err) {
         if (live) setError(err instanceof Error ? err.message : "Something went wrong.");
       }
@@ -607,7 +609,7 @@ export function Today({
         const res = await fetch(`/day/${day}.json`);
         if (res.ok) {
           const json = (await res.json()) as { panchang: Panchang };
-          if (live) setPanchang(json.panchang);
+          if (live) startTransition(() => setPanchang(json.panchang));
         } else {
           const json = await fetchInsight<{ panchang: Panchang }>(birth, "panchang");
           if (live) setPanchang(json.panchang);

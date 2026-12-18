@@ -4813,3 +4813,53 @@ html[data-has-profile] .prerender-frame {
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* ---------------------------------------------------------------------------
+   Tap response.
+
+   Every control answers the finger in the frame it lands on. Two rules do that:
+   no double-tap zoom to wait out (touch-action), and a pressed state that changes
+   paint and a composited transform only, never layout, so the control shows it was
+   hit before any of the work the tap starts has run.
+--------------------------------------------------------------------------- */
+button,
+a,
+[role="tab"],
+label,
+select,
+summary,
+input[type="checkbox"],
+input[type="radio"],
+.nav-item,
+.nav-disc,
+.theme-pill,
+.method-pill,
+.seg-item,
+.chip,
+.method-link,
+.cat-card,
+.expert-chip,
+.topic-card {
+  touch-action: manipulation;
+}
+
+.nav-item:active .nav-disc {
+  transform: scale(0.92);
+  background: var(--surface-2);
+}
+
+.nav-item[data-active="true"]:active .nav-disc {
+  background: var(--accent);
+}
+
+.theme-pill:active,
+.method-pill:active,
+.seg-item:active,
+.chip:active {
+  transform: scale(0.96);
+}
+
+.method-link:active,
+.topic-card:active {
+  opacity: 0.65;
+}

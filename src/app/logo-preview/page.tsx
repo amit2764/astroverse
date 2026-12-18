@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import AstroLogo from "../../components/AstroLogo";
 import AppHeader from "../../components/AppHeader";
+import { initTheme, useTheme } from "../../lib/theme";
 
 export default function LogoPreview() {
-    const [theme, setTheme] = useState<"light" | "dark">("light");
+    const theme = useTheme();
     useEffect(() => {
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.setProperty("color-scheme", theme);
-    }, [theme]);
+        initTheme();
+    }, []);
     return (
         <div className="mx-auto w-full max-w-[520px] px-6 py-6">
-            <AppHeader theme={theme} onTheme={setTheme} />
+            <AppHeader />
             <p className="t-meta mt-6 uppercase tracking-[0.18em] text-[var(--muted)]">The mark, {theme}</p>
             <div className="mt-4 flex items-end gap-6">
                 {[22, 56, 160].map((s) => (

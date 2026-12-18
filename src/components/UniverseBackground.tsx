@@ -138,16 +138,37 @@ export function UniverseBackground({ meteor = false }: {
 
     function resize() {
       if (!canvas) return;
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
+      const nextWidth = canvas.clientWidth;
+      const nextHeight = canvas.clientHeight;
+      // A repaint for the same box keeps the sky it already has: the stars are laid out at
+      // random, so rebuilding them here would deal a new sky every time the ink changed.
+      if (nextWidth === width && nextHeight === height && stars.length) return;
+      width = nextWidth;
+      height = nextHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       build();
     }
 
+    /** The sky is a still image, so the expensive half of it (four nebula washes, a milky
+     *  band, every star and constellation glow) is drawn once per box and look and then
+     *  copied. A copy is a blit; a redraw was 264ms of main thread on a throttled phone, and
+     *  it was paid on every theme change even though the theme does not change a pixel of it. */
+    const painted = new Map<string, HTMLCanvasElement>();
+    function paintKey(): string {
+      return `${width}x${height}@${dpr}|${document.documentElement.dataset.look === "b" ? "b" : "a"}`;
+    }
+
     function paint(t: number) {
       if (!ctx) return;
+      const key = paintKey();
+      const held = painted.get(key);
+      if (held) {
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(held, 0, 0, width, height);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       // Look A: a window of night at the top of every screen, fading into paper.
@@ -260,6 +281,17 @@ export function UniverseBackground({ meteor = false }: {
       }
 
       // The shooting star is a CSS element now, so it is composited rather than drawn.
+
+      // Keep what was just drawn, so the next paint for this box and look is a copy.
+      const kept = document.createElement("canvas");
+      kept.width = canvas!.width;
+      kept.height = canvas!.height;
+      const kctx = kept.getContext("2d");
+      if (kctx) {
+        kctx.drawImage(canvas!, 0, 0);
+        if (painted.size >= 4) painted.clear();
+        painted.set(key, kept);
+      }
     }
 
     // One paint. The sky is a still image after this: the drift, the twinkle and the
@@ -285,8 +317,10 @@ export function UniverseBackground({ meteor = false }: {
     window.addEventListener("orientationchange", onResize);
     // Paper, Night and the two looks change the ink of the stars, so a change of either
     // repaints the still sky once. Watching two attributes costs nothing per frame.
+    // Only the look changes a pixel of this canvas. Paper and Night are the page's colours,
+    // not the sky's, so they no longer trigger a redraw at all.
     const watcher = new MutationObserver(() => paintOnce());
-    watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-look", "data-scheme"] });
+    watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-look"] });
     return () => {
       if (repaint) cancelAnimationFrame(repaint);
       watcher.disconnect();

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { SYSTEMS, type SystemId, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import { Spinner } from "@/components/ui";
 import { ExplainedText, basisLabel } from "./Result";
@@ -11,6 +11,7 @@ import { pillBand } from "@/lib/systems/verdict";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { awardXp, loadProgress } from "@/lib/progress";
 import FixedBarGap from "@/components/FixedBarGap";
+import { cacheKey, readCached, writeCached } from "@/lib/reading-cache";
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
 const METHOD_KEY = "astroverse.method.v1";
@@ -50,8 +51,6 @@ export function Systems({
   birth,
   hasName,
   defaultSystem,
-  theme,
-  onTheme,
   nativeBack,
   onOpen,
   onDeepDive,
@@ -61,8 +60,6 @@ export function Systems({
   birth: BirthPayload | null;
   hasName: boolean;
   defaultSystem?: "western" | "vedic";
-  theme: "light" | "dark";
-  onTheme: (next: "light" | "dark") => void;
   /** True when Telegram's own back button is in charge, so this screen must not draw one. */
   nativeBack: boolean;
   onOpen: (system: SystemId) => void;
@@ -102,19 +99,32 @@ export function Systems({
   useEffect(() => {
     if (!birth) return;
     if (readings[selected] !== undefined) return;
+    const seed = seedFor(selected);
+    const key = cacheKey(["reading", birth, topic.id, selected, seed ?? null]);
+    // An answer this device already has opens without a round trip, which is what makes
+    // moving along the strip and back feel like one screen rather than a series of loads.
+    const held = readCached<SystemReading>(key);
+    if (held) {
+      setReadings((cur) => (cur[selected] !== undefined ? cur : { ...cur, [selected]: held }));
+      return;
+    }
     let live = true;
     (async () => {
       try {
         const res = await fetch("/api/systems/reading", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ birth, topic: topic.id, system: selected, drawSeed: seedFor(selected) }),
+          body: JSON.stringify({ birth, topic: topic.id, system: selected, drawSeed: seed }),
         });
         const json = await res.json();
         if (!live) return;
-        setReadings((cur) => ({ ...cur, [selected]: res.ok ? (json.reading as SystemReading) : "error" }));
+        if (res.ok && json.reading) writeCached(key, json.reading);
+        const value = res.ok ? (json.reading as SystemReading) : "error";
+        // The pill has already flipped. The reading lands in a lower-priority pass, so a
+        // long card never holds the frame the tap asked for.
+        startTransition(() => setReadings((cur) => ({ ...cur, [selected]: value })));
       } catch {
-        if (live) setReadings((cur) => ({ ...cur, [selected]: "error" }));
+        if (live) startTransition(() => setReadings((cur) => ({ ...cur, [selected]: "error" })));
       }
     })();
     return () => {
@@ -238,7 +248,7 @@ export function Systems({
             <h1 className="topic-title serif">{topic.label}</h1>
             <p className="app-header-sub">{topic.blurb}</p>
           </div>
-          {nativeBack ? null : <ThemePill theme={theme} onTheme={onTheme} />}
+          {nativeBack ? null : <ThemePill />}
         </div>
         <div className="method-strip-wrap" data-fade={fade}>
         <div
