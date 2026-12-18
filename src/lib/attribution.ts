@@ -35,3 +35,10 @@ export function cleanSource(value: string | null | undefined): string | null {
 export function sourceRecord(tag: string, at: Date = new Date()): string {
   return `${tag}|${at.toISOString()}`;
 }
+
+/** The tag back out of that record, or null when the record is not one of ours. */
+export function parseSourceRecord(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const [tag] = value.split("|");
+  return cleanSource(tag);
+}

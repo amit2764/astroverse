@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FREE_METHODS, PRODUCT, isProMethod } from "../config";
-import { invoicePayer, newInvoicePayload, signPro, verifyPro, webhookSecret } from "../server";
+import { invoicePayer, invoiceSource, newInvoicePayload, signPro, verifyPro, webhookSecret } from "../server";
 import { SYSTEMS } from "@/lib/systems/catalog";
 
 describe("what is for sale", () => {
@@ -32,7 +32,26 @@ describe("the invoice payload", () => {
   it("names the payer and nothing else", () => {
     const payload = newInvoicePayload(9711580614);
     expect(invoicePayer(payload)).toBe(9711580614);
+    expect(invoiceSource(payload)).toBeNull();
     expect(payload.length).toBeLessThanOrEqual(128);
+  });
+
+  it("carries the source tag, so the star ledger holds where a sale came from", () => {
+    const payload = newInvoicePayload(9711580614, "share");
+    expect(invoicePayer(payload)).toBe(9711580614);
+    expect(invoiceSource(payload)).toBe("share");
+    expect(payload.length).toBeLessThanOrEqual(128);
+  });
+
+  it("drops a tag that is not a plain slug rather than carrying it", () => {
+    const payload = newInvoicePayload(9711580614, "two words and /slashes");
+    expect(invoiceSource(payload)).toBeNull();
+    expect(invoicePayer(payload)).toBe(9711580614);
+  });
+
+  it("still recognises an invoice made before the tag existed", () => {
+    expect(invoicePayer("avpro1:9711580614:abcdef123456")).toBe(9711580614);
+    expect(invoiceSource("avpro1:9711580614:abcdef123456")).toBeNull();
   });
 
   it("does not accept a payload it did not mint", () => {
@@ -41,6 +60,7 @@ describe("the invoice payload", () => {
     expect(invoicePayer("avpro1:9711580614:NOTHEX")).toBeNull();
     expect(invoicePayer("avpro1::abcdef123456")).toBeNull();
     expect(invoicePayer("something-else:1:abcdef123456")).toBeNull();
+    expect(invoicePayer("avpro2:9711580614:share:NOTHEX")).toBeNull();
   });
 });
 

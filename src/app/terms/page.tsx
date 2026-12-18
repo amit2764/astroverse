@@ -51,6 +51,11 @@ export default function TermsPage() {
           Your birth details stay on your device. Pro is tied to your Telegram account, which is
           what the payment is checked against.
         </p>
+        <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">
+          A link into the app can carry a short source tag. It is kept in a cookie so we know which
+          link brought someone, and it holds no birth details, no chart and nothing about what was
+          asked.
+        </p>
 
         <Link href="/" className="btn btn-secondary mt-8 inline-block">
           Back

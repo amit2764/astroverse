@@ -5,6 +5,7 @@ import { PRODUCT } from "@/lib/pay/config";
 import {
   botToken,
   invoicePayer,
+  invoiceSource,
   proCookie,
   signPro,
 } from "@/lib/pay/server";
@@ -81,13 +82,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ paid: false, error: "That payment has not reached the bot yet." });
   }
 
-  const value = signPro({ telegramId, charge: purchase.found.id });
+  const source = invoiceSource(purchase.found.source?.invoice_payload);
+  const value = signPro({ telegramId, charge: purchase.found.id, ...(source ? { source } : {}) });
   if (!value) {
     return NextResponse.json({ error: "Unlocking is not configured on this deployment." }, { status: 503 });
   }
 
   const cookie = proCookie(value);
-  const res = NextResponse.json({ paid: true, charge: purchase.found.id });
+  const res = NextResponse.json({ paid: true, charge: purchase.found.id, source });
   res.cookies.set(cookie.name, cookie.value, cookie.options);
   return res;
 }

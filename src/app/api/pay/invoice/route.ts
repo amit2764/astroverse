@@ -5,6 +5,7 @@ import { PRODUCT } from "@/lib/pay/config";
 import { botToken, newInvoicePayload } from "@/lib/pay/server";
 import { bot } from "@/lib/pay/bot-api";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { SOURCE_COOKIE, parseSourceRecord } from "@/lib/attribution";
 
 /**
  * `terms` is the buyer's agreement, captured by the tick in the sheet. Telegram requires it
@@ -47,10 +48,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Open AstroVerse inside Telegram to unlock." }, { status: 401 });
   }
 
+  // Where this buyer arrived from, off the cookie the sign-in wrote. It goes into the
+  // payload, so the star ledger itself becomes the record of which link sold what: no
+  // table, and a count by source is a read of that ledger.
+  const source = parseSourceRecord(req.cookies.get(SOURCE_COOKIE)?.value);
+
   const link = await bot<string>(token, "createInvoiceLink", {
     title: PRODUCT.title,
     description: PRODUCT.description,
-    payload: newInvoicePayload(telegramId),
+    payload: newInvoicePayload(telegramId, source),
     provider_token: "",
     currency: PRODUCT.currency,
     prices: [{ label: PRODUCT.title, amount: PRODUCT.stars }],

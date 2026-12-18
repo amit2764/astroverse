@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { APP_LINK, SHARE_SOURCE, SHARE_TEXT, cleanSource, shareUrl, sourceRecord } from "../attribution";
+import {
+  APP_LINK,
+  SHARE_SOURCE,
+  SHARE_TEXT,
+  cleanSource,
+  parseSourceRecord,
+  shareUrl,
+  sourceRecord,
+} from "../attribution";
 
 describe("the link that goes out", () => {
   it("is the mini app, tagged as a share", () => {
@@ -35,5 +43,13 @@ describe("the source tag", () => {
   it("is recorded as the tag and the time, and nothing else", () => {
     const at = new Date("2026-12-18T11:05:00.000Z");
     expect(sourceRecord("share", at)).toBe("share|2026-12-18T11:05:00.000Z");
+  });
+
+  it("reads back only the tag from that record, and refuses anything else", () => {
+    expect(parseSourceRecord("share|2026-12-18T11:05:00.000Z")).toBe("share");
+    expect(parseSourceRecord("share")).toBe("share");
+    expect(parseSourceRecord("two words|2026-12-18T11:05:00.000Z")).toBeNull();
+    expect(parseSourceRecord("")).toBeNull();
+    expect(parseSourceRecord(undefined)).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
+import { cleanSource } from "@/lib/attribution";
 
 export const PRO_COOKIE = "av_pro";
 
@@ -31,22 +32,41 @@ export function webhookSecret(token: string): string {
   return crypto.createHash("sha256").update(`astroverse-webhook:${token}`).digest("hex").slice(0, 48);
 }
 
-/** The invoice payload. It names the payer, so a payment can only ever unlock the account
- *  that made it, and it is short enough for the 128-byte limit. */
-export function newInvoicePayload(telegramId: number): string {
-  return `avpro1:${telegramId}:${crypto.randomBytes(6).toString("hex")}`;
+/**
+ * The invoice payload. It names the payer, so a payment can only ever unlock the account
+ * that made it, and it carries the source tag, so Telegram's own star ledger is the record
+ * of which link a sale came from. Short enough for the 128-byte limit.
+ */
+export function newInvoicePayload(telegramId: number, source?: string | null): string {
+  const tag = cleanSource(source) ?? "-";
+  return `avpro2:${telegramId}:${tag}:${crypto.randomBytes(6).toString("hex")}`;
 }
+
+const PAYLOAD_V2 = /^avpro2:(\d{1,20}):([A-Za-z0-9_-]{1,16}):[0-9a-f]{12}$/;
+const PAYLOAD_V1 = /^avpro1:(\d{1,20}):[0-9a-f]{12}$/;
 
 /** The Telegram id an invoice payload belongs to, or null if it is not one of ours. */
 export function invoicePayer(payload: string | undefined | null): number | null {
-  const match = /^avpro1:(\d{1,20}):[0-9a-f]{12}$/.exec(payload ?? "");
-  return match ? Number(match[1]) : null;
+  const current = PAYLOAD_V2.exec(payload ?? "");
+  if (current) return Number(current[1]);
+  // Invoices made before the tag was carried are still ours, and still have to unlock.
+  const earlier = PAYLOAD_V1.exec(payload ?? "");
+  return earlier ? Number(earlier[1]) : null;
+}
+
+/** The source a purchase came from, read back off the ledger. Null when the link had no tag. */
+export function invoiceSource(payload: string | undefined | null): string | null {
+  const match = PAYLOAD_V2.exec(payload ?? "");
+  if (!match || match[2] === "-") return null;
+  return match[2];
 }
 
 export interface ProGrant {
   telegramId: number;
   /** The Telegram payment id, so the grant names the payment it was bought with. */
   charge: string;
+  /** The link the buyer arrived from, when the link carried one. */
+  source?: string;
 }
 
 export function signPro(grant: ProGrant, ttlSeconds = 60 * 60 * 24 * 365): string | null {
