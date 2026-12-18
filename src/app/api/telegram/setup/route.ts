@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { APP_URL, botToken, webhookSecret } from "@/lib/pay/server";
 import { bot, type WebhookInfo } from "@/lib/pay/bot-api";
+import { setBotProfile } from "@/lib/pay/bot-profile";
 
 const WEBHOOK_URL = `${APP_URL}/api/telegram/webhook`;
 
@@ -11,6 +12,12 @@ const WEBHOOK_URL = `${APP_URL}/api/telegram/webhook`;
  * registered without anyone handling it. It is idempotent, it can only ever register this
  * app's own address, and it refuses to replace a webhook that already points somewhere
  * else rather than taking another deployment's updates.
+ *
+ * It also writes the bot's public face - the short description, the description and the
+ * command list - because Telegram search and every directory read those, and a bot with
+ * none of them shows as a blank card. Each value is read back, so the response says what
+ * Telegram holds, not what was asked for. No photo: the Bot API has no method for a bot's
+ * profile picture, so that stays in BotFather.
  */
 export async function POST() {
   const token = botToken();
@@ -21,6 +28,9 @@ export async function POST() {
     );
   }
 
+  // The webhook is checked before anything is written. If it belongs to another
+  // deployment this route stops here and touches nothing at all: not replacing someone
+  // else's webhook outranks writing the profile in the same call.
   const before = await bot<WebhookInfo>(token, "getWebhookInfo");
   if (!before.ok) {
     return NextResponse.json(
@@ -39,6 +49,8 @@ export async function POST() {
     });
   }
 
+  const profile = await setBotProfile(token);
+
   if (current !== WEBHOOK_URL) {
     const set = await bot<boolean>(token, "setWebhook", {
       url: WEBHOOK_URL,
@@ -47,7 +59,7 @@ export async function POST() {
     });
     if (!set.ok) {
       return NextResponse.json(
-        { configured: true, webhook: false, error: set.description },
+        { configured: true, webhook: false, error: set.description, profile },
         { status: 502 }
       );
     }
@@ -56,7 +68,7 @@ export async function POST() {
   const after = await bot<WebhookInfo>(token, "getWebhookInfo");
   if (!after.ok) {
     return NextResponse.json(
-      { configured: true, webhook: false, error: after.description },
+      { configured: true, webhook: false, error: after.description, profile },
       { status: 502 }
     );
   }
@@ -67,5 +79,6 @@ export async function POST() {
     url: after.result?.url ?? null,
     pending: after.result?.pending_update_count ?? 0,
     lastError: after.result?.last_error_message ?? null,
+    profile,
   });
 }
