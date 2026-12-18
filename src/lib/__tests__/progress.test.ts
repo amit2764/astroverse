@@ -4,11 +4,13 @@ import {
   RANKS,
   XP,
   alignmentOf,
+  awardMatchXp,
   awardXp,
   claimDay,
   claimedToday,
   dayKey,
   loadProgress,
+  pairKey,
   rankOf,
   saveProgress,
 } from "@/lib/progress";
@@ -61,7 +63,7 @@ describe("the daily loop", () => {
     state = awardXp(state, "threeMethods", at("2026-12-17"));
     state = awardXp(state, "threeMethods", at("2026-12-17"));
     expect(state.xp).toBe(XP.threeMethods);
-    state = awardXp(state, "match", at("2026-12-17"));
+    state = awardMatchXp(state, "pair-a", at("2026-12-17"));
     expect(state.xp).toBe(XP.threeMethods + XP.match);
     state = awardXp(state, "threeMethods", at("2026-12-18"));
     expect(state.xp).toBe(XP.threeMethods * 2 + XP.match);
@@ -83,6 +85,30 @@ describe("the daily loop", () => {
     saveProgress(state);
     expect(loadProgress().streak).toBe(1);
     expect(loadProgress().xp).toBe(XP.dailySky);
+  });
+
+  it("pays a match on the ask, once per pair per day", () => {
+    const you = { date: "1994-12-19", time: "08:42" };
+    const them = { date: "1992-04-02", time: "14:10" };
+    const other = { date: "1990-08-11", time: "21:05" };
+    const pair = pairKey(you, them);
+    // The same two charts are the same pair on every ask.
+    expect(pairKey(you, them)).toBe(pair);
+    expect(pairKey(you, other)).not.toBe(pair);
+    let state = awardMatchXp(EMPTY, pair, at("2026-12-17"));
+    expect(state.xp).toBe(XP.match);
+    // Asking the same pair again the same day pays nothing, however many times.
+    state = awardMatchXp(state, pair, at("2026-12-17"));
+    state = awardMatchXp(state, pair, at("2026-12-17"));
+    expect(state.xp).toBe(XP.match);
+    // A different pair is a different ask, and it pays.
+    state = awardMatchXp(state, pairKey(you, other), at("2026-12-17"));
+    expect(state.xp).toBe(XP.match * 2);
+    // The same pair tomorrow is a new day's ask.
+    state = awardMatchXp(state, pair, at("2026-12-18"));
+    expect(state.xp).toBe(XP.match * 3);
+    // Match markers never enter claimedDays, which the streak and alignment read as dates.
+    expect(state.claimedDays).toEqual([]);
   });
 
   it("names the four ranks his brief gives", () => {

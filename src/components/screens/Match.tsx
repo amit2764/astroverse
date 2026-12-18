@@ -8,6 +8,7 @@ import type { MatchResult } from "@/lib/astrology/match";
 import { GlanceCardView } from "@/components/GlanceCard";
 import type { MatchGlance } from "@/lib/systems/glance";
 import { FACE_COPY } from "@/lib/face-copy";
+import { awardMatchXp, loadProgress, pairKey } from "@/lib/progress";
 import type { BirthPayload } from "./Today";
 
 const MOON_CACHE = "astroverse.moonsign.v1";
@@ -118,6 +119,10 @@ export function Match({
       setGlance((json.glance as MatchGlance) ?? null);
       setPartner(payload);
       setMatchSystem(chosen);
+      // The ask is this submit, and the result is in hand: that is the commit point for
+      // the match XP. Paid once per pair per day, so asking the same pair again today,
+      // switching tabs or coming back to the screen pays nothing.
+      awardMatchXp(loadProgress(), pairKey(birth, payload), new Date());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

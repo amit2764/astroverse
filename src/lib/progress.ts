@@ -30,11 +30,15 @@ export interface ProgressState {
   claimedDays: string[];
   /** How many distinct methods have been opened on the current question. */
   methodsOpened: number;
+  /** The match pairs already paid today, as "<pair>:<day>", so a second ask for the
+   *  same pair on the same day pays nothing. Kept apart from claimedDays, which holds
+   *  real dates and is read by the streak and the alignment meter. */
+  matchAwards: string[];
 }
 
 const KEY = "astroverse.progress.v1";
 
-export const EMPTY: ProgressState = { streak: 0, lastClaimedOn: null, xp: 0, claimedDays: [], methodsOpened: 0 };
+export const EMPTY: ProgressState = { streak: 0, lastClaimedOn: null, xp: 0, claimedDays: [], methodsOpened: 0, matchAwards: [] };
 
 /** A local calendar day, which is the unit the streak counts in. */
 export function dayKey(now: Date): string {
@@ -63,6 +67,7 @@ export function loadProgress(): ProgressState {
       xp: Number(parsed.xp ?? 0),
       claimedDays: Array.isArray(parsed.claimedDays) ? parsed.claimedDays.slice(-30) : [],
       methodsOpened: Number(parsed.methodsOpened ?? 0),
+      matchAwards: Array.isArray(parsed.matchAwards) ? parsed.matchAwards.map(String).slice(-60) : [],
     };
   } catch {
     return EMPTY;
@@ -113,14 +118,45 @@ export function claimDay(state: ProgressState, now: Date): ClaimResult {
   return { state: next, gained, streakBonus };
 }
 
-/** XP for something that is not the daily claim. Paid once per day per kind. */
-export function awardXp(state: ProgressState, event: Exclude<XpEvent, "dailySky" | "sevenDayStreak">, now: Date): ProgressState {
+/** XP for something that is not the daily claim. Paid once per day per kind. A match is
+ *  not one of these: it is paid per pair through awardMatchXp, so the pair is the unit. */
+export function awardXp(
+  state: ProgressState,
+  event: Exclude<XpEvent, "dailySky" | "sevenDayStreak" | "match">,
+  now: Date
+): ProgressState {
   const marker = `${event}:${dayKey(now)}`;
   if (state.claimedDays.includes(marker)) return state;
   const next: ProgressState = {
     ...state,
     xp: state.xp + XP[event],
     claimedDays: [...state.claimedDays, marker].slice(-30),
+  };
+  saveProgress(next);
+  return next;
+}
+
+/** A short, stable key for a pair of charts: the same two charts are the same key on
+ *  every ask, whichever system was chosen, and two different partners never collide. */
+export function pairKey(you: unknown, them: unknown): string {
+  const text = `${JSON.stringify(you)}|${JSON.stringify(them)}`;
+  let hash = 5381;
+  for (let i = 0; i < text.length; i += 1) hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+  return hash.toString(36);
+}
+
+/**
+ * XP for asking a match: paid the first time a pair is submitted on a day, and never
+ * again for that pair that day. The submit is the ask, so a re-render, a tab switch or
+ * a back navigation cannot earn it, and asking the same pair again earns nothing.
+ */
+export function awardMatchXp(state: ProgressState, pair: string, now: Date): ProgressState {
+  const marker = `${pair}:${dayKey(now)}`;
+  if (state.matchAwards.includes(marker)) return state;
+  const next: ProgressState = {
+    ...state,
+    xp: state.xp + XP.match,
+    matchAwards: [...state.matchAwards, marker].slice(-60),
   };
   saveProgress(next);
   return next;
