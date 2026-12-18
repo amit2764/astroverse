@@ -159,12 +159,13 @@ export function chaldeanReading(name: string, birthDate: string, topic: Topic) {
       window: null,
       // Plain first: what the name says about the person, then the question. The two numbers
       // stay in the basis and in the sections.
-      headline: `${cap(meaningOf(full.reduced).core.replace(/\.$/, ""))} - and this question asks something else of you.`,
+      headline: `${cap(meaningOf(full.reduced).core.replace(/\.$/, ""))} - a different ask here.`,
       watch: `The personality number is ${personality.reduced}, which is how this matter meets other people.`,
       step: `Read the name as it is spelled on the birth certificate before acting on this number.`,
       takeaway: `The soul urge is ${soul.reduced}. This question's own number is ${topic.number}, and the name ${numbers.includes(topic.number) ? "already carries it" : "does not carry it"}.`,
       honesty:
         "Chaldean numerology has no timing rules at all, so it cannot say when. It reads one input, the spelling of a name.",
+      timingClue: "Chaldean numerology has no timing rules, so it cannot date this.",
     }),
     system: "chaldean" as const,
     systemLabel: "Chaldean",

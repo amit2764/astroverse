@@ -410,12 +410,21 @@ export function Result({
             <span className="verdict-pill shrink-0" data-band={pillBand(verdict.pill)}>
               {verdict.pill}
             </span>
-            <span className="min-w-0 flex-1 basis-[150px] text-[12px] leading-[1.3] text-[var(--muted)]">
-              {verdict.qualifier}
-            </span>
           </div>
           {verdict.caution ? <p className="verdict-caution">{verdict.caution}</p> : null}
           <h1 className="serif mt-3 t-title leading-[1.16]">{verdict.headline}</h1>
+          <dl className="answer-pair">
+            <div className="answer-row">
+              <dt>When</dt>
+              <dd>{verdict.when}</dd>
+            </div>
+            {verdict.whom ? (
+              <div className="answer-row">
+                <dt>Whom</dt>
+                <dd>{verdict.whom}</dd>
+              </div>
+            ) : null}
+          </dl>
           <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{verdict.takeaway}</p>
           {reading.cards?.length === 1 && onRedraw ? (
             <div className="draw-again-row">
@@ -427,7 +436,7 @@ export function Result({
 
           <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
             {verdict.actions
-              .filter((action) => action.kind !== "window")
+              .filter((action) => action.kind !== "window" && action.kind !== "whom")
               .map((action) => (
               <li key={action.kind} className="action-bullet">
                 <p className="eyebrow">{action.label}</p>

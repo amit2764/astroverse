@@ -45,6 +45,10 @@ export interface ReadingVerdict {
   qualifier: string;
   /** The answer to the question, in one plain sentence. */
   headline: string;
+  /** When: the computed window, or the one-line timing clue this method can give instead. */
+  when: string;
+  /** Whom: the person, in traits or where they meet. Null where the question asks about no one. */
+  whom: string | null;
   /** Exactly two sentences. No planet, card or number names. */
   takeaway: string;
   /** Two or three concrete things to do, the first carrying the dates. */
@@ -320,13 +324,7 @@ const DAY_MS = 86400000;
  * their own dates instead of the same sentence, and the reader can see at a glance that
  * they are answering from different calculations.
  */
-export function windowHeadline(window: VerdictWindow | null, stake: string): string | null {
-  if (!window) return null;
-  const start = new Date(`${window.from}T00:00:00Z`).getTime();
-  return start - Date.now() > 365 * DAY_MS
-    ? `Nothing opens for ${stake} before ${plainDate(window.from)}.`
-    : `The opening for ${stake} is ${plainRange(window.from, window.to)}.`;
-}
+
 
 /** The subject of a question, for a headline that has to name what it is dating. */
 export function stakeOf(topicId: TopicId): string {
@@ -362,6 +360,8 @@ export interface VerdictInput {
   window?: VerdictWindow | null;
   /** What the method could not compute for this answer, in plain words. */
   honesty?: string | null;
+  /** The one-line timing clue for a method that cannot give a date, in its own words. */
+  timingClue?: string | null;
   /** A more specific "what to look for" than the topic default. */
   watch?: string | null;
   /** Who the chart describes, where the question has a partner in it. Replaces the
@@ -395,6 +395,9 @@ function cap(text: string): string {
 }
 
 const NO_DATE = "This method reads the pattern, not the calendar, so it gives no date. Do not treat the answer as a deadline.";
+
+/** The questions that ask who, as well as when: the partner ones. */
+const PARTNER_QUESTION_TOPICS: TopicId[] = ["marriage", "relationships"];
 
 /** Topics where the surface may not shout an instruction to act: care and money. */
 const CAREFUL_TOPICS: TopicId[] = ["health", "money"];
@@ -441,10 +444,29 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
       : opensLater
         ? `Not before ${plainDate(window.from)}; that stretch runs to ${plainDate(window.to)}. ${cap(window.label)} Put the decision inside it.`
         : `${plainRange(window.from, window.to)}: ${window.label} Put the decision inside that stretch.`;
+  // His 07:06 brief: the question asked gets answered on the face. When is the computed window
+  // said in one line, or the clue this method can give instead of a date. Whom is the person,
+  // and where a method cannot describe one it says so rather than leaving the question open.
+  const firstSentence = (text: string): string => {
+    const cut = text.split(/(?<=\.)\s/)[0] ?? text;
+    return cut.trim();
+  };
   // The face carries the method's own words. The question's copy is the fallback for a
   // method that has nothing computed to say, not the default: two methods that print the
   // same headline are telling the reader the choice of method does not matter.
   const faceHeadline = input.headline?.trim() ? input.headline.trim() : lean.headline;
+  // When never repeats the headline: a method whose headline already prints the window gets the
+  // condition instead, and a method with no window gives its own one-line timing clue.
+  // The headline carries meaning and never a date, so the timing row is the one place the
+  // window appears, and it says both the stretch and what makes it that stretch.
+  const when = window
+    ? `Likely ${plainRange(window.from, window.to)} - ${window.label.replace(/\.$/, "")}.`
+    : (input.timingClue?.trim() || firstSentence(input.honesty ?? NO_DATE));
+  // Whom: the person, in traits and where they meet. A method that cannot describe one says so
+  // in one line rather than leaving that half of the question open.
+  const whom = PARTNER_QUESTION_TOPICS.includes(input.topicId)
+    ? input.partner?.text?.trim() || "This method names no one: it answers what to do about this, not who with."
+    : null;
   const baseTakeaway = input.takeaway?.trim() ? input.takeaway.trim() : lean.takeaway;
   const takeaway = farOff
     ? `${baseTakeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
@@ -452,9 +474,10 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
 
   const actions: VerdictAction[] = [
     { kind: "window", label: "Timing", text: timing },
-    input.partner
-      ? { kind: "whom" as const, label: "Who fits", text: input.partner.text }
-      : { kind: "watch" as const, label: "What to look for", text: input.watch ?? copy.watch },
+    // What to look for stays on every reading, partner questions included: the person is
+    // answered in the Whom row above, and dropping the watch line would leave the face with
+    // no sign to act on.
+    { kind: "watch" as const, label: "What to look for", text: input.watch ?? copy.watch },
     { kind: "step", label: "Next step", text: input.step ?? lean.step },
   ];
 
@@ -465,6 +488,8 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   return {
     lean: input.lean,
     pill: pillText,
+    when,
+    whom,
     caution: copy.caution ?? null,
     qualifier: input.decision?.qualifier ?? qualifier,
     headline: faceHeadline,

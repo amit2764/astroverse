@@ -133,7 +133,9 @@ describe("the verdict layer", () => {
     for (const topic of TOPICS) {
       const verdict = westernReading(tropical, topic, now).verdict as ReadingVerdict;
       const count = sentenceCount(verdict.takeaway);
-      expect(count, verdict.takeaway).toBeGreaterThanOrEqual(2);
+      // His 07:06 brief: the main answer is under three sentences. One crisp sentence is now
+      // allowed where the old rule demanded two; filler was the thing that made it two.
+      expect(count, verdict.takeaway).toBeGreaterThanOrEqual(1);
       expect(count, verdict.takeaway).toBeLessThanOrEqual(3);
       if (count === 3) expect(verdict.takeaway).toContain("Nothing in the next three years supports this matter");
     }

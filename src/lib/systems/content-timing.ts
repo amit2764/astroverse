@@ -272,7 +272,8 @@ export function solarReturnReading(
       lean: leanFromScore(returnScore),
       confidence: "low",
       window: windowBetween(when, returnEnd, now, "the twelve months this chart covers, from the return itself."),
-      headline: `${signOfLongitude(asc)} rising at the return on ${fmtDate(when, offsetMinutes)}: the year is read from that chart, and it runs until the Sun comes back.`,
+      // Plain: when the year turns, and that the chart for it sets the tone.
+      headline: `${signOfLongitude(asc)} rising sets the tone for the year.`,
       watch: `The return's ${topic.houses[0]} house is in ${topicSign}, ruled by ${RULER_OF[topicSign]}.`,
       step: `Re-read this after the return on ${fmtDate(when, offsetMinutes)}: the chart changes with it.`,
       takeaway: `This year's return puts the ${topic.houses[0]} house in ${topicSign}, ruled by ${RULER_OF[topicSign]}${topicRuler ? `, which sits in ${signOfLongitude(topicRuler.lon)} for the year` : ""}. The chart runs from ${fmtDate(when, offsetMinutes)} until the Sun comes back to the same degree.`,
@@ -315,6 +316,15 @@ function ord(n: number): string {
 }
 
 // --- Transit calendar --------------------------------------------------------
+
+/** The transits headline, kept under ten words even when the point it names is long
+ * ("the 6th house cusp"): the full clause is used when it fits, the short one otherwise. */
+function transitHeadline(planet: string, target: string, net: number): string {
+  const head = `${planet} reaches your ${target}`;
+  const full = `${head} - ${net >= 2 ? "that is the help" : net <= -2 ? "that is the friction" : "that is the turning point"}.`;
+  if (full.split(/\s+/).filter(Boolean).length <= 9) return full;
+  return `${head} - ${net >= 2 ? "it helps" : net <= -2 ? "it tests" : "it turns"}.`;
+}
 
 export function transitCalendarReading(
   chart: BirthChartResult,
@@ -410,7 +420,7 @@ export function transitCalendarReading(
       // Plain and dated: when the help starts, and whether it outweighs the friction. The
       // count of exact hits and the angles stay in Explore why.
       headline: firstGood
-        ? `${net >= 2 ? "Help arrives" : net <= -2 ? "Friction arrives" : "Mixed weather arrives"} from ${fmtDate(firstGood.when, offsetMinutes)} - ${net >= 2 ? "more support than resistance" : net <= -2 ? "more resistance than support" : "as much support as resistance"}.`
+        ? transitHeadline(firstGood.planet, firstGood.target.toLowerCase(), net)
         : "Nothing exact lands on this question in the next year.",
       watch: firstGood
         ? `Watch how the weeks around ${fmtDate(firstGood.when, offsetMinutes)} feel: that is when the first real push comes.`

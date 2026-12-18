@@ -47,7 +47,7 @@ describe("the runes verdict is said in plain words", () => {
       expect(headline, headline).not.toMatch(/merkstave/i);
       expect(headline, headline).not.toMatch(/\(/);
       const expected =
-        turned === 0 ? "nothing is working against you" : turned === 1 ? "one rune is working against you" : turned === 2 ? "two runes are working against you" : "all three are working against you";
+        turned === 0 ? "nothing works against you" : turned === 1 ? "one rune against you" : turned === 2 ? "two runes against you" : "all three against you";
       expect(headline, headline).toContain(expected);
     }
   });

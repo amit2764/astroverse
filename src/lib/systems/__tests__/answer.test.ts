@@ -38,7 +38,7 @@ const now = new Date("2026-12-15T06:00:00Z");
 const marriage = getTopic("marriage");
 
 const verdictOf = (reading: { verdict?: ReadingVerdict }) => reading.verdict as ReadingVerdict;
-const whom = (v: ReadingVerdict) => v.actions.find((a) => a.kind === "whom")?.text ?? "";
+const whom = (v: ReadingVerdict) => v.whom ?? "";
 
 /** The sentence the app used to print on every method that had no window. */
 const SHARED_NO_DATE = "This method reads the pattern, not the calendar, so it gives no date.";
@@ -51,7 +51,8 @@ describe("the answer to a marriage question", () => {
     // Three sentences: how they come across, where the connection comes from, and what
     // the navamsa adds. Each one is chosen from a different computed fact.
     expect(text.split(/(?<=[.!?])\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(3);
-    expect(v.actions.map((a) => a.label)).toContain("Who fits");
+    // The person is answered in its own row on the face, and the watch line stays.
+    expect(v.actions.map((a) => a.label)).toContain("What to look for");
   });
 
   it("says something different in each system, because it reads different facts", () => {

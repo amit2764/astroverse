@@ -149,7 +149,7 @@ const CALL_LEAN: Record<"act" | "wait" | "adapt", Lean> = {
 
 /** What each judgment call asks of the reader, in the words the card uses. */
 const CALL_PLAIN: Record<"act" | "wait" | "adapt", string> = {
-  act: "act while the opening is fresh",
+  act: "act while it is fresh",
   wait: "hold until the moment turns",
   adapt: "bend with it rather than push",
 };
@@ -292,6 +292,7 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
       headline: `${name} leads - ${CALL_PLAIN[call]}.`,
       decision: CALL_PILL[call],
       honesty: "The I Ching answers with a course of action, not a date. Nothing here says when.",
+      timingClue: "The I Ching gives a course of action, not a date.",
     }),
     reveals: [
       {
@@ -317,6 +318,10 @@ export function ichingReading(topic: Topic, cast: Cast = castHexagram()) {
  * the shape allows it, and which way each rune leans when it is asked a yes-or-no
  * question. The lean is a summary of the theme, not a claim the runes make.
  */
+/** A rune theme carries a colon of its own ("a thorn: defence and a threshold"); on the face
+ * it reads with a comma, so a line never carries two colons or two dash clauses. */
+const plainTheme = (theme: string): string => theme.replace(/:\s+/g, ", ");
+
 const RUNES: Array<{ name: string; glyph: string; theme: string; reversible: boolean; reversed: string; lean: Lean }> = [
   { name: "Fehu", glyph: "\u16a0", theme: "wealth, cattle and what you have earned", reversible: true, reversed: "loss or a resource not flowing", lean: "supportive" },
   { name: "Uruz", glyph: "\u16a2", theme: "raw strength and health", reversible: true, reversed: "weakness or missed opportunity", lean: "supportive" },
@@ -406,20 +411,22 @@ export function runesReading(topic: Topic, draw: RuneDraw[] = drawRunes()) {
       // merkstave" said the same word twice inside one sentence, so the parenthetical goes.
       // Plain words instead of the merkstave count: a merkstave rune is one that landed
       // upside down, and what a reader needs is whether any of them works against them.
-      headline: `${RUNES[draw[1].index].name} sits at the centre - ${(() => {
+      headline: `${RUNES[draw[1].index].name} at the centre - ${(() => {
         const turned = draw.filter((d) => d.reversed).length;
         return turned === 0
-          ? "nothing is working against you"
+          ? "nothing works against you"
           : turned === 1
-            ? "one rune is working against you"
+            ? "one rune against you"
             : turned === 2
-              ? "two runes are working against you"
-              : "all three are working against you";
+              ? "two runes against you"
+              : "all three against you";
       })()}.`,
-      watch: `${label(draw[2])} is the rune ahead, and its theme is ${RUNES[draw[2].index].theme}.`,
-      step: `Act on the centre rune first: ${RUNES[draw[1].index].theme}.`,
-      takeaway: `Behind it sits ${label(draw[0])}, and ahead of it ${label(draw[2])}. The centre rune makes this about ${RUNES[draw[1].index].theme}.`,
+      watch: `${RUNES[draw[2].index].name} is the rune ahead - ${plainTheme(RUNES[draw[2].index].theme)}.`,
+      step: `Act on the centre rune first - ${plainTheme(RUNES[draw[1].index].theme)}.`,
+      // Plain: the two flanking runes by name and which way up they landed, then the theme.
+      takeaway: `${RUNES[draw[0].index].name} is behind it and ${RUNES[draw[2].index].name} ahead of it${draw[0].reversed || draw[2].reversed ? `, and ${draw[0].reversed && draw[2].reversed ? "both landed upside down" : `${draw[0].reversed ? RUNES[draw[0].index].name : RUNES[draw[2].index].name} landed upside down`}` : ""}. The middle rune makes this about ${plainTheme(RUNES[draw[1].index].theme)}.`,
       honesty: "A rune cast gives no date, and the meanings used here are modern reconstructions rather than a surviving practice.",
+      timingClue: "A rune cast gives no date; the runes speak to what to do.",
     }),
     reveals: draw.map((d, i) => ({
       position: stages[i],

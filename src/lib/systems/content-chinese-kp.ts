@@ -80,23 +80,23 @@ export function fourPillars(
  */
 const ELEMENT_MEANING: Record<string, { headline: string; step: string }> = {
   Wood: {
-    headline: "It grows slowly - early signs matter more than early promises.",
+    headline: "It grows slowly - early signs matter more than words.",
     step: "Start small and let it build: give this weeks of steady effort rather than one push.",
   },
   Fire: {
-    headline: "It opens once it is said aloud - say it, then move.",
+    headline: "Said aloud, it opens - say it, then move.",
     step: "Say the thing out loud to the person it concerns, then act the same week.",
   },
   Earth: {
-    headline: "Nothing settles until the ground does - patience is the work.",
+    headline: "Nothing settles yet - the ground is the work.",
     step: "Wait for the ground to settle before you ask for an answer, not after.",
   },
   Metal: {
-    headline: "It is decided by a clean line - draw it and hold it.",
+    headline: "A clean line decides it - draw it and hold it.",
     step: "Decide what you will and will not accept, and say it once, plainly.",
   },
   Water: {
-    headline: "It moves by going around - change the approach, not the goal.",
+    headline: "It moves by going around - change the approach.",
     step: "Change the route rather than the aim: ask differently, or ask someone else.",
   },
 };

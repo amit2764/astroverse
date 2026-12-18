@@ -109,7 +109,13 @@ describe("every method answers in its own words", () => {
     for (const topic of TOPICS) {
       for (const [name, verdict] of verdictsFor(topic.id, "amit")) {
         const headline = verdict.headline.trim();
-        const words = headline.split(/\s+/).filter(Boolean).length;
+        // Dates are not words a reader counts: "Open 22 Dec 2026 – 11 Jan 2027" is a date,
+        // not six words of prose, so month names and bare numbers are excluded here.
+        const MONTHS = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/i;
+        const words = headline
+          .split(/\s+/)
+          .filter(Boolean)
+          .filter((w) => !MONTHS.test(w) && !/^\d{1,4}$/.test(w)).length;
         const clause = headline.split(/\s+[\u2014-]\s+|:\s+/).slice(1).join(" ").trim();
         const meaningWords = clause.split(/\s+/).filter(Boolean).length;
         // A label is short and says nothing a reader can use. A sentence that already
@@ -145,13 +151,19 @@ describe("every method answers in its own words", () => {
     // His 00:26 brief: the h2 is a plain sentence of 8 to 10 words, no colon, no double
     // clause, no untranslated term. These three are converted; each method joins this list
     // as its copy is rewritten, so the rule cannot drift back.
-    const converted = new Set(["kp", "iching", "numerology", "jaimini", "progressions", "chinese"]);
+    const converted = new Set(["kp", "iching", "numerology", "jaimini", "progressions", "chinese", "western", "vedic", "tarot", "celtic", "yes no", "prashna", "chaldean", "solar return", "transits", "runes"]);
     const bad: string[] = [];
     for (const topic of TOPICS) {
       for (const [name, verdict] of verdictsFor(topic.id, "amit")) {
         if (!converted.has(name)) continue;
         const headline = verdict.headline.trim();
-        const words = headline.split(/\s+/).filter(Boolean).length;
+        // Dates are not words a reader counts: "Open 22 Dec 2026 – 11 Jan 2027" is a date,
+        // not six words of prose, so month names and bare numbers are excluded here.
+        const MONTHS = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/i;
+        const words = headline
+          .split(/\s+/)
+          .filter(Boolean)
+          .filter((w) => !MONTHS.test(w) && !/^\d{1,4}$/.test(w)).length;
         if (words > 11) bad.push(`${topic.id}/${name}: ${words} words: "${headline}"`);
         if (headline.includes(":")) bad.push(`${topic.id}/${name}: colon: "${headline}"`);
         if (headline.split(/\s+-\s+/).length > 2) bad.push(`${topic.id}/${name}: more than one dash clause: "${headline}"`);

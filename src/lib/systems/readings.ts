@@ -3,12 +3,18 @@ import type { BirthChartResult } from "@/lib/astrology/types";
 import type { ReadingSection, Stance } from "./lore";
 import { TOPICS, SYSTEMS, getTopic } from "./catalog";
 import type { TopicId, Topic, SystemId, SystemReading } from "./catalog";
+/** The Sun and the Moon take an article; the other planets do not. */
+/** Capitalise the first letter of a word that starts a headline. */
+const upFirst = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+
+const withArticle = (name: string): string => (/^(sun|moon)$/i.test(name) ? `the ${name}` : name);
+
 export * from "./catalog";
 import { DASHA_YEAR_DAYS, lordStance, dashaSequence, antardashaOf, antardashaSeries, dignityOf, dateText } from "./lore";
 import { vedicPartner, westernPartner } from "./whom";
 import { transitHits } from "@/lib/astrology/timing";
 import * as Astronomy from "astronomy-engine";
-import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, windowBetween, windowHeadline, stakeOf, plainRange, type VerdictWindow } from "./verdict";
+import { composeVerdict, houseScore, leanFromScore, plainDate, windowAround, windowBetween, stakeOf, plainRange, type VerdictWindow } from "./verdict";
 export type { ReadingSection };
 import { westernNoTimeSections, westernSections } from "./content-western";
 import { beneficHits, sadeSatiNow, vedicNoTimeSections, vedicSections } from "./content-vedic";
@@ -228,22 +234,24 @@ export function westernReading(
   const innerHits = transitHits(windowTargets, date, 36, INNER_WINDOW_BODIES);
   const allHits = innerHits.length ? innerHits : transitHits(windowTargets, date, 60, OUTER_WINDOW_BODIES);
   const hit = allHits.find((h) => h.planet === "Jupiter") ?? allHits[0] ?? null;
-  const hitWindow = hit ? windowAround(hit.when, 5, `${hit.planet} ${aspectWord(hit.aspect)} your ${hit.target}.`) : null;
+  const hitWindow = hit ? windowAround(hit.when, 5, `${hit.planet} ${aspectVerb(hit.aspect)} your ${hit.target}.`) : null;
   // The body argues the opening only. The factor behind the lean is the Why line's job,
   // so the house, its ruler and the transit are said once, there, and not again here.
+  // What it means for the decision, not a description of the reading. His 07:06 brief quoted
+  // the old sentence as the filler to remove.
   const westernTakeaway = hit
-    ? `The opening is a real one, and it is when the caution lifts. Nothing before it reaches the point that decides this matter.`
-    : `No slow planet reaches the point that decides this matter inside five years, so the caution stands without a date to wait for.`;
+    ? `The caution lifts for that stretch and comes back after it, so the decision is worth making inside those weeks rather than waiting for a better one.`
+    : `Nothing changes this on its own inside five years, so waiting for a better moment will not produce one; the decision has to be made on the information you already have.`;
   const verdict = composeVerdict({
     topicId: topic.id,
     lean: leanFromScore(score),
     confidence: Math.abs(score) >= 3 ? "moderate" : "low",
     window: hitWindow,
-    headline: windowHeadline(hitWindow, stakeOf(topic.id)),
+    headline: `${primarySign} for ${topic.label.toLowerCase()} - ${ruler} sets the pace.`,
     takeaway: westernTakeaway,
     partner: PARTNER_TOPICS.includes(topic.id) ? westernPartner(chart) : null,
     // The house is in the basis; this says where to look in the world, not which house it is.
-    watch: `Watch the part of life ${ruler} is sitting in for you: that is where this moves first, before any date arrives.`,
+    watch: `Watch the part of life ${withArticle(ruler)} is sitting in for you: that is where this moves first, before any date arrives.`,
     step: hitWindow
       ? `Settle whatever is still unresolved before ${plainDate(hitWindow.from)}, so that stretch is not spent on it.`
       : null,
@@ -380,6 +388,20 @@ function aspectWord(aspect: string): string {
   return ASPECT_WORD[aspect] ?? aspect.toLowerCase();
 }
 
+/** The same aspect as a finite verb, for a line that reads as a sentence on the face. */
+const ASPECT_VERB: Record<string, string> = {
+  conjunct: "conjoins",
+  sextile: "sextiles",
+  square: "squares",
+  trine: "trines",
+  opposite: "opposes",
+};
+
+function aspectVerb(aspect: string): string {
+  const word = aspectWord(aspect);
+  return ASPECT_VERB[word] ?? `${word}s`;
+}
+
 function matterWindow(
   sidereal: BirthChartResult,
   birthUtc: Date,
@@ -511,7 +533,7 @@ export function vedicReading(
       (h) => h.target === `${wordOrdinal(primary)} house cusp` && h.tone === "supportive"
     );
     return hit
-      ? windowAround(new Date(hit.when), 10, `${hit.planet} ${aspectWord(hit.aspect)} your ${wordOrdinal(primary)} house cusp, inside the ${periodLabel}.`)
+      ? windowAround(new Date(hit.when), 10, `${hit.planet} ${aspectVerb(hit.aspect)} your ${wordOrdinal(primary)} house cusp, inside the ${periodLabel}.`)
       : null;
   })();
   const window = [transitWindow, beneficWindow, cycleWindow]
@@ -521,21 +543,22 @@ export function vedicReading(
   // The paragraph under the verdict is this chart's own argument, so the Vedic tab and
   // the Western tab cannot print the same one: this one is built from the dasha that is
   // running and the passage that lands inside it.
+  // Two sentences about the decision: the slow cycle you are in, and what to do with it.
   const vedicTakeaway = [
-    `The ${dasha.lord} mahadasha is running with ${sub.lord} as its sub-period${slowHit ? `, and ${slowHit.planet} is ${aspectWord(slowHit.aspect)} your ${slowHit.target}` : ""}.`,
+    `The slow cycle you are in carries this until ${plainDate(dasha.endsAt)}, so it will not settle by itself.`,
     window
-      ? `What decides it is whether the decision itself is made before that stretch, because the period carries the matter rather than settling it.`
-      : `Nothing inside the next two years opens it, so the period itself is the only timing this chart gives and the decision is the thing to work on.`,
+      ? `Make the decision inside that stretch rather than waiting on the cycle, because the period carries the matter rather than settling it.`
+      : `Nothing inside the next two years opens it, so the decision itself is the thing to work on.`,
   ].join(" ");
   const verdict = composeVerdict({
     topicId: topic.id,
     lean: leanFromScore(score),
     confidence: Math.abs(score) >= 3 ? "moderate" : "low",
     window,
-    headline: windowHeadline(window, stakeOf(topic.id)),
+    headline: `${primarySign} for ${topic.label.toLowerCase()} - ${houseLordName} holds the period.`,
     takeaway: vedicTakeaway,
     partner,
-    watch: `Watch the part of life ${houseLordName} is sitting in for you: that is where this moves first, before any date arrives.`,
+    watch: `Watch the part of life ${withArticle(houseLordName)} is sitting in for you: that is where this moves first, before any date arrives.`,
     step: window
       ? `Settle whatever is still unresolved before ${plainDate(window.from)}, so that stretch is not spent on it.`
       : null,
@@ -616,7 +639,7 @@ export function tarotReading(
       lean: uprightCount >= 2 ? "supportive" : uprightCount === 1 ? "mixed" : "challenging",
       confidence: "low",
       window: null,
-      headline: `${cards[1]?.name ?? "The draw"} is on the table - ${uprightCount === 3 ? "all three cards landed the right way up" : uprightCount === 0 ? "all three landed upside down" : `${uprightCount} of the three landed the right way up`}.`,
+      headline: `${cards[1]?.name ?? "The draw"} - a prompt, not a forecast.`,
       takeaway: `${cards[0] ? `Behind it sits ${cards[0].name}, ${wayUp(cards[0].reversed)}` : "The past position is empty"}${cards[2] ? `, and the guidance card is ${cards[2].name}, ${wayUp(cards[2].reversed)}` : ""}. ${cards[1] ? `Read as what is actually on the table, it means ${(cards[1].reversed ? cards[1].reversedMeaning : cards[1].uprightMeaning).toLowerCase().replace(/\.$/, "")}` : "Nothing sits in the present position"}.`,
       step: cards[0]
         ? `${cards[0].name} is the pattern already in motion; name it out loud before you act on the guidance card.`
@@ -626,6 +649,7 @@ export function tarotReading(
         : null,
       honesty:
         "A tarot draw gives no date, and one draw cannot be checked against another: ask again and the cards change. Read this as a prompt for thinking about the question.",
+      timingClue: "Tarot gives no date; it describes the moment, not a month.",
     }),
     sections,
     cards: cardViews(cards),
@@ -679,7 +703,7 @@ export function numerologyReading(birthDate: string, topic: Topic, now: Date, na
       window: month ? { from: month.from, to: month.to, label: month.label } : null,
       // The numbers stay, the jargon goes: a "personal year" is the year you are in, and
       // the plain phrase says what that year is for before the arithmetic is named.
-      headline: `A year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"} - ${topic.label.toLowerCase()} adds up to ${topicNumber}.`,
+      headline: `${upFirst(PERSONAL_YEAR_PLAIN[year] ?? "quiet")} this year - ${topic.label.toLowerCase()} adds up to ${topicNumber}.`,
       // "Personal year" is a term of the method, not a word a reader knows: the number is
       // always given with what that year is for.
       watch: `This is a year of ${PERSONAL_YEAR_PLAIN[year] ?? "quiet change"}, and this question's own number is ${topicNumber}.`,

@@ -196,7 +196,7 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic, now: Date 
       window,
       // Plain first: the sign is named as the sign of the soul's intent, and the tone is the
       // meaning. "Karakamsa" and the ruling planet stay in the basis behind Explore why.
-      headline: `${karakamsa} sets the tone - ${SIGN_TONE[karakamsa].replace(/^it /, "").replace(/\.$/, "")}.`,
+      headline: `${karakamsa} sets the tone - ${SIGN_TONE_SHORT[karakamsa]}.`,
       // The face rows are written from the same computed house band and the same carrier
       // karaka as the panel, so the plain layer and the reasoning can never disagree.
       watch: jaiminiWatch,
@@ -220,6 +220,22 @@ export function jaiminiReading(chart: BirthChartResult, topic: Topic, now: Date 
     sections,
   };
 }
+
+/** The same tone in four words or fewer, for the headline: the long form stays in Explore why. */
+const SIGN_TONE_SHORT: Record<string, string> = {
+  Aries: "it will not wait",
+  Taurus: "it needs to keep",
+  Gemini: "it learns by talking",
+  Cancer: "it needs safety first",
+  Leo: "it needs an audience",
+  Virgo: "it fixes the details",
+  Libra: "it needs a partner",
+  Scorpio: "it commits or leaves",
+  Sagittarius: "it needs a horizon",
+  Capricorn: "it builds slowly",
+  Aquarius: "it refuses routine",
+  Pisces: "it needs rest first",
+};
 
 const SIGN_TONE: Record<string, string> = {
   Aries: "it wants to be first and will not wait",
@@ -296,10 +312,10 @@ export function prashnaReading(
     window,
     // Plain: how many of the old tests come out in the reader's favour, without the house.
     headline: favourable === 3
-      ? "All three old tests come out in your favour."
+      ? "All three old tests come out for you."
       : favourable === 0
-        ? "None of the three old tests comes out in your favour."
-        : `${favourable === 1 ? "One" : "Two"} of the three old tests come${favourable === 1 ? "s" : ""} out in your favour.`,
+        ? "None of the three old tests favours this."
+        : `${favourable === 1 ? "One" : "Two"} of the three old tests favours this.`.replace("Two of the three old tests favours", "Two of the three old tests favour"),
     watch: perfectsAt
       ? `Watch what changes by ${plainDate(new Date(perfectsAt).toISOString())}: that is the day this stops being an open question.`
       : `Watch for the same question coming back, because nothing in this chart closes it.`,

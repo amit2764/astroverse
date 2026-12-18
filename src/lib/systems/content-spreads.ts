@@ -92,12 +92,14 @@ export function celticCrossReading(chart: BirthChartResult, topic: Topic, cards:
       lean: spreadLean,
       confidence: "low",
       window: null,
-      headline: `${name(cards[0])} in the present, ${name(outcome)} at the outcome.`,
+      // The two cards that matter, one clause each, no colon.
+      headline: `${cards[0].name} starts it - ${outcome.name} ends it.`,
       watch: `${name(cards[1])} sits in the challenge position, and that is what the spread says has to move.`,
       step: `Change one thing the challenge card names before the outcome card can land.`,
       takeaway: `The challenge position holds ${name(cards[1])}, and ${upright} of the ten landed upright, which is the balance the whole cross is read against.`,
       honesty:
         "A ten-card spread gives no date, and one draw cannot be checked against another. Read it as a description of the situation and its drift.",
+      timingClue: "A ten-card spread gives no date; it describes the situation and its drift.",
     }),
     headline: `${name(cards[0])} crossed by ${name(cards[1])}`,
     summary: `Celtic cross for ${topic.label.toLowerCase()}: present ${name(cards[0])}, challenge ${name(cards[1])}, outcome ${name(outcome)}.`,
@@ -152,7 +154,8 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
       lean: card.reversed ? "challenging" : "supportive",
       confidence: "low",
       window: null,
-      headline: `${card.name} landed ${card.reversed ? "reversed" : "upright"}: ${call.toLowerCase()}, read from the card rather than from the chart.`,
+      // No colon, and the orientation is said plainly.
+      headline: `${card.name}${card.name.includes(" ") ? "" : " landed"} ${card.reversed ? "upside down" : "right way up"} - that reads ${call.toLowerCase()}.`,
       watch: `The card is ${card.arcana.toLowerCase()} arcana, so the answer carries ${strength.toLowerCase()} weight.`,
       step: `Treat the ${call.toLowerCase()} as this week's answer, not a permanent one.`,
       takeaway: `${meaning(card)}`,
@@ -162,6 +165,7 @@ export function yesNoReading(topic: Topic, cards: DrawnTarotCard[] = drawSpread(
       },
       honesty:
         "One card is one coin with a story attached: the only input is which way it landed, so it says nothing about when, and asking again can say the opposite.",
+      timingClue: "One card says which way, not when.",
     }),
     evidence: [`Card: ${name(card)}`, "Rule: upright yes, reversed no"],
     sections,
