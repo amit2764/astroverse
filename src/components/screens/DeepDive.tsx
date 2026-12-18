@@ -1,33 +1,49 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { pillBand, verdictKind } from "@/lib/systems/verdict";
+import { distinctLines, nameList, rulingOf, type VoteSide } from "@/lib/systems/compare";
 import { drawKindOf, drawSeed } from "@/lib/draws";
 import { Spinner } from "@/components/ui";
-import { SYSTEMS, type SystemReading, type Topic } from "@/lib/systems/catalog";
+import { SYSTEMS, type SystemId, type SystemReading, type Topic } from "@/lib/systems/catalog";
 import type { BirthPayload } from "./Today";
 
-const LEAN_LABEL = { supportive: "leans yes", mixed: "mixed", challenging: "leans no" } as const;
+/** The word a row's badge carries: the side the card counted, not the method's own phrasing. */
+const SIDE_WORD: Record<VoteSide, string> = { yes: "YES", hold: "HOLD", no: "NO", mixed: "MIXED" };
 
 /** Every method now carries a verdict, so the compare view reads those instead of a stance. */
 function leanOf(r: SystemReading): "supportive" | "mixed" | "challenging" | null {
   return r.verdict?.lean ?? r.stance?.lean ?? null;
 }
 
+/**
+ * Every method, one question.
+ *
+ * The screen answers the question once, at the top, and then shows the fifteen
+ * answers it was built from. The card is a ruling, not a tally: a rule decides
+ * which way the field went, the rule is printed on the card, and the counts sit
+ * beside it so the reader can check the ruling rather than trust it. Each row
+ * below is one method, folded to the single line it adds, opening on tap.
+ */
 export function DeepDive({
   topic,
   birth,
   nativeBack = false,
   onBack,
+  onOpenMethod,
 }: {
   topic: Topic;
   birth: BirthPayload | null;
   /** Inside Telegram the native header carries the back arrow. */
   nativeBack?: boolean;
   onBack: () => void;
+  /** Opens one method's full reading, where the screen that owns readings can. */
+  onOpenMethod?: (system: SystemId) => void;
 }) {
   const [readings, setReadings] = useState<SystemReading[] | null>(null);
   const [failed, setFailed] = useState<string[]>([]);
+  const [filter, setFilter] = useState<"all" | VoteSide>("all");
+  const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     if (!birth) return;
@@ -58,34 +74,52 @@ export function DeepDive({
     };
   }, [birth, topic.id]);
 
+  // The votes are the badges the reader sees, in the order the screen lists them, so
+  // the names on the card are the names in the rows below it.
+  const answered = useMemo(() => (readings ?? []).filter((r) => Boolean(r.verdict)), [readings]);
+  const ruling = useMemo(
+    () => rulingOf(answered.map((r) => ({ label: r.systemLabel, pill: r.verdict!.pill })), topic.id),
+    [answered, topic.id]
+  );
+  const lines = useMemo(
+    () =>
+      distinctLines(
+        answered.map((r) => ({
+          key: r.system,
+          label: r.systemLabel,
+          pill: r.verdict!.pill,
+          headline: r.verdict!.headline,
+          when: r.verdict!.when,
+          basis: r.verdict!.basis,
+          takeaway: r.verdict!.takeaway,
+          answer: r.answer,
+        }))
+      ),
+    [answered]
+  );
+
   if (!birth) return <div className="screen px-6"><p className="mt-6 t-body text-[var(--muted)]">Add your birth details first.</p></div>;
   if (!readings) return <div className="screen flex items-center justify-center px-6"><Spinner label="Running every method" /></div>;
 
-  const withStance = readings.filter((r) => leanOf(r) !== null);
   const without = readings.filter((r) => leanOf(r) === null);
-  // The tally counts what each method's badge says, not its lean: a HOLD is counted as a hold
-  // even where the method's rule tilts yes, which is what stops a summary reading "yes" over a
-  // card that says HOLD.
-  const kindOf = (r: SystemReading) => (r.verdict ? verdictKind(r.verdict.pill) : "none");
-  const yes = readings.filter((r) => kindOf(r) === "yes").length;
-  const hold = readings.filter((r) => kindOf(r) === "hold").length;
-  const mixed = readings.filter((r) => kindOf(r) === "mixed").length;
-  const no = readings.filter((r) => kindOf(r) === "no").length;
-  const n = yes + hold + mixed + no;
-  const parts: string[] = [];
-  if (yes) parts.push(`${yes} Yes`);
-  if (hold) parts.push(`${hold} Hold`);
-  if (mixed) parts.push(`${mixed} Mixed`);
-  if (no) parts.push(`${no} No`);
-  const tally = n === 0 ? "No method answered yet." : `${parts.join(" · ")} of ${n} methods.`;
-  const summary =
-    n === 0
-      ? "The methods that ran give no answer on this question yet."
-      : yes === n
-        ? `Every one of the ${n} methods answers Yes.`
-        : no === n
-          ? `Every one of the ${n} methods answers No.`
-          : tally;
+  // A pill that opens an empty list is a dead end, so a side with no votes gets none.
+  const filterChoices: Array<{ key: "all" | VoteSide; label: string; count: number }> = [
+    { key: "all", label: "All", count: answered.length },
+    { key: "yes", label: "Yes", count: ruling.counts.yes },
+    { key: "hold", label: "Hold", count: ruling.counts.hold },
+    { key: "no", label: "No", count: ruling.counts.no },
+  ];
+  const filters = filterChoices.filter((entry) => entry.key === "all" || entry.count > 0);
+  if (ruling.counts.mixed) filters.push({ key: "mixed", label: "Mixed", count: ruling.counts.mixed });
+  const rows = filter === "all" ? answered : answered.filter((r) => verdictKind(r.verdict!.pill) === filter);
+  const voteLabel = (
+    [
+      ruling.counts.yes ? `${ruling.counts.yes} yes` : "",
+      ruling.counts.hold ? `${ruling.counts.hold} hold` : "",
+      ruling.counts.no ? `${ruling.counts.no} no` : "",
+      ruling.counts.mixed ? `${ruling.counts.mixed} mixed` : "",
+    ].filter(Boolean) as string[]
+  ).join(", ");
 
   return (
     <div className="screen px-6">
@@ -94,31 +128,150 @@ export function DeepDive({
       )}
       <header className="mb-3">
         <h1 className="serif t-headline leading-[1.12]">Every method, one question</h1>
-        <p className="mt-2 rounded-[14px] bg-[var(--surface-2)] px-3 py-2 t-secondary font-semibold leading-[1.5]">{summary}</p>
       </header>
 
-      <section className="mt-6">
-        {withStance.map((r) => (
-          <div key={r.system} className="border-t border-[var(--border)] py-4 first:border-0 first:pt-0">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="serif t-body">{r.systemLabel}</h2>
-              {/* The badge carries the method's own word, coloured by what that word means: a
-                HOLD is amber even where the method leans yes, because the reader is being
-                told to wait. */}
-              <span className="verdict-pill shrink-0" data-band={pillBand(r.verdict?.pill ?? LEAN_LABEL[leanOf(r)!])}>
-                {r.verdict?.pill ?? LEAN_LABEL[leanOf(r)!]}
-              </span>
-            </div>
-            <p className="mt-1 t-secondary leading-[1.62] text-[var(--text-soft)]">
-              {r.verdict?.headline ?? r.stance?.why ?? ""}
-            </p>
-            {r.answer ? <p className="mt-1.5 t-secondary leading-[1.62] text-[var(--muted)]">{r.answer}</p> : null}
+      <section className="ruling-card" aria-label="The ruling">
+        <div className="ruling-top">
+          <span className="ruling-kicker">{ruling.kicker}</span>
+          <span className="ruling-meta">
+            {ruling.valid} method{ruling.valid === 1 ? "" : "s"}
+            {ruling.counts.mixed ? `, ${ruling.counts.mixed} mixed` : ""}
+          </span>
+        </div>
+
+        <span className="verdict-pill ruling-pill" data-band={ruling.band === "none" ? "hold" : ruling.band}>
+          {ruling.pill}
+        </span>
+        <p className="ruling-bottom">{ruling.bottomLine}</p>
+
+        <div className="vote-bar" role="img" aria-label={voteLabel}>
+          {(["yes", "hold", "no", "mixed"] as VoteSide[])
+            .filter((side) => ruling.counts[side] > 0)
+            .map((side) => (
+              <span key={side} className="vote-seg" data-side={side} style={{ flexGrow: ruling.counts[side] }} />
+            ))}
+          {/* Where no mixed vote exists the bar is the whole field, so the line marks the
+              smallest share that rules alone: it is the rule, drawn. */}
+          {ruling.counts.mixed === 0 ? (
+            <span
+              className="vote-half"
+              aria-hidden
+              style={{ left: `${(ruling.threshold / Math.max(ruling.valid, 1)) * 100}%` }}
+            />
+          ) : null}
+        </div>
+        {/* The count and the names on one line per side: the bar says how much, this
+            says who, and neither repeats the other. */}
+        <div className="vote-sides">
+          {(["yes", "hold", "no", "mixed"] as VoteSide[])
+            .filter((side) => side !== "mixed" || ruling.counts.mixed > 0)
+            .map((side) => (
+              <p key={side} className="vote-side" data-side={side}>
+                <i aria-hidden />
+                <b>{side === "mixed" ? "Mixed" : side === "yes" ? "Yes" : side === "hold" ? "Hold" : "No"}</b>
+                <span className="vote-count">{ruling.counts[side]}</span>
+                {ruling.counts[side] ? <span className="vote-names">{nameList(ruling.sides[side], 2)}</span> : null}
+              </p>
+            ))}
+        </div>
+
+        <dl className="ruling-brief">
+          <div>
+            <dt>This week</dt>
+            <dd>{ruling.thisWeek}</dd>
           </div>
+          <div>
+            <dt>Defer</dt>
+            <dd>{ruling.defer}</dd>
+          </div>
+          <div>
+            <dt>Deciding</dt>
+            <dd>{ruling.deciding}</dd>
+          </div>
+        </dl>
+
+        {ruling.ruleLine ? <p className="ruling-rule">{ruling.ruleLine}</p> : null}
+      </section>
+
+      <div className="filter-row" role="group" aria-label="Show methods by their vote">
+        {filters.map((entry) => (
+          <button
+            key={entry.key}
+            type="button"
+            className="chip filter-chip"
+            data-on={filter === entry.key}
+            aria-pressed={filter === entry.key}
+            onClick={() => setFilter(entry.key)}
+          >
+            {entry.label}
+            <span className="filter-count">{entry.count}</span>
+          </button>
         ))}
+      </div>
+
+      <section className="method-list">
+        {rows.map((r) => {
+          const verdict = r.verdict!;
+          const verdictSide = verdictKind(verdict.pill);
+          const isOpen = open === r.system;
+          return (
+            <div key={r.system} className="method-row" data-open={isOpen}>
+              <button
+                type="button"
+                className="method-row-head"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : r.system)}
+              >
+                <span className="method-row-title">
+                  <span className="serif method-row-name">{r.systemLabel}</span>
+                  {isOpen ? null : <span className="method-row-line">{lines[r.system]}</span>}
+                </span>
+                <span className="verdict-pill shrink-0" data-band={verdictSide}>{SIDE_WORD[verdictSide]}</span>
+                <span className="method-row-caret" aria-hidden>{isOpen ? "−" : "+"}</span>
+              </button>
+
+              {isOpen ? (
+                <div className="method-row-body">
+                  {/* The method's own word for its answer, kept here rather than on the
+                      badge: the badge has to agree with the count on the card, and this
+                      is where the reader is asking what this method actually said. */}
+                  <div className="method-row-verdict">
+                    <span className="verdict-pill" data-band={pillBand(verdict.pill)}>{verdict.pill}</span>
+                    <span className="method-row-qualifier">{verdict.qualifier}</span>
+                  </div>
+                  <p>{verdict.takeaway}</p>
+                  <dl className="ruling-brief">
+                    <div>
+                      <dt>When</dt>
+                      <dd>{verdict.when}</dd>
+                    </div>
+                    {verdict.whom ? (
+                      <div>
+                        <dt>Whom</dt>
+                        <dd>{verdict.whom}</dd>
+                      </div>
+                    ) : null}
+                    {verdict.basis ? (
+                      <div>
+                        <dt>Why</dt>
+                        <dd>{verdict.basis}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                  {onOpenMethod ? (
+                    <button type="button" className="method-row-open" onClick={() => onOpenMethod(r.system)}>
+                      Open the full reading
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
       </section>
 
       {without.length ? (
-        <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <section className="mt-6 border-t border-[var(--border)] pt-6">
           <p className="eyebrow mb-2">Descriptive only, no lean</p>
           <ul className="space-y-2">
             {without.map((r) => (

@@ -608,7 +608,13 @@ export default function Page() {
         ) : null}
 
         {view === "deepdive" && topic ? (
-          <DeepDive topic={topic} birth={birthPayload} nativeBack={nativeBack} onBack={() => setStep("systems")} />
+          <DeepDive
+            topic={topic}
+            birth={birthPayload}
+            nativeBack={nativeBack}
+            onBack={() => setStep("systems")}
+            onOpenMethod={(system) => void openSystem(system)}
+          />
         ) : null}
 
         {view === "match" ? <Match birth={birthPayload} system={app.profile?.system} /> : null}

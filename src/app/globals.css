@@ -4863,3 +4863,324 @@ input[type="radio"],
 .topic-card:active {
   opacity: 0.65;
 }
+
+/* ---------------------------------------------------------------------------
+   The comparison screen: one ruling, then the methods that made it.
+   The card answers the question the screen asks. The rule that decided the
+   answer is printed on the card, so a split field reads as a decision rather
+   than a fence-sit: the reader can rebuild the ruling from the counts beside it.
+--------------------------------------------------------------------------- */
+
+:root {
+  /* The three vote colours. Paper values here, Night values in the block below,
+     the same way the badge tokens work. */
+  --vote-yes: #255922;
+  --vote-hold: #d49b4b;
+  --vote-no: #96281b;
+  --vote-mixed: #8a7a68;
+}
+
+:root[data-theme="dark"] {
+  --vote-yes: #8be085;
+  --vote-hold: #f2b05e;
+  --vote-no: #ff9b8f;
+  --vote-mixed: #c8bdb3;
+}
+
+.ruling-card {
+  padding: 16px;
+  border-radius: var(--radius-box);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.ruling-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ruling-kicker {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.ruling-meta {
+  font-size: var(--type-meta);
+  color: var(--muted);
+}
+
+/* The ruling wears the badge colours and one size up, because it is the answer
+   the whole screen exists to give. */
+.ruling-pill {
+  margin-top: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.ruling-bottom {
+  margin-top: 8px;
+  font-size: var(--type-body);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vote-bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-top: 16px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.vote-seg {
+  display: block;
+  flex-basis: 0;
+  height: 100%;
+}
+
+.vote-seg[data-side="yes"],
+.vote-side[data-side="yes"] i {
+  background: var(--vote-yes);
+}
+
+.vote-seg[data-side="hold"],
+.vote-side[data-side="hold"] i {
+  background: var(--vote-hold);
+}
+
+.vote-seg[data-side="no"],
+.vote-side[data-side="no"] i {
+  background: var(--vote-no);
+}
+
+.vote-seg[data-side="mixed"],
+.vote-side[data-side="mixed"] i {
+  background: var(--vote-mixed);
+}
+
+/* The notch sits where the rule's line is: the smallest share that rules alone. It is
+   drawn dark with a light halo so it reads as a marker on the bar rather than as a gap
+   between two segments or as a third colour. */
+.vote-half {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--surface);
+  opacity: 0.65;
+}
+
+/* Who votes where: one line per side, the count and the names together, so the
+   bar's proportions and the methods behind them are read in one pass. */
+.vote-sides {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.vote-side {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--type-meta);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.vote-side i {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.vote-side b {
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.vote-count {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.vote-names {
+  min-width: 0;
+}
+
+.ruling-brief,
+.ruling-brief dd {
+  margin: 0;
+}
+
+.ruling-brief {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ruling-brief > div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.ruling-brief dt {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ruling-brief dd {
+  font-size: var(--type-secondary);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.ruling-rule {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: var(--type-meta);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chip {
+  flex: 0 0 auto;
+}
+
+.filter-chip[data-on="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.filter-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.method-list {
+  margin-top: 8px;
+}
+
+.method-row {
+  border-top: 1px solid var(--border);
+}
+
+.method-list .method-row:first-child {
+  border-top: 0;
+}
+
+.method-row-head {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  text-align: left;
+}
+
+.method-row-head:active .method-row-name {
+  opacity: 0.6;
+}
+
+.method-row-title {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.method-row-name {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.method-row-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--type-secondary);
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.method-row-caret {
+  flex: 0 0 auto;
+  width: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--muted);
+}
+
+.method-row-body {
+  padding-bottom: 16px;
+}
+
+.method-row-verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.method-row-qualifier {
+  font-size: var(--type-meta);
+  color: var(--muted);
+}
+
+.method-row-body > p {
+  font-size: var(--type-secondary);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.method-row-open {
+  margin-top: 12px;
+  font-size: var(--type-secondary);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.method-row-open:active {
+  opacity: 0.6;
+}
+
+/* The rows and the filter pills are taps, so they answer in the frame they land
+   in, like every other control on the phone. */
+.filter-chip,
+.method-row-head,
+.method-row-open {
+  touch-action: manipulation;
+}
