@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { adminStats } from "@/lib/admin/stats";
 import { verifySession } from "@/lib/auth/session";
-import { getSql } from "@/lib/db/neon";
 
-
+/**
+ * The owner's numbers, for the owner only.
+ *
+ * The gate is the app's own signed session: without an admin cookie this answers 403 and
+ * nothing else. Everything it returns is a count, a total or a date - no user row, no id,
+ * no name - so the endpoint cannot be used to look anyone up.
+ */
 export async function GET(req: NextRequest) {
   const token = req.cookies.get("av_session")?.value;
   const session = token ? verifySession(token) : null;
@@ -10,26 +16,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const sql = getSql();
-  if (!sql) {
-    return NextResponse.json({
-      configured: false,
-      message: "No DATABASE_URL set. Charts and readings work without a database.",
-      metrics: { totalUsers: 0 },
-    });
-  }
-
-  try {
-    const usersRes = await sql`SELECT COUNT(*)::int AS count FROM users`;
-    return NextResponse.json({
-      configured: true,
-      metrics: { totalUsers: Number(usersRes[0]?.count ?? 0) },
-    });
-  } catch (err) {
-    return NextResponse.json({
-      configured: true,
-      error: err instanceof Error ? err.message : "Query failed",
-      metrics: { totalUsers: 0 },
-    });
-  }
+  const stats = await adminStats();
+  return NextResponse.json(
+    {
+      configured: stats.accounts.counted,
+      metrics: { totalUsers: stats.accounts.total ?? 0 },
+      stats,
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
