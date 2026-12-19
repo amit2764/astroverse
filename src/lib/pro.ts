@@ -18,6 +18,8 @@ export type ProStatus = "loading" | "free" | "pro" | "unavailable";
 
 export interface ProSnapshot {
   status: ProStatus;
+  /** The owner's own account: never shown a pay sheet, and everything opens for him. */
+  admin: boolean;
   /** Whether the sheet is up, and what it was opened for. */
   open: boolean;
   reason: ProReason;
@@ -28,6 +30,7 @@ export interface ProSnapshot {
 
 const SERVER_SNAPSHOT: ProSnapshot = {
   status: "loading",
+  admin: false,
   open: false,
   reason: "method",
   busy: false,
@@ -87,11 +90,14 @@ async function refresh() {
       emit({ status: "unavailable" });
       return;
     }
-    const data = (await res.json()) as { paid?: boolean; user?: { id?: string } };
+    const data = (await res.json()) as {
+      paid?: boolean;
+      user?: { id?: string; isAdmin?: boolean };
+    };
     // The on-device answers belong to the account that just signed in; a different one
     // starts with an empty cache rather than reading the last person's.
     setCacheOwner(data.user?.id ?? null);
-    emit({ status: data.paid ? "pro" : "free" });
+    emit({ status: data.paid ? "pro" : "free", admin: Boolean(data.user?.isAdmin) });
   } catch {
     emit({ status: "unavailable" });
   }
