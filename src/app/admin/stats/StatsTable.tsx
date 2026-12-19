@@ -13,6 +13,26 @@ export function StatsTable({ stats }: { stats: AdminStats }) {
     { label: "Distinct accounts that have paid", value: n(stats.stars.payers) },
     { label: "Refunds issued", value: n(stats.stars.refunds) },
     { label: "Pro grants held right now", value: "not counted", note: stats.grants.note },
+    {
+      label: "Webhook registered with Telegram",
+      value: stats.webhook.checked ? (stats.webhook.set ? "yes" : "no") : "could not check",
+      note: stats.webhook.error ?? undefined,
+    },
+    { label: "Webhook address", value: stats.webhook.url ?? "none" },
+    {
+      label: "Points at this deployment",
+      value: stats.webhook.checked ? (stats.webhook.matches ? "yes" : "no") : "could not check",
+      note:
+        stats.webhook.checked && !stats.webhook.matches
+          ? "A payment would not reach this app: Telegram posts to the address above."
+          : undefined,
+    },
+    { label: "Updates waiting to be delivered", value: n(stats.webhook.pending) },
+    {
+      label: "Last error Telegram reported",
+      value: stats.webhook.lastErrorMessage ?? "none",
+      note: stats.webhook.lastErrorDate ? `at ${when(stats.webhook.lastErrorDate)}` : undefined,
+    },
   ];
 
   return (
