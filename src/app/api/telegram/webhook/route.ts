@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { PRODUCT } from "@/lib/pay/config";
-import { APP_URL, botToken, invoicePayer, webhookSecret } from "@/lib/pay/server";
+import { APP_URL, botToken, invoicePayer, isAdminTelegramId, webhookSecret } from "@/lib/pay/server";
+import { refundCharge } from "@/lib/pay/refund";
 import { bot, type TelegramUpdate } from "@/lib/pay/bot-api";
 
 /** The support and terms text Telegram requires of a bot that sells Stars, kept in one
@@ -86,6 +87,19 @@ export async function POST(req: NextRequest) {
   const text = (message?.text ?? "").trim().toLowerCase();
   if (message?.chat?.id && text.startsWith("/")) {
     const command = text.split(/[\s@]/)[0];
+    // Giving Stars back is the owner's job, by hand, from his own account: the bot platform
+    // puts refunds and disputes on the developer and nobody else. Anyone else asking gets
+    // nothing at all, so the command does not advertise itself.
+    if (command === "/refund") {
+      if (!isAdminTelegramId(message.from?.id)) return NextResponse.json({ ok: true });
+      const charge = (message.text ?? "").trim().split(/\s+/)[1] ?? "";
+      const result = charge
+        ? await refundCharge(token, charge)
+        : { ok: false, message: "Send the payment id: /refund <id from Settings, Your Stars>." };
+      await bot(token, "sendMessage", { chat_id: message.chat.id, text: result.message });
+      return NextResponse.json({ ok: true });
+    }
+
     const reply =
       command === "/paysupport" || command === "/support"
         ? SUPPORT
