@@ -1,7 +1,8 @@
 import { getSql } from "@/lib/db/neon";
+import { bot, type WebhookInfo } from "@/lib/pay/bot-api";
 import { PRODUCT } from "@/lib/pay/config";
 import { scanLedger } from "@/lib/pay/ledger";
-import { botToken } from "@/lib/pay/server";
+import { APP_URL, botToken } from "@/lib/pay/server";
 
 /**
  * The owner's own numbers, computed on the server.
@@ -30,7 +31,31 @@ export interface AdminStats {
     tracked: boolean;
     note: string;
   };
+  webhook: WebhookHealth;
 }
+
+/**
+ * Whether Telegram is still pointed at this deployment.
+ *
+ * This is the one thing that decides if a payment reaches the app at all: Telegram posts
+ * every update to the registered address, and an unregistered or moved webhook means the
+ * Stars leave a buyer's wallet with nothing arriving here. Read on every request, never
+ * cached, because it is only useful as of now. No token is read out or returned.
+ */
+export interface WebhookHealth {
+  checked: boolean;
+  /** A webhook address is registered with Telegram. */
+  set: boolean;
+  url: string | null;
+  /** That address is this deployment's own webhook route. */
+  matches: boolean;
+  pending: number | null;
+  lastErrorDate: string | null;
+  lastErrorMessage: string | null;
+  error: string | null;
+}
+
+const WEBHOOK_URL = `${APP_URL}/api/telegram/webhook`;
 
 /**
  * A Pro unlock is a signed cookie on the buyer's device. The server keeps no list of them,
@@ -95,7 +120,42 @@ async function starStats(): Promise<AdminStats["stars"]> {
   };
 }
 
+async function webhookHealth(): Promise<WebhookHealth> {
+  const empty: WebhookHealth = {
+    checked: false,
+    set: false,
+    url: null,
+    matches: false,
+    pending: null,
+    lastErrorDate: null,
+    lastErrorMessage: null,
+    error: null,
+  };
+  const token = botToken();
+  if (!token) return { ...empty, error: "TELEGRAM_BOT_TOKEN is not set." };
+  const res = await bot<WebhookInfo>(token, "getWebhookInfo");
+  if (!res.ok) return { ...empty, error: res.description };
+  const info = res.result ?? {};
+  const url = info.url ?? "";
+  return {
+    checked: true,
+    set: Boolean(url),
+    url: url || null,
+    matches: url === WEBHOOK_URL,
+    pending: info.pending_update_count ?? 0,
+    lastErrorDate: info.last_error_date
+      ? new Date(info.last_error_date * 1000).toISOString()
+      : null,
+    lastErrorMessage: info.last_error_message ?? null,
+    error: null,
+  };
+}
+
 export async function adminStats(): Promise<AdminStats> {
-  const [accounts, stars] = await Promise.all([accountStats(), starStats()]);
-  return { accounts, stars, grants: { tracked: false, note: GRANTS_NOTE } };
+  const [accounts, stars, webhook] = await Promise.all([
+    accountStats(),
+    starStats(),
+    webhookHealth(),
+  ]);
+  return { accounts, stars, grants: { tracked: false, note: GRANTS_NOTE }, webhook };
 }
