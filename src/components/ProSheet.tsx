@@ -138,7 +138,7 @@ function ProSheetBody({ pro }: { pro: ProSnapshot }) {
               <p className="t-meta text-[var(--muted)]">
                 {unconfirmed
                   ? "Your Telegram account could not be confirmed just now, so nothing can be unlocked. Close and open AstroVerse again."
-                  : `One payment, no renewal. Refunds and payment help: @Ak2764 or /paysupport in the bot.`}
+                  : `One payment, no renewal. Refunds and payment help: @Ak2764 or /paysupport in the bot. Telegram support cannot help with purchases made here.`}
               </p>
             </>
           )}
