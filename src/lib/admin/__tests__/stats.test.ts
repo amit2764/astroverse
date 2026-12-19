@@ -14,6 +14,12 @@ vi.mock("@/lib/db/neon", () => ({
 
 vi.mock("@/lib/pay/server", () => ({
   botToken: () => "test-token",
+  APP_URL: "https://app.test",
+}));
+
+const getWebhookInfo = vi.fn();
+vi.mock("@/lib/pay/bot-api", () => ({
+  bot: (...args: unknown[]) => getWebhookInfo(...args),
 }));
 
 const scanLedger = vi.fn();
@@ -44,6 +50,14 @@ describe("adminStats", () => {
       error: null,
     });
 
+    getWebhookInfo.mockResolvedValue({
+      ok: true,
+      result: {
+        url: "https://app.test/api/telegram/webhook",
+        pending_update_count: 0,
+      },
+    });
+
     const stats = await adminStats();
 
     expect(stats.accounts).toEqual({
@@ -58,6 +72,31 @@ describe("adminStats", () => {
     expect(stats.stars.payers).toBe(3);
     expect(stats.stars.refunds).toBe(1);
     expect(stats.grants.tracked).toBe(false);
+    expect(stats.webhook).toEqual({
+      checked: true,
+      set: true,
+      url: "https://app.test/api/telegram/webhook",
+      matches: true,
+      pending: 0,
+      lastErrorDate: null,
+      lastErrorMessage: null,
+      error: null,
+    });
+  });
+
+  it("flags a webhook that points somewhere else, which is what loses a payment", async () => {
+    scanLedger.mockResolvedValue({ transactions: [], error: null });
+    getWebhookInfo.mockResolvedValue({
+      ok: true,
+      result: { url: "https://elsewhere.example/hook", pending_update_count: 3, last_error_date: 1766000000, last_error_message: "Wrong response from the webhook: 404 Not Found" },
+    });
+
+    const stats = await adminStats();
+
+    expect(stats.webhook.matches).toBe(false);
+    expect(stats.webhook.pending).toBe(3);
+    expect(stats.webhook.lastErrorMessage).toContain("404");
+    expect(stats.webhook.lastErrorDate).toBe(new Date(1766000000 * 1000).toISOString());
   });
 
   it("says so instead of guessing when the ledger cannot be read", async () => {
