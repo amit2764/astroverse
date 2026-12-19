@@ -101,7 +101,9 @@ export default function Page() {
   const app = useApp();
   const tg = useTelegramState();
   const pro = usePro();
-  const isPro = pro.status === "pro";
+  // The owner's account is never shown a pay sheet: an admin session opens everything, and
+  // the free part of the app stays free for everyone else.
+  const isPro = pro.status === "pro" || pro.admin;
   const [step, setStep] = useState<Step>("today");
   /** Whether the reading detail must not draw its own back row: the native one is in charge.
    *  Set where the native button is turned on, so there is one source of truth and no polling. */
@@ -759,6 +761,22 @@ export default function Page() {
                 </button>
               )}
             </div>
+
+            {pro.admin ? (
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                <span className="t-meta font-semibold text-[var(--text)]">Owner numbers</span>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    setSheetOpen(false);
+                    window.location.assign("/admin/stats");
+                  }}
+                >
+                  Open
+                </button>
+              </div>
+            ) : null}
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
               <span className="t-meta font-semibold text-[var(--text)]">Reading theme</span>
