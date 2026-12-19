@@ -110,6 +110,19 @@ export function verifyPro(token: string | undefined | null): ProGrant | null {
   }
 }
 
+/** The people allowed to act on the bot's own money and messages. Empty means nobody. */
+export function adminTelegramIds(): number[] {
+  return (process.env.ADMIN_TELEGRAM_IDS ?? "")
+    .split(",")
+    .map((part) => Number(part.trim()))
+    .filter((id) => Number.isInteger(id) && id > 0);
+}
+
+export function isAdminTelegramId(id: number | undefined): boolean {
+  if (typeof id !== "number") return false;
+  return adminTelegramIds().includes(id);
+}
+
 /**
  * The Telegram account this request is proven to belong to, from the app's own session.
  *

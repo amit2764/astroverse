@@ -30,11 +30,10 @@ export interface PurchaseLookup {
  *  history at this size; beyond it a very old payment would not be found. */
 const MAX_PAGES = 10;
 
-export async function findPurchase(
-  token: string,
-  telegramId: number,
-  stars: number
-): Promise<PurchaseLookup> {
+/** The bot's own transaction list, newest page first, up to the search window. */
+export async function scanLedger(
+  token: string
+): Promise<{ transactions: StarTransaction[]; error: string | null }> {
   const seen: StarTransaction[] = [];
   let offset = 0;
   for (let page = 0; page < MAX_PAGES; page += 1) {
@@ -42,14 +41,40 @@ export async function findPurchase(
       offset,
       limit: 100,
     });
-    if (!res.ok) {
-      return { purchase: null, error: res.description, scanned: seen.length, refunded: false };
-    }
+    if (!res.ok) return { transactions: seen, error: res.description };
     const batch = res.result?.transactions ?? [];
     seen.push(...batch);
     if (batch.length < 100) break;
     offset += 100;
   }
+  return { transactions: seen, error: null };
+}
+
+/** One payment by its Telegram id, with the payer it belongs to: the handle a refund needs. */
+export async function findCharge(
+  token: string,
+  charge: string
+): Promise<{ payment: StarTransaction | null; refunded: boolean; error: string | null }> {
+  const { transactions, error } = await scanLedger(token);
+  if (error) return { payment: null, refunded: false, error };
+  const payment = transactions.find(
+    (tx) => tx.id === charge && tx.source?.type === "user" && tx.amount > 0
+  );
+  if (!payment) return { payment: null, refunded: false, error: null };
+  // Same rule as a restore: a refund carries the payment's id and is an outgoing entry.
+  const refunded = transactions.some(
+    (tx) => tx.id === charge && (tx.receiver !== undefined || tx.amount < 0)
+  );
+  return { payment, refunded, error: null };
+}
+
+export async function findPurchase(
+  token: string,
+  telegramId: number,
+  stars: number
+): Promise<PurchaseLookup> {
+  const { transactions: seen, error } = await scanLedger(token);
+  if (error) return { purchase: null, error, scanned: seen.length, refunded: false };
 
   // Chronological order, oldest first: the newest matching payment is the last one found.
   const found = [...seen]
