@@ -37,10 +37,18 @@ const MARKS: Record<string, string> = {
   Jupiter: "Ju", Saturn: "Sa", Rahu: "Ra", Ketu: "Ke",
 };
 
-/** Where each house sits on a North Indian chart, as a share of its width and height. */
-const ANCHOR: [number, number][] = [
-  [50, 27], [25, 14], [14, 27], [27, 50], [14, 73], [25, 86],
-  [50, 73], [75, 86], [86, 73], [73, 50], [86, 27], [75, 14],
+/**
+ * The room each house has on a North Indian chart: the largest box that fits inside the cell,
+ * in per cent of the chart's width and height, measured off the drawn geometry with a margin
+ * for the line. The diamonds are near square, the side cells narrow and tall, the top and
+ * bottom cells wide and short, so a stack has to be laid out per cell rather than one way for
+ * all twelve.
+ */
+const CELL: [number, number, number, number][] = [
+  [38, 13.2, 62, 36.8], [13.4, 2.6, 36.6, 12.2], [2.6, 13.6, 12.4, 36.4],
+  [13, 38.2, 37, 61.8], [2.6, 63.6, 12.4, 86.4], [13.6, 87.6, 36.4, 97.4],
+  [38, 63.2, 62, 86.8], [63.6, 87.6, 86.4, 97.4], [87.6, 63.6, 97.4, 86.4],
+  [63, 38.2, 87, 61.8], [87.6, 13.6, 97.4, 36.4], [63.4, 2.6, 86.6, 12.2],
 ];
 
 /**
@@ -110,6 +118,8 @@ function chart(
   const size = CHART;
   const left = (W - size) / 2;
   const at = (v: number) => (v / 100) * size;
+  // Type sizes are given at the 560px chart and scaled to whatever the chart is drawn at.
+  const px = (v: number) => Math.round((v / 560) * size);
 
   ctx.save();
   ctx.translate(left, top);
@@ -137,30 +147,79 @@ function chart(
 
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.font = `${Math.round((22 / 560) * size)}px ${family}`;
-  ctx.fillStyle = SIGN_INK;
-  ANCHOR.forEach(([x, y], index) => {
-    ctx.fillText(String(((asc + index) % 12) + 1), at(x), at(y) - 8);
-  });
 
-  ctx.font = `${Math.round((15 / 560) * size)}px ${family}`;
-  ctx.fillStyle = SIGN_INK;
-  tracked(ctx, "ASC", at(ANCHOR[0][0]), at(ANCHOR[0][1]) - 34, 1);
-
-  ctx.font = `${Math.round((28 / 560) * size)}px ${family}`;
-  ctx.fillStyle = HEADLINE;
-  ctx.textAlign = "center";
   const byHouse: Record<number, string[]> = {};
   planets.forEach(({ mark, sign }) => {
     const house = ((sign - asc + 12) % 12) + 1;
     byHouse[house] = [...(byHouse[house] ?? []), mark];
   });
-  Object.entries(byHouse).forEach(([house, marks]) => {
-    const [x, y] = ANCHOR[Number(house) - 1];
+
+  /**
+   * The house number and the planets in that house are drawn as one block, centred in the room
+   * the cell actually has: two letters to a row where the cell is wider than it is tall, one to
+   * a row where it is not, and the letters shrinking until the whole block fits. A single column
+   * of four runs into the diagonal; a chart with four planets in one house is ordinary.
+   */
+  let ascBaseline = 0;
+  for (let house = 1; house <= 12; house += 1) {
+    const [x0, y0, x1, y1] = CELL[house - 1];
+    const marks = byHouse[house] ?? [];
+    const count = marks.length;
+    const centerX = at((x0 + x1) / 2);
+    const middleY = at((y0 + y1) / 2);
+    const number = String(((asc + house - 1) % 12) + 1);
+
+    if (count === 0) {
+      ctx.fillStyle = SIGN_INK;
+      ctx.font = `${px(22)}px ${family}`;
+      ctx.fillText(number, centerX, middleY + px(8));
+      if (house === 1) ascBaseline = middleY + px(8);
+      continue;
+    }
+
+    const boxW = at(x1 - x0);
+    const boxH = at(y1 - y0);
+    const columns = boxW >= boxH ? 2 : 1;
+    const rows = Math.ceil(count / columns);
+
+    let markSize = count <= 2 ? 28 : count === 3 ? 23 : 21;
+    let numberSize = 22;
+    let pitch = 0;
+    let blockH = 0;
+    for (;; markSize -= 1) {
+      pitch = markSize * 1.15;
+      numberSize = Math.min(22, Math.round(markSize * 1.05));
+      ctx.font = `${px(markSize)}px ${family}`;
+      const widest = Math.max(...marks.map((mark) => ctx.measureText(mark).width));
+      const blockW = columns === 1 ? widest : markSize * 1.45 * 2 + widest;
+      const planetsH = (rows - 1) * pitch + markSize * 0.75;
+      blockH = numberSize * 0.72 + markSize * 0.5 + planetsH;
+      if ((blockW <= boxW && blockH <= boxH) || markSize <= 10) break;
+    }
+
+    const top = middleY - (blockH / 560) * size / 2;
+    const numberBaseline = top + (numberSize * 0.72 * size) / 560;
+    if (house === 1) ascBaseline = numberBaseline;
+
+    ctx.fillStyle = SIGN_INK;
+    ctx.font = `${px(numberSize)}px ${family}`;
+    ctx.fillText(number, centerX, numberBaseline);
+
+    ctx.fillStyle = HEADLINE;
+    ctx.font = `${px(markSize)}px ${family}`;
+    const firstBaseline = numberBaseline + ((markSize * 1.25) / 560) * size;
+    const column = (markSize * 1.45 * size) / 560;
     marks.forEach((mark, index) => {
-      ctx.fillText(mark, at(x), at(y) + 20 + index * 30);
+      const row = Math.floor(index / columns);
+      const alone = columns === 2 && index === count - 1 && count % 2 === 1;
+      const offsetX = columns === 1 || alone ? 0 : index % 2 === 0 ? -column : column;
+      ctx.fillText(mark, centerX + offsetX, firstBaseline + (row * pitch * size) / 560);
     });
-  });
+  }
+
+  ctx.fillStyle = SIGN_INK;
+  ctx.font = `${px(15)}px ${family}`;
+  tracked(ctx, "ASC", at((CELL[0][0] + CELL[0][2]) / 2), ascBaseline - px(26), px(1));
   ctx.restore();
 }
 
