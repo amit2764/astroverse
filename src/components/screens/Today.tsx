@@ -7,6 +7,7 @@ import { haptic } from "@/lib/telegram";
 import { LockGlyph } from "@/components/LockGlyph";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
 import type { Panchang } from "@/lib/astrology/panchang";
+import { openPaywall } from "@/lib/pro";
 import { todayBox, type TodayLine } from "@/lib/astrology/todaybox";
 import type { Decision } from "@/lib/astrology/decisions";
 import { AutoCarousel, QuestionCard } from "@/components/ShouldCarousel";
@@ -349,6 +350,18 @@ function SkyOnly({ onCast }: { onCast: () => void }) {
         </p>
         <button type="button" className="welcome-cta mt-4" onClick={onCast}>
           Cast My Chart
+        </button>
+      </section>
+
+      {/* The pitch comes after the free reading has been read, never in front of it. */}
+      <section className="mt-7 border-t border-[var(--border)] pt-6">
+        <p className="eyebrow mb-2">Beyond the sky</p>
+        <p className="t-secondary leading-[1.6] text-[var(--text-soft)]">
+          The thirteen methods beyond Western, Vedic and Tarot, the ruling that compares them,
+          Match and the week, month and year ahead are Pro: 199 Stars, paid once, no renewal.
+        </p>
+        <button type="button" className="chip mt-3" onClick={() => openPaywall("method")}>
+          What Pro opens
         </button>
       </section>
     </div>
