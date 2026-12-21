@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { AdminStats } from "@/lib/admin/stats";
-import { StatsSources, StatsTable } from "./StatsTable";
+import { StatsSources, StatsTable, UsageBreakdown } from "./StatsTable";
 
 /**
  * Inside Telegram the app signs in after the first paint, so the server render here has no
@@ -50,6 +50,7 @@ export default function SignInThenStats() {
         <div className="screen px-6 pb-16 pt-6">
           <h1 className="serif t-headline leading-[1.15]">Owner numbers</h1>
           <StatsTable stats={stats} />
+          <UsageBreakdown stats={stats} />
           <StatsSources stats={stats} />
         </div>
       </div>
