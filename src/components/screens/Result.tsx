@@ -9,6 +9,8 @@ import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { LockGlyph } from "@/components/LockGlyph";
 import { shareUrl } from "@/lib/attribution";
+import { cardUrl } from "@/lib/card";
+import { useApp } from "@/lib/hooks";
 import { pillBand } from "@/lib/systems/verdict";
 import { spreadHint, verdictHeld } from "@/lib/reveal";
 import { TOPICS } from "@/lib/systems/catalog";
@@ -163,6 +165,8 @@ export function Result({
   /** Opens the paywall for a method this account has not bought. */
   onLocked?: () => void;
 }) {
+  // The chart this reading was cast for: the card is drawn from it, never from a sample.
+  const app = useApp();
   // Sections that only said what the reading cannot answer are gone from every screen.
   const sections = reading.sections.filter((sec) => !/cannot answer/i.test(sec.title));
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -275,9 +279,42 @@ export function Result({
       .join("\n\n");
 
   const shareReading = async () => {
+    // One tap sends the card. It is drawn for this reading, from this chart, so the image
+    // that leaves is the reader's own kundli and not a sample: the ascendant, the Moon and
+    // every planet's sign travel in the URL this button builds.
+    // The sentence on the card is the Moon's own, chosen per sign on the server, so two
+    // readings never send the same line with a different name above it.
+    const url = cardUrl({
+      chart: app.chart,
+      name: app.profile?.name ?? null,
+    });
+    if (url) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const blob = await res.blob();
+          const file = new File([blob], "astroverse.png", { type: "image/png" });
+          const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+          if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
+            await nav.share({ files: [file], text: shareUrl() });
+            return;
+          }
+          // A browser with no share sheet keeps the card by downloading it.
+          const href = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = href;
+          link.download = "astroverse.png";
+          link.click();
+          URL.revokeObjectURL(href);
+          return;
+        }
+      } catch {
+        // A refused share or a card that could not be drawn falls through to the link.
+      }
+    }
+
     // Inside Telegram the share is the app itself: Telegram's own sheet, with the mini app
     // link tagged so a share can be told from a profile link, and one plain line above it.
-    // A card cannot carry a link, and a link is what a friend can open.
     const wa = (window as unknown as {
       Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } };
     }).Telegram?.WebApp;
@@ -625,7 +662,7 @@ export function Result({
             {saved ? "Saved" : "Save"}
           </button>
           <button type="button" className="btn btn-secondary" onClick={shareReading}>
-            Share
+            Send card
           </button>
         </div>
         <button type="button" className="reading-learn" onClick={onLearn}>
