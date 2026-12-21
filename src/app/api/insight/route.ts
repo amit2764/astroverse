@@ -14,6 +14,7 @@ import { buildPeriods } from "@/lib/systems/periods";
 import { dashaSequence } from "@/lib/systems/lore";
 import { kundliGlance, matchGlance } from "@/lib/systems/glance";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { bump } from "@/lib/counters";
 import { botToken, proGrant, provenIdentity } from "@/lib/pay/server";
 
 const BirthSchema = z.object({
@@ -57,6 +58,10 @@ export async function POST(req: NextRequest) {
   }
 
   const { birth, partner, kind } = parsed;
+
+  // Every insight kind the app draws (today, kundli, match, panchang, muhurta, moon) is a
+  // reading the person actually saw, so each is counted by kind and by day.
+  void bump(`insight:${kind}`);
   // Same rule as a reading: the proof travels with the request, the cookie does not decide.
   const identity = provenIdentity(parsed.initData, botToken());
   const pro = identity !== null && proGrant(req, identity) !== null;
