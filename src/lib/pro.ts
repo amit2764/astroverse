@@ -116,6 +116,18 @@ export function initPro() {
 
 export function openPaywall(reason: ProReason) {
   emit({ open: true, reason, message: null });
+  // One anonymous ping, so the owner can see how often the wall is reached. No id, no
+  // identity, nothing stored about the person: a counter in the app's own database.
+  try {
+    void fetch("/api/counter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "paywall" }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Counting must never get in the way of the sheet.
+  }
 }
 
 export function closePaywall() {
