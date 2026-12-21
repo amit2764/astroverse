@@ -7,6 +7,7 @@ import { bot } from "@/lib/pay/bot-api";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { SOURCE_COOKIE, parseSourceRecord } from "@/lib/attribution";
 import { findPurchase } from "@/lib/pay/ledger";
+import { bump } from "@/lib/counters";
 
 /**
  * `terms` is the buyer's agreement, captured by the tick in the sheet. Telegram requires it
@@ -111,6 +112,10 @@ export async function POST(req: NextRequest) {
       { status: 502 }
     );
   }
+
+  // A purchase attempt that reached Telegram's payment step: the invoice exists and the
+  // buyer can now be charged. Counted here, once, with nothing about who it was.
+  void bump("pay:invoice");
 
   return NextResponse.json({ link: link.result, price: PRODUCT.stars, currency: PRODUCT.currency });
 }
