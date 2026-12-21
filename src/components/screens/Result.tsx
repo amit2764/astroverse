@@ -9,7 +9,7 @@ import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { LockGlyph } from "@/components/LockGlyph";
 import { shareUrl } from "@/lib/attribution";
-import { cardUrl } from "@/lib/card";
+import { moonCardBlob } from "@/lib/card-image";
 import { useApp } from "@/lib/hooks";
 import { pillBand } from "@/lib/systems/verdict";
 import { spreadHint, verdictHeld } from "@/lib/reveal";
@@ -279,38 +279,29 @@ export function Result({
       .join("\n\n");
 
   const shareReading = async () => {
-    // One tap sends the card. It is drawn for this reading, from this chart, so the image
-    // that leaves is the reader's own kundli and not a sample: the ascendant, the Moon and
-    // every planet's sign travel in the URL this button builds.
-    // The sentence on the card is the Moon's own, chosen per sign on the server, so two
-    // readings never send the same line with a different name above it.
-    const url = cardUrl({
-      chart: app.chart,
-      name: app.profile?.name ?? null,
-    });
-    if (url) {
-      try {
-        const res = await fetch(url);
-        if (res.ok) {
-          const blob = await res.blob();
-          const file = new File([blob], "astroverse.png", { type: "image/png" });
-          const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
-          if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
-            await nav.share({ files: [file], text: shareUrl() });
-            return;
-          }
-          // A browser with no share sheet keeps the card by downloading it.
-          const href = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = href;
-          link.download = "astroverse.png";
-          link.click();
-          URL.revokeObjectURL(href);
+    // One tap sends the card. It is drawn here, in this browser, from the chart this
+    // device already computed: no name and no placement goes into a URL, where the address
+    // bar, the history, a forwarded link and the server's access log would each keep a copy.
+    try {
+      const blob = await moonCardBlob({ chart: app.chart, name: app.profile?.name ?? null });
+      if (blob) {
+        const file = new File([blob], "astroverse.png", { type: "image/png" });
+        const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+        if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
+          await nav.share({ files: [file], text: shareUrl() });
           return;
         }
-      } catch {
-        // A refused share or a card that could not be drawn falls through to the link.
+        // A browser with no share sheet keeps the card by downloading it.
+        const href = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = href;
+        link.download = "astroverse.png";
+        link.click();
+        URL.revokeObjectURL(href);
+        return;
       }
+    } catch {
+      // A browser that cannot draw the card falls through to the link.
     }
 
     // Inside Telegram the share is the app itself: Telegram's own sheet, with the mini app
