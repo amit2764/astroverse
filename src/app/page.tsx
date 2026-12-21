@@ -228,10 +228,13 @@ export default function Page() {
     };
   }, []);
 
+  // First open lands on the sky itself: a complete free reading with nothing to tap and
+  // nothing to sign up for. The birth form is offered inside that reading, never in front
+  // of it, and the Pro pitch sits after the reading rather than before it.
   useEffect(() => {
     if (!app.hydrated) return;
-    if (!app.profile && step === "today" && !skyFirst) setStep("welcome");
-  }, [app.hydrated, app.profile, step, skyFirst]);
+    if (!app.profile) setSkyFirst(true);
+  }, [app.hydrated, app.profile]);
 
   useEffect(() => {
     if (view === "splash" || view === "landing") hideBackButton();
