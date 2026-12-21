@@ -5,7 +5,38 @@ export function StatsTable({ stats }: { stats: AdminStats }) {
   const n = (value: number | null) => (value === null ? "not counted" : value.toLocaleString("en-IN"));
   const when = (iso: string | null) => (iso ? new Date(iso).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "none yet");
 
+  const week = (prefix: string) =>
+    stats.usage.rows
+      .filter((r) => r.name.startsWith(prefix))
+      .reduce((sum, r) => sum + r.week, 0);
+
   const rows: { label: string; value: string; note?: string }[] = [
+    {
+      label: "Readings generated, last 7 days",
+      value: stats.usage.readable ? n(week("reading:") + week("insight:")) : "not counted",
+      note: stats.usage.readable ? "Every method and every insight kind the app draws." : undefined,
+    },
+    {
+      label: "Paywall shown, last 7 days",
+      value: stats.usage.readable ? n(week("paywall")) : "not counted",
+    },
+    {
+      label: "Purchase attempts that reached payment, last 7 days",
+      value: stats.usage.readable ? n(week("pay:invoice")) : "not counted",
+    },
+    {
+      label: "Payments completed, last 7 days",
+      value: stats.usage.readable ? n(week("pay:paid")) : "not counted",
+      note: stats.usage.readable ? "Counted when Telegram tells the bot the payment landed." : undefined,
+    },
+    {
+      label: "Accounts active today",
+      value: n(stats.usage.activeToday),
+    },
+    {
+      label: "Accounts that came back on a later day",
+      value: n(stats.usage.returning),
+    },
     { label: "Telegram accounts that have signed in", value: n(stats.accounts.total) },
     { label: "Most recent sign-in", value: when(stats.accounts.lastSignIn) },
     { label: "Stars purchases recorded", value: n(stats.stars.purchases) },
@@ -47,6 +78,32 @@ export function StatsTable({ stats }: { stats: AdminStats }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** The same counters broken down by method, for the last seven days. */
+export function UsageBreakdown({ stats }: { stats: AdminStats }) {
+  if (!stats.usage.readable || stats.usage.rows.length === 0) {
+    return (
+      <p className="mt-6 t-body text-[var(--text-soft)]">
+        No usage has been counted yet. The counters started with this build.
+      </p>
+    );
+  }
+  return (
+    <div className="mt-6">
+      <p className="eyebrow mb-2">By method, today and last 7 days</p>
+      <ul className="divide-y divide-[var(--line,#2c231c)]">
+        {stats.usage.rows.map((row) => (
+          <li key={row.name} className="flex items-center justify-between py-2">
+            <span className="t-body text-[var(--text-soft)]">{row.name}</span>
+            <span className="t-body">
+              {row.today.toLocaleString("en-IN")} today · {row.week.toLocaleString("en-IN")} in 7 days
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
