@@ -4,6 +4,7 @@ import { PRODUCT } from "@/lib/pay/config";
 import { APP_URL, botToken, invoicePayer, isAdminTelegramId, webhookSecret } from "@/lib/pay/server";
 import { refundCharge } from "@/lib/pay/refund";
 import { bot, type TelegramUpdate } from "@/lib/pay/bot-api";
+import { bump } from "@/lib/counters";
 
 /** The support and terms text Telegram requires of a bot that sells Stars, kept in one
  *  place so the paywall, the bot replies and the invoice all say the same thing. */
@@ -73,6 +74,8 @@ export async function POST(req: NextRequest) {
       payment.currency === PRODUCT.currency &&
       payment.total_amount === PRODUCT.stars;
     if (ours) {
+      // The only number that cannot be wrong: Telegram itself told us this payment landed.
+      void bump("pay:paid");
       // The payment is the record; this message is how the person learns it landed, and
       // the app itself confirms against the same ledger when it opens.
       await bot(token, "sendMessage", {
