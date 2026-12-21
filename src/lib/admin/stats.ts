@@ -1,3 +1,4 @@
+import { readCounters } from "@/lib/counters";
 import { getSql } from "@/lib/db/neon";
 import { bot, type WebhookInfo } from "@/lib/pay/bot-api";
 import { PRODUCT } from "@/lib/pay/config";
@@ -32,6 +33,13 @@ export interface AdminStats {
     note: string;
   };
   webhook: WebhookHealth;
+  /** The usage counters: readings by method, paywall hits, purchase attempts, payments. */
+  usage: {
+    readable: boolean;
+    rows: { name: string; today: number; week: number }[];
+    returning: number | null;
+    activeToday: number | null;
+  };
 }
 
 /**
@@ -152,10 +160,11 @@ async function webhookHealth(): Promise<WebhookHealth> {
 }
 
 export async function adminStats(): Promise<AdminStats> {
-  const [accounts, stars, webhook] = await Promise.all([
+  const [accounts, stars, webhook, usage] = await Promise.all([
     accountStats(),
     starStats(),
     webhookHealth(),
+    readCounters(),
   ]);
-  return { accounts, stars, grants: { tracked: false, note: GRANTS_NOTE }, webhook };
+  return { accounts, stars, grants: { tracked: false, note: GRANTS_NOTE }, webhook, usage };
 }
