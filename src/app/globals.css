@@ -1,4 +1,15 @@
+
 @import "tailwindcss";
+
+/* The card's own face, served from this app so the share image is drawn in the same type on
+   every device: the line breaks are measured against these exact letterforms. */
+@font-face {
+  font-family: "CardSerif";
+  src: url("/fonts/neuton-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ---------------------------------------------------------------------------
    Design tokens. Defaults are the AstroVerse palette; the Telegram client
