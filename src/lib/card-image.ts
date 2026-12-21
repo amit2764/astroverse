@@ -18,11 +18,14 @@ const PAD = 70;
 const COL = W - PAD * 2;
 const CHART = 560;
 
-const GOLD = "#d8b56a";
-const HEADLINE = "#fffaf0";
-const BODY = "#fdf8ec";
-const CHART_INK = "#c9a86a";
-const SIGN_INK = "#fffdf6";
+/* Paper: a cream ground, the chart in deep ink, gold kept for the name and the rule, and
+   near-black for the words, so the sentence is the strongest thing on the card. */
+const GOLD = "#8a6a2f";
+const HEADLINE = "#241f1a";
+const BODY = "#241f1a";
+const CHART_INK = "#3a322a";
+const SIGN_INK = "#4a3b22";
+const MUTED = "#6b5f4f";
 
 const SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
@@ -62,15 +65,16 @@ async function readyFace(): Promise<{ family: string; fitsThree: boolean }> {
   return { family: family && family.trim() ? family : "Georgia, serif", fitsThree: false };
 }
 
-function stars(ctx: CanvasRenderingContext2D) {
-  for (let i = 0; i < 90; i += 1) {
+/** Paper, not sky: a fine speckle you read as texture rather than as anything on the card. */
+function grain(ctx: CanvasRenderingContext2D) {
+  for (let i = 0; i < 520; i += 1) {
     const a = Math.sin(i * 12.9898) * 43758.5453;
     const b = Math.sin(i * 78.233) * 12345.6789;
     const x = Math.abs(a % 1) * W;
     const y = Math.abs(b % 1) * H;
-    const r = 0.5 + Math.abs(a % 1) * 1.4;
-    ctx.globalAlpha = 0.25 + Math.abs(b % 1) * 0.6;
-    ctx.fillStyle = "#f6efdd";
+    const r = 0.4 + Math.abs(a % 1) * 0.9;
+    ctx.globalAlpha = 0.03 + Math.abs(b % 1) * 0.05;
+    ctx.fillStyle = "#6b5738";
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
@@ -140,7 +144,7 @@ function chart(
   });
 
   ctx.font = `${Math.round((15 / 560) * size)}px ${family}`;
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = SIGN_INK;
   tracked(ctx, "ASC", at(ANCHOR[0][0]), at(ANCHOR[0][1]) - 34, 1);
 
   ctx.font = `${Math.round((28 / 560) * size)}px ${family}`;
@@ -267,13 +271,13 @@ export async function moonCardBlob({ chart: birth, name }: MoonCardInput): Promi
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#1b1c3a");
-  sky.addColorStop(0.45, "#141530");
-  sky.addColorStop(1, "#0b0b18");
-  ctx.fillStyle = sky;
+  const paper = ctx.createLinearGradient(0, 0, 0, H);
+  paper.addColorStop(0, "#f6eeda");
+  paper.addColorStop(0.6, "#f2e8d5");
+  paper.addColorStop(1, "#ebdfc6");
+  ctx.fillStyle = paper;
   ctx.fillRect(0, 0, W, H);
-  stars(ctx);
+  grain(ctx);
 
   ctx.fillStyle = GOLD;
   ctx.font = `24px ${family}`;
@@ -321,7 +325,7 @@ export async function moonCardBlob({ chart: birth, name }: MoonCardInput): Promi
     justified(ctx, line.split(" "), 1038 + index * 67, !last);
   });
 
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = MUTED;
   ctx.font = `22px ${family}`;
   tracked(ctx, "@ASTROVERSEMINI_BOT", W / 2, 1266, 4);
 
