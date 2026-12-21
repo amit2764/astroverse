@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { adminStats } from "@/lib/admin/stats";
 import { verifySession } from "@/lib/auth/session";
 import SignInThenStats from "./SignInThenStats";
-import { StatsSources, StatsTable } from "./StatsTable";
+import { StatsSources, StatsTable, UsageBreakdown } from "./StatsTable";
 
 export const instant = false;
 
@@ -38,6 +38,7 @@ export default async function OwnerNumbersPage() {
       <div className="screen px-6 pb-16 pt-6">
         <h1 className="serif t-headline leading-[1.15]">Owner numbers</h1>
         <StatsTable stats={stats} />
+        <UsageBreakdown stats={stats} />
         <StatsSources stats={stats} />
       </div>
     </div>
