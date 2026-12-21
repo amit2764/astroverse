@@ -209,6 +209,32 @@ function GoodHold({ good, hold, notes }: { good: string[]; hold: string[]; notes
  *  phase, the nakshatra, the windows and the hours all come from the day's own
  *  panchang. The parts that need his chart are named as missing and left open,
  *  never filled with a generic reading. */
+/** Sharing the day: Telegram's own share sheet, which posts the card link into a chat or
+ *  channel. The link is the page whose preview image is the card, so what gets posted is
+ *  the picture and a way in. */
+function shareToday() {
+  if (typeof window === "undefined") return;
+  const url = `${window.location.origin}/share`;
+  const text = "Today's sky, free to read";
+  const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  const wa = (window as unknown as {
+    Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void; openLink?: (u: string) => void } };
+  }).Telegram?.WebApp;
+  try {
+    if (wa?.openTelegramLink) {
+      wa.openTelegramLink(link);
+      return;
+    }
+    if (wa?.openLink) {
+      wa.openLink(link);
+      return;
+    }
+  } catch {
+    // A client that refuses both still gets the tab below.
+  }
+  window.open(link, "_blank", "noopener,noreferrer");
+}
+
 function SkyOnly({ onCast }: { onCast: () => void }) {
   const [day, setDay] = useState<Panchang | null>(null);
   // No profile yet, so nothing has been claimed: the loop shows at zero rather than absent.
@@ -267,6 +293,9 @@ function SkyOnly({ onCast }: { onCast: () => void }) {
         <p className="today-summary">
           The sky as it is today, read from the ephemeris alone. Nothing here needs a chart.
         </p>
+        <button type="button" className="chip mt-3" onClick={shareToday}>
+          Share today&apos;s sky
+        </button>
         <div className="alignment" aria-label={`Alignment ${alignment} out of 100`}>
           <div className="alignment-head">
             <span className="alignment-label">Alignment</span>
