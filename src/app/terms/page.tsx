@@ -48,8 +48,26 @@ export default function TermsPage() {
 
         <h2 className="serif t-title mt-8">Your details</h2>
         <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">
-          Your birth details stay on your device. Pro is tied to your Telegram account, which is
-          what the payment is checked against.
+          Your birth details are sent to the server to be worked out, and are not kept there.
+          The chart, the readings and the comparisons are calculated on the server from your
+          birth date, time and place: that calculation is what turns them into a chart. Nothing
+          about your birth is written to a database, a log or a file, and a reading needs no
+          account at all. The profile itself, meaning your name, date, time and place, stays in
+          this browser on your device.
+        </p>
+        <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">
+          The card you send is drawn on your device. When you send the Moon card, the image is
+          made in your own browser from the chart your browser already holds, so no name and no
+          placement travels in a link. There is no address to forward by accident and nothing
+          about your chart to read out of a server&apos;s request log.
+        </p>
+        <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">
+          Pro is tied to your Telegram account, which is what a payment is checked against. What
+          is kept on the server, and for how long, is set out in full in the{" "}
+          <Link href="/privacy" className="underline">
+            privacy note
+          </Link>
+          .
         </p>
         <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">
           A link into the app can carry a short source tag. It is kept in a cookie so we know which
@@ -57,7 +75,6 @@ export default function TermsPage() {
           counted against the link it came from. It holds no birth details, no chart and nothing
           about what was asked.
         </p>
-
         <Link href="/" className="btn btn-secondary mt-8 inline-block">
           Back
         </Link>
