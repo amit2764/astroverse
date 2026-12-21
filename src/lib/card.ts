@@ -27,11 +27,9 @@ const DRAWN = new Set(["Su", "Mo", "Me", "Ve", "Ma", "Ju", "Sa", "Ra", "Ke"]);
 export function cardUrl({
   chart,
   name,
-  line,
 }: {
   chart: BirthChartResult | null;
   name?: string | null;
-  line?: string | null;
 }): string | null {
   if (!chart) return null;
   const asc = chart.ascendantSign ? SIGNS.indexOf(chart.ascendantSign) : -1;
@@ -46,20 +44,14 @@ export function cardUrl({
     })
     .filter((entry): entry is string => entry !== null);
 
+  // The Moon is named from the same position that places Mo in a house, so the headline and
+  // the chart cannot come from two different readings of the chart.
+  const moon = SIGNS.find((sign) => sign === chart.planets.find((p) => p.planet === "Moon")?.sign);
+
   const params = new URLSearchParams({ v: "a" });
   if (name) params.set("n", name);
-  const moon = SIGNS.find((sign) => sign === chart.moonSign);
   if (moon) params.set("m", moon);
   params.set("asc", String(asc));
   if (planets.length) params.set("p", planets.join(","));
-  if (line) params.set("l", line);
   return `/api/share/card?${params.toString()}`;
-}
-
-/** The one sentence a card carries: the first sentence of the answer, no more. */
-export function cardLine(text: string | null | undefined): string {
-  const source = (text ?? "").replace(/\s+/g, " ").trim();
-  if (!source) return "";
-  const first = source.match(/^.*?[.!?](?=\s|$)/);
-  return (first ? first[0] : source).slice(0, 130).trim();
 }
