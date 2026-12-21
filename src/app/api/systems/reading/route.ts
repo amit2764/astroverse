@@ -17,6 +17,7 @@ import { CELTIC_POSITIONS, celticCrossReading, yesNoReading } from "@/lib/system
 import { drawSpread, drawTarotCards } from "@/lib/tarot/deck";
 import { jaiminiReading, prashnaReading } from "@/lib/systems/content-jaimini-prashna";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { bump } from "@/lib/counters";
 import { seededRandom } from "@/lib/draws";
 import { DISCLAIMER } from "@/lib/systems/readings";
 import { isProMethod } from "@/lib/pay/config";
@@ -262,6 +263,9 @@ export async function POST(req: NextRequest) {
     } else {
       reading = numerologyReading(birth.birthDate, topic, now, birth.name);
     }
+
+    // One row per method per day: the count Amit asks for, with nothing about who asked.
+    void bump(`reading:${system}`);
 
     return NextResponse.json({
       reading,
