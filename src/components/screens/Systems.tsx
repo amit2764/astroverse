@@ -397,11 +397,9 @@ export function Systems({
                 <p className="verdict-caution">{current.verdict.caution}</p>
               ) : null}
               <h2 className="serif mt-3 t-title leading-[1.22]">{current.verdict.headline}</h2>
-              {/* The question asked, answered on the face: when it happens, and who it is about. */}
-              <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
-              </div>
-              <div className="verdict-right">
-                            <dl className="answer-pair">
+              {/* When it happens and who it is about sit with the verdict, where the
+                  question is answered; the rail holds what to do about it. */}
+              <dl className="answer-pair">
                 <div className="answer-row">
                   {/* An open question has no decision to date, so its timing is secondary. */}
                   <dt>{current.verdict.pill === "FOCUS" ? "Timing" : "When"}</dt>
@@ -414,7 +412,11 @@ export function Systems({
                   </div>
                 ) : null}
               </dl>
-              <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
+              {/* The question asked, answered on the face: when it happens, and who it is about. */}
+              <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
+              </div>
+              <div className="verdict-right">
+                            <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
                 {current.verdict.actions
                   .filter((action) => action.kind !== "window" && action.kind !== "whom")
                   .map((action) => (
