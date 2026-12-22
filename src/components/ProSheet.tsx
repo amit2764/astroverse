@@ -102,7 +102,7 @@ function ProSheetBody({ pro }: { pro: ProSnapshot }) {
             <>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary btn-sentence"
                 onClick={() => {
                   haptic("light");
                   openTelegramLink(BOT_URL);
