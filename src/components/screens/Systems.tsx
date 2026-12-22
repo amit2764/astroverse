@@ -15,6 +15,21 @@ import FixedBarGap from "@/components/FixedBarGap";
 import { cacheKey, readCached, writeCached } from "@/lib/reading-cache";
 import { isProMethod } from "@/lib/pay/config";
 import { LockGlyph } from "@/components/LockGlyph";
+import { BirthDetailsSheet } from "@/components/BirthDetailsSheet";
+import { missingNeeds, needLine } from "@/lib/systems/needs";
+import { saveProfile, type BirthProfile } from "@/lib/store";
+
+/** A reading that did not arrive, with the reason the server actually gave. The old screen
+ *  printed one sentence about a missing chart detail for every failure, which was a lie when
+ *  the method was simply not bought. */
+interface ReadingFailed {
+  error: string;
+  locked: boolean;
+}
+
+function isReading(value: SystemReading | ReadingFailed | undefined): value is SystemReading {
+  return Boolean(value) && typeof value === "object" && "system" in (value as SystemReading);
+}
 
 /** The method last read for each topic, for this session, so re-entering a topic lands on it. */
 const METHOD_KEY = "astroverse.method.v1";
@@ -60,6 +75,7 @@ export function Systems({
   onBack,
   isPro,
   onLocked,
+  profile,
 }: {
   topic: Topic;
   birth: BirthPayload | null;
@@ -76,6 +92,8 @@ export function Systems({
   isPro: boolean;
   /** Opens the paywall, for a method this account has not bought. */
   onLocked: () => void;
+  /** The saved profile, so the birth-details sheet opens filled in rather than empty. */
+  profile?: BirthProfile | null;
 }) {
   const methods = useMemo(() => SYSTEMS.filter((s) => !s.requiresName || hasName), [hasName]);
   const open = (id: SystemId) => isPro || !isProMethod(id);
@@ -89,7 +107,7 @@ export function Systems({
   useEffect(() => {
     rememberMethod(topic.id, selected);
   }, [topic.id, selected]);
-  const [readings, setReadings] = useState<Partial<Record<SystemId, SystemReading | "error">>>({});
+  const [readings, setReadings] = useState<Partial<Record<SystemId, SystemReading | ReadingFailed>>>({});
   const [openTerm, setOpenTerm] = useState<string | null>(null);
   /** The mechanics stay folded away until asked for, and fold again on a new method. */
   const [basisOpen, setBasisOpen] = useState(false);
@@ -127,15 +145,29 @@ export function Systems({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(withProof({ birth, topic: topic.id, system: selected, drawSeed: seed })),
         });
-        const json = await res.json();
+        const json = (await res.json()) as { reading?: SystemReading; error?: string; locked?: boolean };
         if (!live) return;
         if (res.ok && json.reading) writeCached(key, json.reading);
-        const value = res.ok ? (json.reading as SystemReading) : "error";
+        // The server's own words, kept. A locked method, a rate limit and a real fault read
+        // very differently, and only one of them is fixed by changing a detail on the chart.
+        const value: SystemReading | ReadingFailed =
+          res.ok && json.reading
+            ? json.reading
+            : {
+                error: json.error ?? "That reading could not be built just now.",
+                locked: Boolean(json.locked),
+              };
         // The pill has already flipped. The reading lands in a lower-priority pass, so a
         // long card never holds the frame the tap asked for.
         startTransition(() => setReadings((cur) => ({ ...cur, [selected]: value })));
       } catch {
-        if (live) startTransition(() => setReadings((cur) => ({ ...cur, [selected]: "error" })));
+        if (live)
+          startTransition(() =>
+            setReadings((cur) => ({
+              ...cur,
+              [selected]: { error: "The reading could not be reached. Check the connection and try again.", locked: false },
+            })),
+          );
       }
     })();
     return () => {
@@ -210,7 +242,7 @@ export function Systems({
   // The council is every method that has spoken on this question so far, and it is
   // recomputed each time another one opens, which is what drives the reveal.
   const spoken = Object.values(readings)
-    .filter((entry): entry is SystemReading => typeof entry !== "string")
+    .filter((entry): entry is SystemReading => isReading(entry))
     .map((entry) => entry.verdict?.lean)
     .filter((lean): lean is "supportive" | "mixed" | "challenging" => Boolean(lean));
   // Three methods on one question is one of his four earning rules, and it pays once a day.
@@ -229,6 +261,9 @@ export function Systems({
     return () => cancelAnimationFrame(frame);
   }, [topic.id, selected]);
   const label = methods.find((m) => m.id === selected)?.label ?? "";
+  /** What this method needs and the saved chart does not have, so the screen can name it. */
+  const gaps = missingNeeds(selected, birth);
+  const [birthSheet, setBirthSheet] = useState(false);
   // The method to offer when this one cannot run: the first one that is not this one.
   const nextMethod = methods.find((m) => m.id !== selected) ?? null;
   const strip = useRef<HTMLDivElement>(null);
@@ -318,13 +353,24 @@ export function Systems({
         <div className="flex justify-center px-6 py-10">
           <Spinner label={`Reading ${label} for ${topic.label.toLowerCase()}`} />
         </div>
-      ) : current === "error" ? (
-        // A dead end is a thing to get out of, not a red wall: one plain sentence saying what
-        // this method needs, and one tap to a method that works with what the chart has.
-        <div className="px-6">
-          <p className="deadend-line">{label} needs a detail your chart does not have, so it cannot answer this one.</p>
+      ) : !isReading(current) ? (
+        // A dead end is a thing to get out of, not a red wall: the reason in the server's own
+        // words, then the one action that clears it, then a method that works with what the
+        // chart already has. A method this account has not bought says so, and offers Pro,
+        // rather than blaming the chart for a payment.
+        <div className="px-6 birthfix">
+          <p className="deadend-line">{current.error}</p>
+          {current.locked ? (
+            <button type="button" className="btn birthfix-btn" onClick={onLocked}>
+              See what Pro opens
+            </button>
+          ) : gaps.length ? (
+            <button type="button" className="btn birthfix-btn" onClick={() => setBirthSheet(true)}>
+              Add birth details
+            </button>
+          ) : null}
           {nextMethod ? (
-            <button type="button" className="btn btn-quiet btn-inline mt-2" onClick={() => setSelected(nextMethod.id)}>
+            <button type="button" className="btn btn-quiet btn-inline" onClick={() => setSelected(nextMethod.id)}>
               Try {nextMethod.label} instead
             </button>
           ) : null}
@@ -379,6 +425,20 @@ export function Systems({
               <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.answer ?? current.summary}</p>
             </>
           )}
+
+          {gaps.length ? (
+            <div className="birthfix">
+              <p className="deadend-line">{needLine(selected, label, gaps)}</p>
+              <button type="button" className="btn birthfix-btn" onClick={() => setBirthSheet(true)}>
+                Add birth details
+              </button>
+              {nextMethod ? (
+                <button type="button" className="btn btn-quiet btn-inline" onClick={() => setSelected(nextMethod.id)}>
+                  Try {nextMethod.label} instead
+                </button>
+              ) : null}
+            </div>
+          ) : null}
 
           <button
             type="button"
@@ -455,6 +515,20 @@ export function Systems({
           </button>
         </article>
       )}
+
+      {/* Saving runs the chart again, and the reading on this screen is keyed by the birth it
+          was cast for, so clearing what is held is what makes it run again in place. */}
+      <BirthDetailsSheet
+        open={birthSheet}
+        initial={profile ?? undefined}
+        submitLabel={`Save & run ${label}`}
+        onClose={() => setBirthSheet(false)}
+        onSubmit={(next) => {
+          saveProfile(next);
+          setReadings({});
+          setBirthSheet(false);
+        }}
+      />
     </div>
   );
 }
