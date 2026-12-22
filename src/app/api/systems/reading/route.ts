@@ -21,7 +21,7 @@ import { bump } from "@/lib/counters";
 import { seededRandom } from "@/lib/draws";
 import { DISCLAIMER } from "@/lib/systems/readings";
 import { isProMethod } from "@/lib/pay/config";
-import { botToken, proGrant, provenIdentity } from "@/lib/pay/server";
+import { botToken, isAdminTelegramId, proGrant, provenIdentity } from "@/lib/pay/server";
 
 const BirthSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -64,7 +64,10 @@ export async function POST(req: NextRequest) {
   // this request proves with its own initData; a session cookie from some other sign-in is
   // not evidence of anything.
   const identity = provenIdentity(parsed.initData, botToken());
-  const entitled = identity !== null && proGrant(req, identity) !== null;
+  // The owner's own account opens everything, which is what the screen already assumes: it
+  // shows him no pay sheet and no lock. Without this the server refused his own app and the
+  // screen blamed a missing chart detail for it.
+  const entitled = identity !== null && (isAdminTelegramId(identity) || proGrant(req, identity) !== null);
   if (isProMethod(system) && !entitled) {
     return NextResponse.json(
       { error: "That method is part of AstroVerse Pro.", locked: true },
