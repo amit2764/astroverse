@@ -533,14 +533,26 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
     ? `${baseTakeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
     : baseTakeaway;
 
-  const actions: VerdictAction[] = [
-    { kind: "window", label: "Timing", text: timing },
-    // What to look for stays on every reading, partner questions included: the person is
-    // answered in the Whom row above, and dropping the watch line would leave the face with
-    // no sign to act on.
-    { kind: "watch" as const, label: "What to look for", text: input.watch ?? copy.watch },
-    { kind: "step", label: "Next step", text: input.step ?? lean.step },
-  ];
+  // An open question is not a decision, so its bullets are not decision bullets either: no
+  // dated window as the first thing to do, and no "settle it before the date" step. The
+  // timing is still there, in its own row, as the secondary line it should be.
+  const healthBody = input.topicId === "health" ? BODY_BY_SIGN[signInBasis(input.basis) ?? ""] ?? null : null;
+  const watchText = healthBody
+    ? `Watch the ${healthBody}: what makes it worse, and the first morning it is easier.`
+    : (input.watch ?? copy.watch);
+  const actions: VerdictAction[] = open
+    ? [
+        { kind: "watch" as const, label: "What to look for", text: watchText },
+        { kind: "step", label: "Next step", text: lean.step },
+      ]
+    : [
+        { kind: "window", label: "Timing", text: timing },
+        // What to look for stays on every reading, partner questions included: the person is
+        // answered in the Whom row above, and dropping the watch line would leave the face with
+        // no sign to act on.
+        { kind: "watch" as const, label: "What to look for", text: watchText },
+        { kind: "step", label: "Next step", text: input.step ?? lean.step },
+      ];
 
   // What the method computed in its own vocabulary stays behind Explore why. The headline
   // and the paragraph have moved onto the face, so the panel keeps the factor behind the
