@@ -51,6 +51,37 @@ export async function POST() {
 
   const profile = await setBotProfile(token);
 
+  /**
+   * The menu button is the other way into the app, and the one behind the Open App control in
+   * the chat. If it holds a malformed address, every open fails no matter what the message
+   * buttons say, so it is read, reset to this deployment's plain address, and read back.
+   * Nothing here puts a query string or a path on it: that is what broke opening once already.
+   */
+  const menuBefore = await bot<{ type?: string; url?: string; text?: string }>(token, "getChatMenuButton");
+  let menu: { before: string | null; after: string | null; matches: boolean; error?: string } = {
+    before: menuBefore.ok ? (menuBefore.result?.url ?? menuBefore.result?.type ?? null) : null,
+    after: null,
+    matches: false,
+  };
+  if (!menuBefore.ok) {
+    menu.error = menuBefore.description;
+  } else if (menuBefore.result?.url !== APP_URL) {
+    const set = await bot<boolean>(token, "setChatMenuButton", {
+      menu_button: { type: "web_app", text: "Open AstroVerse", web_app: { url: APP_URL } },
+    });
+    if (!set.ok) menu.error = set.description;
+    const after = await bot<{ type?: string; url?: string }>(token, "getChatMenuButton");
+    if (after.ok) {
+      menu.after = after.result?.url ?? after.result?.type ?? null;
+      menu.matches = menu.after === APP_URL;
+    } else {
+      menu.error = after.description;
+    }
+  } else {
+    menu.after = menu.before;
+    menu.matches = true;
+  }
+
   if (current !== WEBHOOK_URL) {
     const set = await bot<boolean>(token, "setWebhook", {
       url: WEBHOOK_URL,
@@ -79,6 +110,7 @@ export async function POST() {
     url: after.result?.url ?? null,
     pending: after.result?.pending_update_count ?? 0,
     lastError: after.result?.last_error_message ?? null,
+    menu,
     profile,
   });
 }
