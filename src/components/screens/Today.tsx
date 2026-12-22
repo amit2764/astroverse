@@ -808,6 +808,7 @@ export function Today({
         <button
           type="button"
           className="dcard-explore"
+          style={{ display: "block", marginTop: 10 }}
           onClick={shareDayCard}
           disabled={!panchang || drawingCard}
         >
