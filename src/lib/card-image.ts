@@ -3,6 +3,7 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
 import { moonLineFor } from "@/lib/moon-lines";
 import { dayReading } from "@/lib/day-reading";
+import { LOGO_INK, logoMarkSvg } from "@/lib/logo";
 import type { Panchang } from "@/lib/astrology/panchang";
 
 /**
@@ -76,6 +77,34 @@ async function readyFace(): Promise<{ family: string; fitsThree: boolean }> {
 }
 
 /** Paper, not sky: a fine speckle you read as texture rather than as anything on the card. */
+/**
+ * The app's own mark, drawn on the paper.
+ *
+ * The card and the app header show the same drawing: `logoMarkSvg` is the geometry
+ * `AstroLogo` renders, so the card cannot drift from the app. One ink colour, warm enough to
+ * hold on cream, so nothing is inverted to make it read.
+ */
+const markCache = new Map<number, Promise<HTMLImageElement | null>>();
+function markImage(size: number): Promise<HTMLImageElement | null> {
+  const cached = markCache.get(size);
+  if (cached) return cached;
+  const loading = new Promise<HTMLImageElement | null>((resolve) => {
+    if (typeof Image === "undefined") return resolve(null);
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoMarkSvg(size, LOGO_INK))}`;
+  });
+  markCache.set(size, loading);
+  return loading;
+}
+
+async function drawMark(ctx: CanvasRenderingContext2D, size: number, top: number): Promise<void> {
+  const image = await markImage(size);
+  if (!image) return;
+  ctx.drawImage(image, Math.round((W - size) / 2), top, size, size);
+}
+
 function grain(ctx: CanvasRenderingContext2D) {
   for (let i = 0; i < 520; i += 1) {
     const a = Math.sin(i * 12.9898) * 43758.5453;
@@ -340,15 +369,17 @@ export async function moonCardBlob({ chart: birth, name }: MoonCardInput): Promi
   ctx.fillRect(0, 0, W, H);
   grain(ctx);
 
+  await drawMark(ctx, 46, 34);
+
   ctx.fillStyle = GOLD;
   ctx.font = `24px ${family}`;
-  tracked(ctx, "ASTROVERSE", W / 2, 92, 8);
+  tracked(ctx, "ASTROVERSE", W / 2, 132, 8);
 
   if (name) {
     ctx.fillStyle = GOLD;
     ctx.font = `70px ${family}`;
     ctx.textAlign = "center";
-    ctx.fillText(name.slice(0, 24), W / 2, 182);
+    ctx.fillText(name.slice(0, 24), W / 2, 216);
   }
 
   const headline = `Your Moon is in ${moonSign}`;
@@ -359,11 +390,11 @@ export async function moonCardBlob({ chart: birth, name }: MoonCardInput): Promi
   ctx.fillStyle = HEADLINE;
   ctx.font = `${headlineSize}px ${family}`;
   ctx.textAlign = "center";
-  ctx.fillText(headline, W / 2, 280);
+  ctx.fillText(headline, W / 2, 306);
 
   ctx.fillStyle = GOLD;
   ctx.globalAlpha = 0.8;
-  ctx.fillRect(W / 2 - 60, 318, 120, 2);
+  ctx.fillRect(W / 2 - 60, 344, 120, 2);
   ctx.globalAlpha = 1;
 
   const planets = birth.planets
@@ -374,7 +405,7 @@ export async function moonCardBlob({ chart: birth, name }: MoonCardInput): Promi
     })
     .filter((entry): entry is { mark: string; sign: number } => entry !== null);
 
-  chart(ctx, asc, planets, 422, family);
+  chart(ctx, asc, planets, 434, family);
 
   ctx.fillStyle = BODY;
   ctx.font = `54px ${family}`;
@@ -434,10 +465,12 @@ export async function dayCardBlob({
   ctx.fillRect(0, 0, W, H);
   grain(ctx);
 
+  await drawMark(ctx, 50, 40);
+
   // The date where the card's own name sits on the Moon card: the day is what this is about.
   ctx.fillStyle = GOLD;
   ctx.font = `24px ${family}`;
-  tracked(ctx, reading.eyebrow, W / 2, 96, 6);
+  tracked(ctx, reading.eyebrow, W / 2, 140, 6);
 
   // The headline is the hero: the day's shape in plain words, in at most two lines, at the
   // largest size that still fits the column.
@@ -474,7 +507,7 @@ export async function dayCardBlob({
     goodLines.length * lead +
     22 +
     avoidLines.length * lead;
-  let y = 250 + Math.max(0, (930 - blockH) / 2);
+  let y = 272 + Math.max(0, (906 - blockH) / 2);
 
   if (name) {
     ctx.fillStyle = GOLD;
