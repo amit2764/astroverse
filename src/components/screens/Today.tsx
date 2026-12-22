@@ -840,6 +840,11 @@ export function Today({
 
   return (
     <div className={frame}>
+      {/* On a phone these are three stacked blocks, exactly as they were. On a desktop the
+          wrapper turns into two columns: the day and the way to ask about it on the left,
+          the decisions on the right. */}
+      <div className="today-top">
+      <div className="today-col-main">
       <section className="day-card">
         <div className="day-card-top">
           <h1 className="today-headline">{today.weekday}</h1>
@@ -894,8 +899,11 @@ export function Today({
         </div>
       </section>
 
+      <ExpertCard onTopic={onTopic} />
+      </div>
+
       {data.decisions?.length ? (
-        <div className="mt-4">
+        <div className="today-decisions mt-4">
           <AutoCarousel
             items={data.decisions}
             getKey={(d) => d.id}
@@ -908,7 +916,7 @@ export function Today({
         </div>
       ) : null}
 
-      <ExpertCard onTopic={onTopic} />
+      </div>
 
       {hasRemedy ? (
         <div className="mt-5">
