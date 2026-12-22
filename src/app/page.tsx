@@ -555,12 +555,7 @@ export default function Page() {
         ) : null}
 
         {view === "landing" ? (
-          <Landing
-            onPick={pickTopic}
-            onKundli={() => setStep("kundli")}
-            onToday={() => setStep("today")}
-            onCompare={() => (isPro ? setStep("deepdive") : openPaywall("compare"))}
-          />
+          <Landing onPick={pickTopic} />
         ) : null}
 
         {view === "birth" ? (
