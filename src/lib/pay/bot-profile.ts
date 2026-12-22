@@ -23,6 +23,8 @@ export interface BotCommand {
 
 export const COMMANDS: BotCommand[] = [
   { command: "start", description: "Open AstroVerse" },
+  { command: "today", description: "Today's sky, as a card" },
+  { command: "chart", description: "Cast your birth chart" },
   { command: "paysupport", description: "Payments and refunds" },
   { command: "support", description: "Get in touch" },
   { command: "terms", description: "What Pro is and what it costs" },
@@ -88,9 +90,12 @@ export async function setBotProfile(token: string): Promise<ProfileReport> {
     }
   }
 
+  // No scope on either call. Naming the default scope was meant to keep the write and the
+  // read on the same list, but Telegram answers a scoped write with ok and then serves an
+  // empty list back, which is worse than the mismatch it was meant to avoid: the menu stays
+  // blank and the route reports success. Unscoped, the write and the read are the same list.
   const list = await bot<boolean>(token, "setMyCommands", {
     commands: COMMANDS,
-    scope: DEFAULT_COMMAND_SCOPE,
   });
   if (!list.ok) {
     report.commands.error = list.description;
@@ -100,9 +105,7 @@ export async function setBotProfile(token: string): Promise<ProfileReport> {
     // read is checked again before it is reported as the truth.
     let held: string[] = [];
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      const read = await bot<{ commands?: BotCommand[] }>(token, "getMyCommands", {
-        scope: DEFAULT_COMMAND_SCOPE,
-      });
+      const read = await bot<{ commands?: BotCommand[] }>(token, "getMyCommands");
       if (!read.ok) {
         report.commands.error = read.description;
         break;
