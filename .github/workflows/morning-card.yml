@@ -1,0 +1,29 @@
+# The morning card, from a scheduler that is not Vercel's.
+#
+# Vercel's own cron is deprecated and its Hobby timing is an hour-wide window, so the card is
+# called from here as well: GitHub's scheduler is free, lives with the code, and does not need
+# an account anywhere else. The route's claim-first marker means a day where both triggers fire
+# sends one card, not two, so redundancy here is free.
+#
+# The secret is a repository secret (CRON_SECRET), never in this file.
+name: Morning card
+
+on:
+  schedule:
+    # 01:40 UTC, which is 07:10 IST, inside the morning window. GitHub's scheduler can run a
+    # few minutes late under load, which is why the window matters more than the minute.
+    - cron: "40 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the daily route
+        run: |
+          code=$(curl -sS -o /tmp/body -w "%{http_code}" \
+            "https://astroverse-lac.vercel.app/api/cron/daily" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}")
+          cat /tmp/body
+          echo "http $code"
+          test "$code" = "200"
