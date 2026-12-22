@@ -54,6 +54,7 @@ import { SYSTEMS, getTopic, type SystemId, type SystemReading, type Topic } from
 import dynamic from "next/dynamic";
 const UniverseBackground = dynamic(() => import("@/components/UniverseBackground").then((m) => m.UniverseBackground), { ssr: false });
 import { BirthForm } from "@/components/BirthForm";
+import { count } from "@/lib/count";
 
 import type { BirthPayload } from "@/components/screens/Today";
 
@@ -236,6 +237,13 @@ export default function Page() {
     if (!app.profile) setSkyFirst(true);
   }, [app.hydrated, app.profile]);
 
+  // One anonymous open, counted once per load. No id, no device: two people opening on the
+  // same day and one person opening twice look the same in the table, on purpose.
+  useEffect(() => {
+    if (!app.hydrated) return;
+    count("app:open");
+  }, [app.hydrated]);
+
   // A morning message can ask for the birth form itself: its button opens the app with
   // `cast=1`, so a reader who has no chart lands on the form instead of the sky screen and
   // a reader who already has one goes where they were going. The parameter says where to
@@ -364,6 +372,8 @@ export default function Page() {
 
   function handleSave(profile: BirthProfile) {
     haptic("success");
+    // A chart cast for the first time on this device: the one moment worth counting here.
+    if (!app.profile) count("chart:cast");
     saveProfile(profile);
     setFormDirty(false);
     setStep(topic ? "systems" : "today");
