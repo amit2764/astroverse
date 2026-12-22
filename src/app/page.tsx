@@ -251,6 +251,14 @@ export default function Page() {
   useEffect(() => {
     if (!app.hydrated || app.profile) return;
     if (new URLSearchParams(window.location.search).get("cast") !== "1") return;
+    // The cookie is the second signal, and it is there so a device that had a profile never
+    // gets sent back to the birth form: if the webview evicted local storage, opening on Today
+    // is honest (it offers Cast My Chart) and does not look like the app has forgotten the
+    // person or refused to open.
+    const hadProfile = document.cookie
+      .split("; ")
+      .some((part) => part.startsWith("astroverse_profile="));
+    if (hadProfile) return;
     setStep("birth");
   }, [app.hydrated, app.profile]);
 
