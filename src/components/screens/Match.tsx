@@ -200,7 +200,7 @@ export function Match({
   }
 
   return (
-    <div className="screen px-6">
+    <div className="screen match-result px-6">
       <header className="mb-4">
         <p className="eyebrow">{FACE_COPY.matchEyebrow}</p>
         {matchSystem === "western" ? (
