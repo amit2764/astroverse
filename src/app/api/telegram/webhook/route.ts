@@ -5,6 +5,7 @@ import { APP_URL, botToken, invoicePayer, isAdminTelegramId, webhookSecret } fro
 import { refundCharge } from "@/lib/pay/refund";
 import { bot, type TelegramUpdate } from "@/lib/pay/bot-api";
 import { bump } from "@/lib/counters";
+import { claimToday, sendSkyCard } from "@/lib/morning";
 
 /** The support and terms text Telegram requires of a bot that sells Stars, kept in one
  *  place so the paywall, the bot replies and the invoice all say the same thing. */
@@ -100,6 +101,14 @@ export async function POST(req: NextRequest) {
         ? await refundCharge(token, charge)
         : { ok: false, message: "Send the payment id: /refund <id from Settings, Your Stars>." };
       await bot(token, "sendMessage", { chat_id: message.chat.id, text: result.message });
+      return NextResponse.json({ ok: true });
+    }
+
+    // A new reader should not have to wait for the morning. Start sends today's card at
+    // once, from the same place the scheduled message uses, so the chat is never empty. The
+    // claim means the morning run will not repeat it later the same day, and a second tap of
+    // Start gets the welcome text rather than a second card.
+    if (command === "/start" && (await claimToday(message.chat.id)) && (await sendSkyCard(token, message.chat.id))) {
       return NextResponse.json({ ok: true });
     }
 
