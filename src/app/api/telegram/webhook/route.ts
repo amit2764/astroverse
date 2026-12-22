@@ -109,6 +109,27 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
+    // Today's card on request: the same picture the morning brings, sent because someone
+    // asked for it rather than on a schedule. It does not claim the day, so the morning run
+    // still treats that person as unsent.
+    if (command === "/today") {
+      await sendSkyCard(token, message.chat.id);
+      return NextResponse.json({ ok: true });
+    }
+
+    // The chart lives on the phone, so this is only ever a way in: the button opens the app
+    // straight onto the birth form.
+    if (command === "/chart") {
+      await bot(token, "sendMessage", {
+        chat_id: message.chat.id,
+        text: "Your birth date, time and place. The chart is calculated and kept on your phone.",
+        reply_markup: {
+          inline_keyboard: [[{ text: "Cast my chart", web_app: { url: `${APP_URL}?cast=1` } }]],
+        },
+      });
+      return NextResponse.json({ ok: true });
+    }
+
     // A new reader should not have to wait for the morning. Start sends today's card at
     // once, from the same place the scheduled message uses, so the chat is never empty. The
     // claim means the morning run will not repeat it later the same day, and a second tap of
