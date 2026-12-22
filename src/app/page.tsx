@@ -588,6 +588,7 @@ export default function Page() {
             onDeepDive={() => (isPro ? setStep("deepdive") : openPaywall("compare"))}
             isPro={isPro}
             onLocked={() => openPaywall("method")}
+            profile={app.profile}
           />
         ) : null}
 
