@@ -3,6 +3,7 @@
 import React, { startTransition, useEffect, useMemo, useState } from "react";
 import { EMPTY, alignmentOf, claimDay, claimedToday, loadProgress, rankOf, type ProgressState } from "@/lib/progress";
 import { fetchInsight } from "@/lib/insight-cache";
+import { readDayCache, writeDayCache } from "@/lib/day-cache";
 import { haptic } from "@/lib/telegram";
 import { LockGlyph } from "@/components/LockGlyph";
 import type { DaySnapshot, AheadDay, MoonSignDay } from "@/lib/astrology/daily";
@@ -631,6 +632,9 @@ export function Today({
 }) {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Bumped by the retry button: the effect below keys off it, so asking again is a
+   *  new request rather than the same failed promise read from the store. */
+  const [attempt, setAttempt] = useState(0);
   const [panchang, setPanchang] = useState<Panchang | null>(null);
   const app = useApp();
   const [drawingCard, setDrawingCard] = useState(false);
@@ -740,15 +744,26 @@ export function Today({
         const json = await fetchInsight<Payload>(birth, "today");
         // The tab that opened this screen has already flipped. A long screen is drawn in a
         // lower-priority pass, so its size never holds the frame the tap asked for.
-        if (live) startTransition(() => setData(json));
+        if (live) {
+          writeDayCache(birth as Parameters<typeof writeDayCache>[0], json);
+          startTransition(() => setData(json));
+        }
       } catch (err) {
-        if (live) setError(err instanceof Error ? err.message : "Something went wrong.");
+        if (!live) return;
+        // A window that cannot reach the server still has today's reading from its last
+        // open. Draw that rather than an empty page with a red band on it.
+        const held = readDayCache<Payload>(birth as Parameters<typeof readDayCache>[0]);
+        if (held) {
+          startTransition(() => setData(held));
+          return;
+        }
+        setError(err instanceof Error ? err.message : "Something went wrong.");
       }
     })();
     return () => {
       live = false;
     };
-  }, [birth]);
+  }, [birth, attempt]);
 
   useEffect(() => {
     if (!birth) return;
@@ -783,9 +798,26 @@ export function Today({
   }
 
   if (error) {
+    // A failure is a thing to get out of, not a red wall. The sentence says what could not
+    // be reached, and the button asks again instead of sending the reader back through the
+    // whole app to reload it.
     return (
       <div className={frame}>
-        <div className="banner banner-error mt-4">{error}</div>
+        <header className="mb-4">
+          <h1 className="today-headline">Today</h1>
+        </header>
+        <div className="banner banner-error mt-2">{error}</div>
+        <button
+          type="button"
+          className="btn btn-secondary mt-4"
+          onClick={() => {
+            haptic("light");
+            setError(null);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Try again
+        </button>
       </div>
     );
   }
