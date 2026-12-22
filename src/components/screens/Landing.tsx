@@ -37,33 +37,6 @@ export function Landing({
         </p>
       </header>
 
-      <div className="readings-chips px-6">
-        <div className="reading-chip">
-          <span className="reading-chip-name">Western</span>
-          <span className="reading-chip-scope">Tropical &middot; Transits</span>
-          <button
-            type="button"
-            className="reading-chip-link"
-            onClick={onToday}
-            aria-label="Open the Today tab"
-          >
-            Today &rarr;
-          </button>
-        </div>
-        <div className="reading-chip">
-          <span className="reading-chip-name">Vedic</span>
-          <span className="reading-chip-scope">Sidereal &middot; Kundli</span>
-          <button
-            type="button"
-            className="reading-chip-link"
-            onClick={onKundli}
-            aria-label="Open your Kundli"
-          >
-            Kundli &rarr;
-          </button>
-        </div>
-      </div>
-
       <div className="readings-actions px-6">
         <button type="button" className="readings-compare" onClick={onCompare}>
           Compare all methods
