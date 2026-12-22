@@ -8,7 +8,7 @@ import { shareStoryCard } from "@/lib/story-card";
 import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { LockGlyph } from "@/components/LockGlyph";
-import { shareUrl } from "@/lib/attribution";
+import { APP_LINK, shareMessage } from "@/lib/attribution";
 import { moonCardBlob } from "@/lib/card-image";
 import { useApp } from "@/lib/hooks";
 import { pillBand } from "@/lib/systems/verdict";
@@ -288,7 +288,7 @@ export function Result({
         const file = new File([blob], "astroverse.png", { type: "image/png" });
         const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
         if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
-          await nav.share({ files: [file], text: shareUrl() });
+          await nav.share({ files: [file], text: `${shareMessage().text}\n${APP_LINK}` });
           return;
         }
         // A browser with no share sheet keeps the card by downloading it.
@@ -311,7 +311,7 @@ export function Result({
     }).Telegram?.WebApp;
     if (wa?.openTelegramLink) {
       try {
-        wa.openTelegramLink(shareUrl());
+        wa.openTelegramLink(APP_LINK);
         return;
       } catch {
         // A client that refuses the sheet falls through to the card below.
@@ -348,7 +348,7 @@ export function Result({
         void navigator.share({ title: verdict?.headline ?? reading.headline, text: text.slice(0, 900) });
         return;
       }
-      window.open(shareUrl(), "_blank");
+      window.open(APP_LINK, "_blank");
     } catch {
       // A client that blocks sharing leaves the Save button as the fallback.
     }
