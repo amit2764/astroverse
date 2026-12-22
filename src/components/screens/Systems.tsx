@@ -384,6 +384,10 @@ export function Systems({
 
           {current.verdict ? (
             <div className="verdict-inline mt-3">
+              {/* Two columns on a desktop: what the reading says on the left, when and
+                  what to do about it on the right. On a phone the wrappers are plain
+                  blocks, so the order and spacing are exactly as they were. */}
+              <div className="verdict-left">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="verdict-pill" data-band={pillBand(current.verdict.pill)}>
                   {current.verdict.pill}
@@ -394,7 +398,10 @@ export function Systems({
               ) : null}
               <h2 className="serif mt-3 t-title leading-[1.22]">{current.verdict.headline}</h2>
               {/* The question asked, answered on the face: when it happens, and who it is about. */}
-              <dl className="answer-pair">
+              <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
+              </div>
+              <div className="verdict-right">
+                            <dl className="answer-pair">
                 <div className="answer-row">
                   {/* An open question has no decision to date, so its timing is secondary. */}
                   <dt>{current.verdict.pill === "FOCUS" ? "Timing" : "When"}</dt>
@@ -407,7 +414,6 @@ export function Systems({
                   </div>
                 ) : null}
               </dl>
-              <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">{current.verdict.takeaway}</p>
               <ul className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
                 {current.verdict.actions
                   .filter((action) => action.kind !== "window" && action.kind !== "whom")
@@ -418,6 +424,7 @@ export function Systems({
                   </li>
                   ))}
               </ul>
+              </div>
             </div>
           ) : (
             <>
