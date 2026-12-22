@@ -4,6 +4,7 @@ import { panchangFor } from "@/lib/astrology/panchang";
 import { dailyLine } from "@/lib/daily-line";
 import { getSql } from "@/lib/db/neon";
 import { bot } from "@/lib/pay/bot-api";
+import { skyCard } from "@/lib/sky-card";
 import { APP_URL, botToken } from "@/lib/pay/server";
 
 /** The sky is read for the app's own place and offset, the same ones /day/[date] uses, so
@@ -54,7 +55,50 @@ export async function GET(req: NextRequest) {
   }
 
   const now = new Date();
-  const text = dailyLine(panchangFor(now, PLACE.latitude, PLACE.longitude, PLACE.offsetMinutes), now);
+  const panchang = panchangFor(now, PLACE.latitude, PLACE.longitude, PLACE.offsetMinutes);
+  const text = dailyLine(panchang, now);
+
+  /**
+   * The picture is the same for everyone, so it is drawn once per run and sent with the
+   * caption and the button. If it cannot be drawn, the message still goes as text: a morning
+   * with a plain line is better than a morning with nothing.
+   */
+  let photo: ArrayBuffer | null = null;
+  try {
+    const rendered = await skyCard(panchang, now);
+    photo = await rendered.arrayBuffer();
+  } catch {
+    photo = null;
+  }
+  const caption = `Today's reading is open.`;
+
+  const button = {
+    inline_keyboard: [[{ text: "Open AstroVerse", web_app: { url: APP_URL } }]],
+  };
+
+  const botKey: string = token;
+
+  async function send(chatId: number): Promise<boolean> {
+    if (photo) {
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      form.append("photo", new Blob([photo], { type: "image/png" }), "today.png");
+      form.append("caption", caption);
+      form.append("reply_markup", JSON.stringify(button));
+      const res = await fetch(`https://api.telegram.org/bot${botKey}/sendPhoto`, {
+        method: "POST",
+        body: form,
+      });
+      const body = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
+      if (body.ok) return true;
+    }
+    const res = await bot<unknown>(botKey, "sendMessage", {
+      chat_id: chatId,
+      text,
+      reply_markup: button,
+    });
+    return res.ok;
+  }
 
   let rows: { telegram_id: number }[] = [];
   try {
@@ -86,14 +130,7 @@ export async function GET(req: NextRequest) {
             skipped += 1;
             return;
           }
-          const res = await bot<unknown>(token, "sendMessage", {
-            chat_id: row.telegram_id,
-            text,
-            reply_markup: {
-              inline_keyboard: [[{ text: "Open AstroVerse", web_app: { url: APP_URL } }]],
-            },
-          });
-          if (res.ok) sent += 1;
+          if (await send(row.telegram_id)) sent += 1;
           else failed += 1;
         } catch {
           failed += 1;
