@@ -2,6 +2,8 @@
 
 import type { BirthChartResult } from "@/lib/astrology/types";
 import { moonLineFor } from "@/lib/moon-lines";
+import { dayReading } from "@/lib/day-reading";
+import type { Panchang } from "@/lib/astrology/panchang";
 
 /**
  * The Moon card, drawn on the device.
@@ -382,6 +384,127 @@ export async function moonCardBlob({ chart: birth, name }: MoonCardInput): Promi
   lines.forEach((line, index) => {
     const last = index === lines.length - 1;
     justified(ctx, line.split(" "), 1038 + index * 67, !last);
+  });
+
+  ctx.fillStyle = MUTED;
+  ctx.font = `22px ${family}`;
+  tracked(ctx, "@ASTROVERSEMINI_BOT", W / 2, 1266, 4);
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), "image/png");
+  });
+}
+
+/**
+ * The card for a day, drawn on the device like the Moon card.
+ *
+ * Same paper and the same type hierarchy as the card above, but the question is different:
+ * this one says how the day will go for this reader. The words come from `dayReading`, which
+ * is computed from today's panchang against this reader's own Moon, so two people get
+ * different cards and the same person gets a different card tomorrow.
+ */
+export async function dayCardBlob({
+  chart: birth,
+  name,
+  panchang,
+  at,
+}: {
+  chart: BirthChartResult | null;
+  name: string | null;
+  panchang: Panchang;
+  at: Date;
+}): Promise<Blob | null> {
+  const moon = birth?.planets.find((position) => position.planet === "Moon");
+  if (!moon) return null;
+  const reading = dayReading(moon.longitude, panchang, at);
+
+  const { family } = await readyFace();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const paper = ctx.createLinearGradient(0, 0, 0, H);
+  paper.addColorStop(0, "#f6eeda");
+  paper.addColorStop(0.6, "#f2e8d5");
+  paper.addColorStop(1, "#ebdfc6");
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, W, H);
+  grain(ctx);
+
+  // The date where the card's own name sits on the Moon card: the day is what this is about.
+  ctx.fillStyle = GOLD;
+  ctx.font = `24px ${family}`;
+  tracked(ctx, reading.eyebrow, W / 2, 96, 6);
+
+  // The headline is the hero: the day's shape in plain words, in at most two lines, at the
+  // largest size that still fits the column.
+  ctx.textAlign = "center";
+  let headlineSize = 110;
+  let headlineLines: string[] = [reading.headline];
+  for (; headlineSize >= 54; headlineSize -= 2) {
+    ctx.font = `${headlineSize}px ${family}`;
+    const lines = breakLines(ctx, reading.headline, 2);
+    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    if (widest <= COL) {
+      headlineLines = lines;
+      break;
+    }
+  }
+  const headlineLead = Math.round(headlineSize * 1.12);
+
+  ctx.font = `52px ${family}`;
+  const whyLines = breakLines(ctx, reading.why, 2);
+  const actionLines = breakLines(ctx, reading.action, 2);
+  const whyLead = 64;
+  const actionLead = 64;
+
+  // The whole block is centred in the paper below the date, so a short day and a long one
+  // both sit in the card rather than one hugging the top and the other the foot.
+  const GAP = 74;
+  const PAUSE = 104;
+  const blockH =
+    (name ? 70 + GAP : 0) +
+    headlineLines.length * headlineLead +
+    GAP + 2 + GAP +
+    whyLines.length * whyLead +
+    PAUSE +
+    actionLines.length * actionLead;
+  let y = 250 + Math.max(0, (930 - blockH) / 2);
+
+  if (name) {
+    ctx.fillStyle = GOLD;
+    ctx.font = `70px ${family}`;
+    ctx.fillText(name.slice(0, 24), W / 2, y + 58);
+    y += 70 + GAP;
+  }
+
+  ctx.fillStyle = HEADLINE;
+  ctx.font = `${headlineSize}px ${family}`;
+  headlineLines.forEach((line, index) => {
+    ctx.fillText(line, W / 2, y + Math.round(headlineSize * 0.86) + index * headlineLead);
+  });
+  y += headlineLines.length * headlineLead;
+
+  ctx.fillStyle = GOLD;
+  ctx.globalAlpha = 0.8;
+  ctx.fillRect(W / 2 - 60, y + GAP, 120, 2);
+  ctx.globalAlpha = 1;
+  y += GAP + 2 + GAP;
+
+  ctx.fillStyle = BODY;
+  ctx.font = `52px ${family}`;
+  whyLines.forEach((line, index) => {
+    ctx.fillText(line, W / 2, y + 40 + index * whyLead);
+  });
+  y += whyLines.length * whyLead + PAUSE;
+
+  ctx.fillStyle = BODY;
+  ctx.font = `52px ${family}`;
+  actionLines.forEach((line, index) => {
+    ctx.fillText(line, W / 2, y + 40 + index * actionLead);
   });
 
   ctx.fillStyle = MUTED;
