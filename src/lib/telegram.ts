@@ -68,6 +68,9 @@ interface WebApp {
   disableClosingConfirmation?: () => void;
   /** Opens a payment invoice. The callback reports "paid", "cancelled", "failed" or "pending". */
   openInvoice?: (url: string, callback?: (status: string) => void) => void;
+  /** Asks the client for the whole window. Desktop clients that support it hand the mini
+   *  app the full pane instead of a narrow column; older clients simply do not have it. */
+  requestFullscreen?: () => void;
   BackButton?: BackButton;
   HapticFeedback?: {
     impactOccurred: (style: "light" | "medium" | "heavy" | "rigid" | "soft") => void;
@@ -235,6 +238,10 @@ export function initTelegram() {
     safeCall(() => app.setHeaderColor?.(ground));
     safeCall(() => app.setBackgroundColor?.(ground));
     safeCall(() => app.disableVerticalSwipes?.());
+    // On a desktop client the mini app opens in a pane, not the window. Ask for the whole
+    // of it where the client has the call, and carry on where it does not: this is an
+    // improvement, never a requirement.
+    safeCall(() => app.requestFullscreen?.());
     safeCall(() => app.onEvent?.("themeChanged", () => applyTheme()));
     safeCall(() => app.onEvent?.("viewportChanged", () => applyViewport(app)));
     void authenticate(app);
