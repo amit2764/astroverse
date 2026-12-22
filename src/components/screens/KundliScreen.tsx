@@ -95,7 +95,7 @@ export function KundliScreen({
   }
 
   return (
-    <div className="screen px-6">
+    <div className="screen kundli-screen px-6">
       <header className="mb-3">
         <h1 className="serif t-headline leading-[1.12]">
           {data.ascendant ? `${data.ascendant.sign} lagna` : "No lagna cast"}
