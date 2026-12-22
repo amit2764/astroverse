@@ -2,6 +2,11 @@
  *  one place when there is a dedicated consultation account. */
 export const EXPERT_TELEGRAM_URL = "https://t.me/Ak2764";
 
+/** The bot itself, with no tag on it. This is where someone outside the client is
+ *  sent: Stars can only be spent inside Telegram, so the site's job is to hand them
+ *  over to the app, not to offer a button that cannot finish. */
+export const BOT_URL = "https://t.me/AstroVerseMini_bot";
+
 /** Opens a Telegram link the way the client expects inside the mini app, and
  *  falls back to a new tab in a plain browser. */
 export function openTelegramLink(url: string) {
