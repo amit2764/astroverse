@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { closePaywall, unlockPro, usePro, type ProSnapshot, type ProReason } from "@/lib/pro";
-import { haptic } from "@/lib/telegram";
+import { haptic, isTelegramClient } from "@/lib/telegram";
+import { BOT_URL, openTelegramLink } from "@/lib/links";
 import { Banner } from "@/components/ui";
 import { LockGlyph } from "@/components/LockGlyph";
 
@@ -52,6 +53,11 @@ function ProSheetBody({ pro }: { pro: ProSnapshot }) {
   // Sign-in could not be confirmed: nothing is proven about this account, so nothing can be
   // bought and no paid state is shown.
   const unconfirmed = pro.status === "unavailable";
+  // A browser tab is not the client. It has no signed identity to prove, so Telegram will not
+  // make an invoice for it: a price button here can only end in a refusal, and a refusal after
+  // a tap reads as a broken app. The one honest action is the way into the app. The sheet is
+  // only ever mounted after a tap, so asking the window here is safe.
+  const onWeb = !isTelegramClient();
 
   return (
     <div
@@ -92,7 +98,23 @@ function ProSheetBody({ pro }: { pro: ProSnapshot }) {
         ) : null}
 
         <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-4">
-          {unlocked ? (
+          {onWeb ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  haptic("light");
+                  openTelegramLink(BOT_URL);
+                }}
+              >
+                Open in Telegram
+              </button>
+              <p className="t-meta text-[var(--muted)]">
+                Pro is {pro.price} Stars, paid inside Telegram.
+              </p>
+            </>
+          ) : unlocked ? (
             <button type="button" className="btn btn-secondary" onClick={closePaywall}>
               Back to the app
             </button>
