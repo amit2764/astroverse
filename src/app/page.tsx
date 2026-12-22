@@ -677,10 +677,9 @@ export default function Page() {
         {view === "learn" && learnSystem ? (
           <Learn system={learnSystem} nativeBack={nativeBack} onBack={() => setStep(topic ? "systems" : "landing")} />
         ) : null}
-      </div>
-
-      <ServiceWorker />
-      {view === "welcome" || (view === "birth" && !app.profile) ? null : (
+      {/* The navigation is a cell of the shell's own grid on a desktop, so it lives
+          inside the shell rather than beside it. On a phone it is fixed to the bottom
+          edge and its position in the document makes no difference. */}
       <nav className="nav" aria-label="Sections">
         <div className="nav-row">
           {[
@@ -737,7 +736,10 @@ export default function Page() {
           </button>
         </div>
       </nav>
-      )}
+
+      </div>
+
+      <ServiceWorker />
 
       <ProSheet />
 
