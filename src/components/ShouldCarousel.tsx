@@ -252,6 +252,7 @@ export function TopicCard({
     <button
       type="button"
       className="tcard"
+      data-topic={topic.id}
       aria-label={`${topic.label}: ${topic.blurb}`}
       onClick={() => (active ? onOpen?.() : onFocus?.())}
     >
