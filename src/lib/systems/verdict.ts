@@ -207,8 +207,7 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
   },
   health: {
     stake: "your health",
-    caution:
-      "A reading of your chart, not medical advice. It cannot clear you, and it does not stand in for a check-up or for treatment you have been given.",
+    caution: "A chart reading, not medical advice.",
     watch: "Watch for tiredness you keep calling normal.",
     supportive: {
       headline: "The routine you keep postponing is the thing to start.",
@@ -231,8 +230,7 @@ const TOPIC_COPY: Record<TopicId, TopicCopy> = {
   },
   money: {
     stake: "your money",
-    caution:
-      "A reading of your chart, not financial advice. Nothing here is a recommendation to invest, borrow or commit money, and it does not replace a qualified adviser.",
+    caution: "A chart reading, not financial advice.",
     watch: "Watch for an offer that needs an answer today.",
     supportive: {
       headline: "The chart reads the money question as a yes, with the timing named below.",
@@ -403,6 +401,50 @@ const PARTNER_QUESTION_TOPICS: TopicId[] = ["marriage", "relationships"];
 const CAREFUL_TOPICS: TopicId[] = ["health", "money"];
 
 /**
+ * The questions that are not decisions.
+ *
+ * "Where should I be careful with my health?" and "Why do my relationships repeat?" have no
+ * yes and no. Putting YES, CAUTION or NOT YET on them was the app answering a question nobody
+ * asked, and it dragged the WHEN block along with it: a dated window belongs to a decision,
+ * and under a diagnostic question it read as nonsense. These topics get a neutral focus pill,
+ * named from the factor the method actually computed, and their timing is a secondary line
+ * rather than the answer.
+ *
+ * This is a property of the question, not of the method, so a Vedic reading and a Western
+ * reading of the same question always agree about whether there is a yes or no to give.
+ */
+export const OPEN_TOPICS: TopicId[] = ["health", "relationships"];
+
+/** The pill an open question carries instead of a verdict. */
+const FOCUS_PILL = "FOCUS";
+
+/** The body each sign rules, for a health question that should name a system to watch rather
+ *  than offer a verdict. Classical sign-to-body rulership, nothing invented. */
+const BODY_BY_SIGN: Record<string, string> = {
+  Aries: "head and scalp",
+  Taurus: "throat and neck",
+  Gemini: "lungs and shoulders",
+  Cancer: "chest and stomach",
+  Leo: "heart and upper back",
+  Virgo: "gut and digestion",
+  Libra: "kidneys and lower back",
+  Scorpio: "reproductive system",
+  Sagittarius: "hips and thighs",
+  Capricorn: "knees and bones",
+  Aquarius: "circulation and ankles",
+  Pisces: "feet and lymph",
+};
+
+/** The sign named inside a method's own basis line, if it names one. */
+function signInBasis(basis: string | null | undefined): string | null {
+  if (!basis) return null;
+  for (const sign of Object.keys(BODY_BY_SIGN)) {
+    if (new RegExp(`\\b${sign}\\b`).test(basis)) return sign;
+  }
+  return null;
+}
+
+/**
  * Build the verdict block from what a method actually computed.
  *
  * The window is the only source of dates in the block. When a method has none, the
@@ -425,14 +467,19 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   // rather than leave the reader to find the date two lines down. The pill carries the
   // wait; the timing bullet carries the date, so the two never repeat each other.
   const delayed = input.lean === "supportive" && opensLater;
-  const rawPill = input.decision?.pill ?? (delayed ? "HOLD" : pill.pill);
+  const open = OPEN_TOPICS.includes(input.topicId);
+  const rawPill = open ? FOCUS_PILL : (input.decision?.pill ?? (delayed ? "HOLD" : pill.pill));
   // A method's own words are held to the same rule as the topics': on a health or money
   // question no badge tells anyone to move money or treat anything today. The note under
   // the badge is left exactly as the method wrote it.
   const pillText = CAREFUL_TOPICS.includes(input.topicId) && rawPill === "ACT NOW" ? "ACT WITH CARE" : rawPill;
-  const qualifier = delayed
-    ? "not before the date below"
-    : (input.decision?.qualifier ?? WEIGHT[input.confidence ?? "moderate"]);
+  // An open question's pill names what the chart is actually pointing at, in the method's own
+  // words, instead of a weight of evidence for a decision that does not exist.
+  const qualifier = open
+    ? (input.basis?.trim() || "what the chart is pointing at")
+    : delayed
+      ? "not before the date below"
+      : (input.decision?.qualifier ?? WEIGHT[input.confidence ?? "moderate"]);
   // When a method cannot date the matter, the timing bullet carries that method's own
   // account of why, not a sentence shared by every method in the app. A reader moving
   // between methods should learn something different each time, and a Chaldean name
@@ -454,7 +501,15 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   // The face carries the method's own words. The question's copy is the fallback for a
   // method that has nothing computed to say, not the default: two methods that print the
   // same headline are telling the reader the choice of method does not matter.
-  const faceHeadline = input.headline?.trim() ? input.headline.trim() : lean.headline;
+  let faceHeadline = input.headline?.trim() ? input.headline.trim() : lean.headline;
+  // A health question leads with the system to watch, named from the sign the method itself
+  // computed, and keeps the habit in the takeaway. A verdict would be answering a question
+  // that was never a yes or no.
+  if (input.topicId === "health") {
+    const sign = signInBasis(input.basis);
+    const body = sign ? BODY_BY_SIGN[sign] : null;
+    if (body) faceHeadline = `${cap(body)}: the area this stretch asks you to watch.`;
+  }
   // When never repeats the headline: a method whose headline already prints the window gets the
   // condition instead, and a method with no window gives its own one-line timing clue.
   // The headline carries meaning and never a date, so the timing row is the one place the
@@ -511,7 +566,7 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
 export function pillBand(pill: string): "yes" | "hold" | "no" {
   const word = pill.trim().toUpperCase();
   if (word === "YES" || word === "GO" || word === "ACT NOW") return "yes";
-  if (word === "HOLD" || word === "CAUTION" || word === "ACT WITH CARE") return "hold";
+  if (word === "HOLD" || word === "CAUTION" || word === "ACT WITH CARE" || word === "FOCUS") return "hold";
   return "no";
 }
 
