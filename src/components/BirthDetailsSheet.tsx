@@ -41,7 +41,7 @@ export function BirthDetailsSheet({
           What is already saved is filled in. Add the missing part and the reading runs again here.
         </p>
         <div className="mt-4">
-          <BirthForm compact initial={initial} submitLabel={submitLabel} onSubmit={onSubmit} />
+          <BirthForm compact hideSystem initial={initial} submitLabel={submitLabel} onSubmit={onSubmit} />
         </div>
       </div>
     </div>
