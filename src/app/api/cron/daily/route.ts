@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { panchangFor } from "@/lib/astrology/panchang";
-import { dailyLine } from "@/lib/daily-line";
 import { getSql } from "@/lib/db/neon";
 import { bot } from "@/lib/pay/bot-api";
 import { skyCard } from "@/lib/sky-card";
@@ -56,7 +55,6 @@ export async function GET(req: NextRequest) {
 
   const now = new Date();
   const panchang = panchangFor(now, PLACE.latitude, PLACE.longitude, PLACE.offsetMinutes);
-  const text = dailyLine(panchang, now);
 
   /**
    * The picture is the same for everyone, so it is drawn once per run and sent with the
@@ -70,10 +68,28 @@ export async function GET(req: NextRequest) {
   } catch {
     photo = null;
   }
-  const caption = `Today's reading is open.`;
+  /**
+   * One caption for everyone, true for everyone.
+   *
+   * The app knows whether this reader has a chart; the server deliberately does not, because
+   * the chart never leaves the phone. So the message says what the sky is, which is the same
+   * for all of us, and then says both halves out loud: a reader with a chart finds their
+   * reading waiting, a reader without one is told what it takes. The button below opens
+   * `?cast=1`, and the app resolves it on the device: Today for a charted reader, the birth
+   * form for a new one, so nobody lands on a screen that was not meant for them.
+   */
+  const phase = panchang.tithi.paksha === "Shukla" ? "waxing" : "waning";
+  const rahu = panchang.rahuKaal;
+  const caption = [
+    `The sky for today: Moon in ${panchang.nakshatra.name}, a ${phase} ${panchang.tithi.name}.`,
+    rahu ? `Rahu kaal ${rahu.start} to ${rahu.end}.` : null,
+    "Open the app: if your chart is cast, today's reading is waiting. If it isn't, it takes a minute.",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
   const button = {
-    inline_keyboard: [[{ text: "Open AstroVerse", web_app: { url: APP_URL } }]],
+    inline_keyboard: [[{ text: "Open today's reading", web_app: { url: `${APP_URL}?cast=1` } }]],
   };
 
   const botKey: string = token;
@@ -94,7 +110,7 @@ export async function GET(req: NextRequest) {
     }
     const res = await bot<unknown>(botKey, "sendMessage", {
       chat_id: chatId,
-      text,
+      text: caption,
       reply_markup: button,
     });
     return res.ok;
