@@ -13,22 +13,6 @@
   margin-top: 2px;
 }
 
-.readings-chips {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.reading-chip {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface-2);
-}
-
 .reading-chip-name {
   font-size: var(--type-meta);
   font-weight: 800;
@@ -36,29 +20,14 @@
   color: var(--accent);
 }
 
-.reading-chip-scope {
-  font-size: var(--type-meta);
-  line-height: 1.4;
-  color: var(--text-soft);
-}
-
-.reading-chip-link {
-  align-self: flex-start;
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--type-meta);
-  font-weight: 600;
-  color: var(--accent);
-}
-
+/* The two actions sit straight under the header now that the chips are gone, so the margin
+   above them is small: no gap to fill, nothing invented to fill it. */
 .readings-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 2px;
 }
 
 .readings-compare {
