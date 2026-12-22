@@ -448,6 +448,67 @@ export function decisionsFor(
           weight: 0,
         };
 
+
+/**
+ * What to actually do, per question and per verdict.
+ *
+ * These used to be one sentence per verdict, shared by every card, so "Travel today?" and
+ * "Start the new work today?" printed the same line on the same screen - two different
+ * actions told the same thing. Each action now has its own words for each of the four
+ * verdicts, so no two cards can ever print the same sentence, and the timing that IS shared
+ * moved to a pill on the card instead of a sentence in the body.
+ */
+const TAKEAWAY: Record<string, Record<"Yes" | "Neutral" | "Hold" | "No", string>> = {
+  money: {
+    Yes: "Move the money today, and move it once rather than in three goes.",
+    Neutral: "Either is fine today, so decide on the number, not the feeling.",
+    Hold: "Keep the transfer where it is until the day stops resisting it.",
+    No: "Do not move money today: the account is not the thing to fix.",
+  },
+  sign: {
+    Yes: "Sign it today, and read the second page before the pen.",
+    Neutral: "Sign only what you have already read twice; nothing today rewards a quick yes.",
+    Hold: "Leave the signature off it today, whatever the other side says about the date.",
+    No: "Do not sign: the terms you have not read are the ones that will be quoted back.",
+  },
+  message: {
+    Yes: "Send it today, in one paragraph, and do not send the second one.",
+    Neutral: "Send it if it says something; if it is only clearing the air, wait.",
+    Hold: "Draft it and leave it: today the reply costs more than the silence.",
+    No: "Do not send it today; it will be read as the worst version of itself.",
+  },
+  travel: {
+    Yes: "Book it and go: the day moves you further than the plan does.",
+    Neutral: "Go if the trip is already decided; do not invent one to change your mood.",
+    Hold: "Travel today adds a delay you will spend tomorrow undoing.",
+    No: "Do not set out today: the journey costs more than the reason for it.",
+  },
+  start: {
+    Yes: "Start it today: the first hour is worth three tomorrow.",
+    Neutral: "Start only if the first step is small enough to finish before dark.",
+    Hold: "The work keeps; begun today it only gets half-done.",
+    No: "Do not begin today: the first push meets something you cannot see yet.",
+  },
+  buy: {
+    Yes: "Buy it today, the version you will still want in a year.",
+    Neutral: "Buy it if you already know the model; browsing today costs more than it saves.",
+    Hold: "Leave it in the cart: the price you see today is not the one you will pay.",
+    No: "Do not buy it today; the thing you actually need is cheaper than this.",
+  },
+  hard: {
+    Yes: "Have the conversation today, and say the one sentence first.",
+    Neutral: "Have it if you can keep to the facts; otherwise it becomes the other thing.",
+    Hold: "Wait: today the same words land as an accusation.",
+    No: "Do not open it today; nothing said now will be heard as intended.",
+  },
+  cut: {
+    Yes: "Cut it today, and say plainly that it is done.",
+    Neutral: "Cut only what is already over; do not end something to feel lighter.",
+    Hold: "Let it stand one more day: the ending will be cleaner for it.",
+    No: "Do not end it today; you will want it back before the week is out.",
+  },
+};
+
     // The three votes about the chart itself carry double weight: what the
     // significators are doing is the reading, and the hour and the tithi are
     // the day's weather on top of it.
@@ -460,25 +521,13 @@ export function decisionsFor(
     // but the daylight has no clear stretch left, the card says hold off and names
     // the stretch that is left, in the same derived words as everything else.
     let verdict: Verdict = scored;
-    let plain: string;
-    if (scored === "Yes" && !window) {
-      verdict = "Hold";
-      plain = evening
-        ? `The day supports this one, but the only clear stretch is ${toClock(evening.start)} to ${toClock(evening.end)}, after dark.`
-        : passed
-          ? `The day supported this one, but the clear stretch has gone. It was ${toClock(passed.start)} to ${toClock(passed.end)}.`
-          : "The day supports this one, but no stretch today is clear. Leave it for another day.";
-    } else if (scored === "Yes" && window) {
-      plain = `The day supports this one. The clear stretch is ${window.start} to ${window.end}.`;
-    } else if (scored === "Neutral" && !window) {
-      plain = "Nothing today is clear, so there is no good moment for this. Leave it.";
-    } else if (scored === "Neutral") {
-      plain = "Neutral today. Either way is fine, so decide on the facts.";
-    } else if (scored === "Hold") {
-      plain = "Wait on this. Nothing is lost by giving it another day.";
-    } else {
-      plain = "Not today. The day works against this one, so leave it.";
-    }
+    // A go with nowhere to put it is still a hold: the card says hold, and the reason it
+    // says so is in the window note behind Explore why, not in a sentence shared with
+    // every other card.
+    if (scored === "Yes" && !window) verdict = "Hold";
+    // The words belong to the action, never to the verdict: two cards on one screen must
+    // not be able to print the same sentence.
+    const plain = TAKEAWAY[q.id]?.[verdict as "Yes" | "Neutral" | "Hold" | "No"] ?? "";
 
     const cuts: string[] = [];
     if (panchang.rahuKaal) {
