@@ -5267,3 +5267,10 @@ input[type="radio"],
   text-underline-offset: 2px;
   cursor: pointer;
 }
+
+/* The quill in the Study plate runs taller than the shorter card, so its top was being cut.
+   Anchoring that one image lower keeps the tip in frame and puts the extra loss under the
+   scrim, where the name and the line sit anyway. Every other plate is centred. */
+.tcard[data-topic="study"] .tcard-art {
+  object-position: center 62%;
+}
