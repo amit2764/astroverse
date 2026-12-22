@@ -5498,3 +5498,53 @@ input[type="radio"],
     display: none;
   }
 }
+
+@media (min-width: 768px) {
+  /* The reading, split where the question splits it: what it says on the left, when it
+     happens and what to do about it on the right. The wrappers are plain blocks on a
+     phone, so nothing about the mobile reading changes. */
+  .verdict-inline {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 40px;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .verdict-left,
+  .verdict-right {
+    min-width: 0;
+  }
+
+  /* The divider between the two columns is the same hairline the action list already
+     carries on a phone, turned on its side. */
+  .verdict-right {
+    border-left: 1px solid var(--border);
+    padding-left: 32px;
+  }
+
+  .verdict-right > ul {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+  }
+
+  .reading-card {
+    max-width: none;
+  }
+}
+
+@media (min-width: 768px) {
+  /* The pinned topic bar is the header of the reading, so it spans the page like the
+     brand bar does, and its method pills have room to sit in one row. */
+  .topic-anchor {
+    left: max(0px, calc(50% - (var(--shell-max) / 2)));
+    width: min(100%, var(--shell-max));
+    padding-left: calc(var(--sidebar-w) + var(--gutter));
+    padding-right: var(--gutter);
+  }
+
+  .verdict-right > .answer-pair {
+    margin-top: 0;
+  }
+}
