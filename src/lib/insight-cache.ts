@@ -20,15 +20,32 @@ function keyOf(birth: unknown, kind: string): string {
   return `${owner}|${kind}|${day}|${JSON.stringify(birth)}`;
 }
 
+/** One request, with a second attempt when the first never reached the server.
+ *  A dropped connection - a cold start, a sleeping laptop, a window that was not
+ *  the front tab - is worth one more try before the screen says anything. */
+async function post(birth: unknown, kind: string): Promise<Response> {
+  const body = JSON.stringify(withProof({ birth, kind }));
+  try {
+    return await fetch("/api/insight", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return fetch("/api/insight", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+  }
+}
+
 export function fetchInsight<T>(birth: unknown, kind: string): Promise<T> {
   const key = keyOf(birth, kind);
   const hit = store.get(key);
   if (hit) return hit as Promise<T>;
-  const promise = fetch("/api/insight", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(withProof({ birth, kind })),
-  })
+  const promise = post(birth, kind)
     .then(async (res) => {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not read the sky.");
@@ -36,6 +53,13 @@ export function fetchInsight<T>(birth: unknown, kind: string): Promise<T> {
     })
     .catch((err) => {
       store.delete(key);
+      // A request that never completed has no server message: `fetch` rejects with
+      // "Failed to fetch", which tells a reader nothing and looks like a crash. Say
+      // what happened in words, and keep the real reason in the console.
+      if (err instanceof TypeError) {
+        console.warn("insight request did not complete", err);
+        throw new Error("AstroVerse could not reach its server. Nothing you have saved is lost: try again.");
+      }
       throw err;
     });
   store.set(key, promise);
