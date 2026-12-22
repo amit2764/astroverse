@@ -32,11 +32,14 @@ export interface BirthFormProps {
   /** Two rich cards instead of the plain segmented pills. The match screen
    *  uses it, because there the choice changes what gets computed. */
   richSystem?: boolean;
+  /** Leave the zodiac system out entirely. The birth-details sheet asks for one missing
+   *  detail, not for the whole profile again, and the system is already saved. */
+  hideSystem?: boolean;
   onSubmit: (profile: BirthProfile) => void;
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-export function BirthForm({ initial, submitLabel, busy, compact, showName, richSystem, onSubmit, onDirtyChange }: BirthFormProps) {
+export function BirthForm({ initial, submitLabel, busy, compact, showName, richSystem, hideSystem, onSubmit, onDirtyChange }: BirthFormProps) {
   // Today's date is only known in the browser; computing it during a
   // prerender would make the page uncacheable, so the field's ceiling is set
   // after mount.
@@ -365,7 +368,7 @@ export function BirthForm({ initial, submitLabel, busy, compact, showName, richS
         ) : null}
       </div>
 
-      {richSystem ? (
+      {hideSystem ? null : richSystem ? (
         <div>
           <span className="label">Zodiac system</span>
           <div className="system-cards">
