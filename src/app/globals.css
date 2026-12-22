@@ -5330,3 +5330,171 @@ input[type="radio"],
   padding-bottom: calc(var(--safe-bottom) + 92px);
   overscroll-behavior: contain;
 }
+
+/* ---------------------------------------------------------------------------
+   Desktop. The phone frame was the whole app: a 480px column centred on a wide
+   window with two dead margins, and a tab bar stretched under it like a footer.
+   Under 768px nothing here applies - the mobile layout is the app, and it does
+   not change. At 768px and above the shell becomes a page: a real width, a left
+   sidebar in place of the bottom bar, and screens that use the width they have.
+--------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  :root {
+    --shell-max: 1280px;
+    --sidebar-w: 220px;
+    --gutter: 24px;
+  }
+
+  .app-shell {
+    max-width: var(--shell-max);
+    margin: 0 auto;
+    padding-left: calc(var(--sidebar-w) + var(--gutter));
+    padding-right: var(--gutter);
+    /* The frame's shadow was what made it read as a phone on a page. */
+    box-shadow: none;
+  }
+
+  /* The brand bar spans the page and clears the sidebar, so the wordmark sits in the
+     content column rather than over the navigation. */
+  .app-header {
+    left: max(0px, calc(50% - (var(--shell-max) / 2)));
+    width: min(100%, var(--shell-max));
+    padding-left: calc(var(--sidebar-w) + var(--gutter));
+    padding-right: var(--gutter);
+  }
+
+  /* The five icons become a sidebar: same buttons, same handlers, same markup. */
+  .nav {
+    top: 0;
+    bottom: 0;
+    left: max(0px, calc(50% - (var(--shell-max) / 2)));
+    right: auto;
+    width: var(--sidebar-w);
+    max-width: var(--sidebar-w);
+    margin: 0;
+    padding: 76px 14px 24px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    align-items: flex-start;
+  }
+
+  .nav-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .nav-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 14px;
+  }
+
+  .nav-item[data-active="true"] {
+    background: var(--surface-2);
+  }
+
+  .nav-item[data-active="true"] .nav-disc {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .nav-disc {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+
+  .nav-label {
+    font-size: 14px;
+  }
+
+  /* Nothing sits behind a bar on this width, so the 96px of clearance the phone
+     keeps for the tab bar is not needed. */
+  .screen {
+    padding-bottom: 40px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Desktop columns. Same markup as the phone; the wrapper only becomes a grid at
+   768px and above, so the mobile order and spacing are untouched.
+--------------------------------------------------------------------------- */
+/* Two independent columns: the day and the way to ask about it on the left, the
+   decisions on the right. Wrappers are needed because a spanning grid area would
+   stretch the left column to the height of the decisions list. On a phone the left
+   wrapper dissolves (display: contents) and the order is set back to what it was:
+   day card, decisions, then the CTA. */
+.today-col-main {
+  display: contents;
+}
+
+@media (max-width: 767px) {
+  .today-top {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .today-col-main > .day-card {
+    order: 1;
+  }
+
+  .today-top > .today-decisions {
+    order: 2;
+  }
+
+  .today-col-main > .expert-wrap {
+    order: 3;
+  }
+}
+
+@media (min-width: 768px) {
+  .today-top {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .today-col-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .today-top > .today-decisions {
+    margin-top: 0;
+    min-width: 0;
+  }
+
+  /* A carousel is a phone idea: one card wide, the next one peeking so you know it
+     is there. Given a column, the cards simply sit in it, all of them, whole. */
+  .today-decisions .qcarousel-track {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    overflow: visible;
+    margin-inline: 0;
+    scroll-snap-type: none;
+  }
+
+  .today-decisions .qcarousel-slide,
+  .today-decisions .qcarousel-slide:first-child,
+  .today-decisions .qcarousel-slide:last-child {
+    flex: 1 1 auto;
+    margin-inline: 0;
+    opacity: 1;
+  }
+
+  .today-decisions .qcarousel-dots {
+    display: none;
+  }
+}
