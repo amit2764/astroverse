@@ -18,10 +18,29 @@ import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
 import { useApp } from "@/lib/hooks";
 import { dayCardBlob } from "@/lib/card-image";
-import { shareUrl } from "@/lib/attribution";
+import { shareMessage } from "@/lib/attribution";
 import { DecisionBadge, DecisionIcon } from "@/components/DecisionBadge";
 import { EXPERT_TELEGRAM_URL, openTelegramLink } from "@/lib/links";
 import type { Decision as DecisionType, Verdict } from "@/lib/astrology/decisions";
+
+/**
+ * Whether this browser can put a file in its share sheet.
+ *
+ * Asked with a real file rather than by checking that `share` exists, because a browser can
+ * have the sheet and still refuse files, and a button that does nothing is worse than a
+ * button that says save.
+ */
+function canShareFiles(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+  if (!nav.share || !nav.canShare) return false;
+  try {
+    const probe = new File([new Blob(["probe"], { type: "image/png" })], "probe.png", { type: "image/png" });
+    return nav.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
 
 export interface BirthPayload {
   name?: string | null;
@@ -614,13 +633,17 @@ export function Today({
   const [panchang, setPanchang] = useState<Panchang | null>(null);
   const app = useApp();
   const [drawingCard, setDrawingCard] = useState(false);
+  /** The card just drawn, shown in the popup before anything leaves the phone. */
+  const [card, setCard] = useState<{ url: string; blob: Blob } | null>(null);
+  const [sharing, setSharing] = useState(false);
 
   /**
    * Today's card, drawn here in this browser from the chart this device already computed and
-   * the panchang it already loaded. Nothing about the reader goes into a URL: the picture is
-   * handed to the share sheet, or kept, if there is no share sheet.
+   * the panchang it already loaded. Drawing it is all this does: the picture opens in a
+   * popup first, so nobody sends a card they have not seen. Nothing about the reader goes
+   * into a URL, and the card is never sent to the server to be made or to be shown.
    */
-  const shareDayCard = async () => {
+  const openDayCard = async () => {
     if (!panchang || drawingCard) return;
     setDrawingCard(true);
     try {
@@ -631,22 +654,59 @@ export function Today({
         at: new Date(),
       });
       if (!blob) return;
-      const file = new File([blob], "astroverse-day.png", { type: "image/png" });
-      const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
-      if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
-        await nav.share({ files: [file], text: shareUrl() });
-        return;
-      }
-      const href = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = href;
-      link.download = "astroverse-day.png";
-      link.click();
-      URL.revokeObjectURL(href);
+      haptic("light");
+      setCard({ url: URL.createObjectURL(blob), blob });
     } finally {
       setDrawingCard(false);
     }
   };
+
+  const closeCard = () => {
+    setCard((held) => {
+      if (held) URL.revokeObjectURL(held.url);
+      return null;
+    });
+  };
+
+  /** Keeps the file, for a browser with no share sheet or a reader who would rather save it. */
+  const saveCard = () => {
+    if (!card) return;
+    const link = document.createElement("a");
+    link.href = card.url;
+    link.download = "astroverse-day.png";
+    link.click();
+  };
+
+  /** The phone's own sheet, with the picture attached as a file rather than a link. */
+  const shareCard = async () => {
+    if (!card || sharing) return;
+    const shared = shareMessage();
+    const file = new File([card.blob], "astroverse-day.png", { type: "image/png" });
+    const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+    if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
+      setSharing(true);
+      try {
+        await nav.share({ files: [file], text: `${shared.text}\n${shared.url}` });
+        return;
+      } catch {
+        // A dismissed sheet is not an error, but a browser that refuses one still needs a way out.
+      } finally {
+        setSharing(false);
+      }
+    }
+    saveCard();
+  };
+
+  // Escape closes the popup, the way a phone expects a sheet to close.
+  useEffect(() => {
+    if (!card) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeCard();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [card]);
+
   const [period, setPeriod] = useState<Period>(initialPeriod);
   // Declared here with the other hooks: the day card's control is state, and the component
   // returns early before the card exists when there is no birth record or no data yet.
@@ -809,7 +869,7 @@ export function Today({
           type="button"
           className="dcard-explore"
           style={{ display: "block", marginTop: 10 }}
-          onClick={shareDayCard}
+          onClick={openDayCard}
           disabled={!panchang || drawingCard}
         >
           {drawingCard ? "Drawing your card" : "Send today's card \u2192"}
@@ -1052,6 +1112,91 @@ export function Today({
           </section>
 
           <MuhurtaCard birth={birth} />
+
+        {/*
+          The card is shown before it is sent. A reader who taps "Send today's card" gets the
+          picture itself, on the paper ground, and chooses from there: the phone's share
+          sheet with the file attached, or a plain save for a browser without one. Nothing is
+          sent from here except by the reader's own hand, and the image never leaves the
+          device to be shown.
+        */}
+        {card ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Today's card"
+            onClick={closeCard}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 90,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "16px",
+              background: "rgba(30, 22, 14, 0.52)",
+              backdropFilter: "blur(2px)",
+            }}
+          >
+            <div
+              onClick={(event) => event.stopPropagation()}
+              style={{
+                width: "100%",
+                maxWidth: 420,
+                maxHeight: "calc(100vh - 32px)",
+                overflowY: "auto",
+                background: "var(--surface)",
+                border: "1px solid var(--border)",
+                borderRadius: 24,
+                padding: "14px 14px 16px",
+                boxShadow: "0 24px 60px -20px rgba(40, 28, 16, 0.55)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                <span className="serif" style={{ fontSize: 16, color: "var(--text)" }}>Today&apos;s card</span>
+                <button
+                  type="button"
+                  onClick={closeCard}
+                  aria-label="Close"
+                  style={{
+                    border: 0,
+                    background: "transparent",
+                    color: "var(--muted)",
+                    fontSize: 15,
+                    fontWeight: 600,
+                    padding: "6px 4px",
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+              <img
+                src={card.url}
+                alt="Today's card, ready to send"
+                width={1080}
+                height={1350}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: "auto",
+                  borderRadius: 14,
+                  border: "1px solid var(--border)",
+                  background: "#f6eeda",
+                }}
+              />
+              <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+                <button type="button" className="btn btn-primary" onClick={() => void shareCard()} disabled={sharing}>
+                  {sharing ? "Opening the share sheet" : canShareFiles() ? "Share" : "Save image"}
+                </button>
+                {canShareFiles() ? (
+                  <button type="button" className="btn btn-secondary" onClick={saveCard} style={{ flex: "0 0 auto", width: "auto", paddingInline: 18 }}>
+                    Save
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
       </>
     </div>
   );
