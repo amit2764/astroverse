@@ -103,16 +103,17 @@ export async function dailyCounters(days = 30): Promise<DayCounts[] | null> {
   if (!sql) return null;
   try {
     await ensure();
+    // `count` is quoted: unquoted it reads as the aggregate and the query fails outright.
     const rows = (await sql`
-      SELECT day::text AS day, name, count::int AS count
+      SELECT to_char(day, 'YYYY-MM-DD') AS day, name, "count"::int AS n
       FROM counters
-      WHERE day > CURRENT_DATE - ${days}
+      WHERE day >= CURRENT_DATE - CAST(${days} AS integer)
       ORDER BY day DESC, name
-    `) as { day: string; name: string; count: number }[];
+    `) as { day: string; name: string; n: number }[];
     const byDay = new Map<string, Record<string, number>>();
     for (const row of rows) {
       const held = byDay.get(row.day) ?? {};
-      held[row.name] = Number(row.count);
+      held[row.name] = Number(row.n);
       byDay.set(row.day, held);
     }
     return [...byDay.entries()].map(([day, counts]) => ({ day, counts }));
