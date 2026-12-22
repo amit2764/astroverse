@@ -1,4 +1,5 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
+import { HOUSE_THEMES } from "@/lib/astrology/daily";
 
 import type { ReadingSection, Stance } from "./lore";
 import { TOPICS, SYSTEMS, getTopic } from "./catalog";
@@ -251,7 +252,7 @@ export function westernReading(
     takeaway: westernTakeaway,
     partner: PARTNER_TOPICS.includes(topic.id) ? westernPartner(chart) : null,
     // The house is in the basis; this says where to look in the world, not which house it is.
-    watch: `Watch the part of life ${withArticle(ruler)} is sitting in for you: that is where this moves first, before any date arrives.`,
+    watch: `Watch ${HOUSE_THEMES[(rulerHouse ?? 1) - 1]}: ${ruler} sits in your ${ordinal(rulerHouse ?? 1)} house, so that is where this moves first.`,
     step: hitWindow
       ? `Settle whatever is still unresolved before ${plainDate(hitWindow.from)}, so that stretch is not spent on it.`
       : null,
@@ -558,7 +559,7 @@ export function vedicReading(
     headline: `${primarySign} for ${topic.label.toLowerCase()} - ${houseLordName} holds the period.`,
     takeaway: vedicTakeaway,
     partner,
-    watch: `Watch the part of life ${withArticle(houseLordName)} is sitting in for you: that is where this moves first, before any date arrives.`,
+    watch: `Watch ${HOUSE_THEMES[(houseLordHouse ?? 1) - 1]}: ${houseLordName} sits in your ${wordOrdinal(houseLordHouse ?? 1)} house, so that is where this moves first.`,
     step: window
       ? `Settle whatever is still unresolved before ${plainDate(window.from)}, so that stretch is not spent on it.`
       : null,
