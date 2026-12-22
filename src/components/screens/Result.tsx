@@ -9,6 +9,7 @@ import ThemePill from "@/components/ThemePill";
 import { alignSelectedPill, fadeMethodStrip, snapMethodStrip } from "@/lib/method-strip";
 import { LockGlyph } from "@/components/LockGlyph";
 import { APP_LINK, shareMessage } from "@/lib/attribution";
+import { count } from "@/lib/count";
 import { moonCardBlob } from "@/lib/card-image";
 import { useApp } from "@/lib/hooks";
 import { pillBand } from "@/lib/systems/verdict";
@@ -288,6 +289,7 @@ export function Result({
         const file = new File([blob], "astroverse.png", { type: "image/png" });
         const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
         if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
+          count("share:tapped");
           await nav.share({ files: [file], text: `${shareMessage().text}\n${APP_LINK}` });
           return;
         }
