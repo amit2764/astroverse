@@ -10,7 +10,7 @@
 
 import { useSyncExternalStore } from "react";
 import { PRODUCT } from "@/lib/pay/config";
-import { isInTelegram, openInvoiceLink, telegramInitData } from "@/lib/telegram";
+import { isTelegramClient, openInvoiceLink, telegramInitData } from "@/lib/telegram";
 import { setCacheOwner } from "@/lib/reading-cache";
 
 export type ProReason = "method" | "compare" | "match" | "period" | "settings";
@@ -71,7 +71,11 @@ async function refresh() {
     // free-to-buy - the sheet says the account could not be confirmed and the button stays
     // shut, rather than offering a purchase the server will refuse.
     setCacheOwner(null);
-    emit({ status: isInTelegram() ? "unavailable" : "free" });
+    // The client object exists in an ordinary browser too - telegram-web-app.js defines it
+    // everywhere - so the object alone does not make this Telegram. A browser is free, and
+    // the sheet hands it over to the app; only a real client that withheld initData is
+    // "unavailable".
+    emit({ status: isTelegramClient() ? "unavailable" : "free" });
     return;
   }
   try {
