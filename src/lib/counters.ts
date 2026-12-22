@@ -121,3 +121,21 @@ export async function dailyCounters(days = 30): Promise<DayCounts[] | null> {
     return null;
   }
 }
+
+/** Deletes today's rows for the named counters and says how many went. Used once, to clear a
+ *  day of test traffic so the first real day is a real day. */
+export async function clearToday(names: string[]): Promise<number | null> {
+  const sql = getSql();
+  if (!sql) return null;
+  try {
+    await ensure();
+    const rows = (await sql`
+      DELETE FROM counters
+      WHERE day = CURRENT_DATE AND name = ANY(${names})
+      RETURNING name
+    `) as { name: string }[];
+    return rows.length;
+  } catch {
+    return null;
+  }
+}
