@@ -19,6 +19,17 @@ export const APP_LINK = `https://t.me/AstroVerseMini_bot?startapp=${SHARE_SOURCE
 export const SHARE_TEXT =
   "AstroVerse: a reading for the question you keep going round on. Today's reading is free.";
 
+/**
+ * What a share actually says, and how long it is.
+ *
+ * One sentence, then the short link on its own line: a reader sees two lines, not a wall of
+ * percent-encoding. Telegram's share wrapper (`t.me/share/url?url=...&text=...`) is what
+ * turns a share into a giant encoded string in the message, so nothing here builds one.
+ */
+export function shareMessage(): { text: string; url: string; characters: number } {
+  return { text: SHARE_TEXT, url: APP_LINK, characters: SHARE_TEXT.length + 1 + APP_LINK.length };
+}
+
 /** Telegram's own share sheet. The url is the app, the text is what goes above it. */
 export function shareUrl(link: string = APP_LINK, text: string = SHARE_TEXT): string {
   return `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
