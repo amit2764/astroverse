@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Newsreader, Nunito } from "next/font/google";
 import { TelegramProvider } from "@/components/TelegramProvider";
 import "./globals.css";
+import "./readings.css";
 
 const newsreader = Newsreader({
   weight: ["400"],
