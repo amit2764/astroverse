@@ -13,7 +13,6 @@ import { count } from "@/lib/count";
 import { moonCardBlob } from "@/lib/card-image";
 import { useApp } from "@/lib/hooks";
 import { pillBand } from "@/lib/systems/verdict";
-import { OPEN_TOPICS } from "@/lib/systems/verdict";
 import { spreadHint, verdictHeld } from "@/lib/reveal";
 import { TOPICS } from "@/lib/systems/catalog";
 
@@ -195,9 +194,9 @@ export function Result({
   // single verdict here would be an invented score on something he can post.
   const councilScore: number | null = null;
   const topicMeta = TOPICS.find((t) => t.id === reading.topic);
-  // Whether this question has a yes or no at all. The verdict layer decides it from the
-  // question, so the screen only has to label the timing row honestly.
-  const openQuestion = OPEN_TOPICS.includes(reading.topic);
+  // Whether this question has a yes or no at all, read off the verdict itself so the label
+  // cannot disagree with the pill above it: the verdict layer decides from the question.
+  const openQuestion = verdict?.pill === "FOCUS";
   const question = reading.question ?? topicMeta?.question ?? reading.topicLabel;
   // The method strip starts at the left edge and stays there: the active pill is marked,
   // not scrolled to, so the row always reads from its first method.
