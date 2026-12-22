@@ -236,6 +236,16 @@ export default function Page() {
     if (!app.profile) setSkyFirst(true);
   }, [app.hydrated, app.profile]);
 
+  // A morning message can ask for the birth form itself: its button opens the app with
+  // `cast=1`, so a reader who has no chart lands on the form instead of the sky screen and
+  // a reader who already has one goes where they were going. The parameter says where to
+  // open, and nothing about the person.
+  useEffect(() => {
+    if (!app.hydrated || app.profile) return;
+    if (new URLSearchParams(window.location.search).get("cast") !== "1") return;
+    setStep("birth");
+  }, [app.hydrated, app.profile]);
+
   useEffect(() => {
     if (view === "splash" || view === "landing") hideBackButton();
     else if (view === "birth") {
