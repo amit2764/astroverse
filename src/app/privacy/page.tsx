@@ -53,9 +53,11 @@ export default function PrivacyPage() {
           image for everyone.
         </p>
         <p className="mt-2 t-body leading-[1.62] text-[var(--text-soft)]">
-          A counter is sent when a reading happens: the day, a name for the kind of reading, and
-          one. It carries no account, no device and no birth detail, and it exists so the app can
-          tell whether it is working.
+          Four counters are sent: when the app opens, when a chart is cast, when a day&apos;s card
+          is drawn and when a share is tapped. Each one is the day, a name for the moment, and one.
+          Nothing else rides along, no account, no device and no birth detail, so two people doing
+          the same thing on the same day and one person doing it twice are indistinguishable in
+          that table. They exist so the app can tell whether it is working.
         </p>
 
         <h2 className="serif t-title mt-8">What is stored on the server</h2>
