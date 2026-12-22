@@ -7,7 +7,7 @@
 // would only grey together, so the same crescent, ring and star are drawn with
 // the ticks and orbits removed and a heavier line.
 
-const INK = "#7A4E24";
+import { LOGO_CRESCENT as CRESCENT, LOGO_INK as INK, LOGO_STAR as STAR, LOGO_TICKS } from "@/lib/logo";
 
 const FULL_TICKS = (
     <g stroke={INK} strokeWidth="0.7" strokeLinecap="round">
@@ -119,15 +119,12 @@ const FULL_CROSS = (
 
 const SIMPLE_TICKS = (
     <g stroke={INK} strokeWidth="3" strokeLinecap="round">
-<line x1="85.6" y1="50" x2="94" y2="50" />
-        <line x1="50" y1="85.6" x2="50" y2="94" />
-        <line x1="14.4" y1="50" x2="6" y2="50" />
-        <line x1="50" y1="14.4" x2="50" y2="6" />
+        {LOGO_TICKS.map(([x1, y1, x2, y2]) => (
+            <line key={`${x1}-${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} />
+        ))}
     </g>
 );
 
-const CRESCENT = "M 61.6 18.04 A 34 34 0 1 0 61.6 81.96 A 32 32 0 0 1 61.6 18.04 Z";
-const STAR = "50,32.4 52.14,44.83 62.45,37.55 55.17,47.86 67.6,50 55.17,52.14 62.45,62.45 52.14,55.17 50,67.6 47.86,55.17 37.55,62.45 44.83,52.14 32.4,50 44.83,47.86 37.55,37.55 47.86,44.83";
 
 const FULL_SPOKES = (
     <g stroke={INK} strokeWidth="0.9" strokeLinecap="round">
