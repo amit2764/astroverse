@@ -537,8 +537,16 @@ function DecisionCard({
         </span>
         <h3 className="dcard-question">{decision.question}</h3>
       </div>
-      <div>
+      <div className="dcard-marks">
         <DecisionBadge verdict={decision.verdict as Verdict} />
+        {/* The one thing every card on this screen shares is the hour, so it is a pill
+            with the time in it, not a sentence repeated on eight cards. The full window,
+            with what is cut out of it, stays behind Explore why. */}
+        {decision.window ? (
+          <span className="dcard-window">
+            {decision.window.start}&ndash;{decision.window.end}
+          </span>
+        ) : null}
       </div>
       <p className="dcard-plain">{plain}</p>
       <button
