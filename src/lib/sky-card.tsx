@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LOGO_CRESCENT, LOGO_INK, LOGO_STAR } from "@/lib/logo";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Panchang } from "@/lib/astrology/panchang";
@@ -57,6 +58,18 @@ export async function skyCard(panchang: Panchang, at: Date): Promise<ImageRespon
           padding: "0 70px",
         }}
       >
+        <svg width="52" height="52" viewBox="0 0 100 100" style={{ marginBottom: 26 }}>
+          <g stroke={LOGO_INK} strokeWidth="3" strokeLinecap="round">
+            <line x1="85.6" y1="50" x2="94" y2="50" />
+            <line x1="50" y1="85.6" x2="50" y2="94" />
+            <line x1="14.4" y1="50" x2="6" y2="50" />
+            <line x1="50" y1="14.4" x2="50" y2="6" />
+          </g>
+          <circle cx="50" cy="50" r="44" stroke={LOGO_INK} strokeWidth="3.4" fill="none" />
+          <path d={LOGO_CRESCENT} fill={LOGO_INK} />
+          <polygon points={LOGO_STAR} fill={LOGO_INK} />
+        </svg>
+
         <div style={{ display: "flex", fontSize: 26, letterSpacing: 6, color: GOLD }}>{date}</div>
 
         <div
