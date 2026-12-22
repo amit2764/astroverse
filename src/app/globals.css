@@ -1791,7 +1791,9 @@ html[data-has-profile] .prerender-frame {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  /* 3:4 cut down by a fifth in height, width untouched: 3 / (4 x 0.8) = 15 / 16. The type
+     inside is unchanged, so the card loses frame rather than shrinking its words. */
+  aspect-ratio: 15 / 16;
   border-radius: var(--radius-card);
   overflow: hidden;
   border: 1px solid var(--border);
