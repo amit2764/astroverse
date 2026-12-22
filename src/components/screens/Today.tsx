@@ -16,6 +16,9 @@ import { PeriodReportView } from "./PeriodReport";
 import type { PeriodReport } from "@/lib/systems/periods";
 import { PlanetGlyph } from "@/components/PlanetGlyph";
 import { cap } from "@/lib/text";
+import { useApp } from "@/lib/hooks";
+import { dayCardBlob } from "@/lib/card-image";
+import { shareUrl } from "@/lib/attribution";
 import { DecisionBadge, DecisionIcon } from "@/components/DecisionBadge";
 import { EXPERT_TELEGRAM_URL, openTelegramLink } from "@/lib/links";
 import type { Decision as DecisionType, Verdict } from "@/lib/astrology/decisions";
@@ -609,6 +612,41 @@ export function Today({
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [panchang, setPanchang] = useState<Panchang | null>(null);
+  const app = useApp();
+  const [drawingCard, setDrawingCard] = useState(false);
+
+  /**
+   * Today's card, drawn here in this browser from the chart this device already computed and
+   * the panchang it already loaded. Nothing about the reader goes into a URL: the picture is
+   * handed to the share sheet, or kept, if there is no share sheet.
+   */
+  const shareDayCard = async () => {
+    if (!panchang || drawingCard) return;
+    setDrawingCard(true);
+    try {
+      const blob = await dayCardBlob({
+        chart: app.chart,
+        name: app.profile?.name ?? null,
+        panchang,
+        at: new Date(),
+      });
+      if (!blob) return;
+      const file = new File([blob], "astroverse-day.png", { type: "image/png" });
+      const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+      if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
+        await nav.share({ files: [file], text: shareUrl() });
+        return;
+      }
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = "astroverse-day.png";
+      link.click();
+      URL.revokeObjectURL(href);
+    } finally {
+      setDrawingCard(false);
+    }
+  };
   const [period, setPeriod] = useState<Period>(initialPeriod);
   // Declared here with the other hooks: the day card's control is state, and the component
   // returns early before the card exists when there is no birth record or no data yet.
@@ -766,6 +804,14 @@ export function Today({
           onClick={() => setDayOpen((was) => !was)}
         >
           {dayOpen ? "Hide the reasoning" : "Explore why \u2192"}
+        </button>
+        <button
+          type="button"
+          className="dcard-explore"
+          onClick={shareDayCard}
+          disabled={!panchang || drawingCard}
+        >
+          {drawingCard ? "Drawing your card" : "Send today's card \u2192"}
         </button>
         <div className="day-card-why" hidden={!dayOpen}>
           <p className="day-card-phase">
