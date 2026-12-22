@@ -27,9 +27,12 @@ function authorised(req: NextRequest, token: string): boolean {
     const b = Buffer.from(expected);
     if (a.length === b.length && crypto.timingSafeEqual(a, b)) return true;
   }
-  // Vercel's scheduler identifies itself; the per-user marker below still makes a second
-  // call in the same day a no-op, so a spoofed header cannot send anyone two messages.
-  return req.headers.get("x-vercel-cron") !== null;
+  // Nothing else gets in. Vercel's scheduler sends `Authorization: Bearer $CRON_SECRET` once
+  // that variable exists on the project, and a header that merely says "I am the scheduler"
+  // is not a credential: anyone who finds this path could otherwise make the bot send cards
+  // outside the scheduled hour and spend its send quota. The per-user marker below stays as
+  // the second line of defence, so even a caller holding the secret cannot send twice a day.
+  return false;
 }
 
 export async function GET(req: NextRequest) {
