@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
         chat_id: message.chat.id,
         text: "Your birth date, time and place. The chart is calculated and kept on your phone.",
         reply_markup: {
-          inline_keyboard: [[{ text: "Cast my chart", web_app: { url: `${APP_URL}?cast=1` } }]],
+          inline_keyboard: [[{ text: "Cast my chart", web_app: { url: APP_URL } }]],
         },
       });
       return NextResponse.json({ ok: true });
