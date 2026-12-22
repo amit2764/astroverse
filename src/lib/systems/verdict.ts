@@ -522,7 +522,13 @@ export function composeVerdict(input: VerdictInput): ReadingVerdict {
   const whom = PARTNER_QUESTION_TOPICS.includes(input.topicId)
     ? input.partner?.text?.trim() || "This method names no one: it answers what to do about this, not who with."
     : null;
-  const baseTakeaway = input.takeaway?.trim() ? input.takeaway.trim() : lean.takeaway;
+  // A method's takeaway is written for a decision and says so ("make the decision inside that
+  // stretch"). On an open question that sentence is the same bug as a verdict pill, so the
+  // topic's own habit-and-pattern line is used instead when the method's words assume a choice.
+  const methodTakeaway = input.takeaway?.trim() ?? "";
+  const baseTakeaway = open && /\bdecision\b/i.test(methodTakeaway)
+    ? lean.takeaway
+    : (methodTakeaway || lean.takeaway);
   const takeaway = farOff
     ? `${baseTakeaway} Nothing in the next three years supports this matter, so treat the near term as neutral rather than open.`
     : baseTakeaway;
