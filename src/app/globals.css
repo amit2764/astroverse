@@ -5274,3 +5274,45 @@ input[type="radio"],
 .tcard[data-topic="study"] .tcard-art {
   object-position: center 62%;
 }
+
+/* ---------------------------------------------------------------------------
+   A dead end, and the way out of it. The bronze action is the one that fixes the
+   actual gap - the missing birth detail - and the quiet one below it changes the
+   method instead. Both are real buttons at 44px, so neither is a link pretending
+   to be a control. Bronze is #7A4E24 on paper and #E8D5BC on night, which are not
+   the same token, so the fill is set here rather than taken from --accent.
+--------------------------------------------------------------------------- */
+.birthfix {
+  margin-top: 16px;
+}
+
+.birthfix .btn + .btn {
+  margin-top: 8px;
+}
+
+.birthfix-btn {
+  background: #7a4e24;
+  color: #fffaf1;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.birthfix-btn:active {
+  background: #653f1d;
+}
+
+:root[data-theme="dark"] .birthfix-btn {
+  background: #e8d5bc;
+  color: #241c15;
+}
+
+:root[data-theme="dark"] .birthfix-btn:active {
+  background: #d8c3a7;
+}
+
+/* The sheet that collects the missing detail sits over the reading it will re-run, so it
+   never grows past the frame the reading is in. */
+.birth-sheet {
+  max-height: 86vh;
+  overscroll-behavior: contain;
+}
