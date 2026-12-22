@@ -90,3 +90,33 @@ export async function readCounters(): Promise<CounterRead> {
     return { readable: false, rows: [], returning: null, activeToday: null };
   }
 }
+
+export interface DayCounts {
+  day: string;
+  counts: Record<string, number>;
+}
+
+/** Every counter for the last `days` days, one row per day. Counts only: nothing here can
+ *  name a person, because nothing in the table ever did. */
+export async function dailyCounters(days = 30): Promise<DayCounts[] | null> {
+  const sql = getSql();
+  if (!sql) return null;
+  try {
+    await ensure();
+    const rows = (await sql`
+      SELECT day::text AS day, name, count::int AS count
+      FROM counters
+      WHERE day > CURRENT_DATE - ${days}
+      ORDER BY day DESC, name
+    `) as { day: string; name: string; count: number }[];
+    const byDay = new Map<string, Record<string, number>>();
+    for (const row of rows) {
+      const held = byDay.get(row.day) ?? {};
+      held[row.name] = Number(row.count);
+      byDay.set(row.day, held);
+    }
+    return [...byDay.entries()].map(([day, counts]) => ({ day, counts }));
+  } catch {
+    return null;
+  }
+}
