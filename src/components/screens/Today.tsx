@@ -900,6 +900,12 @@ export function Today({
       </section>
 
       <ExpertCard onTopic={onTopic} />
+
+      {hasRemedy ? (
+        <div className="today-remedy">
+          <WearColour lines={lines} lord={today.weekdayLord} claimed={claimed} onClaim={claim} />
+        </div>
+      ) : null}
       </div>
 
       {data.decisions?.length ? (
@@ -917,12 +923,6 @@ export function Today({
       ) : null}
 
       </div>
-
-      {hasRemedy ? (
-        <div className="mt-5">
-          <WearColour lines={lines} lord={today.weekdayLord} claimed={claimed} onClaim={claim} />
-        </div>
-      ) : null}
 
       {/* The ribbon's own padding adds 8, so 12 here keeps the gap below the remedy card
           the same 20 as the gap above it. */}
