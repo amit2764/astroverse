@@ -18,12 +18,17 @@ import { APP_URL } from "@/lib/pay/server";
 const PLACE = { latitude: 25.44478, longitude: 81.84322, offsetMinutes: 330 };
 
 /**
- * The button opens `?cast=1`, which the app resolves on the device: a reader with a chart
- * lands on Today, a reader without one lands on the birth form. The server does not know
- * which kind of reader this is, and does not need to.
+ * The button is the plain app address, with no query of our own.
+ *
+ * It carried `?cast=1` for a few hours so a new reader would land on the birth form, and that
+ * broke opening the app in the real client: the address Telegram composes from a button with a
+ * query in it arrives with the data block encoded twice, the app cannot parse it, and the
+ * webview shows a browser error page instead of the app. A query string is not worth that. The
+ * app decides where to open from its own state, and Today offers Cast My Chart on the screen
+ * every reader sees first.
  */
 export const SKY_BUTTON = {
-  inline_keyboard: [[{ text: "Open today's reading", web_app: { url: `${APP_URL}?cast=1` } }]],
+  inline_keyboard: [[{ text: "Open today's reading", web_app: { url: APP_URL } }]],
 };
 
 /** Today's sky in words: the same sentence for everyone, true for everyone. */
