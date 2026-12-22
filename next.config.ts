@@ -61,6 +61,21 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        // A mini app is not always rendered on its own origin: Telegram Web hosts it
+        // inside an iframe on web.telegram.org, and a browser treats the app's requests
+        // from there as cross-origin. Without these headers every POST from that window
+        // dies at the browser with "Failed to fetch" and no server message at all - the
+        // failure looks like the app is broken when the server never saw the request.
+        source: "/api/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "https://web.telegram.org" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "content-type" },
+          { key: "Access-Control-Allow-Credentials", value: "true" },
+          { key: "Vary", value: "Origin" },
+        ],
+      },
+      {
         source: "/((?!_next/static|_next/image|favicon.ico).*)",
         headers: [
           { key: "Cache-Control", value: "no-store, no-cache, must-revalidate, max-age=0" },
