@@ -5297,6 +5297,12 @@ input[type="radio"],
   touch-action: manipulation;
 }
 
+/* The app title-cases its buttons, which turns "Open in Telegram" into "Open In
+   Telegram". This label is a sentence, not a title, so it keeps its own case. */
+.btn-sentence {
+  text-transform: none;
+}
+
 .birthfix-btn:active {
   background: #653f1d;
 }
@@ -5306,7 +5312,13 @@ input[type="radio"],
   color: #241c15;
 }
 
-:root[data-theme="dark"] .birthfix-btn:active {
+:root[data-theme="dark"] /* The app title-cases its buttons, which turns "Open in Telegram" into "Open In
+   Telegram". This label is a sentence, not a title, so it keeps its own case. */
+.btn-sentence {
+  text-transform: none;
+}
+
+.birthfix-btn:active {
   background: #d8c3a7;
 }
 
