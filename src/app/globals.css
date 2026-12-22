@@ -5458,16 +5458,32 @@ input[type="radio"],
 @media (min-width: 768px) {
   .today-top {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: 20px;
     align-items: start;
   }
 
+  /* The left column reads in the order the day is used: the day itself, then the
+     remedy and alignment, then the way to ask about it. */
   .today-col-main {
     display: flex;
     flex-direction: column;
     gap: 20px;
     min-width: 0;
+  }
+
+  .today-col-main > .day-card {
+    order: 1;
+  }
+
+  .today-col-main > .today-remedy {
+    order: 2;
+    margin-top: 0;
+  }
+
+  .today-col-main > .expert-wrap {
+    order: 3;
+    margin-top: 0;
   }
 
   .today-top > .today-decisions {
@@ -5479,8 +5495,8 @@ input[type="radio"],
      is there. Given a column, the cards simply sit in it, all of them, whole. */
   .today-decisions .qcarousel-track {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
     overflow: visible;
     margin-inline: 0;
     scroll-snap-type: none;
@@ -5496,6 +5512,14 @@ input[type="radio"],
 
   .today-decisions .qcarousel-dots {
     display: none;
+  }
+
+  /* Two cards across a column are narrower than one, so nothing inside them may push
+     the card wider than its cell. */
+  .today-decisions .dcard {
+    min-width: 0;
+    overflow: hidden;
+    padding: 16px;
   }
 }
 
@@ -5656,5 +5680,89 @@ input[type="radio"],
   .today-col-main > .today-remedy {
     order: 4;
     margin-top: 20px;
+  }
+}
+
+/* The hour a card is about, as a pill beside its badge: the same stretch on every card is
+   a fact about the day, so it is shown once per card as a time, not written out as a
+   sentence that ends up identical on eight of them. */
+.dcard-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dcard-window {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: var(--type-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   The desktop shell as an explicit grid. The flex arrangement before it put the
+   sidebar and the page in the same flow, so a wide card could slide under the
+   rail. Two columns, a gap, and a right pane that can shrink to nothing but never
+   overflow: the nav is the first cell and sticks, everything else is the second.
+--------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-shadow: none;
+  }
+
+  .app-shell > *:not(.nav) {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .nav {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 16px;
+    width: auto;
+    max-width: none;
+    height: auto;
+    padding: 8px 0;
+    border-top: 0;
+    border-right: 0;
+    background: transparent;
+  }
+
+  /* The bar is part of the page now, not a layer over it: it sits at the top of the
+     main pane with its own gutters, and the gap that held its height is gone. */
+  .app-header {
+    position: static;
+    left: auto;
+    width: auto;
+    height: auto;
+    padding: 8px 24px 14px;
+  }
+
+  .app-header-gap {
+    display: none;
+  }
+
+  .app-header::before {
+    display: none;
+  }
+
+  .screen {
+    padding-top: 0;
+    padding-bottom: 40px;
   }
 }
