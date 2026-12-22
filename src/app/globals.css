@@ -5548,3 +5548,113 @@ input[type="radio"],
     margin-top: 0;
   }
 }
+
+@media (min-width: 768px) {
+  /* Two long documents: the chart and the match. Both are a stack of sections rather
+     than a form, so they read as two columns of the same page. A section is never
+     split down the middle. */
+  .kundli-screen,
+  .match-result {
+    columns: 2;
+    column-gap: 40px;
+  }
+
+  .kundli-screen > section,
+  .kundli-screen > header,
+  .match-result > section,
+  .match-result > header {
+    break-inside: avoid;
+  }
+}
+
+@media (min-width: 768px) {
+  /* The reading is capped at a readable measure and the right column is a real rail:
+     a card that holds when it happens and what to do about it, rather than a narrow
+     text column beside a wide empty one. */
+  .reading-card {
+    max-width: 1120px;
+  }
+
+  /* The card itself is the grid: the reading body on the left, the rail on the right.
+     The verdict block dissolves into it, so the sections, the timeline and the toggle
+     flow down the left column under the headline instead of leaving it half empty. */
+  .reading-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .reading-card > .question-callout {
+    grid-column: 1 / -1;
+  }
+
+  .verdict-inline {
+    display: contents;
+  }
+
+  .verdict-left {
+    grid-column: 1;
+  }
+
+  .verdict-right {
+    grid-column: 2;
+    grid-row: 2;
+    position: sticky;
+    top: 24px;
+  }
+
+  .reading-card > .basis-toggle,
+  .reading-card > div,
+  .reading-card > ul,
+  .reading-card > button {
+    grid-column: 1;
+  }
+
+  .verdict-right {
+    border-left: 0;
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-2);
+  }
+
+  /* The method pills wrap onto as many rows as they need and nothing is cut. The bar
+     stops being pinned on this width, so a second row cannot cover the reading. */
+  .topic-anchor {
+    position: static;
+    width: auto;
+    left: auto;
+    padding: 0;
+    background: none;
+    border-bottom: 0;
+  }
+
+  .topic-anchor-gap {
+    display: none;
+  }
+
+  .method-strip {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .strip-fade {
+    display: none;
+  }
+
+  /* The remedy card belongs with the day, so on a desktop it sits under the day card
+     and the CTA, and the decisions column ends at a similar depth. */
+  .today-remedy {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  /* The remedy keeps its old place and its old gap on a phone: after the CTA, before
+     the period ribbon. */
+  .today-col-main > .today-remedy {
+    order: 4;
+    margin-top: 20px;
+  }
+}
