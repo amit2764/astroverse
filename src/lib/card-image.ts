@@ -455,23 +455,25 @@ export async function dayCardBlob({
   }
   const headlineLead = Math.round(headlineSize * 1.12);
 
-  ctx.font = `52px ${family}`;
+  ctx.font = `42px ${family}`;
   const whyLines = breakLines(ctx, reading.why, 2);
-  const actionLines = breakLines(ctx, reading.action, 2);
-  const whyLead = 64;
-  const actionLead = 64;
+  const goodLines = breakLines(ctx, reading.good, 2);
+  const avoidLines = breakLines(ctx, reading.avoid, 2);
+  const lead = 54;
 
   // The whole block is centred in the paper below the date, so a short day and a long one
   // both sit in the card rather than one hugging the top and the other the foot.
   const GAP = 74;
-  const PAUSE = 104;
+  const PAUSE = 62;
   const blockH =
     (name ? 70 + GAP : 0) +
     headlineLines.length * headlineLead +
     GAP + 2 + GAP +
-    whyLines.length * whyLead +
+    whyLines.length * lead +
     PAUSE +
-    actionLines.length * actionLead;
+    goodLines.length * lead +
+    22 +
+    avoidLines.length * lead;
   let y = 250 + Math.max(0, (930 - blockH) / 2);
 
   if (name) {
@@ -495,16 +497,21 @@ export async function dayCardBlob({
   y += GAP + 2 + GAP;
 
   ctx.fillStyle = BODY;
-  ctx.font = `52px ${family}`;
+  ctx.font = `42px ${family}`;
   whyLines.forEach((line, index) => {
-    ctx.fillText(line, W / 2, y + 40 + index * whyLead);
+    ctx.fillText(line, W / 2, y + 32 + index * lead);
   });
-  y += whyLines.length * whyLead + PAUSE;
+  y += whyLines.length * lead + PAUSE;
+
+  // What the day is good for, then what to avoid: the two lines a reader can act on.
+  goodLines.forEach((line, index) => {
+    ctx.fillText(line, W / 2, y + 32 + index * lead);
+  });
+  y += goodLines.length * lead + 22;
 
   ctx.fillStyle = BODY;
-  ctx.font = `52px ${family}`;
-  actionLines.forEach((line, index) => {
-    ctx.fillText(line, W / 2, y + 40 + index * actionLead);
+  avoidLines.forEach((line, index) => {
+    ctx.fillText(line, W / 2, y + 32 + index * lead);
   });
 
   ctx.fillStyle = MUTED;
