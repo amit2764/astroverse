@@ -40,6 +40,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
+  // The route's own record that Telegram delivered something, and nothing about what: one
+  // increment, no id, no text. It is the only way to tell a live webhook from an app that
+  // merely answers when called by hand.
+  void bump("webhook:update");
+
   let update: TelegramUpdate;
   try {
     update = (await req.json()) as TelegramUpdate;
