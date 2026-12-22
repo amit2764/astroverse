@@ -19,6 +19,7 @@ import { cap } from "@/lib/text";
 import { useApp } from "@/lib/hooks";
 import { dayCardBlob } from "@/lib/card-image";
 import { shareMessage } from "@/lib/attribution";
+import { count } from "@/lib/count";
 import { DecisionBadge, DecisionIcon } from "@/components/DecisionBadge";
 import { EXPERT_TELEGRAM_URL, openTelegramLink } from "@/lib/links";
 import type { Decision as DecisionType, Verdict } from "@/lib/astrology/decisions";
@@ -655,6 +656,7 @@ export function Today({
       });
       if (!blob) return;
       haptic("light");
+      count("card:drawn");
       setCard({ url: URL.createObjectURL(blob), blob });
     } finally {
       setDrawingCard(false);
@@ -680,6 +682,7 @@ export function Today({
   /** The phone's own sheet, with the picture attached as a file rather than a link. */
   const shareCard = async () => {
     if (!card || sharing) return;
+    count("share:tapped");
     const shared = shareMessage();
     const file = new File([card.blob], "astroverse-day.png", { type: "image/png" });
     const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
