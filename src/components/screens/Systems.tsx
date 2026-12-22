@@ -350,7 +350,8 @@ export function Systems({
               {/* The question asked, answered on the face: when it happens, and who it is about. */}
               <dl className="answer-pair">
                 <div className="answer-row">
-                  <dt>When</dt>
+                  {/* An open question has no decision to date, so its timing is secondary. */}
+                  <dt>{current.verdict.pill === "FOCUS" ? "Timing" : "When"}</dt>
                   <dd>{current.verdict.when}</dd>
                 </div>
                 {current.verdict.whom ? (
