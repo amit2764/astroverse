@@ -28,13 +28,15 @@ export function BirthDetailsSheet({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center"
       role="dialog"
       aria-modal="true"
       aria-label="Birth details"
     >
       <button type="button" aria-label="Close" className="absolute inset-0 bg-black/35" onClick={onClose} />
-      <div className="birth-sheet relative w-full max-w-[480px] overflow-y-auto rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-6 pb-[calc(var(--safe-bottom)+18px)] pt-3">
+      {/* The bottom padding lives in .birth-sheet, not here: the tab bar is fixed over this
+          sheet, and the one button the sheet exists for must not end up behind it. */}
+      <div className="birth-sheet relative w-full max-w-[480px] overflow-y-auto rounded-t-[26px] border-t border-[var(--border)] bg-[var(--surface)] px-6 pt-3">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border)]" />
         <h2 className="serif t-title">Your birth details</h2>
         <p className="mt-1 t-secondary text-[var(--text-soft)]">
