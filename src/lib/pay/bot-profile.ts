@@ -95,7 +95,7 @@ export async function setBotProfile(token: string): Promise<ProfileReport> {
   // empty list back, which is worse than the mismatch it was meant to avoid: the menu stays
   // blank and the route reports success. Unscoped, the write and the read are the same list.
   const list = await bot<boolean>(token, "setMyCommands", {
-    commands: COMMANDS,
+    commands: JSON.stringify(COMMANDS),
   });
   if (!list.ok) {
     report.commands.error = list.description;
