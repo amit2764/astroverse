@@ -1,6 +1,7 @@
 "use client";
 
 import React, { startTransition, useEffect, useMemo, useState } from "react";
+import { appDayIso } from "@/lib/app-day";
 import { EMPTY, alignmentOf, claimDay, claimedToday, loadProgress, rankOf, type ProgressState } from "@/lib/progress";
 import { fetchInsight } from "@/lib/insight-cache";
 import { readDayCache, writeDayCache } from "@/lib/day-cache";
@@ -778,7 +779,7 @@ export function Today({
     let live = true;
     (async () => {
       try {
-        const day = new Date().toISOString().slice(0, 10);
+        const day = appDayIso();
         const res = await fetch(`/day/${day}.json`);
         if (res.ok) {
           const json = (await res.json()) as { panchang: Panchang };
