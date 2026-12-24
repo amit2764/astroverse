@@ -62,7 +62,7 @@ export async function claimToday(telegramId: number): Promise<boolean> {
       )
     `;
     const claimed = (await sql`
-      INSERT INTO daily_sends (telegram_id, sent_on) VALUES (${telegramId}, CURRENT_DATE)
+      INSERT INTO daily_sends (telegram_id, sent_on) VALUES (${telegramId}, (now() AT TIME ZONE 'Asia/Kolkata')::date)
       ON CONFLICT (telegram_id) DO UPDATE SET sent_on = EXCLUDED.sent_on
       WHERE daily_sends.sent_on < EXCLUDED.sent_on
       RETURNING telegram_id
