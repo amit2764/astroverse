@@ -1,4 +1,5 @@
 import { withProof } from "@/lib/pay/proof";
+import { appDayIso } from "@/lib/app-day";
 import { getCacheOwner } from "@/lib/reading-cache";
 /** The day's reading for one profile is the same for the whole day, so the
  *  browser asks for it once and every screen after that reads the same answer
@@ -16,7 +17,7 @@ function keyOf(birth: unknown, kind: string): string {
   const owner = getCacheOwner();
   if (storeOwner !== null && owner !== storeOwner) store.clear();
   storeOwner = owner;
-  const day = new Date().toISOString().slice(0, 10);
+  const day = appDayIso();
   return `${owner}|${kind}|${day}|${JSON.stringify(birth)}`;
 }
 
