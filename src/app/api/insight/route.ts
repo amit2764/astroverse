@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appDayIso } from "@/lib/app-day";
 import { z } from "zod";
 import { calculateBirthChart } from "@/lib/astrology/engine";
 import { isValidTimeZone, resolveBirthMoment } from "@/lib/astrology/geo";
@@ -41,7 +42,7 @@ const dayCache = new Map<string, { at: number; body: unknown }>();
 const DAY_TTL = 10 * 60 * 1000;
 
 function cacheKey(kind: string, birth: unknown): string {
-  return `${kind}|${new Date().toISOString().slice(0, 10)}|${JSON.stringify(birth)}`;
+  return `${kind}|${appDayIso()}|${JSON.stringify(birth)}`;
 }
 
 export async function POST(req: NextRequest) {
