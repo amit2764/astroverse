@@ -1,4 +1,5 @@
 import type { BirthChartResult } from "./types";
+import { appDayIso } from "@/lib/app-day";
 import { sadeSatiPeriods, sadeSatiSigns, type SadeSatiPeriod } from "./sadesati";
 import { remediesFor, type RemedyResult } from "./remedies";
 import type { Varshaphal } from "./varshaphal";
@@ -394,7 +395,7 @@ export function fullKundli(
   const sadeSatiWindow = (() => {
     const moonIndex = SIGNS.indexOf(moonSign);
     const periods = sadeSatiPeriods(moonIndex, new Date(Math.max(birthUtc.getTime(), now.getTime() - 40 * 365.2425 * 86400000)), 80);
-    const today = now.toISOString().slice(0, 10);
+    const today = appDayIso(now);
     const active = periods.find((p) => p.start <= today && p.end >= today) ?? null;
     const next = periods.find((p) => p.start > today) ?? null;
     return { moonSign, signs: sadeSatiSigns(moonIndex), periods, active, next };
