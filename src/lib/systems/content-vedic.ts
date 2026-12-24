@@ -1,4 +1,5 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
+import { appDayIso } from "@/lib/app-day";
 import type { Topic } from "./readings";
 import {
   DASHA_YEARS,
@@ -93,7 +94,7 @@ export interface SadeSatiState {
 export function sadeSatiNow(sidereal: BirthChartResult, now: Date): SadeSatiState | null {
   const moon = sidereal.planets.find((p) => p.planet === "Moon");
   if (!moon) return null;
-  const today = now.toISOString().slice(0, 10);
+  const today = appDayIso(now);
   const moonSignIndex = Math.floor((((moon.longitude % 360) + 360) % 360) / 30);
   const from = new Date(now.getTime() - 4 * 365.25 * 86400000);
   for (const period of sadeSatiPeriods(moonSignIndex, from, 14)) {
