@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { panchangFor } from "./src/lib/astrology/panchang";
+import { appDayIso } from "./src/lib/app-day";
 
 // The day's panchang depends only on the date, so it is written as a plain file
 // for the days ahead while the build runs: a cold open then reads a static JSON
@@ -10,7 +11,9 @@ function writeDayFiles() {
     mkdirSync("public/day", { recursive: true });
     const now = new Date();
     for (let i = 0; i < 5; i += 1) {
-      const date = new Date(now.getTime() + i * 86400000).toISOString().slice(0, 10);
+      // The dates are the reader's, not UTC's: at 02:00 IST the next day's file has to
+      // exist, because that is the file the app will ask for.
+      const date = appDayIso(new Date(now.getTime() + i * 86400000));
       const midday = new Date(`${date}T12:00:00+05:30`);
       const panchang = panchangFor(midday, 25.44478, 81.84322, 330);
       writeFileSync(`public/day/${date}.json`, JSON.stringify({ date, panchang }));
