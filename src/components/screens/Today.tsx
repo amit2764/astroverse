@@ -863,16 +863,21 @@ export function Today({
   // whether it is filling or emptying. A bright waxing Moon is still building, so
   // illumination alone would call it winding down when it is doing the opposite.
   const filling = today.phase.paksha === "waxing";
+  // The sentence names the Moon, because the Moon is what the two numbers describe. It
+  // used to say "the day", which meant the Moon's fortnight to the code and the reader's
+  // own day to the reader: at four in the morning a waning Moon read as "your day is
+  // ending", and at dawn on a waxing one "the day is building" read as a thing already
+  // under way. The astronomy was right both times; only the subject was wrong.
   const shape =
     lit < 10
-      ? "The day starts from quiet"
+      ? "The Moon is dark, so the day starts from quiet"
       : filling
         ? lit < 45
-          ? "The day is building"
-          : "The day is at full stretch"
+          ? "The Moon is filling, so this is a day to begin something"
+          : "The Moon is nearly full, so the day is at full stretch"
         : lit > 55
-          ? "The day is winding down"
-          : "The day is running down";
+          ? "The Moon is emptying, so this is a day to finish rather than begin"
+          : "The Moon is nearly spent, so finish rather than start";
   const dayPlain = `${shape}. ${
     data.voidOfCourse
       ? `Anything you begin before ${data.voidOfCourse.until} will not hold, so start it after that.`
