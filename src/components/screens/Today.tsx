@@ -878,11 +878,14 @@ export function Today({
         : lit > 55
           ? "The Moon is emptying, so this is a day to finish rather than begin"
           : "The Moon is nearly spent, so finish rather than start";
-  const dayPlain = `${shape}. ${
-    data.voidOfCourse
-      ? `Anything you begin before ${data.voidOfCourse.until} will not hold, so start it after that.`
-      : "Nothing in the day works against beginning something now."
-  }`;
+  // The second sentence measures the hours, not the day, so it says so and names the hours
+  // it covers. It used to say "nothing in the day works against beginning something", which
+  // argued with the Moon's line on a waning day: one sentence said finish, the other said
+  // begin. Both are true; they are about different things.
+  const hours = data.voidOfCourse
+    ? `The hours are clean after ${data.voidOfCourse.until}: until then the Moon is void of course, and nothing begun in that stretch holds.`
+    : "The hours are clean: no void stretch today.";
+  const dayPlain = `${shape}. ${hours}`;
 
   return (
     <div className={frame}>
