@@ -1,4 +1,5 @@
 import type { BirthChartResult } from "./types";
+import { appDayIso, appWeekdayIndex } from "@/lib/app-day";
 import { getTransitPositions } from "./transits";
 
 const SIGNS = [
@@ -208,7 +209,7 @@ export function daySnapshot(
   const moonLongitude = norm(moonLongitudeAt(date) - ayanamsa);
   const nak = nakshatraOf(moonLongitude);
   const gana = GANA[nak.name] ?? "manushya";
-  const weekdayIndex = date.getUTCDay();
+  const weekdayIndex = appWeekdayIndex(date);
   const weekdayLord = WEEKDAY_LORDS[weekdayIndex];
   const weekdayName = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][weekdayIndex];
 
@@ -287,7 +288,7 @@ export function daySnapshot(
   limits.push("The muhurta card above filters the next six months against the rules for one named act. It does not weigh the lagna rising at the moment itself, which a full muhurta reading would.");
 
   return {
-    date: date.toISOString().slice(0, 10),
+    date: appDayIso(date),
     weekday: weekdayName,
     weekdayLord,
     phase,
@@ -367,8 +368,8 @@ export function ahead(chart: BirthChartResult, from: Date, days: number, ayanams
       }
     }
     out.push({
-      date: day.toISOString().slice(0, 10),
-      weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day.getUTCDay()],
+      date: appDayIso(day),
+      weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][appWeekdayIndex(day)],
       phase: phase.name,
       tithi: phase.tithi,
       nakshatra: nak.name,
