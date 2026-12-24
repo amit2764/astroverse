@@ -1,4 +1,5 @@
 import type { BirthChartResult } from "@/lib/astrology/types";
+import { appDayIso } from "@/lib/app-day";
 import type { Kundli, KundliPlanet } from "@/lib/astrology/kundli";
 import type { MatchResult } from "@/lib/astrology/match";
 import type { DashaPeriod } from "@/lib/systems/lore";
@@ -239,7 +240,7 @@ export function kundliGlance(
     };
   });
 
-  const at = now.toISOString().slice(0, 10);
+  const at = appDayIso(now);
   const current = dasha.find((d) => d.startsAt <= at && d.endsAt >= at) ?? dasha[0];
   const phase: GlanceCard = {
     title: FACE_COPY.kundliPhaseTitle,
