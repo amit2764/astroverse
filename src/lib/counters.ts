@@ -37,7 +37,7 @@ export async function bump(name: string, delta = 1): Promise<void> {
   try {
     await ensure();
     await sql`
-      INSERT INTO counters (day, name, count) VALUES (CURRENT_DATE, ${name}, ${delta})
+      INSERT INTO counters (day, name, count) VALUES ((now() AT TIME ZONE 'Asia/Kolkata')::date, ${name}, ${delta})
       ON CONFLICT (day, name) DO UPDATE SET count = counters.count + EXCLUDED.count
     `;
   } catch {
@@ -67,10 +67,10 @@ export async function readCounters(): Promise<CounterRead> {
     await ensure();
     const rows = (await sql`
       SELECT name,
-        COALESCE(SUM(CASE WHEN day = CURRENT_DATE THEN count ELSE 0 END), 0)::int AS today,
+        COALESCE(SUM(CASE WHEN day = (now() AT TIME ZONE 'Asia/Kolkata')::date THEN count ELSE 0 END), 0)::int AS today,
         COALESCE(SUM(count), 0)::int AS week
       FROM counters
-      WHERE day > CURRENT_DATE - 7
+      WHERE day > (now() AT TIME ZONE 'Asia/Kolkata')::date - 7
       GROUP BY name
       ORDER BY name
     `) as CounterRow[];
