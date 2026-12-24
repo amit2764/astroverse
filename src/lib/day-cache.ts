@@ -1,3 +1,5 @@
+import { appDayIso } from "@/lib/app-day";
+
 /** The day's reading for one chart does not change during the day, so it is
  *  kept on the device and drawn by the document itself on the next open. The
  *  key carries the birth details, so a changed profile can never show the
@@ -14,7 +16,7 @@ export function dayKey(profile: {
   time?: string | null;
   place?: { latitude: number; longitude: number } | null;
 }): string {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = appDayIso();
   const lat = profile.place ? Number(profile.place.latitude).toFixed(4) : "";
   const lon = profile.place ? Number(profile.place.longitude).toFixed(4) : "";
   return [today, profile.date ?? "", profile.time ?? "", lat, lon].join("|");
