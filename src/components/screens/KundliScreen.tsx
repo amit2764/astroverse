@@ -1,5 +1,6 @@
 "use client";
 import { withProof } from "@/lib/pay/proof";
+import { appDayIso } from "@/lib/app-day";
 
 import React, { startTransition, useEffect, useState } from "react";
 import { Spinner } from "@/components/ui";
@@ -387,7 +388,7 @@ function Notes({ notes }: { notes: string[] }) {
 function SadeSatiPanel({ data }: { data: Kundli["sadeSati"] }) {
   const monthYear = (iso: string) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = appDayIso();
   // The engine records one window per Saturn sign. Sade Sati is the run of
   // three of them, rising then peak then setting, so the card gathers the three
   // consecutive phases that hold today, or the next three that will.
